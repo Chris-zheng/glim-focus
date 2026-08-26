@@ -1,4 +1,38 @@
-# Kotlin Multiplatform app template
+# Glim Focus
+
+> **KMP + Compose Multiplatform 双端应用**（Android + iOS，包名/Bundle ID：`com.chaozheng.glim`）
+>
+> 产品文档见仓库根目录 `# Glim Focus · *.md`（项目说明 / 差距分析 / 双端计划 / 皮肤图鉴 / Phase 0 周级任务清单）。
+> 当前基座为 JetBrains 官方 [KMP-App-Template](https://github.com/Kotlin/KMP-App-Template)（Museum 示例），用于验证双端工具链。
+
+## 构建
+
+```bash
+# Android debug
+./gradlew :androidApp:assembleDebug   # Windows: gradlew.bat
+
+# iOS（需 macOS + Xcode，在 Mac 上执行）
+cd iosApp && xcodebuild -scheme iosApp -configuration Debug -sdk iphonesimulator -arch arm64 CODE_SIGNING_ALLOWED='NO'
+```
+
+> 沙箱/受限环境下需重定向用户目录（普通终端可忽略）：
+> ```bash
+> export GRADLE_USER_HOME=<workspace>/.gradle-home
+> export ANDROID_USER_HOME=<workspace>/.android-home
+> ```
+
+## 模板说明（待替换）
+
+以下为官方模板（Museum 示例）自带内容，作为工具链验证基座，将随 Glim 功能开发逐步替换：
+- `shared/`：KMP 共享模块（commonMain 业务+UI / androidMain / iosMain）
+- `androidApp/`：Android 入口
+- `iosApp/`：iOS 入口（SwiftUI 壳 + Xcode 工程）
+- 依赖：Compose Multiplatform、Navigation、Ktor、Coil、Koin、kotlinx.serialization
+- 数据源：Metropolitan Museum API 示例（`list.json`）
+
+---
+
+## 模板原文（KMP-App-Template）
 
 [![official project](http://jb.gg/badges/official.svg)](https://confluence.jetbrains.com/display/ALL/JetBrains+on+GitHub)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)

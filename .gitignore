@@ -3,6 +3,7 @@
 .gradle
 .gradle-home/
 .android-home/
+backup/
 **/build/
 xcuserdata
 !src/**/build/

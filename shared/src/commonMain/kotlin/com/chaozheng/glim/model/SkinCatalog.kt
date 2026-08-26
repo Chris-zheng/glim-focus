@@ -1,0 +1,60 @@
+package com.chaozheng.glim.model
+
+object SkinIds {
+    const val MAINE_COON = "maine_coon"            // 默认形态（非皮肤，完整 4 阶段成长图 01~05）
+    const val ORANGE = "orange"                    // 橘猫（累计 3h）
+    const val AMERICAN_SHORTHAIR = "american_shorthair" // 美短（累计 10h）
+    const val CHINCHILLA = "chinchilla"            // 金吉拉（累计 30h）
+    const val COFFEE_MASTER = "coffee_master"      // 咖啡大师（20 次深度工作）
+    const val FOCUS_BUDDY = "focus_buddy"          // 专注伙伴（50 次会话）
+    const val MISTY_NIGHT = "misty_night"          // 迷雾之夜（20h 夜间）
+    const val MORNING_GLORY = "morning_glory"      // 朝颜晨光（15 天晨间）
+    const val RHYTHM = "rhythm"                    // 律动（7 天 Streak）
+    const val DEEP_SEA = "deep_sea"                // 深海守护（累计 100h）
+    const val LIGHTNING = "lightning"              // 流光（7 天 35h）
+    const val TIME_KEEPER = "time_keeper"          // 时之守护（30 天 Streak）
+    const val ANGEL = "angel"                      // 圣羽天使（Pro）
+    const val PHOENIX = "phoenix"                  // 涅槃凤凰（Pro + 全图鉴）
+}
+
+enum class Rarity { COMMON, RARE, LEGEND, ULTRA_LEGEND }
+
+/** 皮肤规格（静态目录；解锁进度存 DB）。皮肤 = 独立外观层，形态用光效/粒子区分 */
+data class SkinSpec(
+    val id: String,
+    val nameKey: String,
+    val rarity: Rarity,
+    val artworkPrefix: String,
+    val isPro: Boolean = false,
+    val unlockKey: String,
+    val isDefaultForm: Boolean = false,
+)
+
+object SkinCatalog {
+    val all: List<SkinSpec> = listOf(
+        SkinSpec(SkinIds.MAINE_COON, "skin_maine_coon", Rarity.COMMON, "stage-01-04", unlockKey = "unlock_default", isDefaultForm = true),
+        SkinSpec(SkinIds.ORANGE, "skin_orange", Rarity.COMMON, "10-orange-cat", unlockKey = "unlock_3h"),
+        SkinSpec(SkinIds.AMERICAN_SHORTHAIR, "skin_american_shorthair", Rarity.COMMON, "11-meiduan", unlockKey = "unlock_10h"),
+        SkinSpec(SkinIds.CHINCHILLA, "skin_chinchilla", Rarity.COMMON, "12-jinjila", unlockKey = "unlock_30h"),
+        SkinSpec(SkinIds.COFFEE_MASTER, "skin_coffee_master", Rarity.RARE, "20-rare-coffee-master", unlockKey = "unlock_deep_work_20"),
+        SkinSpec(SkinIds.FOCUS_BUDDY, "skin_focus_buddy", Rarity.RARE, "20-rare-focus-buddy", unlockKey = "unlock_sessions_50"),
+        SkinSpec(SkinIds.MISTY_NIGHT, "skin_misty_night", Rarity.RARE, "20-rare-misty-night", unlockKey = "unlock_night_20h"),
+        SkinSpec(SkinIds.MORNING_GLORY, "skin_morning_glory", Rarity.RARE, "20-rare-morning-glory", unlockKey = "unlock_morning_15d"),
+        SkinSpec(SkinIds.RHYTHM, "skin_rhythm", Rarity.RARE, "20-rare-rhythm", unlockKey = "unlock_streak_7d"),
+        SkinSpec(SkinIds.DEEP_SEA, "skin_deep_sea", Rarity.LEGEND, "30-legend-deep-sea", unlockKey = "unlock_100h"),
+        SkinSpec(SkinIds.LIGHTNING, "skin_lightning", Rarity.LEGEND, "30-legend-lighting", unlockKey = "unlock_35h_7d"),
+        SkinSpec(SkinIds.TIME_KEEPER, "skin_time_keeper", Rarity.LEGEND, "30-legend-time", unlockKey = "unlock_streak_30d"),
+        SkinSpec(SkinIds.ANGEL, "skin_angel", Rarity.ULTRA_LEGEND, "40-ulegend-angel", isPro = true, unlockKey = "unlock_pro"),
+        SkinSpec(SkinIds.PHOENIX, "skin_phoenix", Rarity.ULTRA_LEGEND, "40-ulegend-phoenix", isPro = true, unlockKey = "unlock_pro_all"),
+    )
+
+    fun byId(id: String): SkinSpec? = all.firstOrNull { it.id == id }
+
+    /** 形态档位（v1.2：幼猫 Lv1~4 / 成猫 Lv5~9 / 灵猫 Lv10~19 / 天界神猫 Lv20+） */
+    fun formFromLevel(level: Int): Int = when {
+        level >= 20 -> 4
+        level >= 10 -> 3
+        level >= 5 -> 2
+        else -> 1
+    }
+}

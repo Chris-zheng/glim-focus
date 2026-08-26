@@ -1,11 +1,11 @@
 package com.chaozheng.glim
 
 import android.app.Application
-import com.chaozheng.glim.di.initKoin
+import com.chaozheng.glim.data.appContext
 
-class MuseumApp : Application() {
+class GlimApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        initKoin()
+        appContext = applicationContext
     }
 }

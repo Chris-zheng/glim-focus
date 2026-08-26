@@ -1,51 +1,10 @@
 package com.chaozheng.glim.di
 
-import com.chaozheng.glim.data.InMemoryMuseumStorage
-import com.chaozheng.glim.data.KtorMuseumApi
-import com.chaozheng.glim.data.MuseumApi
-import com.chaozheng.glim.data.MuseumRepository
-import com.chaozheng.glim.data.MuseumStorage
-import com.chaozheng.glim.screens.detail.DetailViewModel
-import com.chaozheng.glim.screens.list.ListViewModel
-import io.ktor.client.HttpClient
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.http.ContentType
-import io.ktor.serialization.kotlinx.json.json
-import kotlinx.serialization.json.Json
-import org.koin.core.context.startKoin
-import org.koin.core.module.dsl.factoryOf
-import org.koin.dsl.module
-
-val dataModule = module {
-    single {
-        val json = Json { ignoreUnknownKeys = true }
-        HttpClient {
-            install(ContentNegotiation) {
-                // TODO Fix API so it serves application/json
-                json(json, contentType = ContentType.Any)
-            }
-        }
-    }
-
-    single<MuseumApi> { KtorMuseumApi(get()) }
-    single<MuseumStorage> { InMemoryMuseumStorage() }
-    single {
-        MuseumRepository(get(), get()).apply {
-            initialize()
-        }
-    }
-}
-
-val viewModelModule = module {
-    factoryOf(::ListViewModel)
-    factoryOf(::DetailViewModel)
-}
-
+/**
+ * Koin DI 占位。
+ * iOS 入口（iOSApp.swift）调用 KoinKt.doInitKoin()，此函数保持签名兼容；
+ * DB/Repository/Timer 等正式注入在 Phase 2 接入。
+ */
 fun initKoin() {
-    startKoin {
-        modules(
-            dataModule,
-            viewModelModule,
-        )
-    }
+    // Phase 2: startKoin { modules(appModule) }
 }

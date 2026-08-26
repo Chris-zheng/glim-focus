@@ -13,7 +13,7 @@
 | 假设项 | 值 | 说明 |
 | :--- | :--- | :--- |
 | 团队 | **单人全栈** | 工期按 3 人基准 ×**1.9**（1.8~2.2 中值）；共享层一次开发双端交付 |
-| 现有资产 | Android 功能完成度 ≈90%，iOS = 0，同步后端 = 0 | 完成度按"双端产品"口径重定义 |
+| 现有资产 | **旧 Android 代码弃用（兼容性风险），从零构建**；当前 = 官方 KMP 模板基座已验证（Android 构建通过）；iOS = 0；同步后端 = 0 | 完成度按"双端产品"口径重定义；原"迁移/回归"任务全部改为"按 v1.2 文档重实现"；先出 Android 可测版本，iOS 由开发者本机验证 |
 | 技术栈 | **KMP + Compose Multiplatform**（共享业务逻辑 + 共享 UI） | Room 2.7+ KMP、CMP 自绘动画共享 |
 | 后端 | **Supabase**（Auth + Postgres + RLS + 实时） | 免运维，单人友好 |
 | 首发市场 | **全球** | 商店元数据中/EN 起步，按数据扩展语言 |
@@ -59,7 +59,7 @@
 | 2 | KMP 工程（shared + androidApp + iosApp）；Room → Room KMP；**数据模型 UUID 主键 + updated_at + tombstone**；计时/猫咪/标签逻辑迁入 shared | 工程骨架、数据模型 v1、会话幂等键设计 | 共享层 Android/iOS 双端编译通过；旧数据可迁移 |
 | 3 | Supabase 落地：Schema v1（users/devices/sync_meta/focus_sessions）+ RLS；Auth（邮箱 + Apple + Google） | 后端项目、迁移脚本 | 注册/登录跑通，RLS 隔离多用户 |
 | 4 | **artwork 素材盘点与管线（附录 A）**：38 张分类、命名对齐定稿、压缩与多密度方案、背景处理方案、用途定义 | 素材清单、命名映射、管线脚本 | 首批素材产出可打包格式 |
-| 5 | 现有 Android 功能迁入新结构全量回归 | 新结构 Android 构建 | 对照 v1.2 回归清单无退化 |
+| 5 | ~~现有 Android 功能迁入新结构全量回归~~ → **从零构建基础骨架**：数据模型 v1（UUID/tombstone）+ Room KMP + 设计令牌 + 首页占位（猫咪 + 今日数据） | 可构建的基础骨架 | 数据层读写验证通过，Android 构建绿 |
 | 6 | iOS：Apple Developer 账号/证书/工程骨架（CMP 目标） | iOS 空壳真机可运行 | Debug 包安装成功 |
 | 7 | CI：GitHub Actions + fastlane 双端构建；design tokens 仓库；semver 基线 1.0.0 | CI 流水线 | 一次 push 产出双端构建产物 |
 

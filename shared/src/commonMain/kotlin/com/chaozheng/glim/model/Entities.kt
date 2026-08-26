@@ -1,0 +1,38 @@
+package com.chaozheng.glim.model
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+/** 专注会话（同步地基：UUID 幂等键 + updatedAt LWW + tombstone 软删除） */
+@Entity(tableName = "focus_sessions")
+data class FocusSessionEntity(
+    @PrimaryKey val id: String,
+    val startedAt: Long,
+    val endedAt: Long,
+    val plannedSeconds: Long,
+    val actualSeconds: Long,
+    val intentId: String?,
+    val expEarned: Int,
+    val updatedAt: Long,
+    val tombstone: Boolean = false,
+)
+
+/** 猫咪档案（单只默认猫；皮肤=外观层，形态=成长层） */
+@Entity(tableName = "cat_profile")
+data class CatProfileEntity(
+    @PrimaryKey val id: String = "default",
+    val exp: Long = 0,
+    val formLevel: Int = 1,
+    val currentSkinId: String = SkinIds.MAINE_COON,
+    val updatedAt: Long = 0,
+    val tombstone: Boolean = false,
+)
+
+/** 皮肤拥有记录（解锁即入库，随账号同步） */
+@Entity(tableName = "skin_ownership")
+data class SkinOwnershipEntity(
+    @PrimaryKey val skinId: String,
+    val unlockedAt: Long,
+    val updatedAt: Long,
+    val tombstone: Boolean = false,
+)

@@ -4,6 +4,7 @@
 .gradle-home/
 .android-home/
 backup/
+artwork/optimized/
 **/build/
 xcuserdata
 !src/**/build/

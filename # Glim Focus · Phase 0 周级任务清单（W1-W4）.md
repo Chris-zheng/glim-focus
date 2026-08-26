@@ -92,7 +92,7 @@
 - [ ] **Glim 基础骨架构建通过**（数据模型 + Room + 首页占位），Android 构建绿（从零构建）
 - [ ] Supabase Schema v1（users/devices/sync_meta/focus_sessions）+ RLS 初稿定稿
 - [ ] CI 双端构建流水线跑通（一次 push 双产物）
-- [ ] 素材管线方案定稿 + 批量压缩脚本落地（38 张）
+- [x] 素材管线方案定稿 + 批量压缩脚本落地（38 张，310.8MB → 14.5MB；`scripts/ImageOptimizer.java`）
 - [ ] design tokens 仓库可用，双端引用同一常量
 - [ ] artwork 版权登记留档
 - [ ] 决策 D1–D11 归档完成

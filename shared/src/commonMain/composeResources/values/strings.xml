@@ -5,7 +5,7 @@
     <!-- 首页 -->
     <string name="home_today_minutes">今日专注 %1$d 分钟</string>
     <string name="home_start_focus">开始专注</string>
-    <string name="home_cat_placeholder">陪伴猫咪 · 呼吸光晕（Phase 2 接入）</string>
+    <string name="home_cat_placeholder">陪伴猫咪 · 与你一起呼吸</string>
 
     <!-- 专注设置 -->
     <string name="focus_title">开始专注</string>

@@ -24,7 +24,7 @@
 cd D:\MyProject\Glim
 
 # 1) 关联远程仓库（GitHub 新建空仓库后执行一次）
-git remote add origin https://github.com/<你的用户名>/glim-focus.git
+git remote add origin https://github.com/Chris-zheng/glim-focus.git
 
 # 2) 推送 main 分支 + 标签（含 v0.1.0-test1）
 git push -u origin main --tags
@@ -40,7 +40,7 @@ git push -u origin main --tags
 
 ```bash
 # 1) 克隆
-git clone https://github.com/<你的用户名>/glim-focus.git
+git clone https://github.com/Chris-zheng/glim-focus.git
 cd glim-focus
 
 # 2) 确认 JDK（Xcode 构建 shared 框架需要）

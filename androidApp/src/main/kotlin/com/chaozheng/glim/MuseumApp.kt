@@ -1,7 +1,7 @@
-package com.jetbrains.kmpapp
+package com.chaozheng.glim
 
 import android.app.Application
-import com.jetbrains.kmpapp.di.initKoin
+import com.chaozheng.glim.di.initKoin
 
 class MuseumApp : Application() {
     override fun onCreate() {

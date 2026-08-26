@@ -1,4 +1,4 @@
-package com.jetbrains.kmpapp
+package com.chaozheng.glim
 
 import androidx.compose.ui.window.ComposeUIViewController
 

@@ -1,6 +1,8 @@
 *.iml
 .kotlin
 .gradle
+.gradle-home/
+.android-home/
 **/build/
 xcuserdata
 !src/**/build/

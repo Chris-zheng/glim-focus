@@ -1,12 +1,12 @@
-package com.jetbrains.kmpapp.di
+package com.chaozheng.glim.di
 
-import com.jetbrains.kmpapp.data.InMemoryMuseumStorage
-import com.jetbrains.kmpapp.data.KtorMuseumApi
-import com.jetbrains.kmpapp.data.MuseumApi
-import com.jetbrains.kmpapp.data.MuseumRepository
-import com.jetbrains.kmpapp.data.MuseumStorage
-import com.jetbrains.kmpapp.screens.detail.DetailViewModel
-import com.jetbrains.kmpapp.screens.list.ListViewModel
+import com.chaozheng.glim.data.InMemoryMuseumStorage
+import com.chaozheng.glim.data.KtorMuseumApi
+import com.chaozheng.glim.data.MuseumApi
+import com.chaozheng.glim.data.MuseumRepository
+import com.chaozheng.glim.data.MuseumStorage
+import com.chaozheng.glim.screens.detail.DetailViewModel
+import com.chaozheng.glim.screens.list.ListViewModel
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.http.ContentType

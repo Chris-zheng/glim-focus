@@ -2,14 +2,48 @@
 <resources>
     <string name="app_name">Glim Focus</string>
 
+    <!-- 首页 -->
     <string name="home_today_minutes">今日专注 %1$d 分钟</string>
     <string name="home_start_focus">开始专注</string>
     <string name="home_cat_placeholder">陪伴猫咪 · 呼吸光晕（Phase 2 接入）</string>
 
+    <!-- 专注设置 -->
+    <string name="focus_title">开始专注</string>
+    <string name="focus_intent_label">意图</string>
+    <string name="focus_duration_label">时长</string>
+    <string name="focus_free">自由</string>
+    <string name="focus_start">开始</string>
+
+    <!-- 专注进行中 -->
+    <string name="focus_countdown">倒计时</string>
+    <string name="focus_countup">正计时</string>
+    <string name="focus_hidden">隐形微光模式</string>
+    <string name="focus_tap_hint">单击切换模式 · 双击隐藏时间</string>
+    <string name="focus_hold_hint">长按 5 秒安全结算</string>
+
+    <!-- 结算 -->
+    <string name="focus_result_title">本次专注</string>
+    <string name="focus_result_summary">专注 %1$d 分钟 · 获得 %2$d 经验</string>
+    <string name="focus_unlocked_skin">解锁新皮肤：%1$s</string>
+    <string name="focus_done">完成</string>
+
+    <!-- 意图标签 -->
+    <string name="intent_study">学习</string>
+    <string name="intent_deep_work">深度工作</string>
+    <string name="intent_reading">阅读</string>
+    <string name="intent_coding">编程</string>
+    <string name="intent_creative">创意</string>
+    <string name="intent_meditation">冥想</string>
+
+    <!-- 形态 -->
     <string name="form_kitten">幼猫</string>
     <string name="form_cat">成猫</string>
     <string name="form_sage">灵猫</string>
     <string name="form_celestial">天界神猫</string>
 
+    <!-- 皮肤 -->
     <string name="skin_maine_coon">缅因猫</string>
+    <string name="skin_orange">橘猫</string>
+    <string name="skin_american_shorthair">美短</string>
+    <string name="skin_chinchilla">金吉拉</string>
 </resources>

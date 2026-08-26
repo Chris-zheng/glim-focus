@@ -12,14 +12,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.chaozheng.glim.data.CatRepository
 import com.chaozheng.glim.data.FocusRepository
-import com.chaozheng.glim.model.SkinCatalog
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.form_cat
 import com.chaozheng.glim.shared.generated.resources.form_celestial
@@ -37,11 +35,11 @@ import org.jetbrains.compose.resources.stringResource
 fun HomeScreen(
     focusRepository: FocusRepository,
     catRepository: CatRepository,
+    onStartFocus: () -> Unit,
 ) {
     val cat by catRepository.observeCat().collectAsState(initial = null)
-    val todayMinutes by produceState(initialValue = 0L) {
-        value = focusRepository.todaySeconds(startOfTodayMillis()) / 60
-    }
+    // 今日专注分钟：Room Flow 驱动，会话写入后自动刷新
+    val todayMinutes by focusRepository.observeTodaySeconds(startOfTodayMillis()).collectAsState(initial = 0L)
 
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp),
@@ -66,11 +64,11 @@ fun HomeScreen(
         )
         Spacer(Modifier.height(24.dp))
         Text(
-            text = stringResource(Res.string.home_today_minutes, todayMinutes),
+            text = stringResource(Res.string.home_today_minutes, todayMinutes / 60),
             style = MaterialTheme.typography.titleLarge,
         )
         Spacer(Modifier.height(32.dp))
-        Button(onClick = { /* Phase 2：专注引擎接入 */ }) {
+        Button(onClick = onStartFocus) {
             Text(stringResource(Res.string.home_start_focus))
         }
     }

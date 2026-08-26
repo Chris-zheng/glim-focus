@@ -50,6 +50,14 @@ object SkinCatalog {
 
     fun byId(id: String): SkinSpec? = all.firstOrNull { it.id == id }
 
+    /** 普通皮肤时长解锁阈值（秒）：橘猫 3h / 美短 10h / 金吉拉 30h */
+    fun commonThresholdSeconds(skinId: String): Long? = when (skinId) {
+        SkinIds.ORANGE -> 3L * 3600
+        SkinIds.AMERICAN_SHORTHAIR -> 10L * 3600
+        SkinIds.CHINCHILLA -> 30L * 3600
+        else -> null
+    }
+
     /** 形态档位（v1.2：幼猫 Lv1~4 / 成猫 Lv5~9 / 灵猫 Lv10~19 / 天界神猫 Lv20+） */
     fun formFromLevel(level: Int): Int = when {
         level >= 20 -> 4

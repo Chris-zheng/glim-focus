@@ -21,6 +21,14 @@ interface FocusSessionDao {
     @Query("SELECT COALESCE(SUM(actualSeconds), 0) FROM focus_sessions WHERE tombstone = 0 AND endedAt >= :dayStart")
     suspend fun totalSecondsSince(dayStart: Long): Long
 
+    /** 当日专注秒数（流式，会话写入后自动刷新） */
+    @Query("SELECT COALESCE(SUM(actualSeconds), 0) FROM focus_sessions WHERE tombstone = 0 AND endedAt >= :dayStart")
+    fun observeTotalSecondsSince(dayStart: Long): Flow<Long>
+
+    /** 全部有效会话总秒数（皮肤时长解锁用） */
+    @Query("SELECT COALESCE(SUM(actualSeconds), 0) FROM focus_sessions WHERE tombstone = 0")
+    suspend fun totalSeconds(): Long
+
     /** 增量同步用（M1 同步引擎） */
     @Query("SELECT * FROM focus_sessions WHERE updatedAt > :since")
     suspend fun changedSince(since: Long): List<FocusSessionEntity>
@@ -51,6 +59,9 @@ interface SkinOwnershipDao {
 
     @Query("SELECT * FROM skin_ownership WHERE skinId = :skinId AND tombstone = 0 LIMIT 1")
     suspend fun byId(skinId: String): SkinOwnershipEntity?
+
+    @Query("SELECT skinId FROM skin_ownership WHERE tombstone = 0")
+    suspend fun ownedIds(): List<String>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(skin: SkinOwnershipEntity)

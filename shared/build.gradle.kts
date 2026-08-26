@@ -50,6 +50,7 @@ kotlin {
 
             implementation(libs.koin.core)
             implementation(libs.kotlinx.datetime)
+            implementation(libs.androidx.lifecycle.runtimeCompose) // 生命周期（宽容保护 / 状态收集）
 
             // Room KMP（离线优先本地库，跨端共用）
             implementation(libs.room.runtime)

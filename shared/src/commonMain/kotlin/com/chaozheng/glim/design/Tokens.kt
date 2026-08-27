@@ -48,6 +48,11 @@ object GlimColors {
 
     // —— 情感点缀 ——
     val PurrPink = Color(0xFFF2A6B4)          // 爱心 / 呼噜
+
+    // —— 场景文字（浮在 artwork 之上，暖米白保证可读）——
+    val SceneText = Color(0xFFFFF6E9)
+    val SceneTextSoft = Color(0xCCFFF6E9)
+    val SceneTextGold = Color(0xFFFFD9A0)
 }
 
 /** 动效参数（与 v1.2 文档一致） */

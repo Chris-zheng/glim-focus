@@ -40,15 +40,11 @@ import com.chaozheng.glim.shared.generated.resources.home_start_focus
 import com.chaozheng.glim.shared.generated.resources.home_today_minutes
 import com.chaozheng.glim.shared.generated.resources.skin_maine_coon
 import com.chaozheng.glim.ui.skins.formImageRes
+import com.chaozheng.glim.ui.skins.formNameRes
 import com.chaozheng.glim.util.startOfTodayMillis
 import org.jetbrains.compose.resources.ExperimentalResourceApi
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-
-/** 场景文字用色：暖米白，浮在图片暗衬底上（保证可读） */
-private val SceneText = Color(0xFFFFF6E9)
-private val SceneTextSoft = Color(0xCCFFF6E9)
 
 /**
  * 场景化首页（《UI 视觉设计规范》C1）：
@@ -111,15 +107,15 @@ fun HomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = "${stringResource(formRes(form))} · ${stringResource(Res.string.skin_maine_coon)}",
+                text = "${stringResource(formNameRes(form))} · ${stringResource(Res.string.skin_maine_coon)}",
                 style = MaterialTheme.typography.titleMedium,
-                color = SceneText,
+                color = GlimColors.SceneText,
             )
             Spacer(Modifier.height(8.dp))
             Text(
                 text = stringResource(Res.string.home_today_minutes, todayMinutes / 60),
                 style = MaterialTheme.typography.titleLarge,
-                color = SceneText,
+                color = GlimColors.SceneText,
             )
             Spacer(Modifier.height(20.dp))
             Button(
@@ -134,18 +130,11 @@ fun HomeScreen(
                     Text(
                         text = stringResource(Res.string.home_login_hint),
                         style = MaterialTheme.typography.bodySmall,
-                        color = SceneTextSoft,
+                        color = GlimColors.SceneTextSoft,
                         textAlign = TextAlign.Center,
                     )
                 }
             }
         }
     }
-}
-
-private fun formRes(form: Int): StringResource = when (form) {
-    4 -> Res.string.form_celestial
-    3 -> Res.string.form_sage
-    2 -> Res.string.form_cat
-    else -> Res.string.form_kitten
 }

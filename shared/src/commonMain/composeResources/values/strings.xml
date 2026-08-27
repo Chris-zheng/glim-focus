@@ -25,6 +25,15 @@
     <string name="login_apple">通过 Apple 登录</string>
     <string name="login_or">或使用邮箱登录</string>
 
+    <!-- 结算仪式页 -->
+    <string name="settlement_title">本次专注</string>
+    <string name="settlement_minutes_unit">分钟</string>
+    <string name="settlement_exp">+%1$d 经验</string>
+    <string name="settlement_words">它不数你坐了多久，只数你有没有陪到底</string>
+    <string name="settlement_unlocked">解锁新皮肤：%1$s ✨</string>
+    <string name="settlement_evolved">它长大了 · 进入%1$s ✨</string>
+    <string name="settlement_done">完成</string>
+
     <!-- 专注设置 -->
     <string name="focus_title">开始专注</string>
     <string name="focus_intent_label">意图</string>

@@ -20,12 +20,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -59,18 +57,14 @@ import com.chaozheng.glim.model.FocusIntents
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.focus_countdown
 import com.chaozheng.glim.shared.generated.resources.focus_countup
-import com.chaozheng.glim.shared.generated.resources.focus_done
 import com.chaozheng.glim.shared.generated.resources.focus_duration_label
 import com.chaozheng.glim.shared.generated.resources.focus_free
 import com.chaozheng.glim.shared.generated.resources.focus_hidden
 import com.chaozheng.glim.shared.generated.resources.focus_hold_hint
 import com.chaozheng.glim.shared.generated.resources.focus_intent_label
-import com.chaozheng.glim.shared.generated.resources.focus_result_summary
-import com.chaozheng.glim.shared.generated.resources.focus_result_title
 import com.chaozheng.glim.shared.generated.resources.focus_start
 import com.chaozheng.glim.shared.generated.resources.focus_tap_hint
 import com.chaozheng.glim.shared.generated.resources.focus_title
-import com.chaozheng.glim.shared.generated.resources.focus_unlocked_skin
 import com.chaozheng.glim.shared.generated.resources.intent_coding
 import com.chaozheng.glim.shared.generated.resources.intent_creative
 import com.chaozheng.glim.shared.generated.resources.intent_deep_work
@@ -78,7 +72,6 @@ import com.chaozheng.glim.shared.generated.resources.intent_meditation
 import com.chaozheng.glim.shared.generated.resources.intent_reading
 import com.chaozheng.glim.shared.generated.resources.intent_study
 import com.chaozheng.glim.ui.skins.formImageRes
-import com.chaozheng.glim.ui.skins.skinNameRes
 import com.chaozheng.glim.util.nowMillis
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -109,6 +102,7 @@ fun FocusScreen(
     var plannedSeconds by remember { mutableStateOf(25L * 60) }
     var result by remember { mutableStateOf<FocusResult?>(null) }
     var showResult by remember { mutableStateOf(false) }
+    var preForm by remember { mutableStateOf(1) }
 
     val settle: () -> Unit = {
         val started = timer.startedAtMillis
@@ -140,6 +134,7 @@ fun FocusScreen(
             selectedPlannedSeconds = plannedSeconds,
             onDurationSelected = { plannedSeconds = it },
             onStart = {
+                preForm = cat?.formLevel ?: 1
                 timer.start(plannedSeconds)
                 phase = FocusPhase.ACTIVE
             },
@@ -154,23 +149,13 @@ fun FocusScreen(
 
     result?.let { r ->
         if (showResult) {
-            AlertDialog(
-                onDismissRequest = { /* 必须点完成 */ },
-                title = { Text(stringResource(Res.string.focus_result_title)) },
-                text = {
-                    Column {
-                        Text(stringResource(Res.string.focus_result_summary, r.actualSeconds / 60, r.expEarned))
-                        r.unlockedSkinId?.let { skinId ->
-                            Text(
-                                text = stringResource(Res.string.focus_unlocked_skin, stringResource(skinNameRes(skinId))),
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                    }
-                },
-                confirmButton = {
-                    TextButton(onClick = onFinish) { Text(stringResource(Res.string.focus_done)) }
-                },
+            // 结算全屏仪式页（C3）：进化/解锁揭晓 + 猫咪心得，替代弹窗
+            val currentForm = cat?.formLevel ?: 1
+            SettlementScreen(
+                result = r,
+                form = currentForm,
+                formAdvanced = currentForm > preForm,
+                onFinish = onFinish,
             )
         }
     }

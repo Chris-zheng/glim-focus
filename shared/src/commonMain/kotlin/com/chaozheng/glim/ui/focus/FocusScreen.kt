@@ -1,26 +1,34 @@
 package com.chaozheng.glim.ui.focus
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,7 +36,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -36,10 +48,13 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.chaozheng.glim.data.CatRepository
 import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.data.SkinRepository
+import com.chaozheng.glim.design.BreathingGlow
+import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.domain.focus.FocusResult
 import com.chaozheng.glim.domain.focus.FocusSessionManager
 import com.chaozheng.glim.domain.focus.FocusTimer
 import com.chaozheng.glim.domain.focus.TimerMode
+import com.chaozheng.glim.model.FocusIntent
 import com.chaozheng.glim.model.FocusIntents
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.focus_countdown
@@ -62,11 +77,14 @@ import com.chaozheng.glim.shared.generated.resources.intent_deep_work
 import com.chaozheng.glim.shared.generated.resources.intent_meditation
 import com.chaozheng.glim.shared.generated.resources.intent_reading
 import com.chaozheng.glim.shared.generated.resources.intent_study
+import com.chaozheng.glim.ui.skins.formImageRes
 import com.chaozheng.glim.ui.skins.skinNameRes
 import com.chaozheng.glim.util.nowMillis
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 private enum class FocusPhase { SETUP, ACTIVE }
@@ -84,6 +102,7 @@ fun FocusScreen(
     val scope = rememberCoroutineScope()
     val manager = remember { FocusSessionManager(focusRepository, catRepository, skinRepository) }
     val timer = remember { FocusTimer(scope) }
+    val cat by catRepository.observeCat().collectAsState(initial = null)
 
     var phase by remember { mutableStateOf(FocusPhase.SETUP) }
     var intentId by remember { mutableStateOf<String?>(null) }
@@ -115,6 +134,7 @@ fun FocusScreen(
 
     when (phase) {
         FocusPhase.SETUP -> SetupContent(
+            backdropForm = cat?.formLevel ?: 1,
             selectedIntentId = intentId,
             onIntentSelected = { intentId = it },
             selectedPlannedSeconds = plannedSeconds,
@@ -156,63 +176,172 @@ fun FocusScreen(
     }
 }
 
-// ---------------- Setup ----------------
+// ---------------- Setup（场景 + 底部轻量控制面板，C2） ----------------
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalResourceApi::class)
 @Composable
 private fun SetupContent(
+    backdropForm: Int,
     selectedIntentId: String?,
     onIntentSelected: (String) -> Unit,
     selectedPlannedSeconds: Long,
     onDurationSelected: (Long) -> Unit,
     onStart: () -> Unit,
 ) {
-    Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Spacer(Modifier.height(32.dp))
-        Text(stringResource(Res.string.focus_title), style = MaterialTheme.typography.headlineMedium)
-        Spacer(Modifier.height(32.dp))
+    val darkTheme = isSystemInDarkTheme()
 
-        Text(stringResource(Res.string.focus_intent_label), style = MaterialTheme.typography.titleSmall)
-        Spacer(Modifier.height(8.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FocusIntents.all.forEach { intent ->
-                FilterChip(
-                    selected = intent.id == selectedIntentId,
-                    onClick = { onIntentSelected(intent.id) },
-                    label = { Text(stringResource(intentNameRes(intent.id))) },
-                )
-            }
-        }
-        Spacer(Modifier.height(24.dp))
+    Box(modifier = Modifier.fillMaxSize()) {
+        // 场景背景：当前形态猫图（压暗）+ 呼吸光晕
+        Image(
+            painter = painterResource(formImageRes(backdropForm)),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop,
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Brush.verticalGradient(listOf(Color(0x4D000000), Color(0xB3000000)))),
+        )
+        BreathingGlow(
+            intensity = 0.45f,
+            glowColor = if (darkTheme) GlimColors.GlowDark else GlimColors.GlowLight,
+            modifier = Modifier.fillMaxSize(),
+        )
 
-        Text(stringResource(Res.string.focus_duration_label), style = MaterialTheme.typography.titleSmall)
-        Spacer(Modifier.height(8.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            durationOptionsMinutes.forEach { minutes ->
-                FilterChip(
-                    selected = plannedSecondsOf(minutes) == selectedPlannedSeconds,
-                    onClick = { onDurationSelected(plannedSecondsOf(minutes)) },
-                    label = { Text("$minutes") },
-                )
-            }
-            FilterChip(
-                selected = selectedPlannedSeconds == 0L,
-                onClick = { onDurationSelected(0L) },
-                label = { Text(stringResource(Res.string.focus_free)) },
+        // 顶部标题（场景之上，文艺衬线）
+        Text(
+            text = stringResource(Res.string.focus_title),
+            style = MaterialTheme.typography.headlineMedium,
+            color = Color(0xFFFFF6E9),
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = 56.dp),
+        )
+
+        // 底部轻量控制面板（唯一区块：两个选择行 + 一个主按钮）
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f))
+                .padding(horizontal = 24.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = stringResource(Res.string.focus_intent_label),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
             )
-        }
-        Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                FocusIntents.all.forEach { intent ->
+                    IntentPill(
+                        intent = intent,
+                        selected = intent.id == selectedIntentId,
+                        onClick = { onIntentSelected(intent.id) },
+                    )
+                }
+            }
+            Spacer(Modifier.height(20.dp))
 
-        Button(onClick = onStart, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(Res.string.focus_start))
+            Text(
+                text = stringResource(Res.string.focus_duration_label),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+            )
+            Spacer(Modifier.height(10.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                durationOptionsMinutes.forEach { minutes ->
+                    DurationPill(
+                        text = "$minutes",
+                        selected = plannedSecondsOf(minutes) == selectedPlannedSeconds,
+                        onClick = { onDurationSelected(plannedSecondsOf(minutes)) },
+                    )
+                }
+                DurationPill(
+                    text = stringResource(Res.string.focus_free),
+                    selected = selectedPlannedSeconds == 0L,
+                    onClick = { onDurationSelected(0L) },
+                )
+            }
+            Spacer(Modifier.height(24.dp))
+
+            Button(
+                onClick = onStart,
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+            ) {
+                Text(stringResource(Res.string.focus_start), style = MaterialTheme.typography.titleMedium)
+            }
         }
     }
 }
 
+/** 意图轻量胶囊：彩色圆点 + 文字，选中弱着色（替代重 Chip） */
+@Composable
+private fun IntentPill(
+    intent: FocusIntent,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val textColor = if (selected) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
+    }
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .clickable(onClick = onClick)
+            .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else Color.Transparent)
+            .padding(horizontal = 14.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(8.dp).clip(CircleShape).background(parseHexColor(intent.colorHex)))
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(intentNameRes(intent.id)), style = MaterialTheme.typography.bodyMedium, color = textColor)
+    }
+}
+
+/** 时长轻量胶囊 */
+@Composable
+private fun DurationPill(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val textColor = if (selected) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
+    }
+    Text(
+        text = text,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .clickable(onClick = onClick)
+            .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else Color.Transparent)
+            .padding(horizontal = 16.dp, vertical = 9.dp),
+        style = MaterialTheme.typography.bodyMedium,
+        color = textColor,
+    )
+}
+
 private fun plannedSecondsOf(minutes: Long): Long = minutes * 60L
+
+private fun parseHexColor(hex: String): Color {
+    val h = hex.removePrefix("#")
+    return Color(
+        h.substring(0, 2).toInt(16),
+        h.substring(2, 4).toInt(16),
+        h.substring(4, 6).toInt(16),
+    )
+}
 
 // ---------------- Active ----------------
 

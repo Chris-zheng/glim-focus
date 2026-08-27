@@ -1,12 +1,5 @@
 package com.chaozheng.glim.ui.home
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -27,7 +20,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -35,12 +27,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.chaozheng.glim.data.CatRepository
 import com.chaozheng.glim.data.FocusRepository
+import com.chaozheng.glim.design.BreathingGlow
 import com.chaozheng.glim.design.GlimColors
-import com.chaozheng.glim.design.GlimMotion
 import com.chaozheng.glim.shared.generated.resources.Res
-import com.chaozheng.glim.shared.generated.resources.cat_form_1
-import com.chaozheng.glim.shared.generated.resources.cat_form_2
-import com.chaozheng.glim.shared.generated.resources.cat_form_3
 import com.chaozheng.glim.shared.generated.resources.form_cat
 import com.chaozheng.glim.shared.generated.resources.form_celestial
 import com.chaozheng.glim.shared.generated.resources.form_kitten
@@ -50,8 +39,8 @@ import com.chaozheng.glim.shared.generated.resources.home_login_hint
 import com.chaozheng.glim.shared.generated.resources.home_start_focus
 import com.chaozheng.glim.shared.generated.resources.home_today_minutes
 import com.chaozheng.glim.shared.generated.resources.skin_maine_coon
+import com.chaozheng.glim.ui.skins.formImageRes
 import com.chaozheng.glim.util.startOfTodayMillis
-import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
@@ -152,53 +141,6 @@ fun HomeScreen(
             }
         }
     }
-}
-
-/** 呼吸光晕：径向暖光按 1200~1800ms 周期平滑律动 */
-@Composable
-private fun BreathingGlow(
-    intensity: Float,
-    glowColor: Color,
-    modifier: Modifier = Modifier,
-) {
-    val transition = rememberInfiniteTransition(label = "breath")
-    val alpha by transition.animateFloat(
-        initialValue = 0.16f * intensity,
-        targetValue = 0.42f * intensity,
-        animationSpec = infiniteRepeatable(
-            animation = tween(GlimMotion.BreathMaxMs.toInt(), easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "glowAlpha",
-    )
-    val scale by transition.animateFloat(
-        initialValue = 0.92f,
-        targetValue = 1.1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(GlimMotion.BreathMaxMs.toInt(), easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "glowScale",
-    )
-    Canvas(modifier = modifier) {
-        val radius = size.minDimension * 0.55f * scale
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(glowColor.copy(alpha = alpha), Color.Transparent),
-                center = Offset(size.width / 2f, size.height * 0.42f),
-                radius = radius,
-            ),
-            radius = radius,
-            center = Offset(size.width / 2f, size.height * 0.42f),
-        )
-    }
-}
-
-@OptIn(ExperimentalResourceApi::class)
-private fun formImageRes(form: Int): DrawableResource = when (form) {
-    3 -> Res.drawable.cat_form_3
-    2 -> Res.drawable.cat_form_2
-    else -> Res.drawable.cat_form_1 // 形态 1；形态 4 复用形态 3 图 + 增强光效
 }
 
 private fun formRes(form: Int): StringResource = when (form) {

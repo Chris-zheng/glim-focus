@@ -97,7 +97,7 @@
 3. **Identifier** 填一个唯一值，例如 `com.chaozheng.glim.signin`（记下它，就是 Service ID）→ 描述随意 → Continue
 4. 勾选 **Sign in with Apple** → 点 **Configure**：
    - **Primary App ID**：选 A.2 创建的 App ID（`com.chaozheng.glim`）
-   - **Domains**：可留空（或填你的官网域名）
+   - **Domains and Subdomains**：填 `你的项目ref.supabase.co`（即回调地址的**域名部分**，不带 https/路径；Apple 要求 Return URL 的域名必须在此登记过。以后有自己的官网域名可追加）
    - **Return URLs**：填 Supabase 回调地址 `https://<你的项目ref>.supabase.co/auth/v1/callback` —— 这里**不是 Glim 自己的域名**，是 Supabase 的认证回调；`<项目ref>` 见 Supabase Dashboard → Project Settings → General → **Reference ID**（或 Project URL 中间那段，与 `SupabaseConfig.URL` 里的必须一致）
    - Save → Continue → Register
 

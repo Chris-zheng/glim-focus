@@ -1,11 +1,18 @@
 package com.chaozheng.glim.ui.focus
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -41,6 +48,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
@@ -51,6 +59,7 @@ import com.chaozheng.glim.data.CatRepository
 import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.data.SkinRepository
 import com.chaozheng.glim.design.BreathingGlow
+import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.domain.focus.FocusResult
 import com.chaozheng.glim.domain.focus.FocusSessionManager
@@ -91,6 +100,9 @@ private enum class FocusPhase { SETUP, ACTIVE }
 
 /** 专注页 UI 自动隐藏时长：10 秒后只留猫，触屏重新显示 */
 private const val HIDE_UI_MS = 10_000L
+
+/** 双击判定窗口（两次点击间隔 < 300ms 视为双击） */
+private const val DOUBLE_TAP_MS = 300L
 
 /** 可选时长（分钟）；"自由"= 0 → 正计时 */
 private val durationOptionsMinutes = listOf(15L, 25L, 45L, 60L, 90L)
@@ -220,7 +232,7 @@ private fun SetupContent(
         )
         BreathingGlow(
             intensity = 0.45f,
-            glowColor = if (darkTheme) GlimColors.GlowDark else GlimColors.GlowLight,
+            glowColor = GlimAmbience.glow(darkTheme),
             modifier = Modifier.fillMaxSize(),
         )
 
@@ -421,40 +433,73 @@ private fun ActiveContent(
         }
     }
 
-    val showUi: () -> Unit = { uiVisible = true }
+    // 猫咪呼吸：整幅缓慢缩放（1.0↔1.025，3s 周期）+ 光晕同频（设计：1200~1800ms/次呼吸的舒缓版）
+    val breath = rememberInfiniteTransition(label = "catBreath")
+    val breathScale by breath.animateFloat(
+        initialValue = 1f,
+        targetValue = 1.025f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(3000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "breathScale",
+    )
+
     val elapsedMs = (now - timer.startedAtMillis).coerceAtLeast(0)
     val remainingMs = (timer.plannedSeconds * 1000L - elapsedMs).coerceAtLeast(0)
     val showCountdown = timer.plannedSeconds > 0 && timer.mode == TimerMode.COUNTDOWN
     val displayMs = if (showCountdown) remainingMs else elapsedMs
 
+    var lastTapAt by remember { mutableStateOf(0L) }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .pointerInput(Unit) {
-                detectTapGestures(
-                    onTap = { showUi(); timer.toggleMode() },
-                    onDoubleTap = { showUi(); timer.toggleHidden() },
-                    onPress = {
-                        showUi()
-                        pressing = true
-                        tryAwaitRelease()
-                        pressing = false
-                    },
-                )
+                // 自定义手势：手指按下即显示 UI；区分 单击/双击/长按
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    uiVisible = true // 任意触碰立即显示时间与 UI
+                    pressing = true
+                    val downAt = nowMillis()
+                    val up = waitForUpOrCancellation()
+                    pressing = false
+                    if (up != null) {
+                        val heldMs = nowMillis() - downAt
+                        if (heldMs < HOLD_MS) {
+                            val nowT = nowMillis()
+                            if (nowT - lastTapAt < DOUBLE_TAP_MS) {
+                                // 双击：撤销单击的模式切换，改为切换隐形微光
+                                timer.toggleMode()
+                                timer.toggleHidden()
+                                lastTapAt = 0L
+                            } else {
+                                timer.toggleMode()
+                                lastTapAt = nowT
+                            }
+                        }
+                        // heldMs >= HOLD_MS：长按结算（由 pressing 计时 effect 处理）
+                    }
+                }
             },
     ) {
-        // 背景：当前形态专注态（-focus）整幅猫咪
+        // 背景：当前形态专注态（-focus）整幅猫咪，缓慢呼吸缩放
         Image(
             painter = painterResource(formFocusImageRes(form)),
             contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    scaleX = breathScale
+                    scaleY = breathScale
+                },
             contentScale = ContentScale.Crop,
         )
 
-        // 氛围呼吸光晕（微弱，常驻——猫在呼吸）
+        // 氛围呼吸光晕（随昼夜，微弱常驻——猫在呼吸）
         BreathingGlow(
             intensity = 0.3f,
-            glowColor = if (darkTheme) GlimColors.GlowDark else GlimColors.GlowLight,
+            glowColor = GlimAmbience.glow(darkTheme),
             modifier = Modifier.fillMaxSize(),
         )
 

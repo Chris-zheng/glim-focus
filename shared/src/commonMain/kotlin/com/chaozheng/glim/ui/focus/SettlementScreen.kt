@@ -35,6 +35,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.chaozheng.glim.design.BreathingGlow
+import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.domain.focus.FocusResult
 import com.chaozheng.glim.shared.generated.resources.Res
@@ -101,7 +102,7 @@ fun SettlementScreen(
         )
         BreathingGlow(
             intensity = if (formAdvanced) 0.9f else 0.5f,
-            glowColor = if (darkTheme) GlimColors.GlowDark else GlimColors.GlowLight,
+            glowColor = GlimAmbience.glow(darkTheme),
             modifier = Modifier.fillMaxSize(),
         )
 

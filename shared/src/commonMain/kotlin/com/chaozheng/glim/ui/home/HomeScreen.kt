@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.chaozheng.glim.data.CatRepository
 import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.design.BreathingGlow
+import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.form_cat
@@ -65,20 +66,24 @@ fun HomeScreen(
     val form = cat?.formLevel ?: 1
     val darkTheme = isSystemInDarkTheme()
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        // 1. 整幅猫咪场景铺满
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(if (darkTheme) GlimColors.PaperDark else GlimColors.PaperLight),
+    ) {
+        // 1. 呼吸光晕（随昼夜氛围 + 形态增强）
+        BreathingGlow(
+            intensity = if (form >= 4) 0.9f else 0.5f,
+            glowColor = GlimAmbience.glow(darkTheme),
+            modifier = Modifier.fillMaxSize(),
+        )
+
+        // 2. 整幅猫咪完整展示（Fit：不裁切，完整呈现）
         Image(
             painter = painterResource(formImageRes(form)),
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop,
-        )
-
-        // 2. 呼吸光晕叠加（随主题与形态）
-        BreathingGlow(
-            intensity = if (form >= 4) 0.9f else 0.5f,
-            glowColor = if (darkTheme) GlimColors.GlowDark else GlimColors.GlowLight,
-            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Fit,
         )
 
         // 3. 底部渐变暗衬底，保证文字可读

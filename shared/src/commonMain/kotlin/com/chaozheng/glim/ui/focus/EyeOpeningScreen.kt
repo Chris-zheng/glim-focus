@@ -34,6 +34,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import com.chaozheng.glim.data.CatRepository
 import com.chaozheng.glim.design.BreathingGlow
+import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.cat_eyes_closed
@@ -113,7 +114,7 @@ fun EyeOpeningScreen(
         )
         BreathingGlow(
             intensity = glowBoost,
-            glowColor = if (darkTheme) GlimColors.GlowDark else GlimColors.GlowLight,
+            glowColor = GlimAmbience.glow(darkTheme),
             modifier = Modifier.fillMaxSize(),
         )
 

@@ -5,10 +5,12 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +23,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -83,26 +91,34 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize(),
         )
 
-        // 3. 完整猫咪（Fit，不裁切）
+        // 3. 完整猫咪（Fit，不裁切；四边渐变柔化，与模糊背景平滑过渡）
         Image(
             painter = painterResource(art),
             contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .softEdgeFade(),
             contentScale = ContentScale.Fit,
         )
 
-        // 4. 右上角账号入口（唯一次级入口）
+        // 4. 右上角账号入口（唯一次级入口，避开状态栏）
         FilledTonalButton(
             onClick = onOpenAccount,
-            modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .statusBarsPadding()
+                .padding(12.dp),
         ) {
             Text(if (isLoggedIn) "👤" else stringResource(Res.string.home_login_entry))
         }
 
-        // 4b. 左上角统计入口（Pro 看板）
+        // 4b. 左上角统计入口（Pro 看板，避开状态栏）
         FilledTonalButton(
             onClick = onOpenStats,
-            modifier = Modifier.align(Alignment.TopStart).padding(12.dp),
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .statusBarsPadding()
+                .padding(12.dp),
         ) {
             Text("📊")
         }
@@ -146,4 +162,38 @@ fun HomeScreen(
             }
         }
     }
+}
+
+/** 图片四边渐变柔化（DstIn 用图片自身 alpha 遮罩）：与模糊背景平滑过渡，消除硬边界 */
+private fun Modifier.softEdgeFade(): Modifier = this.drawWithContent {
+    drawContent()
+    val w = size.width
+    val h = size.height
+    val fade = 56.dp.toPx()
+    // 上
+    drawRect(
+        brush = Brush.verticalGradient(listOf(Color.Transparent, Color.Black), startY = 0f, endY = fade),
+        size = Size(w, fade),
+        blendMode = BlendMode.DstIn,
+    )
+    // 下
+    drawRect(
+        brush = Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = 0f, endY = fade),
+        topLeft = Offset(0f, h - fade),
+        size = Size(w, fade),
+        blendMode = BlendMode.DstIn,
+    )
+    // 左
+    drawRect(
+        brush = Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), startX = 0f, endX = fade),
+        size = Size(fade, h),
+        blendMode = BlendMode.DstIn,
+    )
+    // 右
+    drawRect(
+        brush = Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = 0f, endX = fade),
+        topLeft = Offset(w - fade, 0f),
+        size = Size(fade, h),
+        blendMode = BlendMode.DstIn,
+    )
 }

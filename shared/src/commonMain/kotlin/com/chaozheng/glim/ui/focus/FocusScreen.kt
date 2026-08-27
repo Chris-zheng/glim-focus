@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -259,7 +260,7 @@ private fun SetupContent(
             text = stringResource(Res.string.focus_title),
             style = MaterialTheme.typography.headlineMedium,
             color = Color(0xFFFFF6E9),
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = 56.dp),
+            modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 28.dp),
         )
 
         // 底部轻量控制面板（唯一区块：两个选择行 + 一个主按钮）
@@ -539,7 +540,8 @@ private fun ActiveContent(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 40.dp)
+                .statusBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 20.dp)
                 .alpha(uiAlpha),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

@@ -1,5 +1,7 @@
 package com.chaozheng.glim.ui.focus
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,10 +24,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -34,6 +37,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -58,6 +62,7 @@ import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.focus_countdown
 import com.chaozheng.glim.shared.generated.resources.focus_countup
 import com.chaozheng.glim.shared.generated.resources.focus_duration_label
+import com.chaozheng.glim.shared.generated.resources.focus_end_pill
 import com.chaozheng.glim.shared.generated.resources.focus_free
 import com.chaozheng.glim.shared.generated.resources.focus_hidden
 import com.chaozheng.glim.shared.generated.resources.focus_hold_hint
@@ -71,8 +76,10 @@ import com.chaozheng.glim.shared.generated.resources.intent_deep_work
 import com.chaozheng.glim.shared.generated.resources.intent_meditation
 import com.chaozheng.glim.shared.generated.resources.intent_reading
 import com.chaozheng.glim.shared.generated.resources.intent_study
+import com.chaozheng.glim.ui.skins.formFocusImageRes
 import com.chaozheng.glim.ui.skins.formImageRes
 import com.chaozheng.glim.util.nowMillis
+import com.chaozheng.glim.util.setFocusDisplayMode
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -81,6 +88,9 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 private enum class FocusPhase { SETUP, ACTIVE }
+
+/** 专注页 UI 自动隐藏时长：10 秒后只留猫，触屏重新显示 */
+private const val HIDE_UI_MS = 10_000L
 
 /** 可选时长（分钟）；"自由"= 0 → 正计时 */
 private val durationOptionsMinutes = listOf(15L, 25L, 45L, 60L, 90L)
@@ -129,6 +139,12 @@ fun FocusScreen(
         if (timer.isRunning && timer.onForegrounded()) settleWith("interrupted")
     }
 
+    // 专注期间：屏幕常亮 + 微光省电（Eco Dim）
+    DisposableEffect(phase) {
+        setFocusDisplayMode(phase == FocusPhase.ACTIVE)
+        onDispose { setFocusDisplayMode(false) }
+    }
+
     when (phase) {
         FocusPhase.SETUP -> SetupContent(
             backdropForm = cat?.formLevel ?: 1,
@@ -146,6 +162,7 @@ fun FocusScreen(
         FocusPhase.ACTIVE -> ActiveContent(
             timer = timer,
             intentId = intentId,
+            form = cat?.formLevel ?: 1,
             onSettle = { settleWith("completed") }, // 5 秒长按 = 主动结束
         )
     }
@@ -341,106 +358,61 @@ private fun parseHexColor(hex: String): Color {
     )
 }
 
-// ---------------- Active ----------------
+// ---------------- Active（沉浸式：猫为主角） ----------------
 
+/**
+ * 专注中：整幅专注态（-focus）猫咪背景，绝大部分界面是安静呼吸的猫。
+ * - UI 10 秒后自动隐藏，只留猫；触屏任意位置重新显示
+ * - 单击：切换倒/正计时；双击：隐形微光；任意处长按 5 秒：安全结算
+ * - 顶部/底部小号文字，中间留给猫；长按按钮为底部小胶囊
+ */
+@OptIn(ExperimentalResourceApi::class)
 @Composable
 private fun ActiveContent(
     timer: FocusTimer,
     intentId: String?,
+    form: Int,
     onSettle: () -> Unit,
 ) {
-    // 墙钟节拍驱动重绘（后台恢复后依然准确）
-    var now by remember { mutableStateOf(nowMillis()) }
-    LaunchedEffect(timer.isRunning) {
-        while (timer.isRunning) {
-            now = nowMillis()
-            delay(200)
-        }
-    }
-
-    val elapsedMs = (now - timer.startedAtMillis).coerceAtLeast(0)
-    val remainingMs = (timer.plannedSeconds * 1000L - elapsedMs).coerceAtLeast(0)
-    val showCountdown = timer.plannedSeconds > 0 && timer.mode == TimerMode.COUNTDOWN
-    val displayMs = if (showCountdown) remainingMs else elapsedMs
-
-    Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(
-            text = intentId?.let { stringResource(intentNameRes(it)) } ?: "",
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Spacer(Modifier.height(24.dp))
-
-        // 时间主体：单击切换倒/正，双击隐形微光
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(180.dp)
-                .pointerInput(Unit) {
-                    detectTapGestures(
-                        onTap = { timer.toggleMode() },
-                        onDoubleTap = { timer.toggleHidden() },
-                    )
-                },
-            contentAlignment = Alignment.Center,
-        ) {
-            if (timer.isHidden) {
-                Text(
-                    text = "◕",
-                    style = MaterialTheme.typography.displayLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            } else {
-                Text(
-                    text = formatDuration(displayMs),
-                    style = MaterialTheme.typography.displayLarge,
-                )
-            }
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = when {
-                timer.isHidden -> stringResource(Res.string.focus_hidden)
-                showCountdown -> stringResource(Res.string.focus_countdown)
-                else -> stringResource(Res.string.focus_countup)
-            },
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
-        )
-        Text(
-            text = stringResource(Res.string.focus_tap_hint),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
-        )
-        Spacer(Modifier.height(48.dp))
-
-        HoldToExitButton(onSettled = onSettle)
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = stringResource(Res.string.focus_hold_hint),
-            style = MaterialTheme.typography.bodySmall,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
-        )
-    }
-}
-
-/** 5 秒长按安全结算：圆形进度环 + 振动提示（振动在 Phase 2 接平台 API） */
-@Composable
-private fun HoldToExitButton(onSettled: () -> Unit) {
+    val darkTheme = isSystemInDarkTheme()
+    var uiVisible by remember { mutableStateOf(true) }
     var pressing by remember { mutableStateOf(false) }
     var progress by remember { mutableStateOf(0f) }
+    var now by remember { mutableStateOf(nowMillis()) }
 
+    val uiAlpha by animateFloatAsState(
+        targetValue = if (uiVisible) 1f else 0f,
+        animationSpec = tween(400),
+        label = "uiAlpha",
+    )
+
+    // 10 秒后自动隐藏 UI，只留猫
+    LaunchedEffect(uiVisible) {
+        if (uiVisible) {
+            delay(HIDE_UI_MS)
+            uiVisible = false
+        }
+    }
+
+    // 墙钟节拍：仅 UI 可见时刷新（省电）；隐藏后重新显示时立即校准
+    LaunchedEffect(timer.isRunning, uiVisible) {
+        if (timer.isRunning) {
+            now = nowMillis()
+            while (timer.isRunning && uiVisible) {
+                delay(FocusTimer.TICK_MS)
+                now = nowMillis()
+            }
+        }
+    }
+
+    // 5 秒长按结算（全屏任意位置）
     LaunchedEffect(pressing) {
         if (pressing) {
             val start = nowMillis()
             while (pressing) {
                 progress = ((nowMillis() - start) / HOLD_MS.toFloat()).coerceIn(0f, 1f)
                 if (progress >= 1f) {
-                    onSettled()
+                    onSettle()
                     break
                 }
                 delay(50)
@@ -449,26 +421,136 @@ private fun HoldToExitButton(onSettled: () -> Unit) {
         }
     }
 
+    val showUi: () -> Unit = { uiVisible = true }
+    val elapsedMs = (now - timer.startedAtMillis).coerceAtLeast(0)
+    val remainingMs = (timer.plannedSeconds * 1000L - elapsedMs).coerceAtLeast(0)
+    val showCountdown = timer.plannedSeconds > 0 && timer.mode == TimerMode.COUNTDOWN
+    val displayMs = if (showCountdown) remainingMs else elapsedMs
+
     Box(
-        contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(96.dp)
+            .fillMaxSize()
             .pointerInput(Unit) {
                 detectTapGestures(
+                    onTap = { showUi(); timer.toggleMode() },
+                    onDoubleTap = { showUi(); timer.toggleHidden() },
                     onPress = {
+                        showUi()
                         pressing = true
                         tryAwaitRelease()
                         pressing = false
-                    }
+                    },
                 )
             },
     ) {
-        CircularProgressIndicator(
-            progress = { progress },
+        // 背景：当前形态专注态（-focus）整幅猫咪
+        Image(
+            painter = painterResource(formFocusImageRes(form)),
+            contentDescription = null,
             modifier = Modifier.fillMaxSize(),
-            strokeWidth = 4.dp,
+            contentScale = ContentScale.Crop,
         )
-        Text("⏻", style = MaterialTheme.typography.headlineMedium)
+
+        // 氛围呼吸光晕（微弱，常驻——猫在呼吸）
+        BreathingGlow(
+            intensity = 0.3f,
+            glowColor = if (darkTheme) GlimColors.GlowDark else GlimColors.GlowLight,
+            modifier = Modifier.fillMaxSize(),
+        )
+
+        // 顶部小字：意图 / 时间 / 模式提示（10s 后随 UI 淡出）
+        Column(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 44.dp)
+                .alpha(uiAlpha),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = intentId?.let { stringResource(intentNameRes(it)) } ?: "",
+                style = MaterialTheme.typography.titleSmall,
+                color = GlimColors.SceneText,
+            )
+            Spacer(Modifier.height(10.dp))
+            if (timer.isHidden) {
+                Text(
+                    text = "◕",
+                    style = MaterialTheme.typography.displaySmall,
+                    color = GlimColors.SceneTextGold,
+                )
+            } else {
+                Text(
+                    text = formatDuration(displayMs),
+                    style = MaterialTheme.typography.displaySmall,
+                    color = GlimColors.SceneText,
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = when {
+                    timer.isHidden -> stringResource(Res.string.focus_hidden)
+                    showCountdown -> stringResource(Res.string.focus_countdown)
+                    else -> stringResource(Res.string.focus_countup)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = GlimColors.SceneTextSoft,
+            )
+            Text(
+                text = stringResource(Res.string.focus_tap_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = GlimColors.SceneTextSoft.copy(alpha = 0.55f),
+            )
+        }
+
+        // 底部：小胶囊长按按钮 + 提示（10s 后随 UI 淡出）
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 36.dp)
+                .alpha(uiAlpha),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            HoldPill(progress = progress)
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = stringResource(Res.string.focus_hold_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = GlimColors.SceneTextSoft,
+            )
+        }
+    }
+}
+
+/** 长按结算胶囊（仅视觉：长按手势在全屏层处理，按下时胶囊进度填充） */
+@Composable
+private fun HoldPill(progress: Float) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .width(150.dp)
+            .height(48.dp)
+            .clip(RoundedCornerShape(50))
+            .background(Color(0x59000000)),
+    ) {
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .fillMaxHeight()
+                .fillMaxWidth(progress.coerceIn(0f, 1f))
+                .clip(RoundedCornerShape(50))
+                .background(GlimColors.CreamOrange.copy(alpha = 0.4f)),
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("⏻", style = MaterialTheme.typography.titleMedium, color = GlimColors.SceneText)
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = stringResource(Res.string.focus_end_pill),
+                style = MaterialTheme.typography.titleSmall,
+                color = GlimColors.SceneText,
+            )
+        }
     }
 }
 

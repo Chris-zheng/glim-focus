@@ -2,8 +2,11 @@ package com.chaozheng.glim.ui.skins
 
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.cat_form_1
+import com.chaozheng.glim.shared.generated.resources.cat_form_1_focus
 import com.chaozheng.glim.shared.generated.resources.cat_form_2
+import com.chaozheng.glim.shared.generated.resources.cat_form_2_focus
 import com.chaozheng.glim.shared.generated.resources.cat_form_3
+import com.chaozheng.glim.shared.generated.resources.cat_form_3_focus
 import com.chaozheng.glim.shared.generated.resources.form_cat
 import com.chaozheng.glim.shared.generated.resources.form_celestial
 import com.chaozheng.glim.shared.generated.resources.form_kitten
@@ -21,6 +24,14 @@ fun formImageRes(form: Int): DrawableResource = when (form) {
     3 -> Res.drawable.cat_form_3
     2 -> Res.drawable.cat_form_2
     else -> Res.drawable.cat_form_1
+}
+
+/** 形态对应的专注态（-focus）artwork：专注页整幅背景 */
+@OptIn(ExperimentalResourceApi::class)
+fun formFocusImageRes(form: Int): DrawableResource = when (form) {
+    3 -> Res.drawable.cat_form_3_focus
+    2 -> Res.drawable.cat_form_2_focus
+    else -> Res.drawable.cat_form_1_focus
 }
 
 /** 形态显示名 */

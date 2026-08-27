@@ -96,7 +96,7 @@ class FocusTimer(
     }
 
     companion object {
-        const val TICK_MS = 200L
+        const val TICK_MS = 500L // 省电节拍（UI 隐藏时调用侧不再节拍）
         const val GRACE_PERIOD_MS = 20_000L
     }
 }

@@ -32,7 +32,7 @@
     <string name="settlement_title">Session complete</string>
     <string name="settlement_minutes_unit">minutes</string>
     <string name="settlement_exp">+%1$d XP</string>
-    <string name="settlement_words">It doesn\'t count how long you sat, only whether you stayed till the end</string>
+    <string name="settlement_words">It doesn't count how long you sat, only whether you stayed till the end</string>
     <string name="settlement_witness">It knows — but never blames you 🐾</string>
     <string name="settlement_rub">Today, it rubbed against your hand</string>
     <string name="settlement_unlocked">New skin unlocked: %1$s ✨</string>
@@ -42,7 +42,7 @@
 
     <!-- Eye opening -->
     <string name="eyeopening_caption">It opened its eyes</string>
-    <string name="naming_title">It\'s waiting for a name</string>
+    <string name="naming_title">It's waiting for a name</string>
     <string name="naming_hint">Name your cat</string>
     <string name="naming_confirm">Okay</string>
     <string name="naming_skip">Not now</string>

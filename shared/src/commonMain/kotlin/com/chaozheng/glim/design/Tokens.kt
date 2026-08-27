@@ -101,20 +101,31 @@ fun GlimTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
             primary = GlimColors.CreamOrangeDark,
             onPrimary = GlimColors.PaperDark,
             secondary = GlimColors.GreyBlueDark,
+            // 暖色 tonal/container 系（覆盖 M3 默认紫，供 FilledTonalButton/输入框等使用）
+            secondaryContainer = GlimColors.CreamOrangeDark.copy(alpha = 0.28f),
+            onSecondaryContainer = GlimColors.InkDark,
             background = GlimColors.PaperDark,
             onBackground = GlimColors.InkDark,
             surface = GlimColors.PaperDark,
             onSurface = GlimColors.InkDark,
+            surfaceVariant = GlimColors.PaperDark.copy(alpha = 0.55f),
+            onSurfaceVariant = GlimColors.InkSubDark,
+            outline = GlimColors.InkSubDark.copy(alpha = 0.5f),
         )
     } else {
         lightColorScheme(
             primary = GlimColors.CreamOrange,
             onPrimary = GlimColors.PaperLight,
             secondary = GlimColors.GreyBlue,
+            secondaryContainer = GlimColors.CreamOrange.copy(alpha = 0.24f),
+            onSecondaryContainer = GlimColors.Ink,
             background = GlimColors.PaperLight,
             onBackground = GlimColors.Ink,
             surface = GlimColors.PaperLight,
             onSurface = GlimColors.Ink,
+            surfaceVariant = GlimColors.PaperLight.copy(alpha = 0.6f),
+            onSurfaceVariant = GlimColors.InkSub,
+            outline = GlimColors.InkSub.copy(alpha = 0.5f),
         )
     }
     MaterialTheme(colorScheme = colorScheme, typography = glimTypography(), content = content)

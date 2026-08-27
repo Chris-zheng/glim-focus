@@ -107,7 +107,7 @@ fun HomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = "${stringResource(formNameRes(form))} · ${stringResource(Res.string.skin_maine_coon)}",
+                text = "${cat?.name?.takeIf { it.isNotBlank() } ?: stringResource(formNameRes(form))} · ${stringResource(Res.string.skin_maine_coon)}",
                 style = MaterialTheme.typography.titleMedium,
                 color = GlimColors.SceneText,
             )

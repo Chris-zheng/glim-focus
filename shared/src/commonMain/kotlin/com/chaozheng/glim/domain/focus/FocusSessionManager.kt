@@ -15,6 +15,7 @@ data class FocusResult(
     val actualSeconds: Long,
     val expEarned: Int,
     val unlockedSkinId: String?,
+    val isFirstFocus: Boolean = false, // 首次专注完成 → 触发睁眼时刻
 )
 
 /** 经验规则：1 EXP / 分钟，向下取整，至少 1 */
@@ -36,6 +37,7 @@ class FocusSessionManager(
         plannedSeconds: Long,
         intentId: String?,
     ): FocusResult {
+        val isFirstFocus = focusRepository.countSessions() == 0
         val endedAt = nowMillis()
         val actualSeconds = ((endedAt - startedAtMillis) / 1000).coerceAtLeast(1)
         val exp = ExpRules.expFor(actualSeconds)
@@ -67,7 +69,12 @@ class FocusSessionManager(
         // 普通皮肤解锁（3h / 10h / 30h）
         val unlocked = unlockCommonSkins()
 
-        return FocusResult(actualSeconds = actualSeconds, expEarned = exp, unlockedSkinId = unlocked)
+        return FocusResult(
+            actualSeconds = actualSeconds,
+            expEarned = exp,
+            unlockedSkinId = unlocked,
+            isFirstFocus = isFirstFocus,
+        )
     }
 
     private suspend fun unlockCommonSkins(): String? {

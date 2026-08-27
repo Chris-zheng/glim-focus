@@ -24,6 +24,7 @@ data class CatProfileEntity(
     val exp: Long = 0,
     val formLevel: Int = 1,
     val currentSkinId: String = SkinIds.MAINE_COON,
+    val name: String? = null,      // 睁眼仪式中由用户命名
     val updatedAt: Long = 0,
     val tombstone: Boolean = false,
 )

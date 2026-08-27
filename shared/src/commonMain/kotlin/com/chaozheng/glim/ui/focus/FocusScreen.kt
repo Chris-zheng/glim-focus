@@ -102,6 +102,7 @@ fun FocusScreen(
     var plannedSeconds by remember { mutableStateOf(25L * 60) }
     var result by remember { mutableStateOf<FocusResult?>(null) }
     var showResult by remember { mutableStateOf(false) }
+    var showEyeOpening by remember { mutableStateOf(false) }
     var preForm by remember { mutableStateOf(1) }
 
     val settle: () -> Unit = {
@@ -110,7 +111,9 @@ fun FocusScreen(
         val intent = intentId
         timer.stop()
         scope.launch {
-            result = manager.settleAndRecord(started, planned, intent)
+            val r = manager.settleAndRecord(started, planned, intent)
+            result = r
+            if (r.isFirstFocus) showEyeOpening = true
             showResult = true
         }
     }
@@ -149,14 +152,22 @@ fun FocusScreen(
 
     result?.let { r ->
         if (showResult) {
-            // 结算全屏仪式页（C3）：进化/解锁揭晓 + 猫咪心得，替代弹窗
             val currentForm = cat?.formLevel ?: 1
-            SettlementScreen(
-                result = r,
-                form = currentForm,
-                formAdvanced = currentForm > preForm,
-                onFinish = onFinish,
-            )
+            if (r.isFirstFocus && showEyeOpening) {
+                // 睁眼时刻：首次专注仪式（3 秒动画 + 命名）→ 完成后再进入结算仪式页
+                EyeOpeningScreen(
+                    catRepository = catRepository,
+                    onFinish = { showEyeOpening = false },
+                )
+            } else {
+                // 结算全屏仪式页（C3）：进化/解锁揭晓 + 猫咪心得，替代弹窗
+                SettlementScreen(
+                    result = r,
+                    form = currentForm,
+                    formAdvanced = currentForm > preForm,
+                    onFinish = onFinish,
+                )
+            }
         }
     }
 }

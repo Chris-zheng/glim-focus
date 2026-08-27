@@ -34,6 +34,13 @@
     <string name="settlement_evolved">它长大了 · 进入%1$s ✨</string>
     <string name="settlement_done">完成</string>
 
+    <!-- 睁眼时刻 -->
+    <string name="eyeopening_caption">它睁开了眼</string>
+    <string name="naming_title">它等你起名</string>
+    <string name="naming_hint">给猫咪起个名字</string>
+    <string name="naming_confirm">好的</string>
+    <string name="naming_skip">暂不命名</string>
+
     <!-- 专注设置 -->
     <string name="focus_title">开始专注</string>
     <string name="focus_intent_label">意图</string>

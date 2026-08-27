@@ -12,7 +12,7 @@ import com.chaozheng.glim.model.SkinOwnershipEntity
         CatProfileEntity::class,
         SkinOwnershipEntity::class,
     ],
-    version = 1,
+    version = 2, // v2: cat_profile 新增 name（睁眼仪式命名）
     exportSchema = false,
 )
 abstract class GlimDatabase : RoomDatabase() {

@@ -1,0 +1,120 @@
+package com.chaozheng.glim.ui.home
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.chaozheng.glim.design.BreathingGlow
+import com.chaozheng.glim.design.GlimAmbience
+import com.chaozheng.glim.design.GlimColors
+import com.chaozheng.glim.shared.generated.resources.Res
+import com.chaozheng.glim.shared.generated.resources.splash_day_x
+import com.chaozheng.glim.shared.generated.resources.splash_first_day
+import com.chaozheng.glim.shared.generated.resources.splash_tap_skip
+import com.chaozheng.glim.ui.skins.catDisplayImageRes
+import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * 启动即景（计划书 T0）：替代闪屏——
+ * 黑场 → 猫咪在暖光中渐现（未睁眼幼猫用闭眼图）→ 字幕"第 X 天，它又在等你"→ 自动淡出。
+ * 全程可轻触跳过；约 2.6 秒。
+ */
+@OptIn(ExperimentalResourceApi::class)
+@Composable
+fun SplashLayer(
+    form: Int,
+    awakened: Boolean,
+    dayCount: Int,
+    isFirstLaunch: Boolean,
+    onFinish: () -> Unit,
+) {
+    val darkTheme = isSystemInDarkTheme()
+    val art = catDisplayImageRes(form, awakened)
+
+    val appear = remember { Animatable(0f) }
+    val fade = remember { Animatable(1f) }
+
+    LaunchedEffect(Unit) {
+        appear.animateTo(1f, tween(900))
+        delay(1000)
+        fade.animateTo(0f, tween(700))
+        onFinish()
+    }
+
+    val vis = appear.value * fade.value
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .clickable { onFinish() },
+    ) {
+        Image(
+            painter = painterResource(art),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize().alpha(vis),
+            contentScale = ContentScale.Crop,
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .alpha(vis)
+                .background(
+                    Brush.radialGradient(
+                        colors = listOf(Color(0x66FFC978), Color.Transparent),
+                    )
+                ),
+        )
+        BreathingGlow(
+            intensity = 0.6f,
+            glowColor = GlimAmbience.glow(darkTheme),
+            modifier = Modifier.fillMaxSize().alpha(vis),
+        )
+
+        Text(
+            text = if (isFirstLaunch) {
+                stringResource(Res.string.splash_first_day)
+            } else {
+                stringResource(Res.string.splash_day_x, dayCount)
+            },
+            style = MaterialTheme.typography.titleLarge,
+            color = GlimColors.SceneText,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 120.dp)
+                .alpha(vis),
+        )
+        Text(
+            text = stringResource(Res.string.splash_tap_skip),
+            style = MaterialTheme.typography.bodySmall,
+            color = GlimColors.SceneTextSoft,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .statusBarsPadding()
+                .padding(bottom = 24.dp),
+        )
+    }
+}

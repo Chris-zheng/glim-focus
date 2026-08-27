@@ -1,8 +1,10 @@
 package com.chaozheng.glim
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,14 +17,21 @@ import com.chaozheng.glim.data.SkinRepository
 import com.chaozheng.glim.data.createGlimDatabase
 import com.chaozheng.glim.data.remote.SupabaseAuthRepository
 import com.chaozheng.glim.design.GlimTheme
+import com.chaozheng.glim.domain.ProService
 import com.chaozheng.glim.ui.account.AccountScreen
 import com.chaozheng.glim.ui.focus.FocusScreen
 import com.chaozheng.glim.ui.home.HomeScreen
+import com.chaozheng.glim.ui.home.SplashLayer
 import com.chaozheng.glim.ui.stats.AchievementScreen
 import com.chaozheng.glim.util.prefsGetString
 import com.chaozheng.glim.util.prefsSetString
+import com.chaozheng.glim.util.startOfTodayMillis
 
 private const val KEY_LANG = "app_lang"
+private const val KEY_LAST_SEEN_DAY = "last_seen_day"
+
+/** 今日 epoch 天数（跨端一致，用于首日/想念计算） */
+private fun todayEpochDay(): Long = startOfTodayMillis() / 86_400_000L
 
 /**
  * 界面语言：
@@ -55,41 +64,63 @@ fun App() {
                 prefsSetString(KEY_LANG, newLang)
             }
 
-            when {
-                showFocus -> FocusScreen(
-                    focusRepository = focusRepository,
-                    catRepository = catRepository,
-                    skinRepository = skinRepository,
-                    isLoggedIn = loggedIn,
-                    onRequestLogin = {
-                        showFocus = false
-                        showAccount = true
-                    },
-                    onFinish = { showFocus = false },
-                )
+            // 启动即景（v0.3）：首次启动标记 + 天数 + 记录最后访问
+            var showSplash by remember { mutableStateOf(true) }
+            var isFirstLaunch by remember { mutableStateOf(false) }
+            LaunchedEffect(Unit) {
+                isFirstLaunch = ProService.ensureFirstLaunch()
+                prefsSetString(KEY_LAST_SEEN_DAY, todayEpochDay().toString())
+            }
+            val cat by catRepository.observeCat().collectAsState(initial = null)
 
-                showStats -> AchievementScreen(
-                    focusRepository = focusRepository,
-                    skinRepository = skinRepository,
-                    onBack = { showStats = false },
-                )
+            Box {
+                when {
+                    showFocus -> FocusScreen(
+                        focusRepository = focusRepository,
+                        catRepository = catRepository,
+                        skinRepository = skinRepository,
+                        isLoggedIn = loggedIn,
+                        onRequestLogin = {
+                            showFocus = false
+                            showAccount = true
+                        },
+                        onFinish = { showFocus = false },
+                    )
 
-                showAccount -> AccountScreen(
-                    authRepository = authRepository,
-                    devRepository = devRepository,
-                    lang = lang,
-                    onLangChange = onLangChange,
-                    onBack = { showAccount = false },
-                )
+                    showStats -> AchievementScreen(
+                        focusRepository = focusRepository,
+                        skinRepository = skinRepository,
+                        onBack = { showStats = false },
+                    )
 
-                else -> HomeScreen(
-                    focusRepository = focusRepository,
-                    catRepository = catRepository,
-                    isLoggedIn = loggedIn,
-                    onStartFocus = { showFocus = true },
-                    onOpenStats = { showStats = true },
-                    onOpenAccount = { showAccount = true },
-                )
+                    showAccount -> AccountScreen(
+                        authRepository = authRepository,
+                        devRepository = devRepository,
+                        lang = lang,
+                        onLangChange = onLangChange,
+                        onBack = { showAccount = false },
+                    )
+
+                    else -> HomeScreen(
+                        focusRepository = focusRepository,
+                        catRepository = catRepository,
+                        isLoggedIn = loggedIn,
+                        onStartFocus = { showFocus = true },
+                        onOpenStats = { showStats = true },
+                        onOpenAccount = { showAccount = true },
+                    )
+                }
+
+                // 启动即景覆盖层（v0.3 T0）
+                if (showSplash) {
+                    SplashLayer(
+                        form = cat?.formLevel ?: 1,
+                        awakened = cat?.awakened ?: false,
+                        dayCount = ProService.dayCount(),
+                        isFirstLaunch = isFirstLaunch,
+                        onFinish = { showSplash = false },
+                    )
+                }
             }
         }
     }

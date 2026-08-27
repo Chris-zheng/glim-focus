@@ -116,4 +116,68 @@
     <string name="settings_lang_system">跟随系统</string>
     <string name="settings_lang_zh">中文</string>
     <string name="settings_lang_en">English</string>
+
+    <!-- 启动即景（v0.3） -->
+    <string name="splash_first_day">它刚刚来到你身边</string>
+    <string name="splash_day_x">第 %1$d 天，它又在等你</string>
+    <string name="splash_tap_skip">轻触跳过</string>
+
+    <!-- 开端徽章（v0.3） -->
+    <string name="badge_first_title">开端</string>
+    <string name="badge_first_caption">你们的第一段时光</string>
+
+    <!-- 爪印引导（v0.3） -->
+    <string name="paw_guide">点这里，它陪你开始</string>
+
+    <!-- 首日留痕（v0.3） -->
+    <string name="trace_line">它还记得，昨天你在这里%1$s</string>
+    <string name="trace_study">读书</string>
+    <string name="trace_deep_work">深耕</string>
+    <string name="trace_reading">阅读</string>
+    <string name="trace_coding">编程</string>
+    <string name="trace_creative">创作</string>
+    <string name="trace_meditation">静心</string>
+
+    <!-- 等待与想念（v0.3） -->
+    <string name="welcome_back">你回来啦，它一直在等</string>
+    <string name="welcome_back_long">它梦见你回来了</string>
+    <string name="tap_cat_hint">轻触猫咪，它想你了</string>
+
+    <!-- 意图回声（v0.3） -->
+    <string name="echo_prefix">它还记得，</string>
+    <string name="echo_study">上周你最喜欢学习的下午，今天也试试？</string>
+    <string name="echo_deep_work">上周你沉浸工作的时候，它都看在眼里</string>
+    <string name="echo_reading">那本你上周在读的书，还等着你</string>
+    <string name="echo_coding">上周的代码，它帮你看着</string>
+    <string name="echo_creative">你的灵感小猫，还在等下一笔</string>
+    <string name="echo_meditation">它记得你静下来的样子</string>
+
+    <!-- 陪伴提醒（v0.3） -->
+    <string name="reminder_title">陪伴提醒</string>
+    <string name="reminder_desc">它想你时，轻轻唤你一声（每天 20:00）</string>
+    <string name="reminder_on">提醒已开启 · 每天 20:00</string>
+    <string name="reminder_off">未开启</string>
+    <string name="reminder_need_permission">需要通知权限才能提醒</string>
+    <string name="reminder_notification_title">它想你了</string>
+    <string name="reminder_notification_text">回来坐 15 分钟吧 🐾</string>
+
+    <!-- Pro 试用（v1.0） -->
+    <string name="pro_trial_left">Pro 试用剩余 %1$d 天</string>
+    <string name="pro_trial_active">Pro 试用中</string>
+    <string name="pro_trial_ended">试用已结束 · 它还是你的</string>
+
+    <!-- 分享卡（v1.0） -->
+    <string name="share_moment">分享这一刻</string>
+    <string name="share_week">分享本周</string>
+    <string name="share_caption">它陪我，把时间变成温柔的陪伴 🐾</string>
+    <string name="week_card_title">本周，它陪你</string>
+    <string name="week_card_minutes">专注 %1$d 分钟</string>
+    <string name="week_card_sessions">会话 %1$d 次</string>
+    <string name="week_card_streak">连续 %1$d 天</string>
+
+    <!-- 图鉴进度（v0.3） -->
+    <string name="skin_progress_inprogress">进行中…</string>
+
+    <!-- 冥想呼吸（v1.0） -->
+    <string name="meditation_breathe">跟随它呼吸</string>
 </resources>

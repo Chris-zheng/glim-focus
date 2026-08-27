@@ -1,6 +1,7 @@
 package com.chaozheng.glim.ui.home
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,8 +19,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -31,28 +37,77 @@ import com.chaozheng.glim.design.BreathingGlow
 import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.design.GlimIcons
+import com.chaozheng.glim.design.SparklesOverlay
+import com.chaozheng.glim.domain.ProService
+import com.chaozheng.glim.model.SkinIds
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.account_title
-import com.chaozheng.glim.shared.generated.resources.home_login_entry
+import com.chaozheng.glim.shared.generated.resources.echo_coding
+import com.chaozheng.glim.shared.generated.resources.echo_creative
+import com.chaozheng.glim.shared.generated.resources.echo_deep_work
+import com.chaozheng.glim.shared.generated.resources.echo_meditation
+import com.chaozheng.glim.shared.generated.resources.echo_prefix
+import com.chaozheng.glim.shared.generated.resources.echo_reading
+import com.chaozheng.glim.shared.generated.resources.echo_study
 import com.chaozheng.glim.shared.generated.resources.home_login_hint
 import com.chaozheng.glim.shared.generated.resources.home_start_focus
 import com.chaozheng.glim.shared.generated.resources.home_synced
 import com.chaozheng.glim.shared.generated.resources.home_today_minutes
 import com.chaozheng.glim.shared.generated.resources.skin_maine_coon
 import com.chaozheng.glim.shared.generated.resources.stats_title
+import com.chaozheng.glim.shared.generated.resources.tap_cat_hint
+import com.chaozheng.glim.shared.generated.resources.trace_coding
+import com.chaozheng.glim.shared.generated.resources.trace_creative
+import com.chaozheng.glim.shared.generated.resources.trace_deep_work
+import com.chaozheng.glim.shared.generated.resources.trace_line
+import com.chaozheng.glim.shared.generated.resources.trace_meditation
+import com.chaozheng.glim.shared.generated.resources.trace_reading
+import com.chaozheng.glim.shared.generated.resources.trace_study
+import com.chaozheng.glim.shared.generated.resources.welcome_back
+import com.chaozheng.glim.shared.generated.resources.welcome_back_long
 import com.chaozheng.glim.ui.skins.catDisplayImageRes
 import com.chaozheng.glim.ui.skins.formNameRes
+import com.chaozheng.glim.util.prefsGetString
+import com.chaozheng.glim.util.prefsSetString
 import com.chaozheng.glim.util.startOfTodayMillis
 import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
+private const val KEY_TRACE_INTENT = "last_trace_intent"
+private const val KEY_TRACE_DAY = "last_trace_day"
+private const val KEY_LAST_SEEN_DAY = "last_seen_day"
+private const val DAY_MS = 86_400_000L
+
+/** 今日 epoch 天数 */
+private fun todayEpochDay(): Long = startOfTodayMillis() / DAY_MS
+
+/** 意图 → 留痕名称 key（结算时写入，首页展示） */
+fun traceNameKey(intentId: String?): StringResource = when (intentId) {
+    "study" -> Res.string.trace_study
+    "reading" -> Res.string.trace_reading
+    "coding" -> Res.string.trace_coding
+    "creative" -> Res.string.trace_creative
+    "meditation" -> Res.string.trace_meditation
+    else -> Res.string.trace_deep_work
+}
+
+/** 意图 → 回声文案 key */
+private fun echoKey(intentId: String?): StringResource = when (intentId) {
+    "study" -> Res.string.echo_study
+    "reading" -> Res.string.echo_reading
+    "coding" -> Res.string.echo_coding
+    "creative" -> Res.string.echo_creative
+    "meditation" -> Res.string.echo_meditation
+    else -> Res.string.echo_deep_work
+}
+
 /**
- * 场景化首页：
- * - 单层背景 = 猫咪图 Crop 拉伸铺满全屏（与专注页同构，无前景/背景双层的接缝）
- * - 图片为 1143×2048（比例 0.558）竖构图：顶部/底部为纯色留白（顶部 12.5%、底部 22.9%），
- *   猫横贯 96% 宽度 → Crop 铺满时手机屏幕上下几乎零裁切（≤0.4%），猫完整、顶部天然无缝延伸
- * - 底部文字用深墨色（图片底部为浅色留白，可读性佳）
+ * 场景化首页（v0.3 增强）：
+ * - 单层 Crop 背景无缝铺满 + 呼吸光晕；Pro 皮肤附加星尘特效
+ * - 猫言行（欢迎回来 / 意图回声 / 首日留痕 / 触碰互动）
+ * - 底部信息区 + [🏆][开始专注][⚙️] 主操作行 + 登录/同步状态
  */
 @OptIn(ExperimentalResourceApi::class)
 @Composable
@@ -71,23 +126,84 @@ fun HomeScreen(
     val darkTheme = isSystemInDarkTheme()
     val art = catDisplayImageRes(form, awakened)
 
+    // —— 猫言：欢迎 / 回声 / 留痕 / 触碰 ——
+    var catLine by remember { mutableStateOf<String?>(null) }      // 当前显示猫言（null=不显示）
+    var catLineTap by remember { mutableIntStateOf(0) }            // 触碰计数（切换"它想你了"）
+    var topIntentId by remember { mutableStateOf<String?>(null) }
+    var traceIntent by remember { mutableStateOf<String?>(null) }  // 昨日留痕意图
+    val welcomeBack = stringResource(Res.string.welcome_back)
+    val welcomeBackLong = stringResource(Res.string.welcome_back_long)
+
+    LaunchedEffect(Unit) {
+        // 上次访问 gap：gap>=2 → 欢迎回来（昨天没来）
+        val lastSeen = prefsGetString(KEY_LAST_SEEN_DAY)?.toLongOrNull()
+        val gap = if (lastSeen == null) 0 else (todayEpochDay() - lastSeen).toInt()
+        prefsSetString(KEY_LAST_SEEN_DAY, todayEpochDay().toString())
+        if (gap >= 3) {
+            catLine = welcomeBackLong
+        } else if (gap >= 2) {
+            catLine = welcomeBack
+        }
+        // 昨日留痕
+        val traceDay = prefsGetString(KEY_TRACE_DAY)?.toLongOrNull()
+        if (traceDay != null && traceDay == todayEpochDay() - 1) {
+            traceIntent = prefsGetString(KEY_TRACE_INTENT)?.takeIf { it.isNotBlank() }
+        }
+        // 意图回声（本周主意图）
+        topIntentId = focusRepository.topIntentSince(startOfTodayMillis() - 6L * DAY_MS)?.intentId
+    }
+
+    // 猫言优先级：欢迎（已设置 catLine）> 触碰提示 > 回声 > 留痕
+    val displayLine: String? = when {
+        catLineTap > 0 -> stringResource(Res.string.tap_cat_hint)
+        catLine != null -> catLine
+        topIntentId != null -> stringResource(Res.string.echo_prefix) + stringResource(echoKey(topIntentId))
+        traceIntent != null -> stringResource(Res.string.trace_line, stringResource(traceNameKey(traceIntent)))
+        else -> null
+    }
+
+    val skinId = cat?.currentSkinId
+    val proSkin = (skinId == SkinIds.ANGEL || skinId == SkinIds.PHOENIX) && ProService.isPro()
+
     Box(modifier = Modifier.fillMaxSize()) {
-        // 1. 背景：单张图 Crop 拉伸铺满全屏（无边界、无柔化；顶部即图片留白延伸，无缝）
         Image(
             painter = painterResource(art),
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
         )
-
-        // 2. 呼吸光晕（随昼夜氛围 + 形态增强）
         BreathingGlow(
-            intensity = if (form >= 4) 0.9f else 0.5f,
-            glowColor = GlimAmbience.glow(darkTheme),
+            intensity = if (proSkin) 0.9f else if (form >= 4) 0.9f else 0.5f,
+            glowColor = if (proSkin) GlimColors.GlowDark else GlimAmbience.glow(darkTheme),
             modifier = Modifier.fillMaxSize(),
         )
+        if (proSkin) {
+            SparklesOverlay(color = GlimColors.SceneTextGold, modifier = Modifier.fillMaxSize())
+        }
 
-        // 5. 底部信息区：名字/形态 · 今日分钟 · 主操作行（深墨自适应色）
+        // 猫言行（触碰猫咪区域切换"它想你了"）
+        displayLine?.let { line ->
+            Text(
+                text = line,
+                style = MaterialTheme.typography.bodyMedium,
+                color = GlimColors.Ink,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 120.dp, start = 32.dp, end = 32.dp)
+                    .clickable { catLineTap++ },
+            )
+        }
+        if (catLineTap == 0 && displayLine == null) {
+            // 无猫言时整个中部留作猫咪区，触碰有回响
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(bottom = 180.dp)
+                    .clickable { catLineTap++ },
+            )
+        }
+
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -107,7 +223,6 @@ fun HomeScreen(
                 color = GlimColors.Ink,
             )
             Spacer(Modifier.height(20.dp))
-            // 主操作行：[🏆成就] [开始专注] [⚙️设置] —— 放底部，不受刘海/状态栏影响
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -140,7 +255,6 @@ fun HomeScreen(
             }
             Spacer(Modifier.height(6.dp))
             if (isLoggedIn) {
-                // 登录后：显示同步状态（不空白）
                 Text(
                     text = stringResource(Res.string.home_synced),
                     style = MaterialTheme.typography.bodySmall,
@@ -159,4 +273,10 @@ fun HomeScreen(
             }
         }
     }
+}
+
+/** 结算后写入首日留痕（FocusScreen 调用） */
+fun recordTrace(intentId: String?) {
+    prefsSetString(KEY_TRACE_INTENT, intentId ?: "")
+    prefsSetString(KEY_TRACE_DAY, todayEpochDay().toString())
 }

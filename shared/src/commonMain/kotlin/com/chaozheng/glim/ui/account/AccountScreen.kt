@@ -22,6 +22,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -43,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
 import com.chaozheng.glim.data.DevRepository
 import com.chaozheng.glim.data.remote.AuthRepository
+import com.chaozheng.glim.domain.ProService
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.account_back
 import com.chaozheng.glim.shared.generated.resources.account_email_label
@@ -61,12 +63,23 @@ import com.chaozheng.glim.shared.generated.resources.login_submit
 import com.chaozheng.glim.shared.generated.resources.login_subtitle
 import com.chaozheng.glim.shared.generated.resources.login_switch_register
 import com.chaozheng.glim.shared.generated.resources.login_switch_signin
+import com.chaozheng.glim.shared.generated.resources.pro_trial_active
+import com.chaozheng.glim.shared.generated.resources.pro_trial_ended
+import com.chaozheng.glim.shared.generated.resources.pro_trial_left
 import com.chaozheng.glim.shared.generated.resources.register_submit
+import com.chaozheng.glim.shared.generated.resources.reminder_desc
+import com.chaozheng.glim.shared.generated.resources.reminder_off
+import com.chaozheng.glim.shared.generated.resources.reminder_on
+import com.chaozheng.glim.shared.generated.resources.reminder_title
 import com.chaozheng.glim.shared.generated.resources.settings_lang_en
 import com.chaozheng.glim.shared.generated.resources.settings_lang_system
 import com.chaozheng.glim.shared.generated.resources.settings_lang_title
 import com.chaozheng.glim.shared.generated.resources.settings_lang_zh
 import com.chaozheng.glim.util.isDebugBuild
+import com.chaozheng.glim.util.prefsGetString
+import com.chaozheng.glim.util.prefsSetString
+import com.chaozheng.glim.util.requestNotificationPermissionIfNeeded
+import com.chaozheng.glim.util.scheduleCompanionReminder
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.painterResource
@@ -136,6 +149,56 @@ fun AccountScreen(
                 LoggedInContent(authRepository)
             } else {
                 LoginForm(authRepository)
+            }
+
+            // Pro 状态（v1.0：试用期倒计时）
+            Spacer(Modifier.height(24.dp))
+            Text(
+                text = when {
+                    ProService.trialDaysLeft() > 0 -> stringResource(
+                        Res.string.pro_trial_left, ProService.trialDaysLeft()
+                    )
+                    ProService.isPro() -> stringResource(Res.string.pro_trial_active)
+                    else -> stringResource(Res.string.pro_trial_ended)
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+
+            // 陪伴提醒（v0.3：每日 20:00 猫言通知）
+            Spacer(Modifier.height(20.dp))
+            val reminderKey = "companion_reminder_enabled"
+            var reminderOn by remember { mutableStateOf(prefsGetString(reminderKey) == "1") }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(Res.string.reminder_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = if (reminderOn) {
+                            stringResource(Res.string.reminder_on)
+                        } else {
+                            stringResource(Res.string.reminder_desc)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
+                    )
+                }
+                Switch(
+                    checked = reminderOn,
+                    onCheckedChange = { on ->
+                        reminderOn = on
+                        prefsSetString(reminderKey, if (on) "1" else "0")
+                        if (on) requestNotificationPermissionIfNeeded()
+                        scheduleCompanionReminder(on)
+                    },
+                )
             }
 
             // 界面语言（首次打开跟随系统，这里可手动更换）

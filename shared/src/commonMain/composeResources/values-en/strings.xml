@@ -116,4 +116,68 @@
     <string name="settings_lang_system">Follow system</string>
     <string name="settings_lang_zh">中文</string>
     <string name="settings_lang_en">English</string>
+
+    <!-- Launch moment (v0.3) -->
+    <string name="splash_first_day">It just came to you</string>
+    <string name="splash_day_x">Day %1$d — it's waiting for you again</string>
+    <string name="splash_tap_skip">Tap to skip</string>
+
+    <!-- First badge (v0.3) -->
+    <string name="badge_first_title">The Beginning</string>
+    <string name="badge_first_caption">Your first moments together</string>
+
+    <!-- Paw guide (v0.3) -->
+    <string name="paw_guide">Tap here — it will stay with you</string>
+
+    <!-- Day-1 trace (v0.3) -->
+    <string name="trace_line">It remembers: yesterday you were here, %1$s</string>
+    <string name="trace_study">studying</string>
+    <string name="trace_deep_work">deep in work</string>
+    <string name="trace_reading">reading</string>
+    <string name="trace_coding">coding</string>
+    <string name="trace_creative">creating</string>
+    <string name="trace_meditation">being still</string>
+
+    <!-- Waiting & missing (v0.3) -->
+    <string name="welcome_back">You're back — it was waiting</string>
+    <string name="welcome_back_long">It dreamed you were coming back</string>
+    <string name="tap_cat_hint">Tap the cat — it misses you</string>
+
+    <!-- Intent echo (v0.3) -->
+    <string name="echo_prefix">It remembers: </string>
+    <string name="echo_study">last week you loved the studying afternoons. Try one today?</string>
+    <string name="echo_deep_work">it watched you dive into deep work last week</string>
+    <string name="echo_reading">the book you were reading last week is still waiting</string>
+    <string name="echo_coding">it watched over your code last week</string>
+    <string name="echo_creative">your little muse is waiting for the next stroke</string>
+    <string name="echo_meditation">it remembers how still you can be</string>
+
+    <!-- Companion reminder (v0.3) -->
+    <string name="reminder_title">Companion Reminder</string>
+    <string name="reminder_desc">A gentle call when it misses you (daily 20:00)</string>
+    <string name="reminder_on">Reminder on · daily 20:00</string>
+    <string name="reminder_off">Off</string>
+    <string name="reminder_need_permission">Notification permission needed</string>
+    <string name="reminder_notification_title">It misses you</string>
+    <string name="reminder_notification_text">Come sit for 15 minutes 🐾</string>
+
+    <!-- Pro trial (v1.0) -->
+    <string name="pro_trial_left">Pro trial: %1$d day(s) left</string>
+    <string name="pro_trial_active">Pro trial active</string>
+    <string name="pro_trial_ended">Trial ended — it's still yours</string>
+
+    <!-- Share card (v1.0) -->
+    <string name="share_moment">Share this moment</string>
+    <string name="share_week">Share this week</string>
+    <string name="share_caption">It stays with me, turning time into gentle company 🐾</string>
+    <string name="week_card_title">This week, it stayed with you</string>
+    <string name="week_card_minutes">%1$d min focused</string>
+    <string name="week_card_sessions">%1$d sessions</string>
+    <string name="week_card_streak">%1$d-day streak</string>
+
+    <!-- Gallery progress (v0.3) -->
+    <string name="skin_progress_inprogress">In progress…</string>
+
+    <!-- Meditation breathing (v1.0) -->
+    <string name="meditation_breathe">Breathe with it</string>
 </resources>

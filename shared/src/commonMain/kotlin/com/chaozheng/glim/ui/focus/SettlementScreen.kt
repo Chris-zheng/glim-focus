@@ -11,6 +11,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,10 +40,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.chaozheng.glim.design.BreathingGlow
+import com.chaozheng.glim.design.BadgeFirstIcon
 import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.domain.focus.FocusResult
 import com.chaozheng.glim.shared.generated.resources.Res
+import com.chaozheng.glim.shared.generated.resources.badge_first_caption
+import com.chaozheng.glim.shared.generated.resources.badge_first_title
 import com.chaozheng.glim.shared.generated.resources.settlement_done
 import com.chaozheng.glim.shared.generated.resources.settlement_evolved
 import com.chaozheng.glim.shared.generated.resources.settlement_exp
@@ -53,10 +57,13 @@ import com.chaozheng.glim.shared.generated.resources.settlement_title
 import com.chaozheng.glim.shared.generated.resources.settlement_unlocked
 import com.chaozheng.glim.shared.generated.resources.settlement_witness
 import com.chaozheng.glim.shared.generated.resources.settlement_words
+import com.chaozheng.glim.shared.generated.resources.share_caption
+import com.chaozheng.glim.shared.generated.resources.share_moment
 import com.chaozheng.glim.ui.skins.catDisplayImageRes
 import com.chaozheng.glim.ui.skins.formNameRes
 import com.chaozheng.glim.ui.skins.formTransitionImageRes
 import com.chaozheng.glim.ui.skins.skinNameRes
+import com.chaozheng.glim.util.shareText
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.painterResource
@@ -81,6 +88,7 @@ fun SettlementScreen(
     onFinish: () -> Unit,
 ) {
     val darkTheme = isSystemInDarkTheme()
+    val shareCaption = stringResource(Res.string.share_caption)
 
     // 皮肤解锁 / 进化揭晓：金色弹入动画
     var revealed by remember { mutableStateOf(false) }
@@ -202,7 +210,31 @@ fun SettlementScreen(
                 )
             }
             Spacer(Modifier.height(36.dp))
-            // 首次专注完成：提醒登录以同步数据
+            // 首次专注完成：开端徽章（你们的第一段时光）+ 登录提醒
+            if (result.isFirstFocus) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    BadgeFirstIcon(
+                        color = GlimColors.SceneTextGold,
+                        modifier = Modifier.width(36.dp).height(36.dp).scale(popScale).alpha(popAlpha),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Column {
+                        Text(
+                            text = stringResource(Res.string.badge_first_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = GlimColors.SceneTextGold,
+                            modifier = Modifier.scale(popScale).alpha(popAlpha),
+                        )
+                        Text(
+                            text = stringResource(Res.string.badge_first_caption),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = GlimColors.SceneTextSoft,
+                            modifier = Modifier.scale(popScale).alpha(popAlpha),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(14.dp))
+            }
             if (result.isFirstFocus && !isLoggedIn) {
                 TextButton(onClick = onRequestLogin) {
                     Text(
@@ -213,6 +245,17 @@ fun SettlementScreen(
                 }
                 Spacer(Modifier.height(8.dp))
             }
+            // 分享这一刻（v1.0）：生成分享卡
+            TextButton(onClick = {
+                shareText("Glim Focus 🐾 $shareCaption")
+            }) {
+                Text(
+                    text = stringResource(Res.string.share_moment),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = GlimColors.SceneTextSoft,
+                )
+            }
+            Spacer(Modifier.height(8.dp))
             Button(
                 onClick = onFinish,
                 modifier = Modifier.fillMaxWidth().height(56.dp),

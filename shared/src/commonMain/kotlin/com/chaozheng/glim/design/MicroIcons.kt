@@ -1,0 +1,240 @@
+package com.chaozheng.glim.design
+
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+
+/**
+ * 微图标库（Canvas 矢量绘制，零素材依赖）：
+ * 爪印 / 开端徽章 / 猫头剪影 / 留痕小物件 / 星尘光点。
+ * 全部由程序生成，颜色随调用方暖色体系传入，保证与整体配色一致。
+ */
+
+/** 猫爪印：1 掌垫 + 4 趾垫 */
+@Composable
+fun PawPrintIcon(color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val s = size.minDimension
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        // 掌垫（下方大圆）
+        drawCircle(color = color, radius = s * 0.30f, center = Offset(cx, cy + s * 0.18f))
+        // 趾垫（上方 4 小圆）
+        val toeR = s * 0.12f
+        val toeY = cy - s * 0.16f
+        drawCircle(color, toeR, Offset(cx, toeY))
+        drawCircle(color, toeR, Offset(cx - s * 0.22f, toeY + s * 0.04f))
+        drawCircle(color, toeR, Offset(cx + s * 0.22f, toeY + s * 0.04f))
+        drawCircle(color, toeR * 0.9f, Offset(cx - s * 0.38f, toeY + s * 0.22f))
+        drawCircle(color, toeR * 0.9f, Offset(cx + s * 0.38f, toeY + s * 0.22f))
+    }
+}
+
+/** 开端徽章：圆形奖章 + 缎带（首次专注纪念） */
+@Composable
+fun BadgeFirstIcon(color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val s = size.minDimension
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        // 缎带（左下/右下三角）
+        val ribbon = Path().apply {
+            moveTo(cx - s * 0.28f, cy + s * 0.30f)
+            lineTo(cx - s * 0.28f, cy + s * 0.46f)
+            lineTo(cx - s * 0.10f, cy + s * 0.36f)
+            lineTo(cx - s * 0.10f, cy + s * 0.28f)
+            close()
+        }
+        drawPath(ribbon, color.copy(alpha = 0.8f))
+        val ribbon2 = Path().apply {
+            moveTo(cx + s * 0.28f, cy + s * 0.30f)
+            lineTo(cx + s * 0.28f, cy + s * 0.46f)
+            lineTo(cx + s * 0.10f, cy + s * 0.36f)
+            lineTo(cx + s * 0.10f, cy + s * 0.28f)
+            close()
+        }
+        drawPath(ribbon2, color.copy(alpha = 0.8f))
+        // 奖章圆环
+        drawCircle(color = color, radius = s * 0.34f, center = Offset(cx, cy))
+        drawCircle(
+            color = GlimColors.PaperLight,
+            radius = s * 0.26f,
+            center = Offset(cx, cy),
+        )
+        drawCircle(
+            color = color,
+            radius = s * 0.12f,
+            center = Offset(cx, cy),
+        )
+    }
+}
+
+/** 猫头剪影（图鉴未解锁皮肤占位） */
+@Composable
+fun CatSilhouetteIcon(color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val s = size.minDimension
+        val cx = size.width / 2f
+        val cy = size.height / 2f + s * 0.06f
+        val path = Path().apply {
+            // 耳朵
+            moveTo(cx - s * 0.42f, cy - s * 0.30f)
+            lineTo(cx - s * 0.26f, cy - s * 0.42f)
+            lineTo(cx - s * 0.12f, cy - s * 0.16f)
+            moveTo(cx + s * 0.42f, cy - s * 0.30f)
+            lineTo(cx + s * 0.26f, cy - s * 0.42f)
+            lineTo(cx + s * 0.12f, cy - s * 0.16f)
+            // 脸
+            moveTo(cx - s * 0.42f, cy - s * 0.24f)
+            arcTo(Rect(cx - s * 0.42f, cy - s * 0.42f, cx + s * 0.42f, cy + s * 0.16f), 180f, 180f, false)
+            arcTo(Rect(cx - s * 0.42f, cy - s * 0.16f, cx + s * 0.42f, cy + s * 0.42f), 0f, 180f, false)
+            close()
+        }
+        drawPath(path, color)
+    }
+}
+
+/** 首日留痕小物件：按意图绘制（书/咖啡/睡垫/画笔/沙漏/星） */
+@Composable
+fun TracePropIcon(intentId: String?, color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val s = size.minDimension
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        when (intentId) {
+            "coding", "deep_work" -> {
+                // 咖啡杯：杯身 + 杯柄 + 热气
+                drawRoundRect(
+                    color = color,
+                    topLeft = Offset(cx - s * 0.22f, cy - s * 0.18f),
+                    size = Size(s * 0.44f, s * 0.36f),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(s * 0.06f),
+                )
+                drawArc(
+                    color = color,
+                    startAngle = -30f, sweepAngle = 60f, useCenter = false,
+                    topLeft = Offset(cx + s * 0.20f, cy - s * 0.10f),
+                    size = Size(s * 0.20f, s * 0.24f),
+                    style = Stroke(width = s * 0.05f),
+                )
+            }
+            "meditation" -> {
+                // 睡垫：圆角矩形 + 内圈
+                drawRoundRect(
+                    color = color,
+                    topLeft = Offset(cx - s * 0.34f, cy - s * 0.16f),
+                    size = Size(s * 0.68f, s * 0.32f),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(s * 0.16f),
+                )
+                drawRoundRect(
+                    color = GlimColors.PaperLight.copy(alpha = 0.7f),
+                    topLeft = Offset(cx - s * 0.22f, cy - s * 0.08f),
+                    size = Size(s * 0.44f, s * 0.16f),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(s * 0.08f),
+                )
+            }
+            "creative" -> {
+                // 画笔：斜笔杆 + 笔尖
+                drawLine(
+                    color = color,
+                    start = Offset(cx - s * 0.30f, cy + s * 0.26f),
+                    end = Offset(cx + s * 0.26f, cy - s * 0.30f),
+                    strokeWidth = s * 0.10f,
+                )
+                drawCircle(color, s * 0.10f, Offset(cx + s * 0.32f, cy - s * 0.36f))
+            }
+            "reading", "study" -> {
+                // 摊开的书：两页
+                drawRoundRect(
+                    color = color,
+                    topLeft = Offset(cx - s * 0.30f, cy - s * 0.16f),
+                    size = Size(s * 0.28f, s * 0.34f),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(s * 0.04f),
+                )
+                drawRoundRect(
+                    color = color.copy(alpha = 0.75f),
+                    topLeft = Offset(cx + s * 0.02f, cy - s * 0.16f),
+                    size = Size(s * 0.28f, s * 0.34f),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(s * 0.04f),
+                )
+                drawLine(
+                    color = GlimColors.PaperLight,
+                    start = Offset(cx, cy - s * 0.14f),
+                    end = Offset(cx, cy + s * 0.16f),
+                    strokeWidth = s * 0.03f,
+                )
+            }
+            else -> {
+                // 星光
+                for (i in 0 until 4) {
+                    val a = (i * 90 + 45) * PI.toFloat() / 180f
+                    drawCircle(
+                        color = color,
+                        radius = s * 0.08f,
+                        center = Offset(cx + cos(a) * s * 0.22f, cy + sin(a) * s * 0.22f),
+                    )
+                }
+                drawCircle(color, s * 0.12f, Offset(cx, cy))
+            }
+        }
+    }
+}
+
+/** 星尘光点（Pro 皮肤动态特效：随机闪烁微光） */
+@Composable
+fun SparklesOverlay(color: Color, modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "sparkles")
+    val alpha by transition.animateFloat(
+        initialValue = 0.15f,
+        targetValue = 0.55f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2600, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "sparkleAlpha",
+    )
+    val drift by transition.animateFloat(
+        initialValue = -6f,
+        targetValue = 6f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(3400, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "sparkleDrift",
+    )
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        // 少量固定星点 + 漂移
+        val stars = listOf(
+            0.18f to 0.24f, 0.32f to 0.70f, 0.55f to 0.14f,
+            0.66f to 0.52f, 0.82f to 0.30f, 0.74f to 0.82f,
+            0.45f to 0.86f, 0.12f to 0.60f, 0.90f to 0.66f,
+        )
+        stars.forEachIndexed { i, (fx, fy) ->
+            val r = (0.006f + (i % 3) * 0.003f) * w
+            val offsetX = (if (i % 2 == 0) drift else -drift) * w * 0.01f
+            drawCircle(
+                color = color.copy(alpha = alpha * (0.7f + (i % 4) * 0.1f)),
+                radius = r,
+                center = Offset(w * fx + offsetX, h * fy),
+            )
+        }
+    }
+}

@@ -47,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -64,6 +65,7 @@ import com.chaozheng.glim.data.SkinRepository
 import com.chaozheng.glim.design.BreathingGlow
 import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimColors
+import com.chaozheng.glim.design.PawPrintIcon
 import com.chaozheng.glim.domain.focus.FocusResult
 import com.chaozheng.glim.domain.focus.FocusSessionManager
 import com.chaozheng.glim.domain.focus.FocusTimer
@@ -88,9 +90,14 @@ import com.chaozheng.glim.shared.generated.resources.intent_deep_work
 import com.chaozheng.glim.shared.generated.resources.intent_meditation
 import com.chaozheng.glim.shared.generated.resources.intent_reading
 import com.chaozheng.glim.shared.generated.resources.intent_study
+import com.chaozheng.glim.shared.generated.resources.meditation_breathe
+import com.chaozheng.glim.shared.generated.resources.paw_guide
+import com.chaozheng.glim.ui.home.recordTrace
 import com.chaozheng.glim.ui.skins.catDisplayFocusImageRes
 import com.chaozheng.glim.ui.skins.catDisplayImageRes
 import com.chaozheng.glim.util.nowMillis
+import com.chaozheng.glim.util.prefsGetString
+import com.chaozheng.glim.util.prefsSetString
 import com.chaozheng.glim.util.setFocusDisplayMode
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -140,6 +147,15 @@ fun FocusScreen(
         }
     }
 
+    // 爪印引导：首次进入专注设置时提示（点一次后不再显示）
+    var pawGuideShown by remember { mutableStateOf(prefsGetString(KEY_PAW_GUIDE) != null) }
+    val markPawGuideDone: () -> Unit = {
+        if (!pawGuideShown) {
+            pawGuideShown = true
+            prefsSetString(KEY_PAW_GUIDE, "1")
+        }
+    }
+
     val settleWith: (String) -> Unit = { reason ->
         val started = timer.startedAtMillis
         val planned = timer.plannedSeconds
@@ -150,6 +166,10 @@ fun FocusScreen(
             result = r
             if (r.isFirstFocus) showEyeOpening = true
             showResult = true
+            // 首日留痕：记录本次意图与日期（首页"它还记得昨天"）
+            if (r.actualSeconds >= 60) {
+                recordTrace(intent)
+            }
         }
     }
 
@@ -178,7 +198,10 @@ fun FocusScreen(
             onIntentSelected = { intentId = it },
             selectedPlannedSeconds = plannedSeconds,
             onDurationSelected = { plannedSeconds = it },
+            pawGuide = !pawGuideShown,
+            onPawGuideDone = markPawGuideDone,
             onStart = {
+                markPawGuideDone()
                 preForm = cat?.formLevel ?: 1
                 timer.start(plannedSeconds)
                 phase = FocusPhase.ACTIVE
@@ -232,6 +255,8 @@ private fun SetupContent(
     onIntentSelected: (String) -> Unit,
     selectedPlannedSeconds: Long,
     onDurationSelected: (Long) -> Unit,
+    pawGuide: Boolean,
+    onPawGuideDone: () -> Unit,
     onStart: () -> Unit,
 ) {
     val darkTheme = isSystemInDarkTheme()
@@ -318,6 +343,12 @@ private fun SetupContent(
             }
             Spacer(Modifier.height(24.dp))
 
+            // 爪印引导（首次）："点这里，它陪你开始"
+            if (pawGuide) {
+                PawGuideBubble(onDone = onPawGuideDone)
+                Spacer(Modifier.height(14.dp))
+            }
+
             Button(
                 onClick = onStart,
                 modifier = Modifier.fillMaxWidth().height(56.dp),
@@ -325,6 +356,40 @@ private fun SetupContent(
                 Text(stringResource(Res.string.focus_start), style = MaterialTheme.typography.titleMedium)
             }
         }
+    }
+}
+
+/** 爪印引导气泡：脉冲爪印 + 一句提示，点击消失 */
+@Composable
+private fun PawGuideBubble(onDone: () -> Unit) {
+    val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "pawGuide")
+    val pulse by transition.animateFloat(
+        initialValue = 0.94f,
+        targetValue = 1.06f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(900),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse,
+        ),
+        label = "pawPulse",
+    )
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(GlimColors.CreamOrange.copy(alpha = 0.30f))
+            .clickable(onClick = onDone)
+            .padding(horizontal = 18.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PawPrintIcon(
+            color = GlimColors.CreamOrangeDark,
+            modifier = Modifier.size(22.dp).scale(pulse),
+        )
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = stringResource(Res.string.paw_guide),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
     }
 }
 
@@ -459,13 +524,14 @@ private fun ActiveContent(
         }
     }
 
-    // 猫咪呼吸：整幅缓慢缩放（1.0↔1.025，3s 周期）+ 光晕同频（设计：1200~1800ms/次呼吸的舒缓版）
+    // 猫咪呼吸：整幅缓慢缩放（1.0↔1.025，3s 周期；冥想意图 → 4s 吸 / 6s 呼 引导周期 10s）
+    val breathPeriod = if (intentId == "meditation") 10_000L else 3_000L
     val breath = rememberInfiniteTransition(label = "catBreath")
     val breathScale by breath.animateFloat(
         initialValue = 1f,
-        targetValue = 1.025f,
+        targetValue = if (intentId == "meditation") 1.05f else 1.025f,
         animationSpec = infiniteRepeatable(
-            animation = tween(3000, easing = FastOutSlowInEasing),
+            animation = tween(breathPeriod.toInt(), easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse,
         ),
         label = "breathScale",
@@ -574,6 +640,16 @@ private fun ActiveContent(
                 text = stringResource(Res.string.focus_tap_hint),
                 style = MaterialTheme.typography.bodySmall.copy(color = subColor, shadow = textShadow),
             )
+            if (intentId == "meditation") {
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(Res.string.meditation_breathe),
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        color = GlimColors.SceneTextGold,
+                        shadow = textShadow,
+                    ),
+                )
+            }
         }
 
         // 底部：小胶囊长按按钮 + 提示（10s 后随 UI 淡出；提示用自适应色 + 阴影）
@@ -645,3 +721,6 @@ fun intentNameRes(id: String): StringResource = when (id) {
 }
 
 private const val HOLD_MS = 5000L
+
+/** 爪印引导已展示标记 key */
+private const val KEY_PAW_GUIDE = "paw_guide_shown"

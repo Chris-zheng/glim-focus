@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,9 +35,12 @@ import androidx.compose.ui.unit.dp
 import com.chaozheng.glim.data.DailyFocusSeconds
 import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.data.SkinRepository
+import com.chaozheng.glim.design.CatSilhouetteIcon
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.model.SkinCatalog
 import com.chaozheng.glim.shared.generated.resources.Res
+import com.chaozheng.glim.shared.generated.resources.share_week
+import com.chaozheng.glim.shared.generated.resources.skin_progress_inprogress
 import com.chaozheng.glim.shared.generated.resources.stats_back
 import com.chaozheng.glim.shared.generated.resources.stats_heatmap
 import com.chaozheng.glim.shared.generated.resources.stats_intent
@@ -47,8 +51,13 @@ import com.chaozheng.glim.shared.generated.resources.stats_skins_locked
 import com.chaozheng.glim.shared.generated.resources.stats_streak
 import com.chaozheng.glim.shared.generated.resources.stats_title
 import com.chaozheng.glim.shared.generated.resources.stats_total
+import com.chaozheng.glim.shared.generated.resources.week_card_minutes
+import com.chaozheng.glim.shared.generated.resources.week_card_sessions
+import com.chaozheng.glim.shared.generated.resources.week_card_streak
+import com.chaozheng.glim.shared.generated.resources.week_card_title
 import com.chaozheng.glim.ui.focus.intentNameRes
 import com.chaozheng.glim.ui.skins.skinNameRes
+import com.chaozheng.glim.util.shareText
 import com.chaozheng.glim.util.startOfTodayMillis
 import org.jetbrains.compose.resources.stringResource
 
@@ -70,6 +79,7 @@ fun AchievementScreen(
     var weekCount by remember { mutableStateOf(0) }
     var topIntent by remember { mutableStateOf<String?>(null) }
     var loaded by remember { mutableStateOf(false) }
+    var totalSeconds by remember { mutableStateOf(0L) }
     val owned by skinRepository.observeOwned().collectAsState(initial = emptyList())
 
     LaunchedEffect(Unit) {
@@ -78,12 +88,17 @@ fun AchievementScreen(
         weekTotal = focusRepository.todaySeconds(dayStart - 6L * DAY_MS)
         weekCount = focusRepository.countSince(dayStart - 6L * DAY_MS)
         topIntent = focusRepository.topIntentSince(dayStart - 6L * DAY_MS)?.intentId
+        totalSeconds = focusRepository.totalSeconds()
         loaded = true
     }
 
     val todayKey = startOfTodayMillis() / DAY_MS
     val secondsByDay = daily.associate { it.day to it.seconds }
     val ownedIds = owned.map { it.skinId }.toSet()
+    val weekCardText = stringResource(Res.string.week_card_title) + "\n" +
+        stringResource(Res.string.week_card_minutes, weekTotal / 60) + " · " +
+        stringResource(Res.string.week_card_sessions, weekCount) + " · " +
+        stringResource(Res.string.week_card_streak, computeStreak(secondsByDay, todayKey)) + "\n🐾"
 
     Column(
         modifier = Modifier
@@ -154,6 +169,15 @@ fun AchievementScreen(
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
             )
         }
+        // 成长日记周卡雏形（v1.0）：一键分享本周陪伴
+        Spacer(Modifier.height(14.dp))
+        TextButton(onClick = { shareText(weekCardText) }) {
+            Text(
+                text = stringResource(Res.string.share_week),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
         Spacer(Modifier.height(28.dp))
 
         // —— 已解锁皮肤图鉴 ——
@@ -163,43 +187,87 @@ fun AchievementScreen(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            // 前 7 款
-            SkinChipRow(SkinCatalog.all.take(7), ownedIds)
+            // 前 7 款（剪影 + 进度）
+            SkinChipRow(SkinCatalog.all.take(7), ownedIds, totalSeconds)
         }
         Spacer(Modifier.height(8.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            SkinChipRow(SkinCatalog.all.drop(7), ownedIds)
+            SkinChipRow(SkinCatalog.all.drop(7), ownedIds, totalSeconds)
         }
         Spacer(Modifier.height(32.dp))
     }
 }
 
+/** 皮肤解锁进度（时长类返回 0..1，其他 null） */
+private fun skinProgress(spec: com.chaozheng.glim.model.SkinSpec, totalSeconds: Long): Float? {
+    val threshold = SkinCatalog.commonThresholdSeconds(spec.id)
+        ?: if (spec.id == com.chaozheng.glim.model.SkinIds.DEEP_SEA) 100L * 3600 else null
+        ?: return null
+    return (totalSeconds.toFloat() / threshold).coerceIn(0f, 1f)
+}
+
+/** 单款皮肤：已解锁 → 名称；未解锁 → 猫头剪影 + 进度条/进行中 */
 @Composable
-private fun SkinChipRow(skins: List<com.chaozheng.glim.model.SkinSpec>, ownedIds: Set<String>) {
+private fun SkinChip(
+    spec: com.chaozheng.glim.model.SkinSpec,
+    owned: Boolean,
+    progress: Float?,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(
+                if (owned) {
+                    GlimColors.CreamOrange.copy(alpha = 0.30f)
+                } else {
+                    GlimColors.PaperDark.copy(alpha = 0.08f)
+                }
+            )
+            .padding(horizontal = 10.dp, vertical = 10.dp),
+    ) {
+        if (owned) {
+            Text(
+                text = stringResource(skinNameRes(spec.id)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        } else {
+            CatSilhouetteIcon(
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.30f),
+                modifier = Modifier.width(28.dp).height(24.dp),
+            )
+            Spacer(Modifier.height(6.dp))
+            if (progress != null) {
+                LinearProgressIndicator(
+                    progress = { progress },
+                    modifier = Modifier.width(44.dp).height(4.dp).clip(RoundedCornerShape(2.dp)),
+                    color = GlimColors.CreamOrange,
+                    trackColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.12f),
+                )
+            } else {
+                Text(
+                    text = stringResource(Res.string.skin_progress_inprogress),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.35f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SkinChipRow(
+    skins: List<com.chaozheng.glim.model.SkinSpec>,
+    ownedIds: Set<String>,
+    totalSeconds: Long,
+) {
     skins.forEach { spec ->
         val ownedSkin = spec.id in ownedIds
-        Text(
-            text = if (ownedSkin) stringResource(skinNameRes(spec.id)) else "?",
-            modifier = Modifier
-                .clip(RoundedCornerShape(50))
-                .background(
-                    if (ownedSkin) {
-                        GlimColors.CreamOrange.copy(alpha = 0.3f)
-                    } else {
-                        Color.Transparent
-                    }
-                )
-                .padding(horizontal = 12.dp, vertical = 7.dp),
-            style = MaterialTheme.typography.bodySmall,
-            color = if (ownedSkin) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                MaterialTheme.colorScheme.onBackground.copy(alpha = 0.35f)
-            },
-        )
+        SkinChip(spec = spec, owned = ownedSkin, progress = skinProgress(spec, totalSeconds))
     }
 }
 

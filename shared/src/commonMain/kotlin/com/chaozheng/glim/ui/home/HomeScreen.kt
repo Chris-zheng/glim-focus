@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -29,13 +30,16 @@ import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.design.BreathingGlow
 import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimColors
+import com.chaozheng.glim.design.GlimIcons
 import com.chaozheng.glim.shared.generated.resources.Res
+import com.chaozheng.glim.shared.generated.resources.account_title
 import com.chaozheng.glim.shared.generated.resources.home_login_entry
 import com.chaozheng.glim.shared.generated.resources.home_login_hint
 import com.chaozheng.glim.shared.generated.resources.home_start_focus
 import com.chaozheng.glim.shared.generated.resources.home_synced
 import com.chaozheng.glim.shared.generated.resources.home_today_minutes
 import com.chaozheng.glim.shared.generated.resources.skin_maine_coon
+import com.chaozheng.glim.shared.generated.resources.stats_title
 import com.chaozheng.glim.ui.skins.catDisplayImageRes
 import com.chaozheng.glim.ui.skins.formNameRes
 import com.chaozheng.glim.util.startOfTodayMillis
@@ -113,7 +117,10 @@ fun HomeScreen(
                     onClick = onOpenStats,
                     modifier = Modifier.height(56.dp),
                 ) {
-                    Text("🏆")
+                    Icon(
+                        imageVector = GlimIcons.Trophy,
+                        contentDescription = stringResource(Res.string.stats_title),
+                    )
                 }
                 Button(
                     onClick = onStartFocus,
@@ -125,7 +132,10 @@ fun HomeScreen(
                     onClick = onOpenAccount,
                     modifier = Modifier.height(56.dp),
                 ) {
-                    Text("⚙️")
+                    Icon(
+                        imageVector = GlimIcons.Settings,
+                        contentDescription = stringResource(Res.string.account_title),
+                    )
                 }
             }
             Spacer(Modifier.height(6.dp))

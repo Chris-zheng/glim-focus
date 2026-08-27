@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.kotlinxSerialization)
     alias(libs.plugins.ksp)
 }
 
@@ -35,10 +36,12 @@ kotlin {
     sourceSets {
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
+            implementation(libs.ktor.client.okhttp) // Supabase 网络引擎（Android）
         }
         iosMain.dependencies {
             // iOS 需要 bundled SQLite 驱动（Room KMP）
             implementation(libs.sqlite.bundled)
+            implementation(libs.ktor.client.darwin) // Supabase 网络引擎（iOS）
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
@@ -54,6 +57,11 @@ kotlin {
 
             // Room KMP（离线优先本地库，跨端共用）
             implementation(libs.room.runtime)
+
+            // Supabase（M1 账号 + 跨端同步）
+            implementation(libs.supabase.core)
+            implementation(libs.supabase.auth)
+            implementation(libs.supabase.postgrest)
         }
     }
 }

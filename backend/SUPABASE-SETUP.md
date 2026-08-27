@@ -22,15 +22,19 @@
 
 ## 第 3 步：获取并填入客户端配置
 
+> ⚠️ **必须复制 legacy anon key（旧版 anon public key），不要复制新版 publishable key。**
+
 1. 左侧菜单 → **Project Settings → API**。
-2. 复制两项：
-   - **Project URL**（形如 `https://xxxx.supabase.co`）
-   - **anon public key**（形如 `eyJhbGciOi...`）
-3. 打开 `shared/src/commonMain/kotlin/com/chaozheng/glim/data/remote/SupabaseConfig.kt`，替换：
+2. 在 **Project API keys** 区域：
+   - **不要**使用带 `sb_publishable_` 前缀的 **Publishable key**（新版 key 会让 supabase-kt 报 "JWT is invalid"，见[官方迁移说明](https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys)）
+   - **展开 "Legacy API keys" 区域**，复制其中的 **anon public** 值（`eyJ...` 开头的 JWT）
+3. 复制两项并填入 `shared/src/commonMain/kotlin/com/chaozheng/glim/data/remote/SupabaseConfig.kt`：
    ```kotlin
    const val URL = "https://你的项目ref.supabase.co"
-   const val ANON_KEY = "你的anon-key"
+   const val ANON_KEY = "你的legacy-anon-key（eyJ开头）"
    ```
+
+> 若 Dashboard 未显示 "Legacy API keys"：在 Project Settings → API 顶部切换视图，或点击 "Show legacy keys" 展开旧版密钥。
 
 ## 第 4 步：启用登录方式（邮箱必开；Google/Apple 可选）
 
@@ -51,6 +55,7 @@
 | 现象 | 处理 |
 | :--- | :--- |
 | 登录报 `Failed to fetch` | URL/anon key 填错；确认第 3 步复制无误 |
+| 报 `JWT is invalid` | **填成了新版 publishable key**（`sb_publishable_` 前缀）；改填 Legacy API keys 里的 anon public（见第 3 步） |
 | 注册成功但登录失败 | Email 确认未点击；或临时关闭 Confirm email |
 | 同步无数据 | 确认 schema 已执行；检查 RLS（anon 已被 revoke，必须登录态操作） |
 | CORS（仅 Web 测试） | 客户端 App 不受 CORS 限制，无需配置 |

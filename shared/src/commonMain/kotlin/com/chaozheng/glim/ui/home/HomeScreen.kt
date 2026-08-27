@@ -8,6 +8,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -67,11 +68,13 @@ fun HomeScreen(
     val cat by catRepository.observeCat().collectAsState(initial = null)
     val todayMinutes by focusRepository.observeTodaySeconds(startOfTodayMillis()).collectAsState(initial = 0L)
     val form = cat?.formLevel ?: 1
+    val darkTheme = isSystemInDarkTheme()
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // 呼吸光晕背景（随形态增强：天界神猫最强）
+        // 呼吸光晕背景（随形态增强：天界神猫最强；随主题切换日/夜暖金光）
         BreathingGlow(
             intensity = if (form >= 4) 1f else 0.55f,
+            glowColor = if (darkTheme) GlimColors.GlowDark else GlimColors.GlowLight,
             modifier = Modifier.fillMaxSize(),
         )
 
@@ -124,6 +127,7 @@ fun HomeScreen(
 @Composable
 private fun BreathingGlow(
     intensity: Float,
+    glowColor: Color,
     modifier: Modifier = Modifier,
 ) {
     val transition = rememberInfiniteTransition(label = "breath")
@@ -149,7 +153,7 @@ private fun BreathingGlow(
         val radius = size.minDimension * 0.55f * scale
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(GlimColors.WarmAmber.copy(alpha = alpha), Color.Transparent),
+                colors = listOf(glowColor.copy(alpha = alpha), Color.Transparent),
                 center = Offset(size.width / 2f, size.height * 0.42f),
                 radius = radius,
             ),

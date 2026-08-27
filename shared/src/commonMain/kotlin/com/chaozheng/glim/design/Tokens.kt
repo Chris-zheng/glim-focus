@@ -6,15 +6,46 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-/** 品牌色板：暖色极简，与四大氛围光效同源 */
+/**
+ * 品牌色板 v2（《UI 视觉设计规范与仪式感设计 v1》§三）
+ * 文艺暖色五色系：暖米白 × 奶油橘 × 暖棕墨 × 蓝灰 × 暖金光
+ * 日景/夜景双值，光感统一右上光源
+ */
 object GlimColors {
-    val WarmAmber = Color(0xFFE8B46A)     // 晨曦暖阳
-    val SunsetGlow = Color(0xFFE08E6A)    // 暮色晚霞
-    val MidnightDeep = Color(0xFF2E3A55)  // 静谧深蓝
-    val CandleCozy = Color(0xFFF2C78F)    // 烛光柔和
-    val CatCream = Color(0xFFF7EFE3)      // 猫咪奶油（浅色背景）
-    val CatInk = Color(0xFF3A322B)        // 猫咪墨（文字）
-    val PurrPink = Color(0xFFF2A6B4)      // 爱心 / 呼噜
+    // —— 基底 Paper（页面底色）——
+    val PaperLight = Color(0xFFF7F1E8)   // 暖米白（日景）
+    val PaperDark = Color(0xFF20242E)    // 墨蓝夜（夜景）
+
+    // —— 主色 Cream-Orange（主按钮 / 光晕 / 强调）——
+    val CreamOrange = Color(0xFFF0B27A)      // 奶油橘（日）
+    val CreamOrangeDark = Color(0xFFC98B3F)  // 暖金（夜）
+
+    // —— 墨色 Ink（正文 / 图标，暖棕非纯黑）——
+    val Ink = Color(0xFF3A3630)
+    val InkDark = Color(0xFFEFEAE0)
+
+    // —— 次墨 InkSub（次级文字）——
+    val InkSub = Color(0xFF6E6659)
+    val InkSubDark = Color(0xFFC3C8D2)
+
+    // —— 冷静蓝 Grey-Blue（次要信息 / 氛围点缀）——
+    val GreyBlue = Color(0xFF9FB3C8)
+    val GreyBlueDark = Color(0xFF6E86A8)
+
+    // —— 暖金光 Glow（呼吸光晕 / 氛围光）——
+    val GlowLight = Color(0xFFFFC978)
+    val GlowDark = Color(0xFFFFC478)
+    const val GlowLightAlpha = 0.22f
+    const val GlowDarkAlpha = 0.16f
+
+    // —— 氛围层（四大氛围光效）——
+    val AmbienceAmber = Color(0xFFE8B46A)     // 晨曦暖阳
+    val AmbienceSunset = Color(0xFFE08E6A)    // 暮色晚霞
+    val AmbienceMidnight = Color(0xFF2E3A55)  // 静谧深蓝
+    val AmbienceCandle = Color(0xFFF2C78F)    // 烛光柔和
+
+    // —— 情感点缀 ——
+    val PurrPink = Color(0xFFF2A6B4)          // 爱心 / 呼噜
 }
 
 /** 动效参数（与 v1.2 文档一致） */
@@ -30,17 +61,23 @@ object GlimMotion {
 fun GlimTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
     val colorScheme = if (darkTheme) {
         darkColorScheme(
-            primary = GlimColors.WarmAmber,
-            background = GlimColors.MidnightDeep,
-            surface = GlimColors.MidnightDeep,
-            onBackground = GlimColors.CatCream,
+            primary = GlimColors.CreamOrangeDark,
+            onPrimary = GlimColors.PaperDark,
+            secondary = GlimColors.GreyBlueDark,
+            background = GlimColors.PaperDark,
+            onBackground = GlimColors.InkDark,
+            surface = GlimColors.PaperDark,
+            onSurface = GlimColors.InkDark,
         )
     } else {
         lightColorScheme(
-            primary = GlimColors.WarmAmber,
-            background = GlimColors.CatCream,
-            surface = GlimColors.CatCream,
-            onBackground = GlimColors.CatInk,
+            primary = GlimColors.CreamOrange,
+            onPrimary = GlimColors.PaperLight,
+            secondary = GlimColors.GreyBlue,
+            background = GlimColors.PaperLight,
+            onBackground = GlimColors.Ink,
+            surface = GlimColors.PaperLight,
+            onSurface = GlimColors.Ink,
         )
     }
     MaterialTheme(colorScheme = colorScheme, content = content)

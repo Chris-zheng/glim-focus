@@ -46,8 +46,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -373,6 +375,12 @@ private fun parseHexColor(hex: String): Color {
 // ---------------- Active（沉浸式：猫为主角） ----------------
 
 /**
+ * 专注态图片顶部文字区是否浅色背景（决定文字用深墨还是暖白）。
+ * 预测量测（.tools/Luminance.java）：三张 -focus 图顶部条带亮度均 ≈0.98（接近纯白）→ 用深色字。
+ */
+private fun focusBackgroundIsLight(form: Int): Boolean = true
+
+/**
  * 专注中：整幅专注态（-focus）猫咪背景，绝大部分界面是安静呼吸的猫。
  * - UI 10 秒后自动隐藏，只留猫；触屏任意位置重新显示
  * - 单击：切换倒/正计时；双击：隐形微光；任意处长按 5 秒：安全结算
@@ -452,6 +460,12 @@ private fun ActiveContent(
 
     var lastTapAt by remember { mutableStateOf(0L) }
 
+    // 自适应对比色：专注图顶部近白 → 用深墨色文字 + 柔和阴影（替代生硬色块）
+    val bgLight = focusBackgroundIsLight(form)
+    val timeColor = if (bgLight) GlimColors.Ink else GlimColors.SceneText
+    val subColor = if (bgLight) GlimColors.InkSub else GlimColors.SceneTextSoft
+    val textShadow = Shadow(color = Color(0x33000000), offset = Offset(0f, 1f), blurRadius = 3f)
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -503,7 +517,7 @@ private fun ActiveContent(
             modifier = Modifier.fillMaxSize(),
         )
 
-        // 顶部小字：意图 / 时间 / 模式提示（10s 后随 UI 淡出；半透明墨色底衬保证可读）
+        // 顶部小字：意图 / 时间 / 模式提示（10s 后随 UI 淡出；自适应对比色 + 柔和阴影）
         Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -512,51 +526,38 @@ private fun ActiveContent(
                 .alpha(uiAlpha),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Column(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(Color(0x73000000))
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
+            Text(
+                text = intentId?.let { stringResource(intentNameRes(it)) } ?: "",
+                style = MaterialTheme.typography.titleSmall.copy(color = timeColor, shadow = textShadow),
+            )
+            Spacer(Modifier.height(8.dp))
+            if (timer.isHidden) {
                 Text(
-                    text = intentId?.let { stringResource(intentNameRes(it)) } ?: "",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = GlimColors.SceneText,
+                    text = "◕",
+                    style = MaterialTheme.typography.headlineLarge.copy(color = GlimColors.PurrPink, shadow = textShadow),
                 )
-                Spacer(Modifier.height(8.dp))
-                if (timer.isHidden) {
-                    Text(
-                        text = "◕",
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = GlimColors.SceneTextGold,
-                    )
-                } else {
-                    Text(
-                        text = formatDuration(displayMs),
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = GlimColors.SceneText,
-                    )
-                }
-                Spacer(Modifier.height(6.dp))
+            } else {
                 Text(
-                    text = when {
-                        timer.isHidden -> stringResource(Res.string.focus_hidden)
-                        showCountdown -> stringResource(Res.string.focus_countdown)
-                        else -> stringResource(Res.string.focus_countup)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = GlimColors.SceneText,
-                )
-                Text(
-                    text = stringResource(Res.string.focus_tap_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = GlimColors.SceneTextSoft,
+                    text = formatDuration(displayMs),
+                    style = MaterialTheme.typography.headlineLarge.copy(color = timeColor, shadow = textShadow),
                 )
             }
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = when {
+                    timer.isHidden -> stringResource(Res.string.focus_hidden)
+                    showCountdown -> stringResource(Res.string.focus_countdown)
+                    else -> stringResource(Res.string.focus_countup)
+                },
+                style = MaterialTheme.typography.bodySmall.copy(color = subColor, shadow = textShadow),
+            )
+            Text(
+                text = stringResource(Res.string.focus_tap_hint),
+                style = MaterialTheme.typography.bodySmall.copy(color = subColor, shadow = textShadow),
+            )
         }
 
-        // 底部：小胶囊长按按钮 + 提示（10s 后随 UI 淡出；底衬保证可读）
+        // 底部：小胶囊长按按钮 + 提示（10s 后随 UI 淡出；提示用自适应色 + 阴影）
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -565,21 +566,12 @@ private fun ActiveContent(
                 .alpha(uiAlpha),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Column(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(Color(0x73000000))
-                    .padding(horizontal = 18.dp, vertical = 10.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                HoldPill(progress = progress)
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = stringResource(Res.string.focus_hold_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = GlimColors.SceneText,
-                )
-            }
+            HoldPill(progress = progress)
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = stringResource(Res.string.focus_hold_hint),
+                style = MaterialTheme.typography.bodySmall.copy(color = subColor, shadow = textShadow),
+            )
         }
     }
 }

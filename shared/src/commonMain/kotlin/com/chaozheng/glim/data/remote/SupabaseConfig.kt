@@ -14,6 +14,6 @@ package com.chaozheng.glim.data.remote
  * ⚠️ anon key 是客户端公开密钥（非机密），但正式发布建议改为构建期注入（Phase 3 处理）。
  */
 object SupabaseConfig {
-    const val URL = "https://YOUR_PROJECT_REF.supabase.co"
-    const val ANON_KEY = "YOUR_LEGACY_ANON_KEY"
+    const val URL = "https://xlgswvemcivmxlzcrovh.supabase.co"
+    const val ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhsZ3N3dmVtY2l2bXhsemNyb3ZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3ODMwOTksImV4cCI6MjEwMzM1OTA5OX0.hbTD4VYGCGEKpAalDAaeVTXPcqWe2ZUn3c6IRBlxcmU"
 }

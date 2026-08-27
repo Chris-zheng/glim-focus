@@ -40,9 +40,10 @@
 
 1. 左侧菜单 → **Authentication → Providers**：
    - **Email**：Enable（默认允许新用户注册）
-   - **Google**：Enable 并按提示填 OAuth Client ID/Secret（Google Cloud Console 创建）
-   - **Apple**：Enable 并按提示填 Services ID/Key（Apple Developer 后台）
+   - **Google**：Enable 并按提示填 OAuth Client ID/Secret（获取方法见**附录 B**）
+   - **Apple**：Enable 并按提示填 Service ID / Team ID / Key ID / Private Key（获取方法见**附录 A**）
 2. 邮箱验证：默认开启确认邮件。测试时可在 **Authentication → Providers → Email** 关闭 "Confirm email" 以减少测试摩擦（正式发布再开）。
+3. 若暂不接入 Apple/Google，可先跳过本步（仅邮箱登录即可测试 M1 同步）。
 
 ## 第 5 步：验证
 
@@ -65,3 +66,121 @@
 - anon key 仅能访问 RLS 允许的数据（每行必须 `auth.uid() = user_id`），泄露不构成风险。
 - **service_role key 绝不进客户端**（Dashboard 里能看到，勿复制到 App）。
 - 生产发布前：把 URL/anon key 改为构建期注入（Phase 3 处理）。
+
+---
+
+# 附录 A：Apple 开发者后台信息获取（Sign in with Apple）
+
+> 给 Supabase 的 Apple Provider 需要 **4 项**：Service ID（即 Client ID）、Apple Team ID、Key ID、Private Key（.p8）。
+> 前置：**Apple Developer Program 付费会员**（$99/年，你已具备）。以下操作均在 https://developer.apple.com → **Certificates, Identifiers & Profiles** 页面进行。
+
+## A.1 获取 Apple Team ID
+
+1. developer.apple.com → 右上角头像 → **Membership**
+2. 页面顶部 **Team ID**（10 位字母数字，如 `A1B2C3D4E5`）→ 复制
+
+## A.2 创建 App ID（应用标识）
+
+> 让"Sign in with Apple"能力挂到你的 App 上。
+
+1. **Identifiers** → 点 **+**（Register a New Identifier）
+2. 选 **App IDs** → Continue
+3. **App** 类型 → Bundle ID 选 **Explicit**，填 `com.chaozheng.glim`
+4. Capabilities 勾选 **Sign in with Apple** → Continue → Register
+
+## A.3 创建 Services ID（这就是 Supabase 要的 Service ID）
+
+> Sign in with Apple 的 OAuth 客户端标识，供 Supabase 后台回调使用。
+
+1. **Identifiers** → 点 **+**
+2. 选 **Services IDs** → Continue
+3. **Identifier** 填一个唯一值，例如 `com.chaozheng.glim.signin`（记下它，就是 Service ID）→ 描述随意 → Continue
+4. 勾选 **Sign in with Apple** → 点 **Configure**：
+   - **Primary App ID**：选 A.2 创建的 App ID（`com.chaozheng.glim`）
+   - **Domains**：可留空（或填你的官网域名）
+   - **Return URLs**：填 Supabase 回调地址 `https://<你的项目ref>.supabase.co/auth/v1/callback`
+   - Save → Continue → Register
+
+## A.4 创建 Key 并下载 Private Key（.p8）
+
+> ⚠️ **.p8 只允许下载一次**，丢失只能重建 Key。
+
+1. 左侧 **Keys** → 点 **+**
+2. Key Name 随意（如 `glim-signin`）→ 勾选 **Sign in with Apple** → **Configure** → Primary App ID 选 A.2 的 App ID → Save
+3. **Key ID**（8~10 位）→ 记下
+4. 点 **Download** → 得到 `.p8` 文件 → **立即妥善保存**（内容是 PEM 文本，含 `-----BEGIN PRIVATE KEY-----`）
+
+## A.5 填入 Supabase
+
+Supabase → **Authentication → Providers → Apple** → Enable：
+
+| Supabase 字段 | 对应 |
+| :--- | :--- |
+| Service ID | A.3 的 Services ID（`com.chaozheng.glim.signin`） |
+| Apple Team ID | A.1 的 Team ID |
+| Key ID | A.4 的 Key ID |
+| Private Key | A.4 下载的 `.p8` **全文内容**（含 BEGIN/END 行） |
+
+> 提示：Service ID 与 App 的 Bundle ID 不同——Apple 强制"App 内登录"与"服务端回调登录"用两个标识，Supabase 走的是服务端流程，所以填 Services ID。
+
+---
+
+# 附录 B：Google 开发者后台信息获取（Google Sign-In）
+
+> 给 Supabase 的 Google Provider 需要 **2 项**：OAuth Client ID + Client Secret（**Web application** 类型）。
+> 另需为 App 原生登录创建 Android / iOS 客户端（Phase 1 后半接入时用）。全部在 https://console.cloud.google.com 操作。
+
+## B.1 创建项目
+
+1. console.cloud.google.com → 顶部项目下拉 → **New Project** → 命名 `glim-focus` → Create
+2. 确认右上角项目切换到 `glim-focus`
+
+## B.2 配置 OAuth 同意屏幕（必须，否则无法创建 OAuth 客户端）
+
+1. **APIs & Services → OAuth consent screen**
+2. User Type 选 **External** → Create
+3. 填写：App name（如 Glim Focus）、User support email、Developer contact email → Save and Continue
+   （后续"Scopes / Test users"页可直接 Continue；发布状态保持 **Testing** 即可，测试邮箱可加进 Test users）
+
+## B.3 创建 Web OAuth 客户端（给 Supabase 用）
+
+1. **APIs & Services → Credentials** → 点 **Create Credentials** → **OAuth client ID**
+2. Application type 选 **Web application**
+3. **Authorized redirect URIs** 点 Add URI，填 `https://<你的项目ref>.supabase.co/auth/v1/callback`
+4. Create → 弹窗显示 **Client ID** 和 **Client Secret** → 复制（也可在 Credentials 列表点铅笔图标随时查看）
+
+## B.4 填入 Supabase
+
+Supabase → **Authentication → Providers → Google** → Enable：
+
+| Supabase 字段 | 对应 |
+| :--- | :--- |
+| Client ID | B.3 的 Web Client ID |
+| Client Secret | B.3 的 Web Client Secret |
+
+## B.5（App 原生 Google 登录用，Phase 1 后半接入时创建）
+
+同样在 **Credentials → Create Credentials → OAuth client ID**：
+
+- **Android**：Application type 选 Android → Package name 填 `com.chaozheng.glim` → SHA-1 指纹（见 B.6）→ Create
+- **iOS**：Application type 选 iOS → Bundle ID 填 `com.chaozheng.glim` → Create
+
+> 三者关系：Web 客户端 = Supabase 后台做 OAuth 跳转用；Android/iOS 客户端 = App 内"原生 Google 登录按钮"用。缺 Web 客户端，Supabase 侧登录会失败；缺 Android/iOS 客户端，App 内一键登录按钮不可用（仍可用邮箱登录）。
+
+## B.6 获取 Android SHA-1 指纹（仅 B.5 Android 客户端需要）
+
+**Debug 签名**（日常开发）——Windows PowerShell：
+
+```powershell
+keytool -list -v -keystore "$env:USERPROFILE\.android\debug.keystore" -alias androiddebugkey -storepass android -keypass android
+```
+
+macOS：
+
+```bash
+keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android -keypass android
+```
+
+找到 **SHA1:** 行（形如 `AA:BB:CC:...`）→ 填入 B.5 的 Android 客户端。
+
+> Release 签名：发布前用正式 keystore 生成对应 SHA-1，再补建一个 Android 客户端（Phase 3 处理）。

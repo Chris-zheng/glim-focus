@@ -37,6 +37,17 @@ interface FocusSessionDao {
     @Query("SELECT COUNT(*) FROM focus_sessions WHERE tombstone = 0 AND endedAt >= :dayStart AND settleReason = 'interrupted'")
     suspend fun countInterruptedSince(dayStart: Long): Int
 
+    /** 完成制秒数：仅"跑满计划时长"的会话（natural 结束或提前结束但达标；自由正计时视为完成） */
+    @Query("SELECT COALESCE(SUM(actualSeconds), 0) FROM focus_sessions WHERE tombstone = 0 AND settleReason = 'completed' AND (plannedSeconds = 0 OR actualSeconds >= plannedSeconds)")
+    suspend fun completedSeconds(): Long
+
+    /** 已完成会话数（睁眼/升级判定：首次完成） */
+    @Query("SELECT COUNT(*) FROM focus_sessions WHERE tombstone = 0 AND settleReason = 'completed' AND (plannedSeconds = 0 OR actualSeconds >= plannedSeconds)")
+    suspend fun countCompleted(): Int
+
+    @Query("DELETE FROM focus_sessions")
+    suspend fun clear()
+
     /** 增量同步用（M1 同步引擎） */
     @Query("SELECT * FROM focus_sessions WHERE updatedAt > :since")
     suspend fun changedSince(since: Long): List<FocusSessionEntity>
@@ -58,6 +69,9 @@ interface CatProfileDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(profile: CatProfileEntity)
+
+    @Query("DELETE FROM cat_profile")
+    suspend fun clear()
 }
 
 @Dao
@@ -73,4 +87,7 @@ interface SkinOwnershipDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(skin: SkinOwnershipEntity)
+
+    @Query("DELETE FROM skin_ownership")
+    suspend fun clear()
 }

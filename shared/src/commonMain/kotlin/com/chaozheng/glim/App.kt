@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.chaozheng.glim.data.CatRepository
+import com.chaozheng.glim.data.DevRepository
 import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.data.SkinRepository
 import com.chaozheng.glim.data.createGlimDatabase
@@ -26,6 +27,9 @@ fun App() {
             val focusRepository = remember { FocusRepository(db.focusSessionDao()) }
             val catRepository = remember { CatRepository(db.catProfileDao()) }
             val skinRepository = remember { SkinRepository(db.skinOwnershipDao()) }
+            val devRepository = remember {
+                DevRepository(db.focusSessionDao(), db.catProfileDao(), db.skinOwnershipDao())
+            }
             val authRepository = remember { SupabaseAuthRepository() }
             val loggedIn by authRepository.sessionStatus.collectAsState(initial = false)
             var showFocus by remember { mutableStateOf(false) }
@@ -36,11 +40,17 @@ fun App() {
                     focusRepository = focusRepository,
                     catRepository = catRepository,
                     skinRepository = skinRepository,
+                    isLoggedIn = loggedIn,
+                    onRequestLogin = {
+                        showFocus = false
+                        showAccount = true
+                    },
                     onFinish = { showFocus = false },
                 )
 
                 showAccount -> AccountScreen(
                     authRepository = authRepository,
+                    devRepository = devRepository,
                     onBack = { showAccount = false },
                 )
 

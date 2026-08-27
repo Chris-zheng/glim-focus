@@ -1,7 +1,6 @@
 package com.chaozheng.glim.ui.home
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,8 +19,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -31,16 +30,12 @@ import com.chaozheng.glim.design.BreathingGlow
 import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.shared.generated.resources.Res
-import com.chaozheng.glim.shared.generated.resources.form_cat
-import com.chaozheng.glim.shared.generated.resources.form_celestial
-import com.chaozheng.glim.shared.generated.resources.form_kitten
-import com.chaozheng.glim.shared.generated.resources.form_sage
 import com.chaozheng.glim.shared.generated.resources.home_login_entry
 import com.chaozheng.glim.shared.generated.resources.home_login_hint
 import com.chaozheng.glim.shared.generated.resources.home_start_focus
 import com.chaozheng.glim.shared.generated.resources.home_today_minutes
 import com.chaozheng.glim.shared.generated.resources.skin_maine_coon
-import com.chaozheng.glim.ui.skins.formImageRes
+import com.chaozheng.glim.ui.skins.catDisplayImageRes
 import com.chaozheng.glim.ui.skins.formNameRes
 import com.chaozheng.glim.util.startOfTodayMillis
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -48,9 +43,9 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * 场景化首页（《UI 视觉设计规范》C1）：
- * 整幅猫咪 artwork 铺满为主视觉（非卡片），呼吸光晕叠加，底部一个主按钮，
- * 右上角唯一的次级入口（账号）。
+ * 场景化首页：
+ * - 背景 = 猫咪图模糊压暗填充（无生硬色块），前景 = Fit 完整猫咪
+ * - 首页图底部亮度预测量测均 >0.8（浅色）→ 底部文字用深墨色
  */
 @OptIn(ExperimentalResourceApi::class)
 @Composable
@@ -64,35 +59,35 @@ fun HomeScreen(
     val cat by catRepository.observeCat().collectAsState(initial = null)
     val todayMinutes by focusRepository.observeTodaySeconds(startOfTodayMillis()).collectAsState(initial = 0L)
     val form = cat?.formLevel ?: 1
+    val awakened = cat?.awakened ?: false
     val darkTheme = isSystemInDarkTheme()
+    val art = catDisplayImageRes(form, awakened)
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(if (darkTheme) GlimColors.PaperDark else GlimColors.PaperLight),
-    ) {
-        // 1. 呼吸光晕（随昼夜氛围 + 形态增强）
+    Box(modifier = Modifier.fillMaxSize()) {
+        // 1. 背景填充：猫咪图模糊 + 压暗（替代浅色纸块）
+        Image(
+            painter = painterResource(art),
+            contentDescription = null,
+            modifier = Modifier
+                .fillMaxSize()
+                .blur(24.dp)
+                .alpha(0.55f),
+            contentScale = ContentScale.Crop,
+        )
+
+        // 2. 呼吸光晕（随昼夜氛围 + 形态增强）
         BreathingGlow(
             intensity = if (form >= 4) 0.9f else 0.5f,
             glowColor = GlimAmbience.glow(darkTheme),
             modifier = Modifier.fillMaxSize(),
         )
 
-        // 2. 整幅猫咪完整展示（Fit：不裁切，完整呈现）
+        // 3. 完整猫咪（Fit，不裁切）
         Image(
-            painter = painterResource(formImageRes(form)),
+            painter = painterResource(art),
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Fit,
-        )
-
-        // 3. 底部渐变暗衬底，保证文字可读
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .height(300.dp)
-                .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xB8000000)))),
         )
 
         // 4. 右上角账号入口（唯一次级入口）
@@ -103,7 +98,7 @@ fun HomeScreen(
             Text(if (isLoggedIn) "👤" else stringResource(Res.string.home_login_entry))
         }
 
-        // 5. 底部信息区：形态·名字 / 今日分钟 / 唯一主按钮
+        // 5. 底部信息区：名字/形态 · 今日分钟 · 唯一主按钮（深墨自适应色）
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -114,13 +109,13 @@ fun HomeScreen(
             Text(
                 text = "${cat?.name?.takeIf { it.isNotBlank() } ?: stringResource(formNameRes(form))} · ${stringResource(Res.string.skin_maine_coon)}",
                 style = MaterialTheme.typography.titleMedium,
-                color = GlimColors.SceneText,
+                color = GlimColors.Ink,
             )
             Spacer(Modifier.height(8.dp))
             Text(
                 text = stringResource(Res.string.home_today_minutes, todayMinutes / 60),
                 style = MaterialTheme.typography.titleLarge,
-                color = GlimColors.SceneText,
+                color = GlimColors.Ink,
             )
             Spacer(Modifier.height(20.dp))
             Button(
@@ -135,7 +130,7 @@ fun HomeScreen(
                     Text(
                         text = stringResource(Res.string.home_login_hint),
                         style = MaterialTheme.typography.bodySmall,
-                        color = GlimColors.SceneTextSoft,
+                        color = GlimColors.InkSub,
                         textAlign = TextAlign.Center,
                     )
                 }

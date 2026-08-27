@@ -87,8 +87,8 @@ import com.chaozheng.glim.shared.generated.resources.intent_deep_work
 import com.chaozheng.glim.shared.generated.resources.intent_meditation
 import com.chaozheng.glim.shared.generated.resources.intent_reading
 import com.chaozheng.glim.shared.generated.resources.intent_study
-import com.chaozheng.glim.ui.skins.formFocusImageRes
-import com.chaozheng.glim.ui.skins.formImageRes
+import com.chaozheng.glim.ui.skins.catDisplayFocusImageRes
+import com.chaozheng.glim.ui.skins.catDisplayImageRes
 import com.chaozheng.glim.util.nowMillis
 import com.chaozheng.glim.util.setFocusDisplayMode
 import kotlinx.coroutines.delay
@@ -114,6 +114,8 @@ fun FocusScreen(
     focusRepository: FocusRepository,
     catRepository: CatRepository,
     skinRepository: SkinRepository,
+    isLoggedIn: Boolean,
+    onRequestLogin: () -> Unit,
     onFinish: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -162,6 +164,7 @@ fun FocusScreen(
     when (phase) {
         FocusPhase.SETUP -> SetupContent(
             backdropForm = cat?.formLevel ?: 1,
+            awakened = cat?.awakened ?: false,
             selectedIntentId = intentId,
             onIntentSelected = { intentId = it },
             selectedPlannedSeconds = plannedSeconds,
@@ -177,6 +180,7 @@ fun FocusScreen(
             timer = timer,
             intentId = intentId,
             form = cat?.formLevel ?: 1,
+            awakened = cat?.awakened ?: false,
             onSettle = { settleWith("completed") }, // 5 秒长按 = 主动结束
         )
     }
@@ -196,8 +200,11 @@ fun FocusScreen(
                     result = r,
                     form = currentForm,
                     formAdvanced = currentForm > preForm,
+                    awakened = cat?.awakened ?: false,
                     interrupted = r.interrupted,
                     interruptedToday = r.interruptedToday,
+                    isLoggedIn = isLoggedIn,
+                    onRequestLogin = onRequestLogin,
                     onFinish = onFinish,
                 )
             }
@@ -211,6 +218,7 @@ fun FocusScreen(
 @Composable
 private fun SetupContent(
     backdropForm: Int,
+    awakened: Boolean,
     selectedIntentId: String?,
     onIntentSelected: (String) -> Unit,
     selectedPlannedSeconds: Long,
@@ -222,7 +230,7 @@ private fun SetupContent(
     Box(modifier = Modifier.fillMaxSize()) {
         // 场景背景：当前形态猫图（压暗）+ 呼吸光晕
         Image(
-            painter = painterResource(formImageRes(backdropForm)),
+            painter = painterResource(catDisplayImageRes(backdropForm, awakened)),
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
@@ -392,6 +400,7 @@ private fun ActiveContent(
     timer: FocusTimer,
     intentId: String?,
     form: Int,
+    awakened: Boolean,
     onSettle: () -> Unit,
 ) {
     val darkTheme = isSystemInDarkTheme()
@@ -499,7 +508,7 @@ private fun ActiveContent(
     ) {
         // 背景：当前形态专注态（-focus）整幅猫咪，缓慢呼吸缩放
         Image(
-            painter = painterResource(formFocusImageRes(form)),
+            painter = painterResource(catDisplayFocusImageRes(form, awakened)),
             contentDescription = null,
             modifier = Modifier
                 .fillMaxSize()

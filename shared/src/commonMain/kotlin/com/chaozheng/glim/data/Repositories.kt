@@ -20,6 +20,12 @@ class FocusRepository(private val dao: FocusSessionDao) {
 
     suspend fun countInterruptedSince(dayStart: Long): Int = dao.countInterruptedSince(dayStart)
 
+    /** 完成制秒数（形态升级依据） */
+    suspend fun completedSeconds(): Long = dao.completedSeconds()
+
+    /** 已完成会话数（首次完成判定） */
+    suspend fun countCompleted(): Int = dao.countCompleted()
+
     suspend fun recordSession(session: FocusSessionEntity) = dao.upsert(session)
 
     suspend fun sessionsChangedSince(since: Long): List<FocusSessionEntity> = dao.changedSince(since)
@@ -45,4 +51,17 @@ class SkinRepository(private val dao: SkinOwnershipDao) {
     suspend fun unlock(skinId: String) = dao.upsert(
         SkinOwnershipEntity(skinId = skinId, unlockedAt = nowMillis(), updatedAt = nowMillis())
     )
+}
+
+/** DEV 工具：清空全部本地进度（仅 Debug 构建暴露，Release 移除） */
+class DevRepository(
+    private val focusDao: FocusSessionDao,
+    private val catDao: CatProfileDao,
+    private val skinDao: SkinOwnershipDao,
+) {
+    suspend fun resetAll() {
+        focusDao.clear()
+        catDao.clear()
+        skinDao.clear()
+    }
 }

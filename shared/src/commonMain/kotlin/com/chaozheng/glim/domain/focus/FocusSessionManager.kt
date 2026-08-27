@@ -41,15 +41,22 @@ class FocusSessionManager(
         intentId: String?,
         settleReason: String = "completed",
     ): FocusResult {
-        val isFirstFocus = focusRepository.countSessions() == 0
+        val endedAt = nowMillis()
+        val actualSeconds = ((endedAt - startedAtMillis) / 1000).coerceAtLeast(1)
+
+        // 完成制：跑满计划时长才算"完成"（自由正计时视为完成；提前结束未达标不算）
+        val completed = settleReason == "completed" &&
+            (plannedSeconds == 0L || actualSeconds >= plannedSeconds)
+
         val interrupted = settleReason == "interrupted"
         val interruptedToday = if (interrupted) {
             focusRepository.countInterruptedSince(startOfTodayMillis())
         } else {
             0
         }
-        val endedAt = nowMillis()
-        val actualSeconds = ((endedAt - startedAtMillis) / 1000).coerceAtLeast(1)
+        // 首次完成（睁眼时刻 / 登录提醒触发点）
+        val isFirstFocus = completed && focusRepository.countCompleted() == 0
+
         val exp = ExpRules.expFor(actualSeconds)
 
         focusRepository.recordSession(
@@ -66,13 +73,20 @@ class FocusSessionManager(
             )
         )
 
-        // 猫咪 EXP 与形态
+        // 猫咪：EXP（累计）+ 完成制成长（仅完成会话计入形态升级）+ 睁眼
         val cat = catRepository.getOrCreate()
         val newExp = cat.exp + exp
+        val newCompletedMinutes = if (completed) {
+            cat.completedMinutes + actualSeconds / 60
+        } else {
+            cat.completedMinutes
+        }
         catRepository.update(
             cat.copy(
                 exp = newExp,
-                formLevel = SkinCatalog.formFromLevel(newExp.toInt()),
+                completedMinutes = newCompletedMinutes,
+                formLevel = SkinCatalog.formFromCompletedMinutes(newCompletedMinutes),
+                awakened = cat.awakened || completed, // 首次完成 → 睁眼
                 updatedAt = endedAt,
             )
         )

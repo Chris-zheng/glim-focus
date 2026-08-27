@@ -58,11 +58,12 @@ object SkinCatalog {
         else -> null
     }
 
-    /** 形态档位（v1.2：幼猫 Lv1~4 / 成猫 Lv5~9 / 灵猫 Lv10~19 / 天界神猫 Lv20+） */
-    fun formFromLevel(level: Int): Int = when {
-        level >= 20 -> 4
-        level >= 10 -> 3
-        level >= 5 -> 2
+    /** 形态档位（完成制：仅"跑满计划时长的完成会话"计入）：
+     *  幼猫 Lv1 起步 → 成猫 ≥90 完成分钟（≈4 次完整 25min）→ 灵猫 ≥600 → 天界神猫 ≥1800 */
+    fun formFromCompletedMinutes(completedMinutes: Long): Int = when {
+        completedMinutes >= 1800 -> 4
+        completedMinutes >= 600 -> 3
+        completedMinutes >= 90 -> 2
         else -> 1
     }
 }

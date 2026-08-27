@@ -16,9 +16,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -42,14 +46,16 @@ import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.settlement_done
 import com.chaozheng.glim.shared.generated.resources.settlement_evolved
 import com.chaozheng.glim.shared.generated.resources.settlement_exp
+import com.chaozheng.glim.shared.generated.resources.settlement_login_prompt
 import com.chaozheng.glim.shared.generated.resources.settlement_minutes_unit
 import com.chaozheng.glim.shared.generated.resources.settlement_rub
 import com.chaozheng.glim.shared.generated.resources.settlement_title
 import com.chaozheng.glim.shared.generated.resources.settlement_unlocked
 import com.chaozheng.glim.shared.generated.resources.settlement_witness
 import com.chaozheng.glim.shared.generated.resources.settlement_words
-import com.chaozheng.glim.ui.skins.formImageRes
+import com.chaozheng.glim.ui.skins.catDisplayImageRes
 import com.chaozheng.glim.ui.skins.formNameRes
+import com.chaozheng.glim.ui.skins.formTransitionImageRes
 import com.chaozheng.glim.ui.skins.skinNameRes
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -67,13 +73,16 @@ fun SettlementScreen(
     result: FocusResult,
     form: Int,
     formAdvanced: Boolean,
+    awakened: Boolean,
     interrupted: Boolean = false,
     interruptedToday: Int = 0,
+    isLoggedIn: Boolean = true,
+    onRequestLogin: () -> Unit = {},
     onFinish: () -> Unit,
 ) {
     val darkTheme = isSystemInDarkTheme()
 
-    // 皮肤解锁揭晓（第 6 棒）：金色弹入动画
+    // 皮肤解锁 / 进化揭晓：金色弹入动画
     var revealed by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { revealed = true }
     val popScale by animateFloatAsState(
@@ -90,7 +99,7 @@ fun SettlementScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         // 场景：当前形态猫图 + 压暗 + 呼吸光晕（进化时增强）
         Image(
-            painter = painterResource(formImageRes(form)),
+            painter = painterResource(catDisplayImageRes(form, awakened)),
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
@@ -149,6 +158,21 @@ fun SettlementScreen(
                 )
             }
             if (formAdvanced) {
+                Spacer(Modifier.height(12.dp))
+                // 进化过渡图漫画跳出（transition 帧弹入）
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(16.dp))
+                        .scale(popScale)
+                        .alpha(popAlpha),
+                ) {
+                    Image(
+                        painter = painterResource(formTransitionImageRes(form)),
+                        contentDescription = null,
+                        modifier = Modifier.width(160.dp).height(200.dp),
+                        contentScale = ContentScale.Crop,
+                    )
+                }
                 Spacer(Modifier.height(10.dp))
                 Text(
                     text = stringResource(Res.string.settlement_evolved, stringResource(formNameRes(form))),
@@ -178,6 +202,17 @@ fun SettlementScreen(
                 )
             }
             Spacer(Modifier.height(36.dp))
+            // 首次专注完成：提醒登录以同步数据
+            if (result.isFirstFocus && !isLoggedIn) {
+                TextButton(onClick = onRequestLogin) {
+                    Text(
+                        text = stringResource(Res.string.settlement_login_prompt),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = GlimColors.SceneTextGold,
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+            }
             Button(
                 onClick = onFinish,
                 modifier = Modifier.fillMaxWidth().height(56.dp),

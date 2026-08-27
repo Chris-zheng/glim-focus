@@ -33,6 +33,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
+import com.chaozheng.glim.data.DevRepository
 import com.chaozheng.glim.data.remote.AuthRepository
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.account_back
@@ -40,6 +41,8 @@ import com.chaozheng.glim.shared.generated.resources.account_email_label
 import com.chaozheng.glim.shared.generated.resources.account_sign_out
 import com.chaozheng.glim.shared.generated.resources.account_sync_line
 import com.chaozheng.glim.shared.generated.resources.account_title
+import com.chaozheng.glim.shared.generated.resources.dev_reset
+import com.chaozheng.glim.shared.generated.resources.dev_reset_done
 import com.chaozheng.glim.shared.generated.resources.login_apple
 import com.chaozheng.glim.shared.generated.resources.login_email
 import com.chaozheng.glim.shared.generated.resources.login_google
@@ -50,6 +53,7 @@ import com.chaozheng.glim.shared.generated.resources.login_subtitle
 import com.chaozheng.glim.shared.generated.resources.login_switch_register
 import com.chaozheng.glim.shared.generated.resources.login_switch_signin
 import com.chaozheng.glim.shared.generated.resources.register_submit
+import com.chaozheng.glim.util.isDebugBuild
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -60,9 +64,12 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun AccountScreen(
     authRepository: AuthRepository,
+    devRepository: DevRepository,
     onBack: () -> Unit,
 ) {
     val loggedIn by authRepository.sessionStatus.collectAsState(initial = false)
+    val scope = rememberCoroutineScope()
+    var devMsg by remember { mutableStateOf<String?>(null) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -85,6 +92,33 @@ fun AccountScreen(
             } else {
                 LoginForm(authRepository)
             }
+
+            // DEV 功能（仅 Debug 构建显示；Release 移除）
+            if (isDebugBuild) {
+                val resetDoneMsg = stringResource(Res.string.dev_reset_done)
+                Spacer(Modifier.height(28.dp))
+                TextButton(onClick = {
+                    scope.launch {
+                        devRepository.resetAll()
+                        devMsg = resetDoneMsg
+                    }
+                }) {
+                    Text(
+                        text = stringResource(Res.string.dev_reset),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                devMsg?.let {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                    )
+                }
+            }
+            Spacer(Modifier.height(16.dp))
         }
     }
 }

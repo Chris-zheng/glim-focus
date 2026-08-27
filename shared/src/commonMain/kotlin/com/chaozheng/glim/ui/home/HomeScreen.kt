@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -22,13 +21,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -53,8 +45,10 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * 场景化首页：
- * - 背景 = 猫咪图模糊压暗填充（无生硬色块），前景 = Fit 完整猫咪
- * - 首页图底部亮度预测量测均 >0.8（浅色）→ 底部文字用深墨色
+ * - 单层背景 = 猫咪图 Crop 拉伸铺满全屏（与专注页同构，无前景/背景双层的接缝）
+ * - 图片为 1143×2048（比例 0.558）竖构图：顶部/底部为纯色留白（顶部 12.5%、底部 22.9%），
+ *   猫横贯 96% 宽度 → Crop 铺满时手机屏幕上下几乎零裁切（≤0.4%），猫完整、顶部天然无缝延伸
+ * - 底部文字用深墨色（图片底部为浅色留白，可读性佳）
  */
 @OptIn(ExperimentalResourceApi::class)
 @Composable
@@ -74,13 +68,11 @@ fun HomeScreen(
     val art = catDisplayImageRes(form, awakened)
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // 1. 背景：同一张图拉伸铺满全屏（Crop 覆盖，无边界；不拉伸前景猫）
+        // 1. 背景：单张图 Crop 拉伸铺满全屏（无边界、无柔化；顶部即图片留白延伸，无缝）
         Image(
             painter = painterResource(art),
             contentDescription = null,
-            modifier = Modifier
-                .fillMaxSize()
-                .alpha(0.9f),
+            modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
         )
 
@@ -89,16 +81,6 @@ fun HomeScreen(
             intensity = if (form >= 4) 0.9f else 0.5f,
             glowColor = GlimAmbience.glow(darkTheme),
             modifier = Modifier.fillMaxSize(),
-        )
-
-        // 3. 完整猫咪（Fit，不拉伸；四周细柔化融入同图背景）
-        Image(
-            painter = painterResource(art),
-            contentDescription = null,
-            modifier = Modifier
-                .fillMaxSize()
-                .softEdgeFade(),
-            contentScale = ContentScale.Fit,
         )
 
         // 5. 底部信息区：名字/形态 · 今日分钟 · 主操作行（深墨自适应色）
@@ -167,34 +149,4 @@ fun HomeScreen(
             }
         }
     }
-}
-
-/** 图片四周渐变柔化（DstIn 用图片自身 alpha）：前景 Fit 猫融入同图拉伸背景，无硬边界 */
-private fun Modifier.softEdgeFade(): Modifier = this.drawWithContent {
-    drawContent()
-    val w = size.width
-    val h = size.height
-    val fade = 40.dp.toPx()
-    drawRect(
-        brush = Brush.verticalGradient(listOf(Color.Transparent, Color.Black), startY = 0f, endY = fade),
-        size = Size(w, fade),
-        blendMode = BlendMode.DstIn,
-    )
-    drawRect(
-        brush = Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = 0f, endY = fade),
-        topLeft = Offset(0f, h - fade),
-        size = Size(w, fade),
-        blendMode = BlendMode.DstIn,
-    )
-    drawRect(
-        brush = Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), startX = 0f, endX = fade),
-        size = Size(fade, h),
-        blendMode = BlendMode.DstIn,
-    )
-    drawRect(
-        brush = Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = 0f, endX = fade),
-        topLeft = Offset(w - fade, 0f),
-        size = Size(fade, h),
-        blendMode = BlendMode.DstIn,
-    )
 }

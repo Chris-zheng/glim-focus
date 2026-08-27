@@ -8,7 +8,7 @@
     <string name="home_cat_placeholder">它陪着你，一起呼吸</string>
     <string name="home_login_entry">登录</string>
     <string name="home_login_hint">登录后可跨设备同步 ▸</string>
-    <string name="home_synced">已登录 · 数据已同步 🐾</string>
+    <string name="home_synced">已登录 · 将随账号同步 🐾</string>
 
     <!-- 账号与登录 -->
     <string name="account_title">设置</string>

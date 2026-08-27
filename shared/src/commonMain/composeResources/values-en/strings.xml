@@ -8,7 +8,7 @@
     <string name="home_cat_placeholder">It stays with you, breathing</string>
     <string name="home_login_entry">Log in</string>
     <string name="home_login_hint">Log in to sync across devices ▸</string>
-    <string name="home_synced">Logged in · data synced 🐾</string>
+    <string name="home_synced">Logged in · will sync with your account 🐾</string>
 
     <!-- Account & Login -->
     <string name="account_title">Settings</string>

@@ -8,18 +8,15 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -30,7 +27,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -49,7 +45,6 @@ import com.chaozheng.glim.shared.generated.resources.form_cat
 import com.chaozheng.glim.shared.generated.resources.form_celestial
 import com.chaozheng.glim.shared.generated.resources.form_kitten
 import com.chaozheng.glim.shared.generated.resources.form_sage
-import com.chaozheng.glim.shared.generated.resources.home_cat_placeholder
 import com.chaozheng.glim.shared.generated.resources.home_login_entry
 import com.chaozheng.glim.shared.generated.resources.home_login_hint
 import com.chaozheng.glim.shared.generated.resources.home_start_focus
@@ -62,6 +57,15 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
+/** 场景文字用色：暖米白，浮在图片暗衬底上（保证可读） */
+private val SceneText = Color(0xFFFFF6E9)
+private val SceneTextSoft = Color(0xCCFFF6E9)
+
+/**
+ * 场景化首页（《UI 视觉设计规范》C1）：
+ * 整幅猫咪 artwork 铺满为主视觉（非卡片），呼吸光晕叠加，底部一个主按钮，
+ * 右上角唯一的次级入口（账号）。
+ */
 @OptIn(ExperimentalResourceApi::class)
 @Composable
 fun HomeScreen(
@@ -77,72 +81,75 @@ fun HomeScreen(
     val darkTheme = isSystemInDarkTheme()
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // 呼吸光晕背景（随形态增强：天界神猫最强；随主题切换日/夜暖金光）
+        // 1. 整幅猫咪场景铺满
+        Image(
+            painter = painterResource(formImageRes(form)),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop,
+        )
+
+        // 2. 呼吸光晕叠加（随主题与形态）
         BreathingGlow(
-            intensity = if (form >= 4) 1f else 0.55f,
+            intensity = if (form >= 4) 0.9f else 0.5f,
             glowColor = if (darkTheme) GlimColors.GlowDark else GlimColors.GlowLight,
             modifier = Modifier.fillMaxSize(),
         )
 
-        // 右上角账号入口（未登录显示"登录"，已登录显示 👤）
+        // 3. 底部渐变暗衬底，保证文字可读
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .height(300.dp)
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xB8000000)))),
+        )
+
+        // 4. 右上角账号入口（唯一次级入口）
         FilledTonalButton(
             onClick = onOpenAccount,
-            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+            modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
         ) {
             Text(if (isLoggedIn) "👤" else stringResource(Res.string.home_login_entry))
         }
 
+        // 5. 底部信息区：形态·名字 / 今日分钟 / 唯一主按钮
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Spacer(Modifier.height(16.dp))
-
-            // 缅因猫形态图（幼猫→成猫→灵猫→天界神猫）
-            Image(
-                painter = painterResource(formImageRes(form)),
-                contentDescription = null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(0.78f)
-                    .clip(RoundedCornerShape(28.dp)),
-                contentScale = ContentScale.Crop,
-            )
-
-            Spacer(Modifier.height(20.dp))
             Text(
                 text = "${stringResource(formRes(form))} · ${stringResource(Res.string.skin_maine_coon)}",
                 style = MaterialTheme.typography.titleMedium,
+                color = SceneText,
             )
-            Text(
-                text = stringResource(Res.string.home_cat_placeholder),
-                style = MaterialTheme.typography.bodySmall,
-                textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
-            )
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
                 text = stringResource(Res.string.home_today_minutes, todayMinutes / 60),
                 style = MaterialTheme.typography.titleLarge,
+                color = SceneText,
             )
-            Spacer(Modifier.height(28.dp))
-            Button(onClick = onStartFocus, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(Res.string.home_start_focus))
+            Spacer(Modifier.height(20.dp))
+            Button(
+                onClick = onStartFocus,
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+            ) {
+                Text(stringResource(Res.string.home_start_focus), style = MaterialTheme.typography.titleMedium)
             }
             if (!isLoggedIn) {
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(4.dp))
                 TextButton(onClick = onOpenAccount) {
                     Text(
                         text = stringResource(Res.string.home_login_hint),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                        color = SceneTextSoft,
+                        textAlign = TextAlign.Center,
                     )
                 }
             }
-            Spacer(Modifier.height(24.dp))
         }
     }
 }
@@ -156,8 +163,8 @@ private fun BreathingGlow(
 ) {
     val transition = rememberInfiniteTransition(label = "breath")
     val alpha by transition.animateFloat(
-        initialValue = 0.22f * intensity,
-        targetValue = 0.62f * intensity,
+        initialValue = 0.16f * intensity,
+        targetValue = 0.42f * intensity,
         animationSpec = infiniteRepeatable(
             animation = tween(GlimMotion.BreathMaxMs.toInt(), easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse,
@@ -165,7 +172,7 @@ private fun BreathingGlow(
         label = "glowAlpha",
     )
     val scale by transition.animateFloat(
-        initialValue = 0.9f,
+        initialValue = 0.92f,
         targetValue = 1.1f,
         animationSpec = infiniteRepeatable(
             animation = tween(GlimMotion.BreathMaxMs.toInt(), easing = FastOutSlowInEasing),

@@ -1,10 +1,12 @@
 package com.chaozheng.glim.design
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
 
 /**
  * 品牌色板 v2（《UI 视觉设计规范与仪式感设计 v1》§三）
@@ -57,6 +59,25 @@ object GlimMotion {
     const val GracePeriodMs = 20_000L      // 20 秒宽容保护
 }
 
+/**
+ * 文艺排版（《UI 视觉设计规范》§四）
+ * 标题/数字用衬线（serif）营造文艺气质，正文保留无衬线保证可读性；
+ * 正式字体（霞鹜文楷子集）在视觉优化后期接入 composeResources/font。
+ */
+private val Base = Typography()
+
+val GlimTypography = Typography(
+    displayLarge = Base.displayLarge.copy(fontFamily = FontFamily.Serif),
+    displayMedium = Base.displayMedium.copy(fontFamily = FontFamily.Serif),
+    displaySmall = Base.displaySmall.copy(fontFamily = FontFamily.Serif),
+    headlineLarge = Base.headlineLarge.copy(fontFamily = FontFamily.Serif),
+    headlineMedium = Base.headlineMedium.copy(fontFamily = FontFamily.Serif),
+    headlineSmall = Base.headlineSmall.copy(fontFamily = FontFamily.Serif),
+    titleLarge = Base.titleLarge.copy(fontFamily = FontFamily.Serif),
+    titleMedium = Base.titleMedium.copy(fontFamily = FontFamily.Serif),
+    titleSmall = Base.titleSmall.copy(fontFamily = FontFamily.Serif),
+)
+
 @Composable
 fun GlimTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
     val colorScheme = if (darkTheme) {
@@ -80,5 +101,5 @@ fun GlimTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
             onSurface = GlimColors.Ink,
         )
     }
-    MaterialTheme(colorScheme = colorScheme, content = content)
+    MaterialTheme(colorScheme = colorScheme, typography = GlimTypography, content = content)
 }

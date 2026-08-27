@@ -23,8 +23,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -41,6 +41,7 @@ import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.home_login_entry
 import com.chaozheng.glim.shared.generated.resources.home_login_hint
 import com.chaozheng.glim.shared.generated.resources.home_start_focus
+import com.chaozheng.glim.shared.generated.resources.home_synced
 import com.chaozheng.glim.shared.generated.resources.home_today_minutes
 import com.chaozheng.glim.shared.generated.resources.skin_maine_coon
 import com.chaozheng.glim.ui.skins.catDisplayImageRes
@@ -73,14 +74,13 @@ fun HomeScreen(
     val art = catDisplayImageRes(form, awakened)
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // 1. 背景填充：猫咪图模糊 + 压暗（替代浅色纸块）
+        // 1. 背景：同一张图拉伸铺满全屏（Crop 覆盖，无边界；不拉伸前景猫）
         Image(
             painter = painterResource(art),
             contentDescription = null,
             modifier = Modifier
                 .fillMaxSize()
-                .blur(24.dp)
-                .alpha(0.55f),
+                .alpha(0.9f),
             contentScale = ContentScale.Crop,
         )
 
@@ -91,13 +91,13 @@ fun HomeScreen(
             modifier = Modifier.fillMaxSize(),
         )
 
-        // 3. 完整猫咪（Fit，不裁切；仅顶部靠近刘海处渐变柔化）
+        // 3. 完整猫咪（Fit，不拉伸；四周细柔化融入同图背景）
         Image(
             painter = painterResource(art),
             contentDescription = null,
             modifier = Modifier
                 .fillMaxSize()
-                .topEdgeFade(),
+                .softEdgeFade(),
             contentScale = ContentScale.Fit,
         )
 
@@ -121,7 +121,7 @@ fun HomeScreen(
                 color = GlimColors.Ink,
             )
             Spacer(Modifier.height(20.dp))
-            // 主操作行：[📊] [开始专注] [👤/登录] —— 放底部，不受刘海/状态栏影响
+            // 主操作行：[🏆成就] [开始专注] [⚙️设置] —— 放底部，不受刘海/状态栏影响
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -131,7 +131,7 @@ fun HomeScreen(
                     onClick = onOpenStats,
                     modifier = Modifier.height(56.dp),
                 ) {
-                    Text("📊")
+                    Text("🏆")
                 }
                 Button(
                     onClick = onStartFocus,
@@ -143,11 +143,19 @@ fun HomeScreen(
                     onClick = onOpenAccount,
                     modifier = Modifier.height(56.dp),
                 ) {
-                    Text(if (isLoggedIn) "👤" else stringResource(Res.string.home_login_entry))
+                    Text("⚙️")
                 }
             }
-            if (!isLoggedIn) {
-                Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(6.dp))
+            if (isLoggedIn) {
+                // 登录后：显示同步状态（不空白）
+                Text(
+                    text = stringResource(Res.string.home_synced),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = GlimColors.InkSub,
+                    textAlign = TextAlign.Center,
+                )
+            } else {
                 TextButton(onClick = onOpenAccount) {
                     Text(
                         text = stringResource(Res.string.home_login_hint),
@@ -161,14 +169,32 @@ fun HomeScreen(
     }
 }
 
-/** 图片顶部渐变柔化（DstIn）：仅顶部靠近刘海/状态栏处平滑融入背景，消除硬边界 */
-private fun Modifier.topEdgeFade(): Modifier = this.drawWithContent {
+/** 图片四周渐变柔化（DstIn 用图片自身 alpha）：前景 Fit 猫融入同图拉伸背景，无硬边界 */
+private fun Modifier.softEdgeFade(): Modifier = this.drawWithContent {
     drawContent()
     val w = size.width
-    val fade = 64.dp.toPx()
+    val h = size.height
+    val fade = 40.dp.toPx()
     drawRect(
         brush = Brush.verticalGradient(listOf(Color.Transparent, Color.Black), startY = 0f, endY = fade),
         size = Size(w, fade),
+        blendMode = BlendMode.DstIn,
+    )
+    drawRect(
+        brush = Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = 0f, endY = fade),
+        topLeft = Offset(0f, h - fade),
+        size = Size(w, fade),
+        blendMode = BlendMode.DstIn,
+    )
+    drawRect(
+        brush = Brush.horizontalGradient(listOf(Color.Transparent, Color.Black), startX = 0f, endX = fade),
+        size = Size(fade, h),
+        blendMode = BlendMode.DstIn,
+    )
+    drawRect(
+        brush = Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = 0f, endX = fade),
+        topLeft = Offset(w - fade, 0f),
+        size = Size(fade, h),
         blendMode = BlendMode.DstIn,
     )
 }

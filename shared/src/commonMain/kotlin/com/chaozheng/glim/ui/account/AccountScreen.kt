@@ -90,13 +90,27 @@ fun AccountScreen(
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(8.dp))
             TextButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) {
                 Text(stringResource(Res.string.account_back))
             }
             Spacer(Modifier.height(8.dp))
-            Text(stringResource(Res.string.account_title), style = MaterialTheme.typography.headlineMedium)
-            Spacer(Modifier.height(24.dp))
+
+            // Logo 区（呼吸光晕猫头剪影暂用 🐱 占位；正式 logo 见视觉规范）
+            Text("🐱", style = MaterialTheme.typography.displayLarge)
+            Text("Glim Focus", style = MaterialTheme.typography.headlineMedium)
+            Text(
+                text = stringResource(Res.string.login_subtitle),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+            )
+            Spacer(Modifier.height(16.dp))
+            Text(
+                text = stringResource(Res.string.account_title),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+            )
+            Spacer(Modifier.height(16.dp))
 
             if (loggedIn) {
                 LoggedInContent(authRepository)

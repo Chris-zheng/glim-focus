@@ -18,7 +18,7 @@ import com.chaozheng.glim.design.GlimTheme
 import com.chaozheng.glim.ui.account.AccountScreen
 import com.chaozheng.glim.ui.focus.FocusScreen
 import com.chaozheng.glim.ui.home.HomeScreen
-import com.chaozheng.glim.ui.stats.StatsScreen
+import com.chaozheng.glim.ui.stats.AchievementScreen
 import com.chaozheng.glim.util.prefsGetString
 import com.chaozheng.glim.util.prefsSetString
 
@@ -68,8 +68,9 @@ fun App() {
                     onFinish = { showFocus = false },
                 )
 
-                showStats -> StatsScreen(
+                showStats -> AchievementScreen(
                     focusRepository = focusRepository,
+                    skinRepository = skinRepository,
                     onBack = { showStats = false },
                 )
 

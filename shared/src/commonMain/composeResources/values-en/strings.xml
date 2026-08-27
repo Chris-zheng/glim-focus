@@ -8,9 +8,10 @@
     <string name="home_cat_placeholder">It stays with you, breathing</string>
     <string name="home_login_entry">Log in</string>
     <string name="home_login_hint">Log in to sync across devices ▸</string>
+    <string name="home_synced">Logged in · data synced 🐾</string>
 
     <!-- Account & Login -->
-    <string name="account_title">Account</string>
+    <string name="account_title">Settings</string>
     <string name="account_back">‹ Back</string>
     <string name="account_email_label">Signed in as</string>
     <string name="account_sign_out">Sign Out</string>
@@ -87,9 +88,19 @@
     <string name="skin_orange">Orange Cat</string>
     <string name="skin_american_shorthair">American Shorthair</string>
     <string name="skin_chinchilla">Chinchilla</string>
+    <string name="skin_coffee_master">Coffee Master</string>
+    <string name="skin_focus_buddy">Focus Buddy</string>
+    <string name="skin_misty_night">Misty Night</string>
+    <string name="skin_morning_glory">Morning Glory</string>
+    <string name="skin_rhythm">Rhythm</string>
+    <string name="skin_deep_sea">Deep Sea</string>
+    <string name="skin_lightning">Lightning</string>
+    <string name="skin_time_keeper">Time Keeper</string>
+    <string name="skin_angel">Angel</string>
+    <string name="skin_phoenix">Phoenix</string>
 
-    <!-- Stats (Pro) -->
-    <string name="stats_title">Stats</string>
+    <!-- Stats / Achievement (Pro) -->
+    <string name="stats_title">Achievement</string>
     <string name="stats_pro_badge">PRO</string>
     <string name="stats_heatmap">Last 35 days</string>
     <string name="stats_total">This week: %1$d min</string>
@@ -97,6 +108,8 @@
     <string name="stats_streak">%1$d-day streak</string>
     <string name="stats_intent">Top intent: %1$s</string>
     <string name="stats_back">‹ Back</string>
+    <string name="stats_skins">Unlocked skins</string>
+    <string name="stats_skins_locked">Locked</string>
 
     <!-- Language -->
     <string name="settings_lang_title">Language</string>

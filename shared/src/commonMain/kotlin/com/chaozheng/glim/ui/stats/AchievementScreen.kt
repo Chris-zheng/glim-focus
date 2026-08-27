@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -19,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,28 +32,36 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.chaozheng.glim.data.DailyFocusSeconds
 import com.chaozheng.glim.data.FocusRepository
+import com.chaozheng.glim.data.SkinRepository
 import com.chaozheng.glim.design.GlimColors
-import com.chaozheng.glim.model.FocusIntents
+import com.chaozheng.glim.model.SkinCatalog
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.stats_back
 import com.chaozheng.glim.shared.generated.resources.stats_heatmap
 import com.chaozheng.glim.shared.generated.resources.stats_intent
 import com.chaozheng.glim.shared.generated.resources.stats_pro_badge
 import com.chaozheng.glim.shared.generated.resources.stats_sessions
+import com.chaozheng.glim.shared.generated.resources.stats_skins
+import com.chaozheng.glim.shared.generated.resources.stats_skins_locked
 import com.chaozheng.glim.shared.generated.resources.stats_streak
 import com.chaozheng.glim.shared.generated.resources.stats_title
 import com.chaozheng.glim.shared.generated.resources.stats_total
 import com.chaozheng.glim.ui.focus.intentNameRes
+import com.chaozheng.glim.ui.skins.skinNameRes
 import com.chaozheng.glim.util.startOfTodayMillis
 import org.jetbrains.compose.resources.stringResource
 
 private const val DAY_MS = 86_400_000L
 private const val HEAT_DAYS = 35
 
-/** 统计看板（Pro 功能）：近 35 天热力图 + 本周总结 */
+/**
+ * 成就页（Pro 功能 + 皮肤收藏）：
+ * 近 35 天热力图 + 本周总结 + 已解锁皮肤图鉴。
+ */
 @Composable
-fun StatsScreen(
+fun AchievementScreen(
     focusRepository: FocusRepository,
+    skinRepository: SkinRepository,
     onBack: () -> Unit,
 ) {
     var daily by remember { mutableStateOf<List<DailyFocusSeconds>>(emptyList()) }
@@ -59,6 +69,7 @@ fun StatsScreen(
     var weekCount by remember { mutableStateOf(0) }
     var topIntent by remember { mutableStateOf<String?>(null) }
     var loaded by remember { mutableStateOf(false) }
+    val owned by skinRepository.observeOwned().collectAsState(initial = emptyList())
 
     LaunchedEffect(Unit) {
         val dayStart = startOfTodayMillis()
@@ -71,6 +82,7 @@ fun StatsScreen(
 
     val todayKey = startOfTodayMillis() / DAY_MS
     val secondsByDay = daily.associate { it.day to it.seconds }
+    val ownedIds = owned.map { it.skinId }.toSet()
 
     Column(
         modifier = Modifier
@@ -90,7 +102,7 @@ fun StatsScreen(
         )
         Spacer(Modifier.height(24.dp))
 
-        // —— 月度热力图（近 35 天，GitHub 风格）——
+        // —— 月度热力图（近 35 天）——
         Text(stringResource(Res.string.stats_heatmap), style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(12.dp))
         if (!loaded) {
@@ -135,7 +147,52 @@ fun StatsScreen(
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
             )
         }
+        Spacer(Modifier.height(28.dp))
+
+        // —— 已解锁皮肤图鉴 ——
+        Text(stringResource(Res.string.stats_skins), style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(12.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            // 前 7 款
+            SkinChipRow(SkinCatalog.all.take(7), ownedIds)
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SkinChipRow(SkinCatalog.all.drop(7), ownedIds)
+        }
         Spacer(Modifier.height(32.dp))
+    }
+}
+
+@Composable
+private fun SkinChipRow(skins: List<com.chaozheng.glim.model.SkinSpec>, ownedIds: Set<String>) {
+    skins.forEach { spec ->
+        val ownedSkin = spec.id in ownedIds
+        Text(
+            text = if (ownedSkin) stringResource(skinNameRes(spec.id)) else "?",
+            modifier = Modifier
+                .clip(RoundedCornerShape(50))
+                .background(
+                    if (ownedSkin) {
+                        GlimColors.CreamOrange.copy(alpha = 0.3f)
+                    } else {
+                        Color.Transparent
+                    }
+                )
+                .padding(horizontal = 12.dp, vertical = 7.dp),
+            style = MaterialTheme.typography.bodySmall,
+            color = if (ownedSkin) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onBackground.copy(alpha = 0.35f)
+            },
+        )
     }
 }
 
@@ -160,7 +217,7 @@ private fun HeatCell(minutes: Int) {
 private fun computeStreak(secondsByDay: Map<Long, Long>, todayKey: Long): Int {
     var streak = 0
     var day = todayKey
-    if ((secondsByDay[day] ?: 0L) == 0L) day -= 1 // 今天还没专注，从昨天起算
+    if ((secondsByDay[day] ?: 0L) == 0L) day -= 1
     while ((secondsByDay[day] ?: 0L) > 0L) {
         streak++
         day -= 1

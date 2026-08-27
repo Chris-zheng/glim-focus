@@ -21,8 +21,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -48,6 +50,8 @@ import com.chaozheng.glim.shared.generated.resources.form_celestial
 import com.chaozheng.glim.shared.generated.resources.form_kitten
 import com.chaozheng.glim.shared.generated.resources.form_sage
 import com.chaozheng.glim.shared.generated.resources.home_cat_placeholder
+import com.chaozheng.glim.shared.generated.resources.home_login_entry
+import com.chaozheng.glim.shared.generated.resources.home_login_hint
 import com.chaozheng.glim.shared.generated.resources.home_start_focus
 import com.chaozheng.glim.shared.generated.resources.home_today_minutes
 import com.chaozheng.glim.shared.generated.resources.skin_maine_coon
@@ -63,7 +67,9 @@ import org.jetbrains.compose.resources.stringResource
 fun HomeScreen(
     focusRepository: FocusRepository,
     catRepository: CatRepository,
+    isLoggedIn: Boolean,
     onStartFocus: () -> Unit,
+    onOpenAccount: () -> Unit,
 ) {
     val cat by catRepository.observeCat().collectAsState(initial = null)
     val todayMinutes by focusRepository.observeTodaySeconds(startOfTodayMillis()).collectAsState(initial = 0L)
@@ -77,6 +83,14 @@ fun HomeScreen(
             glowColor = if (darkTheme) GlimColors.GlowDark else GlimColors.GlowLight,
             modifier = Modifier.fillMaxSize(),
         )
+
+        // 右上角账号入口（未登录显示"登录"，已登录显示 👤）
+        FilledTonalButton(
+            onClick = onOpenAccount,
+            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp),
+        ) {
+            Text(if (isLoggedIn) "👤" else stringResource(Res.string.home_login_entry))
+        }
 
         Column(
             modifier = Modifier
@@ -117,6 +131,16 @@ fun HomeScreen(
             Spacer(Modifier.height(28.dp))
             Button(onClick = onStartFocus, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(Res.string.home_start_focus))
+            }
+            if (!isLoggedIn) {
+                Spacer(Modifier.height(8.dp))
+                TextButton(onClick = onOpenAccount) {
+                    Text(
+                        text = stringResource(Res.string.home_login_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                    )
+                }
             }
             Spacer(Modifier.height(24.dp))
         }

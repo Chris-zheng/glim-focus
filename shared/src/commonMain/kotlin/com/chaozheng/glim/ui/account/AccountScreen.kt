@@ -1,0 +1,262 @@
+package com.chaozheng.glim.ui.account
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.text.KeyboardOptions
+import com.chaozheng.glim.data.remote.AuthRepository
+import com.chaozheng.glim.shared.generated.resources.Res
+import com.chaozheng.glim.shared.generated.resources.account_back
+import com.chaozheng.glim.shared.generated.resources.account_email_label
+import com.chaozheng.glim.shared.generated.resources.account_sign_out
+import com.chaozheng.glim.shared.generated.resources.account_title
+import com.chaozheng.glim.shared.generated.resources.login_apple
+import com.chaozheng.glim.shared.generated.resources.login_email
+import com.chaozheng.glim.shared.generated.resources.login_google
+import com.chaozheng.glim.shared.generated.resources.login_or
+import com.chaozheng.glim.shared.generated.resources.login_password
+import com.chaozheng.glim.shared.generated.resources.login_submit
+import com.chaozheng.glim.shared.generated.resources.login_subtitle
+import com.chaozheng.glim.shared.generated.resources.login_switch_register
+import com.chaozheng.glim.shared.generated.resources.login_switch_signin
+import com.chaozheng.glim.shared.generated.resources.register_submit
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * 账号页：未登录 → 登录/注册表单；已登录 → 账号信息 + 退出。
+ * M1：邮箱登录（Apple/Google 原生登录 Phase 1 后半接入）。
+ */
+@Composable
+fun AccountScreen(
+    authRepository: AuthRepository,
+    onBack: () -> Unit,
+) {
+    val loggedIn by authRepository.sessionStatus.collectAsState(initial = false)
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Spacer(Modifier.height(16.dp))
+            TextButton(onClick = onBack, modifier = Modifier.align(Alignment.Start)) {
+                Text(stringResource(Res.string.account_back))
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(Res.string.account_title), style = MaterialTheme.typography.headlineMedium)
+            Spacer(Modifier.height(24.dp))
+
+            if (loggedIn) {
+                LoggedInContent(authRepository)
+            } else {
+                LoginForm(authRepository)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LoginForm(authRepository: AuthRepository) {
+    val scope = rememberCoroutineScope()
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var isRegister by remember { mutableStateOf(false) }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    val socialLogin: (Boolean) -> Unit = { isGoogle ->
+        scope.launch {
+            loading = true
+            error = null
+            try {
+                if (isGoogle) authRepository.signInWithGoogle() else authRepository.signInWithApple()
+                // 成功：sessionStatus flow 自动切换为已登录
+            } catch (e: Exception) {
+                error = friendlyError(e)
+            } finally {
+                loading = false
+            }
+        }
+    }
+
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = stringResource(Res.string.login_subtitle),
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+        )
+        Spacer(Modifier.height(28.dp))
+
+        // 一键登录（浏览器 OAuth 流程）
+        OutlinedButton(
+            onClick = { socialLogin(true) },
+            enabled = !loading,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(Res.string.login_google))
+        }
+        Spacer(Modifier.height(10.dp))
+        OutlinedButton(
+            onClick = { socialLogin(false) },
+            enabled = !loading,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(Res.string.login_apple))
+        }
+
+        Spacer(Modifier.height(20.dp))
+        Text(
+            text = stringResource(Res.string.login_or),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
+        )
+        Spacer(Modifier.height(16.dp))
+
+        OutlinedTextField(
+            value = email,
+            onValueChange = { email = it },
+            label = { Text(stringResource(Res.string.login_email)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(12.dp))
+        OutlinedTextField(
+            value = password,
+            onValueChange = { password = it },
+            label = { Text(stringResource(Res.string.login_password)) },
+            singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            modifier = Modifier.fillMaxWidth(),
+        )
+
+        error?.let {
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+                textAlign = TextAlign.Center,
+            )
+        }
+        Spacer(Modifier.height(24.dp))
+
+        Button(
+            onClick = {
+                if (email.isBlank() || password.isBlank()) {
+                    error = "请输入邮箱和密码"
+                    return@Button
+                }
+                scope.launch {
+                    loading = true
+                    error = null
+                    try {
+                        if (isRegister) {
+                            authRepository.signUpWithEmail(email.trim(), password)
+                        } else {
+                            authRepository.signInWithEmail(email.trim(), password)
+                        }
+                        // 成功：sessionStatus flow 自动切换为已登录
+                    } catch (e: Exception) {
+                        error = friendlyError(e)
+                    } finally {
+                        loading = false
+                    }
+                }
+            },
+            enabled = !loading,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            if (loading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.height(20.dp).fillMaxWidth(0.1f),
+                    strokeWidth = 2.dp,
+                )
+            } else {
+                Text(stringResource(if (isRegister) Res.string.register_submit else Res.string.login_submit))
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        TextButton(onClick = { isRegister = !isRegister }) {
+            Text(
+                stringResource(
+                    if (isRegister) Res.string.login_switch_signin else Res.string.login_switch_register
+                )
+            )
+        }
+    }
+}
+
+@Composable
+private fun LoggedInContent(authRepository: AuthRepository) {
+    val scope = rememberCoroutineScope()
+    var email by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) { email = authRepository.currentUserEmail() }
+
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text("🐱", style = MaterialTheme.typography.displayMedium)
+        Text(stringResource(Res.string.account_email_label), style = MaterialTheme.typography.titleSmall)
+        email?.let {
+            Text(it, style = MaterialTheme.typography.titleMedium)
+        }
+        Spacer(Modifier.height(16.dp))
+        Button(
+            onClick = { scope.launch { authRepository.signOut() } },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(Res.string.account_sign_out))
+        }
+        Text(
+            text = "登录后，猫咪会跟着你的账号走 🐾",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+        )
+    }
+}
+
+private fun friendlyError(e: Throwable): String {
+    val m = e.message ?: "未知错误"
+    return when {
+        m.contains("already registered") -> "该邮箱已注册，请直接登录"
+        m.contains("invalid credentials") -> "邮箱或密码不正确"
+        m.contains("Failed to fetch") || m.contains("Unresolved address") || m.contains("Unable to resolve") ->
+            "网络异常：请检查 SupabaseConfig 是否已填真实 URL/anon key，并确认网络可用"
+        else -> m
+    }
+}

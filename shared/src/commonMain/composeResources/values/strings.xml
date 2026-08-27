@@ -6,6 +6,24 @@
     <string name="home_today_minutes">今日专注 %1$d 分钟</string>
     <string name="home_start_focus">开始专注</string>
     <string name="home_cat_placeholder">陪伴猫咪 · 与你一起呼吸</string>
+    <string name="home_login_entry">登录</string>
+    <string name="home_login_hint">登录后可跨设备同步 ▸</string>
+
+    <!-- 账号与登录 -->
+    <string name="account_title">账号</string>
+    <string name="account_back">‹ 返回</string>
+    <string name="account_email_label">已登录邮箱</string>
+    <string name="account_sign_out">退出登录</string>
+    <string name="login_subtitle">它陪你，把时间变成温柔的陪伴</string>
+    <string name="login_email">邮箱</string>
+    <string name="login_password">密码</string>
+    <string name="login_submit">登录</string>
+    <string name="register_submit">注册</string>
+    <string name="login_switch_register">没有账号？注册</string>
+    <string name="login_switch_signin">已有账号？登录</string>
+    <string name="login_google">通过 Google 登录</string>
+    <string name="login_apple">通过 Apple 登录</string>
+    <string name="login_or">或使用邮箱登录</string>
 
     <!-- 专注设置 -->
     <string name="focus_title">开始专注</string>

@@ -45,6 +45,19 @@
 2. 邮箱验证：默认开启确认邮件。测试时可在 **Authentication → Providers → Email** 关闭 "Confirm email" 以减少测试摩擦（正式发布再开）。
 3. 若暂不接入 Apple/Google，可先跳过本步（仅邮箱登录即可测试 M1 同步）。
 
+## 第 4.5 步：配置 OAuth 回跳深链（Google/Apple 一键登录必需）
+
+> 一键登录走"浏览器 OAuth → 完成后跳回 App"流程，需要深链回跳。
+
+1. Supabase → **Authentication → URL Configuration → Redirect URLs** → 添加：
+   ```
+   glim://login-callback
+   ```
+2. 客户端已内置：
+   - Android：`AndroidManifest.xml` 已注册 scheme `glim` / host `login-callback`
+   - iOS：`Info.plist` 已注册 `CFBundleURLTypes` scheme `glim`
+3. 未配置此项 → 浏览器 OAuth 授权后无法跳回 App（表现为浏览器停在 Supabase 页面）。
+
 ## 第 5 步：验证
 
 1. 重新构建 Android（`./gradlew :androidApp:assembleDebug`），安装。

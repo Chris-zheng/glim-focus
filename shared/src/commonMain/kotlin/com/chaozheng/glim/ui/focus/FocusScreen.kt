@@ -105,28 +105,28 @@ fun FocusScreen(
     var showEyeOpening by remember { mutableStateOf(false) }
     var preForm by remember { mutableStateOf(1) }
 
-    val settle: () -> Unit = {
+    val settleWith: (String) -> Unit = { reason ->
         val started = timer.startedAtMillis
         val planned = timer.plannedSeconds
         val intent = intentId
         timer.stop()
         scope.launch {
-            val r = manager.settleAndRecord(started, planned, intent)
+            val r = manager.settleAndRecord(started, planned, intent, reason)
             result = r
             if (r.isFirstFocus) showEyeOpening = true
             showResult = true
         }
     }
 
-    // 倒计时自然结束 → 自动结算
+    // 倒计时自然结束 → 自动结算（完成）
     LaunchedEffect(Unit) {
-        timer.onCountdownFinished = settle
+        timer.onCountdownFinished = { settleWith("completed") }
     }
 
-    // 20 秒宽容保护：切出应用超时返回 → 温馨结算；宽容期内返回 → 继续专注
+    // 20 秒宽容保护：切出应用超时返回 → 被见证结算（中断）；宽容期内返回 → 继续专注
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { timer.onBackgrounded() }
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
-        if (timer.isRunning && timer.onForegrounded()) settle()
+        if (timer.isRunning && timer.onForegrounded()) settleWith("interrupted")
     }
 
     when (phase) {
@@ -146,7 +146,7 @@ fun FocusScreen(
         FocusPhase.ACTIVE -> ActiveContent(
             timer = timer,
             intentId = intentId,
-            onSettle = settle,
+            onSettle = { settleWith("completed") }, // 5 秒长按 = 主动结束
         )
     }
 
@@ -165,6 +165,8 @@ fun FocusScreen(
                     result = r,
                     form = currentForm,
                     formAdvanced = currentForm > preForm,
+                    interrupted = r.interrupted,
+                    interruptedToday = r.interruptedToday,
                     onFinish = onFinish,
                 )
             }

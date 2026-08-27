@@ -18,6 +18,8 @@ class FocusRepository(private val dao: FocusSessionDao) {
 
     suspend fun countSessions(): Int = dao.count()
 
+    suspend fun countInterruptedSince(dayStart: Long): Int = dao.countInterruptedSince(dayStart)
+
     suspend fun recordSession(session: FocusSessionEntity) = dao.upsert(session)
 
     suspend fun sessionsChangedSince(since: Long): List<FocusSessionEntity> = dao.changedSince(since)

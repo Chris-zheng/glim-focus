@@ -33,6 +33,10 @@ interface FocusSessionDao {
     @Query("SELECT COUNT(*) FROM focus_sessions")
     suspend fun count(): Int
 
+    /** 当日中断次数（被见证信号：当天第 3 次中断 → 蹭手） */
+    @Query("SELECT COUNT(*) FROM focus_sessions WHERE tombstone = 0 AND endedAt >= :dayStart AND settleReason = 'interrupted'")
+    suspend fun countInterruptedSince(dayStart: Long): Int
+
     /** 增量同步用（M1 同步引擎） */
     @Query("SELECT * FROM focus_sessions WHERE updatedAt > :since")
     suspend fun changedSince(since: Long): List<FocusSessionEntity>

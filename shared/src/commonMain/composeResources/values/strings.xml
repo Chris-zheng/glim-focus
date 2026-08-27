@@ -5,7 +5,7 @@
     <!-- 首页 -->
     <string name="home_today_minutes">今日专注 %1$d 分钟</string>
     <string name="home_start_focus">开始专注</string>
-    <string name="home_cat_placeholder">陪伴猫咪 · 与你一起呼吸</string>
+    <string name="home_cat_placeholder">它陪着你，一起呼吸</string>
     <string name="home_login_entry">登录</string>
     <string name="home_login_hint">登录后可跨设备同步 ▸</string>
 
@@ -14,6 +14,7 @@
     <string name="account_back">‹ 返回</string>
     <string name="account_email_label">已登录邮箱</string>
     <string name="account_sign_out">退出登录</string>
+    <string name="account_sync_line">登录后，它会跟着你的账号走 🐾</string>
     <string name="login_subtitle">它陪你，把时间变成温柔的陪伴</string>
     <string name="login_email">邮箱</string>
     <string name="login_password">密码</string>
@@ -30,6 +31,8 @@
     <string name="settlement_minutes_unit">分钟</string>
     <string name="settlement_exp">+%1$d 经验</string>
     <string name="settlement_words">它不数你坐了多久，只数你有没有陪到底</string>
+    <string name="settlement_witness">它知道，但从不怪你 🐾</string>
+    <string name="settlement_rub">今天，它蹭了蹭你的手</string>
     <string name="settlement_unlocked">解锁新皮肤：%1$s ✨</string>
     <string name="settlement_evolved">它长大了 · 进入%1$s ✨</string>
     <string name="settlement_done">完成</string>

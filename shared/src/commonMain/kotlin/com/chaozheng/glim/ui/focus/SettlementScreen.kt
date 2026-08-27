@@ -1,5 +1,10 @@
 package com.chaozheng.glim.ui.focus
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -15,8 +20,15 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -30,20 +42,23 @@ import com.chaozheng.glim.shared.generated.resources.settlement_done
 import com.chaozheng.glim.shared.generated.resources.settlement_evolved
 import com.chaozheng.glim.shared.generated.resources.settlement_exp
 import com.chaozheng.glim.shared.generated.resources.settlement_minutes_unit
+import com.chaozheng.glim.shared.generated.resources.settlement_rub
 import com.chaozheng.glim.shared.generated.resources.settlement_title
 import com.chaozheng.glim.shared.generated.resources.settlement_unlocked
+import com.chaozheng.glim.shared.generated.resources.settlement_witness
 import com.chaozheng.glim.shared.generated.resources.settlement_words
 import com.chaozheng.glim.ui.skins.formImageRes
 import com.chaozheng.glim.ui.skins.formNameRes
 import com.chaozheng.glim.ui.skins.skinNameRes
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * 结算全屏仪式页（《UI 视觉设计规范》C3 / 旧版"结算页"）：
+ * 结算全屏仪式页（《UI 视觉设计规范》C3）：
  * 整幅场景 + 大数字时长 + EXP + 解锁/进化揭晓 + 猫咪心得，替代打断式弹窗。
- * 铁律：进阶动画只在结算页呈现，绝不打断专注。
+ * 被见证（C5）：中断结算时台灯光闪一瞬，心得换为"它知道，但从不怪你"；当日第 3 次中断 → 蹭手。
  */
 @OptIn(ExperimentalResourceApi::class)
 @Composable
@@ -51,9 +66,25 @@ fun SettlementScreen(
     result: FocusResult,
     form: Int,
     formAdvanced: Boolean,
+    interrupted: Boolean = false,
+    interruptedToday: Int = 0,
     onFinish: () -> Unit,
 ) {
     val darkTheme = isSystemInDarkTheme()
+
+    // 皮肤解锁揭晓（第 6 棒）：金色弹入动画
+    var revealed by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { revealed = true }
+    val popScale by animateFloatAsState(
+        targetValue = if (revealed) 1f else 0.7f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+        label = "popScale",
+    )
+    val popAlpha by animateFloatAsState(
+        targetValue = if (revealed) 1f else 0f,
+        animationSpec = tween(300),
+        label = "popAlpha",
+    )
 
     Box(modifier = Modifier.fillMaxSize()) {
         // 场景：当前形态猫图 + 压暗 + 呼吸光晕（进化时增强）
@@ -73,6 +104,11 @@ fun SettlementScreen(
             glowColor = if (darkTheme) GlimColors.GlowDark else GlimColors.GlowLight,
             modifier = Modifier.fillMaxSize(),
         )
+
+        // 被见证：台灯光闪一瞬（中断结算）
+        if (interrupted) {
+            LampFlicker(modifier = Modifier.fillMaxSize())
+        }
 
         Column(
             modifier = Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 40.dp),
@@ -108,6 +144,7 @@ fun SettlementScreen(
                     text = stringResource(Res.string.settlement_unlocked, stringResource(skinNameRes(skinId))),
                     style = MaterialTheme.typography.titleMedium,
                     color = GlimColors.SceneTextGold,
+                    modifier = Modifier.scale(popScale).alpha(popAlpha),
                 )
             }
             if (formAdvanced) {
@@ -120,12 +157,25 @@ fun SettlementScreen(
             }
 
             Spacer(Modifier.height(28.dp))
+            // 猫咪心得：正常"陪到底" / 被见证"它知道，但从不怪你"
             Text(
-                text = stringResource(Res.string.settlement_words),
+                text = if (interrupted) {
+                    stringResource(Res.string.settlement_witness)
+                } else {
+                    stringResource(Res.string.settlement_words)
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = GlimColors.SceneTextSoft,
                 textAlign = TextAlign.Center,
             )
+            if (interruptedToday >= 3) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = stringResource(Res.string.settlement_rub),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = GlimColors.SceneTextGold,
+                )
+            }
             Spacer(Modifier.height(36.dp))
             Button(
                 onClick = onFinish,
@@ -135,4 +185,16 @@ fun SettlementScreen(
             }
         }
     }
+}
+
+/** 被见证信号：台灯熄灭一瞬再亮起（120ms 暗 → 420ms 恢复） */
+@Composable
+private fun LampFlicker(modifier: Modifier = Modifier) {
+    val dark = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        dark.snapTo(0f)
+        dark.animateTo(0.55f, tween(120))
+        dark.animateTo(0f, tween(420))
+    }
+    Box(modifier = modifier.background(Color.Black.copy(alpha = dark.value * 0.6f)))
 }

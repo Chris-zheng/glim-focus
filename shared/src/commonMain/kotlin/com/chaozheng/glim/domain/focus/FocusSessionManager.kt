@@ -8,6 +8,7 @@ import com.chaozheng.glim.model.Rarity
 import com.chaozheng.glim.model.SkinCatalog
 import com.chaozheng.glim.model.SkinIds
 import com.chaozheng.glim.util.nowMillis
+import com.chaozheng.glim.util.startOfTodayMillis
 import kotlin.uuid.Uuid
 
 /** 一次专注的结果（用于结算 UI） */
@@ -15,7 +16,9 @@ data class FocusResult(
     val actualSeconds: Long,
     val expEarned: Int,
     val unlockedSkinId: String?,
-    val isFirstFocus: Boolean = false, // 首次专注完成 → 触发睁眼时刻
+    val isFirstFocus: Boolean = false,   // 首次专注完成 → 触发睁眼时刻
+    val interrupted: Boolean = false,    // 被见证：离开超时结算
+    val interruptedToday: Int = 0,       // 当日中断次数（≥3 → 蹭手）
 )
 
 /** 经验规则：1 EXP / 分钟，向下取整，至少 1 */
@@ -36,8 +39,15 @@ class FocusSessionManager(
         startedAtMillis: Long,
         plannedSeconds: Long,
         intentId: String?,
+        settleReason: String = "completed",
     ): FocusResult {
         val isFirstFocus = focusRepository.countSessions() == 0
+        val interrupted = settleReason == "interrupted"
+        val interruptedToday = if (interrupted) {
+            focusRepository.countInterruptedSince(startOfTodayMillis())
+        } else {
+            0
+        }
         val endedAt = nowMillis()
         val actualSeconds = ((endedAt - startedAtMillis) / 1000).coerceAtLeast(1)
         val exp = ExpRules.expFor(actualSeconds)
@@ -52,6 +62,7 @@ class FocusSessionManager(
                 intentId = intentId,
                 expEarned = exp,
                 updatedAt = endedAt,
+                settleReason = settleReason,
             )
         )
 
@@ -74,6 +85,8 @@ class FocusSessionManager(
             expEarned = exp,
             unlockedSkinId = unlocked,
             isFirstFocus = isFirstFocus,
+            interrupted = interrupted,
+            interruptedToday = interruptedToday,
         )
     }
 

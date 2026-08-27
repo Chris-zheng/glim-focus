@@ -38,6 +38,7 @@ import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.account_back
 import com.chaozheng.glim.shared.generated.resources.account_email_label
 import com.chaozheng.glim.shared.generated.resources.account_sign_out
+import com.chaozheng.glim.shared.generated.resources.account_sync_line
 import com.chaozheng.glim.shared.generated.resources.account_title
 import com.chaozheng.glim.shared.generated.resources.login_apple
 import com.chaozheng.glim.shared.generated.resources.login_email
@@ -243,7 +244,7 @@ private fun LoggedInContent(authRepository: AuthRepository) {
             Text(stringResource(Res.string.account_sign_out))
         }
         Text(
-            text = "登录后，猫咪会跟着你的账号走 🐾",
+            text = stringResource(Res.string.account_sync_line),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
         )

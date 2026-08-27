@@ -12,7 +12,7 @@ import com.chaozheng.glim.model.SkinOwnershipEntity
         CatProfileEntity::class,
         SkinOwnershipEntity::class,
     ],
-    version = 2, // v2: cat_profile 新增 name（睁眼仪式命名）
+    version = 3, // v3: focus_sessions 新增 settleReason（被见证信号）
     exportSchema = false,
 )
 abstract class GlimDatabase : RoomDatabase() {
@@ -21,5 +21,8 @@ abstract class GlimDatabase : RoomDatabase() {
     abstract fun skinOwnershipDao(): SkinOwnershipDao
 }
 
-/** 平台侧创建数据库（Android: framework SQLite；iOS: bundled driver） */
+/**
+ * 平台侧创建数据库（Android: framework SQLite；iOS: bundled driver）。
+ * 注：iOS 目标需 @ConstructedBy + expect object（Room KMP 要求），已在 Mac 构建时处理（KNW-06）。
+ */
 expect fun createGlimDatabase(): GlimDatabase

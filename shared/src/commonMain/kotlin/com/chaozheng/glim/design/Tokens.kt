@@ -7,6 +7,11 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import com.chaozheng.glim.shared.generated.resources.Res
+import com.chaozheng.glim.shared.generated.resources.lxgw_wenkai_regular
+import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.Font
 
 /**
  * 品牌色板 v2（《UI 视觉设计规范与仪式感设计 v1》§三）
@@ -64,25 +69,31 @@ object GlimMotion {
     const val GracePeriodMs = 20_000L      // 20 秒宽容保护
 }
 
-/**
- * 文艺排版（《UI 视觉设计规范》§四）
- * 标题/数字用衬线（serif）营造文艺气质，正文保留无衬线保证可读性；
- * 正式字体（霞鹜文楷子集）在视觉优化后期接入 composeResources/font。
- */
+/** 文艺排版基准：正文样式取自默认 Typography（保持可读性） */
 private val Base = Typography()
 
-val GlimTypography = Typography(
-    displayLarge = Base.displayLarge.copy(fontFamily = FontFamily.Serif),
-    displayMedium = Base.displayMedium.copy(fontFamily = FontFamily.Serif),
-    displaySmall = Base.displaySmall.copy(fontFamily = FontFamily.Serif),
-    headlineLarge = Base.headlineLarge.copy(fontFamily = FontFamily.Serif),
-    headlineMedium = Base.headlineMedium.copy(fontFamily = FontFamily.Serif),
-    headlineSmall = Base.headlineSmall.copy(fontFamily = FontFamily.Serif),
-    titleLarge = Base.titleLarge.copy(fontFamily = FontFamily.Serif),
-    titleMedium = Base.titleMedium.copy(fontFamily = FontFamily.Serif),
-    titleSmall = Base.titleSmall.copy(fontFamily = FontFamily.Serif),
-)
+/**
+ * 文艺排版（《UI 视觉设计规范》§四）：
+ * 标题/数字用「霞鹜文楷」手写楷体（OFL 开源可商用 v1.522），正文保留系统无衬线。
+ */
+@OptIn(ExperimentalResourceApi::class)
+@Composable
+private fun glimTypography(): Typography {
+    val wenkai = FontFamily(Font(Res.font.lxgw_wenkai_regular, FontWeight.Normal))
+    return Typography(
+        displayLarge = Base.displayLarge.copy(fontFamily = wenkai),
+        displayMedium = Base.displayMedium.copy(fontFamily = wenkai),
+        displaySmall = Base.displaySmall.copy(fontFamily = wenkai),
+        headlineLarge = Base.headlineLarge.copy(fontFamily = wenkai),
+        headlineMedium = Base.headlineMedium.copy(fontFamily = wenkai),
+        headlineSmall = Base.headlineSmall.copy(fontFamily = wenkai),
+        titleLarge = Base.titleLarge.copy(fontFamily = wenkai),
+        titleMedium = Base.titleMedium.copy(fontFamily = wenkai),
+        titleSmall = Base.titleSmall.copy(fontFamily = wenkai),
+    )
+}
 
+@OptIn(ExperimentalResourceApi::class)
 @Composable
 fun GlimTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
     val colorScheme = if (darkTheme) {
@@ -106,5 +117,5 @@ fun GlimTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
             onSurface = GlimColors.Ink,
         )
     }
-    MaterialTheme(colorScheme = colorScheme, typography = GlimTypography, content = content)
+    MaterialTheme(colorScheme = colorScheme, typography = glimTypography(), content = content)
 }

@@ -1,5 +1,6 @@
 package com.chaozheng.glim.ui.account
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -64,12 +65,15 @@ import com.chaozheng.glim.shared.generated.resources.settings_lang_title
 import com.chaozheng.glim.shared.generated.resources.settings_lang_zh
 import com.chaozheng.glim.util.isDebugBuild
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * 账号页：未登录 → 登录/注册表单；已登录 → 账号信息 + 退出。
  * M1：邮箱登录（Apple/Google 原生登录 Phase 1 后半接入）。
  */
+@OptIn(ExperimentalResourceApi::class)
 @Composable
 fun AccountScreen(
     authRepository: AuthRepository,
@@ -96,8 +100,15 @@ fun AccountScreen(
             }
             Spacer(Modifier.height(8.dp))
 
-            // Logo 区（呼吸光晕猫头剪影暂用 🐱 占位；正式 logo 见视觉规范）
-            Text("🐱", style = MaterialTheme.typography.displayLarge)
+            // Logo 区（正式 logo：artwork/logo-4.jpg）
+            Image(
+                painter = painterResource(Res.drawable.logo),
+                contentDescription = "Glim Focus",
+                modifier = Modifier
+                    .size(120.dp)
+                    .clip(RoundedCornerShape(24.dp)),
+            )
+            Spacer(Modifier.height(12.dp))
             Text("Glim Focus", style = MaterialTheme.typography.headlineMedium)
             Text(
                 text = stringResource(Res.string.login_subtitle),

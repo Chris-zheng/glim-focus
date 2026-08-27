@@ -503,52 +503,60 @@ private fun ActiveContent(
             modifier = Modifier.fillMaxSize(),
         )
 
-        // 顶部小字：意图 / 时间 / 模式提示（10s 后随 UI 淡出）
+        // 顶部小字：意图 / 时间 / 模式提示（10s 后随 UI 淡出；半透明墨色底衬保证可读）
         Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 44.dp)
+                .padding(horizontal = 24.dp, vertical = 40.dp)
                 .alpha(uiAlpha),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
-                text = intentId?.let { stringResource(intentNameRes(it)) } ?: "",
-                style = MaterialTheme.typography.titleSmall,
-                color = GlimColors.SceneText,
-            )
-            Spacer(Modifier.height(10.dp))
-            if (timer.isHidden) {
+            Column(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Color(0x73000000))
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
                 Text(
-                    text = "◕",
-                    style = MaterialTheme.typography.displaySmall,
-                    color = GlimColors.SceneTextGold,
-                )
-            } else {
-                Text(
-                    text = formatDuration(displayMs),
-                    style = MaterialTheme.typography.displaySmall,
+                    text = intentId?.let { stringResource(intentNameRes(it)) } ?: "",
+                    style = MaterialTheme.typography.titleSmall,
                     color = GlimColors.SceneText,
                 )
+                Spacer(Modifier.height(8.dp))
+                if (timer.isHidden) {
+                    Text(
+                        text = "◕",
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = GlimColors.SceneTextGold,
+                    )
+                } else {
+                    Text(
+                        text = formatDuration(displayMs),
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = GlimColors.SceneText,
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = when {
+                        timer.isHidden -> stringResource(Res.string.focus_hidden)
+                        showCountdown -> stringResource(Res.string.focus_countdown)
+                        else -> stringResource(Res.string.focus_countup)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = GlimColors.SceneText,
+                )
+                Text(
+                    text = stringResource(Res.string.focus_tap_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = GlimColors.SceneTextSoft,
+                )
             }
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = when {
-                    timer.isHidden -> stringResource(Res.string.focus_hidden)
-                    showCountdown -> stringResource(Res.string.focus_countdown)
-                    else -> stringResource(Res.string.focus_countup)
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = GlimColors.SceneTextSoft,
-            )
-            Text(
-                text = stringResource(Res.string.focus_tap_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = GlimColors.SceneTextSoft.copy(alpha = 0.55f),
-            )
         }
 
-        // 底部：小胶囊长按按钮 + 提示（10s 后随 UI 淡出）
+        // 底部：小胶囊长按按钮 + 提示（10s 后随 UI 淡出；底衬保证可读）
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -557,13 +565,21 @@ private fun ActiveContent(
                 .alpha(uiAlpha),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            HoldPill(progress = progress)
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = stringResource(Res.string.focus_hold_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = GlimColors.SceneTextSoft,
-            )
+            Column(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Color(0x73000000))
+                    .padding(horizontal = 18.dp, vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                HoldPill(progress = progress)
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = stringResource(Res.string.focus_hold_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = GlimColors.SceneText,
+                )
+            }
         }
     }
 }

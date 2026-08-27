@@ -26,6 +26,15 @@ class FocusRepository(private val dao: FocusSessionDao) {
     /** 已完成会话数（首次完成判定） */
     suspend fun countCompleted(): Int = dao.countCompleted()
 
+    /** 每日专注秒数（热力图） */
+    suspend fun dailySecondsSince(since: Long): List<DailyFocusSeconds> = dao.dailySecondsSince(since)
+
+    /** 某时段会话数（周总结） */
+    suspend fun countSince(since: Long): Int = dao.countSince(since)
+
+    /** 某时段最常用意图（周总结） */
+    suspend fun topIntentSince(since: Long): TopIntentRow? = dao.topIntentSince(since)
+
     suspend fun recordSession(session: FocusSessionEntity) = dao.upsert(session)
 
     suspend fun sessionsChangedSince(since: Long): List<FocusSessionEntity> = dao.changedSince(since)

@@ -87,6 +87,7 @@ class FocusSessionManager(
                 completedMinutes = newCompletedMinutes,
                 formLevel = SkinCatalog.formFromCompletedMinutes(newCompletedMinutes),
                 awakened = cat.awakened || completed, // 首次完成 → 睁眼
+                lastIntentId = intentId,              // 记忆上次意图
                 updatedAt = endedAt,
             )
         )

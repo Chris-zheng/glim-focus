@@ -12,7 +12,7 @@ import com.chaozheng.glim.model.SkinOwnershipEntity
         CatProfileEntity::class,
         SkinOwnershipEntity::class,
     ],
-    version = 4, // v4: cat_profile 新增 awakened + completedMinutes（完成制成长）
+    version = 5, // v5: cat_profile 新增 lastIntentId（意图记忆）
     exportSchema = false,
 )
 abstract class GlimDatabase : RoomDatabase() {

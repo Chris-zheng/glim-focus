@@ -54,6 +54,7 @@ fun HomeScreen(
     catRepository: CatRepository,
     isLoggedIn: Boolean,
     onStartFocus: () -> Unit,
+    onOpenStats: () -> Unit,
     onOpenAccount: () -> Unit,
 ) {
     val cat by catRepository.observeCat().collectAsState(initial = null)
@@ -96,6 +97,14 @@ fun HomeScreen(
             modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
         ) {
             Text(if (isLoggedIn) "👤" else stringResource(Res.string.home_login_entry))
+        }
+
+        // 4b. 左上角统计入口（Pro 看板）
+        FilledTonalButton(
+            onClick = onOpenStats,
+            modifier = Modifier.align(Alignment.TopStart).padding(12.dp),
+        ) {
+            Text("📊")
         }
 
         // 5. 底部信息区：名字/形态 · 今日分钟 · 唯一主按钮（深墨自适应色）

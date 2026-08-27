@@ -87,4 +87,20 @@
     <string name="skin_orange">橘猫</string>
     <string name="skin_american_shorthair">美短</string>
     <string name="skin_chinchilla">金吉拉</string>
+
+    <!-- 统计（Pro） -->
+    <string name="stats_title">统计看板</string>
+    <string name="stats_pro_badge">PRO</string>
+    <string name="stats_heatmap">近 35 天</string>
+    <string name="stats_total">本周专注 %1$d 分钟</string>
+    <string name="stats_sessions">会话 %1$d 次</string>
+    <string name="stats_streak">连续 %1$d 天</string>
+    <string name="stats_intent">主意图：%1$s</string>
+    <string name="stats_back">‹ 返回</string>
+
+    <!-- 语言 -->
+    <string name="settings_lang_title">界面语言</string>
+    <string name="settings_lang_system">跟随系统</string>
+    <string name="settings_lang_zh">中文</string>
+    <string name="settings_lang_en">English</string>
 </resources>

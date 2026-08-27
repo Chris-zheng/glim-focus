@@ -1,8 +1,11 @@
 package com.chaozheng.glim.ui.account
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,6 +31,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
@@ -53,6 +58,10 @@ import com.chaozheng.glim.shared.generated.resources.login_subtitle
 import com.chaozheng.glim.shared.generated.resources.login_switch_register
 import com.chaozheng.glim.shared.generated.resources.login_switch_signin
 import com.chaozheng.glim.shared.generated.resources.register_submit
+import com.chaozheng.glim.shared.generated.resources.settings_lang_en
+import com.chaozheng.glim.shared.generated.resources.settings_lang_system
+import com.chaozheng.glim.shared.generated.resources.settings_lang_title
+import com.chaozheng.glim.shared.generated.resources.settings_lang_zh
 import com.chaozheng.glim.util.isDebugBuild
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -65,6 +74,8 @@ import org.jetbrains.compose.resources.stringResource
 fun AccountScreen(
     authRepository: AuthRepository,
     devRepository: DevRepository,
+    lang: String,
+    onLangChange: (String) -> Unit,
     onBack: () -> Unit,
 ) {
     val loggedIn by authRepository.sessionStatus.collectAsState(initial = false)
@@ -91,6 +102,20 @@ fun AccountScreen(
                 LoggedInContent(authRepository)
             } else {
                 LoginForm(authRepository)
+            }
+
+            // 界面语言（首次打开跟随系统，这里可手动更换）
+            Spacer(Modifier.height(24.dp))
+            Text(
+                text = stringResource(Res.string.settings_lang_title),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                LangPill(stringResource(Res.string.settings_lang_system), lang == "system") { onLangChange("system") }
+                LangPill(stringResource(Res.string.settings_lang_zh), lang == "zh") { onLangChange("zh") }
+                LangPill(stringResource(Res.string.settings_lang_en), lang == "en") { onLangChange("en") }
             }
 
             // DEV 功能（仅 Debug 构建显示；Release 移除）
@@ -283,6 +308,26 @@ private fun LoggedInContent(authRepository: AuthRepository) {
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
         )
     }
+}
+
+/** 语言选项胶囊 */
+@Composable
+private fun LangPill(text: String, selected: Boolean, onClick: () -> Unit) {
+    val textColor = if (selected) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
+    }
+    Text(
+        text = text,
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .clickable(onClick = onClick)
+            .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else Color.Transparent)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        style = MaterialTheme.typography.bodyMedium,
+        color = textColor,
+    )
 }
 
 private fun friendlyError(e: Throwable): String {

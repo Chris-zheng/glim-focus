@@ -131,6 +131,14 @@ fun FocusScreen(
     var showEyeOpening by remember { mutableStateOf(false) }
     var preForm by remember { mutableStateOf(1) }
 
+    // 意图记忆：上次选择的意图自动预选；无记录默认"学习"
+    LaunchedEffect(cat?.lastIntentId) {
+        val c = cat
+        if (intentId == null && c != null) {
+            intentId = c.lastIntentId ?: "study"
+        }
+    }
+
     val settleWith: (String) -> Unit = { reason ->
         val started = timer.startedAtMillis
         val planned = timer.plannedSeconds
@@ -625,7 +633,7 @@ private fun formatDuration(ms: Long): String {
     return "${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}"
 }
 
-private fun intentNameRes(id: String): StringResource = when (id) {
+fun intentNameRes(id: String): StringResource = when (id) {
     "study" -> Res.string.intent_study
     "deep_work" -> Res.string.intent_deep_work
     "reading" -> Res.string.intent_reading

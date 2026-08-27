@@ -9,6 +9,12 @@ import com.chaozheng.glim.model.FocusSessionEntity
 import com.chaozheng.glim.model.SkinOwnershipEntity
 import kotlinx.coroutines.flow.Flow
 
+/** 每日专注秒数（热力图用） */
+data class DailyFocusSeconds(val day: Long, val seconds: Long)
+
+/** 某时段最常用意图 */
+data class TopIntentRow(val intentId: String, val cnt: Int)
+
 @Dao
 interface FocusSessionDao {
     @Query("SELECT * FROM focus_sessions WHERE id = :id LIMIT 1")
@@ -47,6 +53,18 @@ interface FocusSessionDao {
 
     @Query("DELETE FROM focus_sessions")
     suspend fun clear()
+
+    /** 每日专注秒数（热力图：按天分组） */
+    @Query("SELECT (endedAt / 86400000) AS day, COALESCE(SUM(actualSeconds), 0) AS seconds FROM focus_sessions WHERE tombstone = 0 AND endedAt >= :since GROUP BY day ORDER BY day")
+    suspend fun dailySecondsSince(since: Long): List<DailyFocusSeconds>
+
+    /** 某时段会话数（周总结） */
+    @Query("SELECT COUNT(*) FROM focus_sessions WHERE tombstone = 0 AND endedAt >= :since")
+    suspend fun countSince(since: Long): Int
+
+    /** 某时段最常用意图（周总结） */
+    @Query("SELECT intentId, COUNT(*) AS cnt FROM focus_sessions WHERE tombstone = 0 AND endedAt >= :since AND intentId IS NOT NULL GROUP BY intentId ORDER BY cnt DESC LIMIT 1")
+    suspend fun topIntentSince(since: Long): TopIntentRow?
 
     /** 增量同步用（M1 同步引擎） */
     @Query("SELECT * FROM focus_sessions WHERE updatedAt > :since")

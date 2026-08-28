@@ -88,8 +88,10 @@ private fun glimTypography(): Typography {
         headlineMedium = Base.headlineMedium.copy(fontFamily = wenkai),
         headlineSmall = Base.headlineSmall.copy(fontFamily = wenkai),
         titleLarge = Base.titleLarge.copy(fontFamily = wenkai),
-        titleMedium = Base.titleMedium.copy(fontFamily = wenkai),
-        titleSmall = Base.titleSmall.copy(fontFamily = wenkai),
+        // titleMedium(16sp) / titleSmall(14sp) 刻意保留系统无衬线：
+        // 文楷是细笔画手写体，这两档字号下笔锋收尖会被抗锯齿抹掉，小屏尤其糊；
+        // 且当前只打包 Regular 一个字重，加粗会走合成加粗，进一步糊成一团。
+        // 文艺感由 titleLarge 及以上（大标题 / 计时数字 / 仪式文案）承载。
     )
 }
 

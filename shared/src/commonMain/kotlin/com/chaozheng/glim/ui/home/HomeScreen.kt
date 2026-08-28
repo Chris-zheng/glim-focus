@@ -1,5 +1,7 @@
 package com.chaozheng.glim.ui.home
 
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -203,6 +205,26 @@ fun HomeScreen(
                     .clickable { catLineTap++ },
             )
         }
+
+        // 底部文字底衬：文字直接压在水彩插画上，小屏（iPhone SE 375pt）尤其不清晰。
+        // 专注页已有同款 scrim（FocusScreen 的墨色渐变），此处补上首页缺的那一层。
+        // 注意用固定浅色而非 colorScheme.background —— 首页文字色是硬编码的深墨 Ink
+        // （插画本身不随主题变化），夜间若渐变到深色会变成深字压深底。
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .height(260.dp)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            GlimColors.PaperLight.copy(alpha = 0f),
+                            GlimColors.PaperLight.copy(alpha = 0.62f),
+                            GlimColors.PaperLight.copy(alpha = 0.92f),
+                        )
+                    )
+                ),
+        )
 
         Column(
             modifier = Modifier

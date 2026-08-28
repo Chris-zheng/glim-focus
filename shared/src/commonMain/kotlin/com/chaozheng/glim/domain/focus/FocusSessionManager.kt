@@ -101,8 +101,8 @@ class FocusSessionManager(
             )
         )
 
-        // 普通皮肤解锁（3h / 10h / 30h）
-        val unlocked = unlockCommonSkins()
+        // 皮肤解锁：先普通（时长），再稀有/传说（行为成就）；Pro 皮肤由 FeatureFlags 控制展示
+        val unlocked = unlockCommonSkins() ?: unlockRareAndLegend()
 
         return FocusResult(
             actualSeconds = actualSeconds,
@@ -130,5 +130,54 @@ class FocusSessionManager(
             }
         }
         return null
+    }
+
+    /**
+     * 稀有/传说皮肤解锁（《皮肤图鉴》§三）：行为习惯成就 + 高阶里程碑。
+     * 条件与成就页进度条共用 SkinCatalog 数据源，保证"进度满必解锁"。
+     */
+    private suspend fun unlockRareAndLegend(): String? {
+        val owned = skinRepository.ownedIds()
+        val streak = currentStreakDays()
+        val now = nowMillis()
+        for (spec in SkinCatalog.all) {
+            if (spec.isDefaultForm || spec.isPro || spec.rarity == Rarity.COMMON) continue
+            if (spec.id in owned) continue
+            val met = when (spec.id) {
+                SkinIds.COFFEE_MASTER -> focusRepository.countCompletedByIntent("deep_work") >= 20
+                SkinIds.FOCUS_BUDDY -> focusRepository.countCompleted() >= 50
+                SkinIds.MISTY_NIGHT -> focusRepository.nightSecondsSince(0L, 20, 6) >= 20 * 3600
+                SkinIds.MORNING_GLORY -> focusRepository.morningDaysSince(0L, 6, 9) >= 15
+                SkinIds.RHYTHM -> streak >= 7
+                SkinIds.DEEP_SEA -> focusRepository.totalSeconds() >= 100 * 3600
+                SkinIds.LIGHTNING -> focusRepository.todaySeconds(now - 7L * DAY_MS) >= 35 * 3600
+                SkinIds.TIME_KEEPER -> streak >= 30
+                else -> false
+            }
+            if (met) {
+                skinRepository.unlock(spec.id)
+                return spec.id
+            }
+        }
+        return null
+    }
+
+    /** 连续专注天数（今天有记录从今天起算，否则从昨天起算） */
+    private suspend fun currentStreakDays(): Int {
+        val todayStart = startOfTodayMillis()
+        val daily = focusRepository.dailySecondsSince(todayStart - 400L * DAY_MS)
+        val byDay = daily.associate { it.day to it.seconds }
+        var streak = 0
+        var day = todayStart / DAY_MS
+        if ((byDay[day] ?: 0L) == 0L) day -= 1
+        while ((byDay[day] ?: 0L) > 0L) {
+            streak++
+            day -= 1
+        }
+        return streak
+    }
+
+    private companion object {
+        const val DAY_MS = 86_400_000L
     }
 }

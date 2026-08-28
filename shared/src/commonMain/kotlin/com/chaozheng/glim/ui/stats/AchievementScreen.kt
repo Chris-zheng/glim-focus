@@ -100,7 +100,13 @@ fun AchievementScreen(
     var topIntent by remember { mutableStateOf<String?>(null) }
     var loaded by remember { mutableStateOf(false) }
     var totalSeconds by remember { mutableStateOf(0L) }
+    var deepWorkCount by remember { mutableStateOf(0) }
+    var streak by remember { mutableStateOf(0) }
+    var nightSeconds by remember { mutableStateOf(0L) }
+    var morningDays by remember { mutableStateOf(0) }
     val owned by skinRepository.observeOwned().collectAsState(initial = emptyList())
+
+    val todayKey = startOfTodayMillis() / DAY_MS
 
     LaunchedEffect(Unit) {
         val dayStart = startOfTodayMillis()
@@ -109,16 +115,28 @@ fun AchievementScreen(
         weekCount = focusRepository.countSince(dayStart - 6L * DAY_MS)
         topIntent = focusRepository.topIntentSince(dayStart - 6L * DAY_MS)?.intentId
         totalSeconds = focusRepository.totalSeconds()
+        deepWorkCount = focusRepository.countCompletedByIntent("deep_work")
+        streak = computeStreak(daily.associate { it.day to it.seconds }, todayKey)
+        nightSeconds = focusRepository.nightSecondsSince(0L, 20, 6)
+        morningDays = focusRepository.morningDaysSince(0L, 6, 9)
         loaded = true
     }
 
-    val todayKey = startOfTodayMillis() / DAY_MS
     val secondsByDay = daily.associate { it.day to it.seconds }
     val ownedIds = owned.map { it.skinId }.toSet()
+    val progressData = SkinProgressData(
+        totalSeconds = totalSeconds,
+        deepWorkCount = deepWorkCount,
+        completedCount = weekCount,
+        streak = streak,
+        nightSeconds = nightSeconds,
+        morningDays = morningDays,
+        weekSeconds = weekTotal,
+    )
     val weekCardText = stringResource(Res.string.week_card_title) + "\n" +
         stringResource(Res.string.week_card_minutes, weekTotal / 60) + " · " +
         stringResource(Res.string.week_card_sessions, weekCount) + " · " +
-        stringResource(Res.string.week_card_streak, computeStreak(secondsByDay, todayKey)) + "\n🐾"
+        stringResource(Res.string.week_card_streak, streak) + "\n🐾"
 
     Column(
         modifier = Modifier
@@ -220,7 +238,7 @@ fun AchievementScreen(
                     spec = spec,
                     owned = spec.id in ownedIds,
                     current = spec.id == currentSkinId,
-                    progress = skinProgress(spec, totalSeconds),
+                    progress = skinProgress(spec, progressData),
                     onClick = {
                         scope.launch {
                             val c = catRepository.getOrCreate()
@@ -234,13 +252,47 @@ fun AchievementScreen(
     }
 }
 
+/** 皮肤解锁进度输入（与 FocusSessionManager.unlockRareAndLegend 共用同一批统计） */
+private data class SkinProgressData(
+    val totalSeconds: Long,
+    val deepWorkCount: Int,
+    val completedCount: Int,
+    val streak: Int,
+    val nightSeconds: Long,
+    val morningDays: Int,
+    val weekSeconds: Long,
+)
+
 /**
- * 皮肤解锁进度（仅对"已实现解锁逻辑"的皮肤返回 0..1，其余返回 null 不显示进度条）。
- * 与 FocusSessionManager 的解锁条件共用 SkinCatalog.commonThresholdSeconds，保证"进度满必解锁"。
+ * 皮肤解锁进度（0..1），未实现/不可解锁的返回 null 不显示进度条。
+ * 与 FocusSessionManager 的解锁条件共用同一数据源，保证"进度满必解锁"。
  */
-private fun skinProgress(spec: com.chaozheng.glim.model.SkinSpec, totalSeconds: Long): Float? {
-    val threshold = SkinCatalog.commonThresholdSeconds(spec.id) ?: return null
-    return (totalSeconds.toFloat() / threshold).coerceIn(0f, 1f)
+private fun skinProgress(spec: com.chaozheng.glim.model.SkinSpec, d: SkinProgressData): Float? {
+    val current: Long = when (spec.unlockKey) {
+        "unlock_3h", "unlock_10h", "unlock_30h", "unlock_100h" -> d.totalSeconds
+        "unlock_deep_work_20" -> d.deepWorkCount * 60L
+        "unlock_sessions_50" -> d.completedCount * 60L
+        "unlock_night_20h" -> d.nightSeconds
+        "unlock_morning_15d" -> d.morningDays * 3600L
+        "unlock_streak_7d", "unlock_streak_30d" -> d.streak * 3600L
+        "unlock_35h_7d" -> d.weekSeconds
+        else -> return null
+    }
+    val target: Long = when (spec.unlockKey) {
+        "unlock_3h" -> 3L * 3600
+        "unlock_10h" -> 10L * 3600
+        "unlock_30h" -> 30L * 3600
+        "unlock_100h" -> 100L * 3600
+        "unlock_deep_work_20" -> 20L * 60
+        "unlock_sessions_50" -> 50L * 60
+        "unlock_night_20h" -> 20L * 3600
+        "unlock_morning_15d" -> 15L * 3600
+        "unlock_streak_7d" -> 7L * 3600
+        "unlock_streak_30d" -> 30L * 3600
+        "unlock_35h_7d" -> 35L * 3600
+        else -> return null
+    }
+    return (current.toFloat() / target).coerceIn(0f, 1f)
 }
 
 /** 单款皮肤：已解锁 → 缩略图 + 名称（点击换装，当前皮肤描边）；未解锁 → 猫头剪影 + 进度条/进行中 */

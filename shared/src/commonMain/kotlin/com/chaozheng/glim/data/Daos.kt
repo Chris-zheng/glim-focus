@@ -66,6 +66,18 @@ interface FocusSessionDao {
     @Query("SELECT intentId, COUNT(*) AS cnt FROM focus_sessions WHERE tombstone = 0 AND endedAt >= :since AND intentId IS NOT NULL GROUP BY intentId ORDER BY cnt DESC LIMIT 1")
     suspend fun topIntentSince(since: Long): TopIntentRow?
 
+    /** 完成制会话数（按意图，RARE 皮肤"咖啡大师 20 次深度工作"用） */
+    @Query("SELECT COUNT(*) FROM focus_sessions WHERE tombstone = 0 AND settleReason = 'completed' AND (plannedSeconds = 0 OR actualSeconds >= plannedSeconds) AND intentId = :intentId")
+    suspend fun countCompletedByIntent(intentId: String): Int
+
+    /** 夜间（startedAt 本地小时 ∈ [nightStartHour, 24) ∪ [0, nightEndHour)）累计秒（"迷雾之夜 20h 夜间"用） */
+    @Query("SELECT COALESCE(SUM(actualSeconds), 0) FROM focus_sessions WHERE tombstone = 0 AND startedAt >= :since AND (CAST(strftime('%H', startedAt / 1000.0, 'unixepoch', 'localtime') AS INTEGER) >= :nightStartHour OR CAST(strftime('%H', startedAt / 1000.0, 'unixepoch', 'localtime') AS INTEGER) < :nightEndHour)")
+    suspend fun nightSecondsSince(since: Long, nightStartHour: Int, nightEndHour: Int): Long
+
+    /** 晨间开始（startedAt 本地小时 ∈ [startHour, endHour)）的去重天数（"朝颜晨光 15 天晨间"用） */
+    @Query("SELECT COUNT(DISTINCT CAST(strftime('%Y%m%d', startedAt / 1000.0, 'unixepoch', 'localtime') AS INTEGER)) FROM focus_sessions WHERE tombstone = 0 AND startedAt >= :since AND CAST(strftime('%H', startedAt / 1000.0, 'unixepoch', 'localtime') AS INTEGER) >= :startHour AND CAST(strftime('%H', startedAt / 1000.0, 'unixepoch', 'localtime') AS INTEGER) < :endHour")
+    suspend fun morningDaysSince(since: Long, startHour: Int, endHour: Int): Int
+
     /** 增量同步用（M1 同步引擎） */
     @Query("SELECT * FROM focus_sessions WHERE updatedAt > :since")
     suspend fun changedSince(since: Long): List<FocusSessionEntity>

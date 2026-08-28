@@ -35,6 +35,17 @@ class FocusRepository(private val dao: FocusSessionDao) {
     /** 某时段最常用意图（周总结） */
     suspend fun topIntentSince(since: Long): TopIntentRow? = dao.topIntentSince(since)
 
+    /** 完成制会话数（按意图） */
+    suspend fun countCompletedByIntent(intentId: String): Int = dao.countCompletedByIntent(intentId)
+
+    /** 夜间累计秒 */
+    suspend fun nightSecondsSince(since: Long, nightStartHour: Int, nightEndHour: Int): Long =
+        dao.nightSecondsSince(since, nightStartHour, nightEndHour)
+
+    /** 晨间开始去重天数 */
+    suspend fun morningDaysSince(since: Long, startHour: Int, endHour: Int): Int =
+        dao.morningDaysSince(since, startHour, endHour)
+
     suspend fun recordSession(session: FocusSessionEntity) = dao.upsert(session)
 
     suspend fun sessionsChangedSince(since: Long): List<FocusSessionEntity> = dao.changedSince(since)

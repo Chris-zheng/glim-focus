@@ -23,3 +23,6 @@ captures
 **/xcshareddata/WorkspaceSettings.xcsettings
 
 keys/
+
+# 网站本地预览
+web/.wrangler/

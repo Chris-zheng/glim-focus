@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glim Focus · 一只陪你专注的猫</title>
+<meta name="description" content="Glim Focus 是一款极简专注计时应用。你每一次专注，都会喂养一只慢慢长大的水彩猫咪。iOS 与 Android 即将同步上线。">
+<link rel="icon" href="assets/logo.jpg">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Glim Focus · 一只陪你专注的猫">
+<meta property="og:description" content="你每一次专注，都会喂养一只慢慢长大的水彩猫咪。">
+<meta property="og:image" content="https://glim-app.online/assets/hero.jpg">
+<meta property="og:url" content="https://glim-app.online">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap">
+
+<style>
+  :root{
+    /* 取自 app 的设计令牌 GlimColors */
+    --paper:#F7F1E8;
+    --paper-2:#FCF8F2;
+    --ink:#3A3630;
+    --ink-sub:#6E6659;
+    --ink-faint:#9A9184;
+    --cream-orange:#E8B46A;
+    --cream-orange-deep:#C98A3C;
+    --rule:#E5DBCB;
+    --shadow:0 1px 2px rgba(58,54,48,.05), 0 18px 46px -24px rgba(58,54,48,.22);
+
+    --f-display:"Fraunces","Noto Serif SC",Georgia,serif;
+    --f-body:"Noto Serif SC","Fraunces",Georgia,serif;
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:var(--f-body);font-size:17px;line-height:1.9;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  img{max-width:100%;display:block}
+  a{color:var(--cream-orange-deep);text-underline-offset:3px}
+  a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--cream-orange-deep);outline-offset:3px;border-radius:4px}
+
+  .wrap{max-width:1080px;margin:0 auto;padding:0 26px}
+
+  /* ---------- 语言切换 ---------- */
+  .langbar{position:absolute;top:0;right:0;padding:22px 26px;z-index:10}
+  .langbtn{
+    background:rgba(252,248,242,.7);border:1px solid var(--rule);color:var(--ink-sub);
+    font-family:var(--f-body);font-size:13px;letter-spacing:.04em;
+    padding:6px 14px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px);
+    transition:color .2s,border-color .2s;
+  }
+  .langbtn:hover{color:var(--ink);border-color:var(--ink-faint)}
+
+  /* ---------- Hero ---------- */
+  /* 双栏：左文案右真机截图。窄屏自动堆叠，文案在上。 */
+  .hero{
+    display:grid;grid-template-columns:1.05fr .95fr;
+    gap:clamp(36px,6vw,80px);align-items:center;
+    max-width:1080px;margin:0 auto;
+    padding:clamp(96px,12vh,140px) 26px clamp(72px,9vh,110px);
+    min-height:100svh;
+  }
+  .hero-copy{max-width:34em}
+
+  /* 手机外框：纯 CSS，无额外图片资源 */
+  .device{
+    justify-self:center;position:relative;
+    width:min(280px,72vw);aspect-ratio:1206/2622;
+    background:#20242E;border-radius:38px;padding:9px;
+    box-shadow:0 2px 4px rgba(58,54,48,.10), 0 34px 70px -28px rgba(58,54,48,.42);
+  }
+  .device img{width:100%;height:100%;object-fit:cover;border-radius:30px;display:block}
+  /* 不画刘海：截图本身已含灵动岛，再叠一层会重影 */
+  @media (prefers-reduced-motion:no-preference){
+    .device{animation:float 7s ease-in-out infinite}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  }
+
+  .wordmark{
+    font-family:var(--f-display);font-weight:600;
+    font-size:clamp(2.6rem,8vw,4.4rem);line-height:1.05;letter-spacing:-.02em;
+    margin:0 0 4px;
+  }
+  .tagline{
+    font-size:clamp(1.02rem,2.6vw,1.24rem);color:var(--ink-sub);
+    line-height:1.85;margin:0 0 32px;max-width:24em;text-wrap:balance;
+  }
+  .status{
+    display:inline-flex;align-items:center;gap:9px;
+    font-size:13.5px;letter-spacing:.05em;color:var(--ink-sub);
+    border:1px solid var(--rule);background:rgba(252,248,242,.72);
+    padding:7px 16px;border-radius:999px;margin-bottom:30px;backdrop-filter:blur(6px);
+  }
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--cream-orange);flex:none}
+  @media (prefers-reduced-motion:no-preference){
+    .dot{animation:breathe 2.6s ease-in-out infinite}
+    @keyframes breathe{0%,100%{opacity:.45;transform:scale(.82)}50%{opacity:1;transform:scale(1.12)}}
+  }
+
+  /* ---------- 订阅表单 ---------- */
+  .signup{width:100%;max-width:430px}
+  .closing .signup{margin:0 auto}
+  .field{display:flex;gap:9px;flex-wrap:wrap}
+  .field input{
+    flex:1 1 210px;min-width:0;
+    font-family:var(--f-body);font-size:16px;color:var(--ink);
+    background:var(--paper-2);border:1px solid var(--rule);border-radius:999px;
+    padding:14px 20px;transition:border-color .2s;
+  }
+  .field input::placeholder{color:var(--ink-faint)}
+  .field input:hover{border-color:var(--ink-faint)}
+  .field button{
+    flex:0 0 auto;font-family:var(--f-body);font-size:16px;font-weight:500;
+    color:#FFF9F0;background:var(--cream-orange-deep);border:none;border-radius:999px;
+    padding:14px 30px;cursor:pointer;transition:background .2s,transform .1s;
+  }
+  .field button:hover{background:#B67B31}
+  .field button:active{transform:translateY(1px)}
+  .field button[disabled]{opacity:.55;cursor:default}
+  .formnote{font-size:13px;color:var(--ink-faint);margin-top:12px;line-height:1.7}
+  .formmsg{font-size:14.5px;margin-top:14px;min-height:1.6em;color:var(--cream-orange-deep)}
+  .formmsg.err{color:#A8443A}
+
+  /* ---------- 通用区块 ---------- */
+  section.band{padding:clamp(72px,11vw,132px) 0;border-top:1px solid var(--rule)}
+  .eyebrow{
+    font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--cream-orange-deep);margin:0 0 14px;
+  }
+  h2{
+    font-family:var(--f-display);font-weight:600;
+    font-size:clamp(1.7rem,4.4vw,2.5rem);line-height:1.35;letter-spacing:-.01em;
+    margin:0 0 18px;text-wrap:balance;
+  }
+  .lead{font-size:1.04rem;color:var(--ink-sub);max-width:34em;margin:0}
+
+  /* 交替图文 */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,76px);align-items:center}
+  .split.rev .split-art{order:2}
+  .split-art img{border-radius:20px;box-shadow:var(--shadow)}
+  .split-text h3{
+    font-family:var(--f-display);font-weight:600;font-size:1.5rem;
+    line-height:1.4;margin:0 0 14px;
+  }
+  .split-text p{color:var(--ink-sub);margin:0}
+  .split-text p+p{margin-top:1em}
+
+  /* 成长阶段 */
+  .stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:22px;margin-top:44px}
+  .stage{text-align:center}
+  .stage img{border-radius:16px;box-shadow:var(--shadow);margin-bottom:14px;aspect-ratio:1;object-fit:cover}
+  .stage b{display:block;font-family:var(--f-display);font-weight:600;font-size:1.06rem;margin-bottom:2px}
+  .stage span{font-size:13.5px;color:var(--ink-faint)}
+
+  /* 特性三列 */
+  .feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:clamp(26px,4vw,48px);margin-top:48px}
+  .feat h3{font-family:var(--f-display);font-weight:600;font-size:1.2rem;margin:0 0 10px}
+  .feat p{color:var(--ink-sub);font-size:.98rem;margin:0}
+  .feat .mark{
+    width:34px;height:2px;background:var(--cream-orange);
+    display:block;margin-bottom:18px;border-radius:2px;
+  }
+
+  /* 底部 CTA */
+  .closing{text-align:center;padding:clamp(84px,12vw,150px) 0}
+  .closing h2{margin-bottom:14px}
+  .closing .lead{margin:0 auto 36px}
+
+  footer{border-top:1px solid var(--rule);padding:38px 0 54px;font-size:13.5px;color:var(--ink-faint)}
+  .footrow{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
+  .footrow a{color:var(--ink-faint);text-decoration:none}
+  .footrow a:hover{color:var(--ink-sub);text-decoration:underline}
+  .footlogo{display:flex;align-items:center;gap:11px}
+  .footlogo img{width:30px;height:30px;border-radius:8px}
+
+  [data-en]{display:none}
+  html[lang="en"] [data-zh]{display:none}
+  html[lang="en"] [data-en]{display:revert}
+
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr;text-align:center;padding-top:clamp(84px,11vh,120px)}
+    .hero-copy{margin:0 auto}
+    .tagline{margin-left:auto;margin-right:auto}
+    .signup{margin:0 auto}
+    .device{order:-1;width:min(230px,58vw)}
+  }
+  @media (max-width:760px){
+    .split{grid-template-columns:1fr}
+    .split.rev .split-art{order:0}
+  }
+</style>
+</head>
+<body>
+
+<div class="langbar">
+  <button class="langbtn" id="langToggle" type="button" aria-label="切换语言 / Switch language">
+    <span data-zh>English</span><span data-en>中文</span>
+  </button>
+</div>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero">
+  <div class="hero-copy">
+    <p class="status">
+      <span class="dot" aria-hidden="true"></span>
+      <span data-zh>即将登陆 iOS 与 Android</span>
+      <span data-en>Coming to iOS &amp; Android</span>
+    </p>
+    <h1 class="wordmark">Glim Focus</h1>
+    <p class="tagline">
+      <span data-zh>你每一次专注，都在喂养一只慢慢长大的猫。不催促，不打分，只是安静地陪着。</span>
+      <span data-en>Every session you finish feeds a cat that slowly grows up. No streak shaming, no scores — it simply stays with you.</span>
+    </p>
+
+    <form class="signup" id="signupForm" novalidate>
+      <div class="field">
+        <input type="email" name="email" required autocomplete="email"
+               placeholder="you@example.com" aria-label="Email">
+        <button type="submit">
+          <span data-zh>抢先体验</span><span data-en>Get early access</span>
+        </button>
+      </div>
+      <p class="formnote">
+        <span data-zh>上线时通知你一次，之后不再打扰。不做追踪，不共享给第三方。</span>
+        <span data-en>One email when we launch. Nothing else. No tracking, never shared.</span>
+      </p>
+      <p class="formmsg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <div class="device">
+    <img src="assets/shot-home.jpg"
+         alt="Glim Focus 首页：一只蜷在月亮上的水彩幼猫 / The Glim Focus home screen">
+  </div>
+</header>
+
+<!-- ===================== 专注引擎 ===================== -->
+<section class="band">
+  <div class="wrap">
+    <div class="split">
+      <div class="split-art device" style="justify-self:start"><img src="assets/shot-focus.jpg" alt="沉浸式专注界面 / The immersive focus screen" loading="lazy"></div>
+      <div class="split-text">
+        <p class="eyebrow"><span data-zh>专注</span><span data-en>Focus</span></p>
+        <h2><span data-zh>把时间放下，只留一点微光</span><span data-en>Put the clock down. Keep the glow.</span></h2>
+        <p>
+          <span data-zh>倒计时与正计时随手切换。双击一下，数字就消失，只剩一团随呼吸起伏的微光——时间还在走，但你不必再盯着它。</span>
+          <span data-en>Switch between countdown and count-up with a tap. Double-tap and the numbers dissolve into a slow, breathing glow. Time still passes; you just stop watching it.</span>
+        </p>
+        <p>
+          <span data-zh>想结束时，需要按住五秒。这五秒不是惩罚，是给你一个反悔的机会。</span>
+          <span data-en>To end a session, hold for five seconds. Not a punishment — just enough time to change your mind.</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 陪伴 ===================== -->
+<section class="band">
+  <div class="wrap">
+    <div class="split rev">
+      <div class="split-art"><img src="assets/evolve.jpg" alt="猫咪的进化过渡 / The cat evolving" loading="lazy"></div>
+      <div class="split-text">
+        <p class="eyebrow"><span data-zh>陪伴</span><span data-en>Company</span></p>
+        <h2><span data-zh>它会长大，因为你真的坐下来了</span><span data-en>It grows because you actually sat down</span></h2>
+        <p>
+          <span data-zh>只有真正完成的专注才算数。中途离开也不会被责备——它知道，但从不怪你。</span>
+          <span data-en>Only sessions you finish count toward growth. Leave early and nothing scolds you — it knows, but never blames you.</span>
+        </p>
+        <p>
+          <span data-zh>第一次完成专注时，它会睁开眼睛。那一刻，你可以给它取一个名字。</span>
+          <span data-en>The first time you finish a session, it opens its eyes. That is when you get to give it a name.</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 成长阶段 ===================== -->
+<section class="band">
+  <div class="wrap">
+    <p class="eyebrow"><span data-zh>四个阶段</span><span data-en>Four stages</span></p>
+    <h2><span data-zh>从蜷在月亮上的幼猫开始</span><span data-en>It starts as a kitten curled on the moon</span></h2>
+    <p class="lead">
+      <span data-zh>成长按累计完成的专注时长推进，没有捷径，也不能用钱买。</span>
+      <span data-en>Growth is driven by the hours you actually complete. No shortcuts, and nothing you can buy.</span>
+    </p>
+    <div class="stages">
+      <div class="stage">
+        <img src="assets/hero.jpg" alt="" loading="lazy">
+        <b><span data-zh>幼猫</span><span data-en>Kitten</span></b>
+        <span data-zh>起点</span><span data-en>The beginning</span>
+      </div>
+      <div class="stage">
+        <img src="assets/grow-2.jpg" alt="" loading="lazy">
+        <b><span data-zh>成猫</span><span data-en>Cat</span></b>
+        <span data-zh>约 1.5 小时</span><span data-en>~1.5 hours</span>
+      </div>
+      <div class="stage">
+        <img src="assets/grow-3.jpg" alt="" loading="lazy">
+        <b><span data-zh>灵猫</span><span data-en>Sage</span></b>
+        <span data-zh>约 10 小时</span><span data-en>~10 hours</span>
+      </div>
+      <div class="stage">
+        <img src="assets/evolve.jpg" alt="" loading="lazy">
+        <b><span data-zh>天界神猫</span><span data-en>Celestial</span></b>
+        <span data-zh>约 30 小时</span><span data-en>~30 hours</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 三个承诺 ===================== -->
+<section class="band">
+  <div class="wrap">
+    <p class="eyebrow"><span data-zh>三个承诺</span><span data-en>Three promises</span></p>
+    <h2><span data-zh>我们不做的事</span><span data-en>What we don't do</span></h2>
+    <div class="feats">
+      <div class="feat">
+        <span class="mark" aria-hidden="true"></span>
+        <h3><span data-zh>不收集你的数据</span><span data-en>No data collection</span></h3>
+        <p>
+          <span data-zh>无需注册即可完整使用。你的专注记录只存在你自己的手机里，我们既看不到，也不会拿去做任何分析。</span>
+          <span data-en>Fully usable without an account. Your sessions stay on your own phone — we can't see them, and we don't analyse them.</span>
+        </p>
+      </div>
+      <div class="feat">
+        <span class="mark" aria-hidden="true"></span>
+        <h3><span data-zh>不用愧疚感留住你</span><span data-en>No guilt loops</span></h3>
+        <p>
+          <span data-zh>没有连续记录被打断的红色警告，没有"你让它失望了"。中断了就是中断了，明天再来就好。</span>
+          <span data-en>No broken-streak alarms, no "you let it down". If you stop, you stop. Tomorrow is fine.</span>
+        </p>
+      </div>
+      <div class="feat">
+        <span class="mark" aria-hidden="true"></span>
+        <h3><span data-zh>不卖进度</span><span data-en>No paid shortcuts</span></h3>
+        <p>
+          <span data-zh>猫咪的成长与图鉴的解锁，只能靠真实的专注时间换取。首个版本没有任何内购。</span>
+          <span data-en>Growth and collection are earned with real focused time only. The first release has no in-app purchases at all.</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 结尾 CTA ===================== -->
+<section class="band closing">
+  <div class="wrap">
+    <h2><span data-zh>它已经在等了</span><span data-en>It's already waiting</span></h2>
+    <p class="lead">
+      <span data-zh>留个邮箱，上线那天我们通知你一次。</span>
+      <span data-en>Leave your email. We'll write once, on launch day.</span>
+    </p>
+    <form class="signup" id="signupForm2" novalidate>
+      <div class="field">
+        <input type="email" name="email" required autocomplete="email"
+               placeholder="you@example.com" aria-label="Email">
+        <button type="submit">
+          <span data-zh>抢先体验</span><span data-en>Get early access</span>
+        </button>
+      </div>
+      <p class="formmsg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footrow">
+    <div class="footlogo">
+      <img src="assets/logo.jpg" alt="">
+      <span>Glim Focus</span>
+    </div>
+    <div>
+      <a href="mailto:hello@glim-app.online">hello@glim-app.online</a>
+    </div>
+    <div>
+      <span data-zh>© 2026 Glim Focus · 插画为本作品原创</span>
+      <span data-en>© 2026 Glim Focus · Original artwork</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // ---------- 语言 ----------
+  var KEY = 'glim-lang';
+  var stored = null;
+  try { stored = localStorage.getItem(KEY); } catch (e) {}
+  var initial = stored || ((navigator.language || 'zh').toLowerCase().indexOf('zh') === 0 ? 'zh-CN' : 'en');
+  setLang(initial);
+
+  function setLang(l) {
+    document.documentElement.lang = l;
+    try { localStorage.setItem(KEY, l); } catch (e) {}
+  }
+
+  document.getElementById('langToggle').addEventListener('click', function () {
+    setLang(document.documentElement.lang === 'en' ? 'zh-CN' : 'en');
+  });
+
+  // ---------- 订阅 ----------
+  var COPY = {
+    'zh-CN': {
+      bad:  '这个邮箱地址看起来不太对，再检查一下？',
+      wait: '正在提交…',
+      ok:   '收到了。上线那天见 🐾',
+      dup:  '你已经在名单里了 🐾',
+      err:  '提交失败了，稍后再试一次？'
+    },
+    'en': {
+      bad:  "That email doesn't look right — mind checking it?",
+      wait: 'Sending…',
+      ok:   'Got it. See you on launch day 🐾',
+      dup:  "You're already on the list 🐾",
+      err:  'Something went wrong. Try again in a moment?'
+    }
+  };
+  function t(k) { return (COPY[document.documentElement.lang] || COPY['en'])[k]; }
+
+  Array.prototype.forEach.call(document.querySelectorAll('form.signup'), function (form) {
+    var input = form.querySelector('input[type=email]');
+    var btn   = form.querySelector('button');
+    var msg   = form.querySelector('.formmsg');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var value = (input.value || '').trim();
+      msg.className = 'formmsg';
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
+        msg.className = 'formmsg err';
+        msg.textContent = t('bad');
+        input.focus();
+        return;
+      }
+
+      btn.disabled = true;
+      msg.textContent = t('wait');
+
+      fetch('/api/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: value, lang: document.documentElement.lang })
+      }).then(function (r) {
+        if (r.status === 409) { msg.textContent = t('dup'); return; }
+        if (!r.ok) throw new Error(String(r.status));
+        msg.textContent = t('ok');
+        form.reset();
+      }).catch(function () {
+        msg.className = 'formmsg err';
+        msg.textContent = t('err');
+      }).then(function () {
+        btn.disabled = false;
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

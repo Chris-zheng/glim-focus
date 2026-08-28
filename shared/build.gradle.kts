@@ -70,7 +70,6 @@ dependencies {
     androidRuntimeClasspath(libs.compose.uiTooling)
 
     // Room KMP 编译器（KSP）：为每个 target 配置
-    add("kspCommonMainMetadata", libs.room.compiler)
     add("kspAndroid", libs.room.compiler)
     add("kspIosArm64", libs.room.compiler)
     add("kspIosSimulatorArm64", libs.room.compiler)

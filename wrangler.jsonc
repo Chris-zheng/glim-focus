@@ -1,0 +1,29 @@
+{
+  // Glim Focus 官网（glim-app.online）
+  // Workers Static Assets 模式：静态文件走 assets，/api/* 走 Worker。
+  // 部署：npx wrangler deploy
+  "name": "glim-app",
+  "main": "web/worker/index.js",
+  "compatibility_date": "2026-08-01",
+
+  "assets": {
+    "directory": "./web/public",
+    "binding": "ASSETS",
+    // 单页站点：未匹配到的路径回 404.html（暂无，则回 index.html 之外的默认 404）
+    "not_found_handling": "404-page"
+  },
+
+  // 邮箱订阅存储（可选，先部署后再加）。
+  //
+  //   npx wrangler kv namespace create glim-subscribers
+  //
+  // 把返回的 id 填进下面并取消注释，或直接在 Dashboard 绑定同名变量 SUBSCRIBERS。
+  // 未绑定时 /api/subscribe 返回 503，页面其余部分完全正常。
+  // 注意：填占位字符串会让 deploy 直接失败，所以默认整块注释掉。
+  //
+  // "kv_namespaces": [
+  //   { "binding": "SUBSCRIBERS", "id": "你的KV_ID" }
+  // ],
+
+  "observability": { "enabled": true }
+}

@@ -1,49 +1,63 @@
 # Glim Focus · 官网 (glim-app.online)
 
-静态落地页 + 一个 Cloudflare Pages Function（预注册邮箱收集）。
-无构建步骤，`web/` 目录即可直接部署。
+静态落地页 + 一个 Worker（预注册邮箱收集）。无构建步骤。
+
+采用 **Workers Static Assets** 模式（`wrangler deploy`），不是 Pages。
+Cloudflare 现在的「Create application」流程走的就是这条路。
 
 ## 结构
 
 ```
+wrangler.jsonc            部署配置（仓库根目录）
 web/
-├─ index.html                 中英双语单页（语言按浏览器首选自动选择，可手动切换并记忆）
-├─ _headers                   安全响应头 + 静态资源缓存策略
-├─ assets/                    图片（1.2MB，含两张真机截图）
-└─ functions/api/subscribe.js  POST /api/subscribe → 写入 KV
+├─ public/                ← 静态资源目录（assets 绑定指向这里）
+│  ├─ index.html          中英双语单页
+│  ├─ _headers            安全响应头 + 缓存策略
+│  └─ assets/             图片 1.2MB（含两张真机截图）
+├─ worker/index.js        只处理 /api/*，其余交回静态资源
+└─ README.md              本文件（在 public/ 之外，不会被公开访问）
 ```
 
-## 部署（Cloudflare Pages）
+## 部署
 
-域名的 Name Server 已经指向 Cloudflare（`candy/fred.ns.cloudflare.com`），
-所以在 Pages 绑定自定义域时 DNS 会自动配好，无需手工加记录。
+```bash
+npx wrangler deploy
+```
 
-1. **创建 KV namespace**
-   Workers & Pages → KV → Create namespace，命名 `glim-subscribers`。
+首次会要求浏览器登录授权。部署后得到 `glim-app.<账号>.workers.dev`，
+确认无误再去 Dashboard 绑定自定义域。
 
-2. **创建 Pages 项目**
-   连接本仓库 → 构建配置：
-   - Framework preset: `None`
-   - Build command: 留空
-   - Build output directory: `web`
+若用 Dashboard 的 Git 集成：
+- Deploy command: `npx wrangler deploy`
+- Build command: 留空
+- 不需要设置 build output directory —— 静态目录由 `wrangler.jsonc` 声明
 
-3. **绑定 KV**
-   项目 Settings → Functions → KV namespace bindings
-   - Variable name: `SUBSCRIBERS`（必须是这个名字）
-   - KV namespace: `glim-subscribers`
+## 绑定自定义域
 
-   > 未绑定时 `/api/subscribe` 返回 503，页面其余部分正常，只是订阅会提示"稍后再试"。
+域名 NS 已指向 Cloudflare（`candy/fred.ns.cloudflare.com`），
+在 Worker → Settings → Domains & Routes 添加 `glim-app.online` 与
+`www.glim-app.online`，DNS 记录会自动创建。
 
-4. **绑定自定义域**
-   项目 → Custom domains → 添加 `glim-app.online` 与 `www.glim-app.online`。
+## 启用邮箱订阅（可选，部署后再做）
+
+```bash
+npx wrangler kv namespace create glim-subscribers
+```
+
+把返回的 id 填进 `wrangler.jsonc` 里被注释掉的 `kv_namespaces` 块并取消注释，
+重新 `npx wrangler deploy`。
+
+> 未绑定 KV 时 `/api/subscribe` 返回 503，页面其余部分完全正常，
+> 只是订阅按钮会提示「稍后再试」。
+> `wrangler.jsonc` 里默认把整块注释掉，是因为填占位字符串会让部署直接失败。
 
 ## 导出订阅名单
 
 ```bash
-npx wrangler kv key list --namespace-id <KV_ID> --prefix sub:
+npx wrangler kv key list --binding SUBSCRIBERS --prefix sub:
 ```
 
-或在 Dashboard 的 KV 界面直接浏览。每条记录形如：
+每条记录形如：
 
 ```json
 { "email": "a@b.com", "lang": "zh-CN", "at": "2026-08-28T...", "ipHash": "3f2a..." }
@@ -54,13 +68,17 @@ npx wrangler kv key list --namespace-id <KV_ID> --prefix sub:
 ## 本地预览
 
 ```bash
-python3 -m http.server 8788 --directory web
+npx wrangler dev
 ```
 
-静态部分可直接看；`/api/subscribe` 需要 `npx wrangler pages dev web` 才能跑通。
+静态与 `/api/*` 都能跑通。只看静态部分也可以：
+
+```bash
+python3 -m http.server 8788 --directory web/public
+```
 
 ## 待办
 
-- [ ] 上线后把"即将登陆"改成真实商店徽章与链接
+- [ ] 上线后把「即将登陆」改成真实商店徽章与链接
 - [ ] 隐私政策与用户协议页（提审前必需，可复用本页样式）
 - [ ] `hello@glim-app.online` 邮箱转发（Cloudflare Email Routing，免费）

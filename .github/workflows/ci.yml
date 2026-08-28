@@ -1,0 +1,93 @@
+name: CI
+
+# 双端构建门禁 —— 双机分工（macOS 只测 iOS / 另一台只测 Android）下，
+# 这里是唯一同时证明两端可用的地方。任一端失败即阻断合并。
+#
+# 本流水线专门覆盖"只在某一端暴露"的一类问题，2026-08-28 一次性发现了 5 个：
+#   1. gradlew 缺可执行位（Windows 提交，Linux/macOS 上 Permission denied）
+#   2. AGP 9.3.2 要求 JDK 25 工具链（Android Studio 会自动摆平，命令行不会）
+#   3. Room KMP 缺 @ConstructedBy（仅 Kotlin/Native 目标报错）
+#   4. Kotlin/Native API 缺 opt-in
+#   5. ObjC 类属性未显式导入（NSLocale.currentLocale）
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # AGP 9.3.2 请求的工具链版本。Gradle 的 foojay 自动下载在 CI 上不可靠，显式安装。
+  JAVA_VERSION: '25'
+
+jobs:
+  android:
+    name: Android · assembleDebug
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # 刻意不做 chmod +x gradlew。
+      # 可执行位应由 git file mode (100755) 保证；一旦丢失就应该在此处失败，
+      # 而不是被 CI 悄悄修好 —— 那会让 macOS/Linux 开发者在本地反复踩坑。
+      - name: Assert gradlew is executable
+        run: |
+          test -x ./gradlew || {
+            echo "::error::gradlew 缺少可执行位。请执行 git update-index --chmod=+x gradlew"
+            exit 1
+          }
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v3
+
+      - name: Build debug APK
+        run: ./gradlew :androidApp:assembleDebug --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: androidApp-debug
+          path: androidApp/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+  ios:
+    name: iOS · framework + app
+    # macOS runner 在私有仓库按 10 倍计费，因此只在 PR 与 main 推送时运行
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Toolchain versions
+        run: |
+          xcodebuild -version
+          java -version
+
+      # 共享层 iOS 目标：捕获 Room KMP 构造器、Kotlin/Native opt-in、
+      # ObjC 扩展属性导入等只在 iOS 编译期暴露的错误
+      - name: Compile shared (iOS simulator target)
+        run: ./gradlew :shared:compileKotlinIosSimulatorArm64 --stacktrace
+
+      # 完整 app：额外覆盖 Xcode 工程配置、Info.plist、资源打包
+      - name: Build iOS app (simulator, unsigned)
+        run: |
+          xcodebuild -project iosApp/iosApp.xcodeproj \
+            -scheme iosApp \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -arch arm64 \
+            CODE_SIGNING_ALLOWED=NO \
+            build

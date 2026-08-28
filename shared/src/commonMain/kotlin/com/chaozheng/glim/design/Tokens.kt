@@ -76,6 +76,12 @@ private val Base = Typography()
  * 文艺排版（《UI 视觉设计规范》§四）：
  * 标题/数字用「霞鹜文楷」手写楷体（OFL 开源可商用 v1.522），正文保留系统无衬线。
  */
+// TODO(包体积): lxgw_wenkai_regular.ttf 为 24MB，占 composeResources 总量的 86%
+//  （插画压缩后仅 3.3MB），且会同时打进 Android APK 与 iOS ipa。
+//  发布前应做子集化：pyftsubset 按 GB2312 常用字集(6763 字)+ 拉丁 + 标点，
+//  预计可降到 3~5MB，视觉无损。
+//  注意不能只保留代码中出现的字符 —— 猫咪名字由用户输入，必须保底常用字全集。
+//  暂缓原因：当前优先级低于功能与双端可用性；字体本身不换（2026-08-28 决定）。
 @OptIn(ExperimentalResourceApi::class)
 @Composable
 private fun glimTypography(): Typography {

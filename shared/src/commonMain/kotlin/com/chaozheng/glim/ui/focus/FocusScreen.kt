@@ -456,6 +456,12 @@ private fun parseHexColor(hex: String): Color {
  * 专注态图片顶部文字区是否浅色背景（决定文字用深墨还是暖白）。
  * 预测量测（.tools/Luminance.java）：三张 -focus 图顶部条带亮度均 ≈0.98（接近纯白）→ 用深色字。
  */
+// TODO(皮肤接入): 此处恒返回 true，是 2d4a92b 预测量"缅因猫专注图顶部亮度≈0.98"
+//  得出的硬编码结论 —— 前提是所有专注背景都是浅色插画。
+//  图鉴里的「深海守护」(30-legend-deep-sea) 与「迷雾之夜」(20-rare-misty-night)
+//  从命名看是深色调；这些皮肤接入专注页后本函数仍返回 true，
+//  会导致深墨色时间数字压在深色背景上不可读。
+//  接深色皮肤时改为数据驱动（建议在 SkinSpec 增加 isDarkArtwork 字段）。
 private fun focusBackgroundIsLight(form: Int): Boolean = true
 
 /**

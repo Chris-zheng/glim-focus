@@ -19,7 +19,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -65,6 +68,13 @@ fun SplashLayer(
 
     val vis = appear.value * fade.value
 
+    // 自适应对比色：本层从黑场渐入到浅色水彩插画，两端的正确文字色相反，
+    // 单一颜色必然有一端不可读（原先固定用 SceneText 近白，插画显现后即消失）。
+    // 随渐入进度在"深底浅字"与"浅底深字"之间插值；阴影沿用专注页的柔和参数。
+    val titleColor = lerp(GlimColors.SceneText, GlimColors.Ink, vis)
+    val subColor = lerp(GlimColors.SceneTextSoft, GlimColors.InkSub, vis)
+    val textShadow = Shadow(color = Color(0x33000000), offset = Offset(0f, 1f), blurRadius = 3f)
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -99,8 +109,8 @@ fun SplashLayer(
             } else {
                 stringResource(Res.string.splash_day_x, dayCount)
             },
-            style = MaterialTheme.typography.titleLarge,
-            color = GlimColors.SceneText,
+            style = MaterialTheme.typography.titleLarge.copy(shadow = textShadow),
+            color = titleColor,
             textAlign = TextAlign.Center,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -109,8 +119,8 @@ fun SplashLayer(
         )
         Text(
             text = stringResource(Res.string.splash_tap_skip),
-            style = MaterialTheme.typography.bodySmall,
-            color = GlimColors.SceneTextSoft,
+            style = MaterialTheme.typography.bodySmall.copy(shadow = textShadow),
+            color = subColor,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .statusBarsPadding()

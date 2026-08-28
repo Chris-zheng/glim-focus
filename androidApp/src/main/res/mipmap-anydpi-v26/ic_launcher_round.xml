@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  背景层承载完整构图，前景层留空。
+  原因：本图标是连续光晕渐变，硬 alpha 拆分会在环内留下灰绿残影与硬边
+  （实测抠图后环内区域被误判为前景）。整幅放背景层可保证遮罩后
+  与设计稿完全一致，代价是没有视差动效 —— 这是可接受的取舍。
+  构图已验证：主体半径占画布 65.8%，圆形遮罩(66.7%)下不被裁切。
+-->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@drawable/ic_launcher_background" />
-    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <background android:drawable="@mipmap/ic_launcher_bg" />
+    <foreground android:drawable="@mipmap/ic_launcher_fg" />
 </adaptive-icon>

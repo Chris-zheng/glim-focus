@@ -17,6 +17,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -51,6 +52,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -304,10 +306,7 @@ private fun SetupContent(
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
             )
             Spacer(Modifier.height(10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
+            FadingScrollRow {
                 FocusIntents.all.forEach { intent ->
                     IntentPill(
                         intent = intent,
@@ -324,10 +323,7 @@ private fun SetupContent(
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
             )
             Spacer(Modifier.height(10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
+            FadingScrollRow {
                 durationOptionsMinutes.forEach { minutes ->
                     DurationPill(
                         text = "$minutes",
@@ -724,3 +720,40 @@ private const val HOLD_MS = 5000L
 
 /** 爪印引导已展示标记 key */
 private const val KEY_PAW_GUIDE = "paw_guide_shown"
+
+/**
+ * 横向可滚动行 + 右侧渐隐。
+ *
+ * 纯 Row + horizontalScroll 在内容溢出时被硬裁在容器边缘，看起来像渲染出错而不是
+ * "右边还有"（实测 iPhone 17 Pro 上 6 个意图只露出 3 个半，第 4 个仅剩一个色点）。
+ * 渐隐在滚到末尾后自动消失；覆盖层不带 pointerInput，不拦截点击。
+ */
+@Composable
+private fun FadingScrollRow(content: @Composable RowScope.() -> Unit) {
+    val scrollState = rememberScrollState()
+    val surface = MaterialTheme.colorScheme.surface
+    // 阈值：几像素的溢出不算"右边还有内容"。没有它，恰好铺满的行也会被渐隐盖住
+    // 末项（实测「Free」被洗白，看起来像禁用），比原本的硬裁更糟。
+    val minOverflowPx = with(LocalDensity.current) { 16.dp.toPx() }
+    val showFade = scrollState.maxValue - scrollState.value > minOverflowPx
+    Box(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.fillMaxWidth().horizontalScroll(scrollState),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            content = content,
+        )
+        if (showFade) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.horizontalGradient(
+                            0f to Color.Transparent,
+                            0.94f to Color.Transparent,
+                            1f to surface,
+                        )
+                    ),
+            )
+        }
+    }
+}

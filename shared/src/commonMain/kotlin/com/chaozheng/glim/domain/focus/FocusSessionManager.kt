@@ -16,10 +16,14 @@ data class FocusResult(
     val actualSeconds: Long,
     val expEarned: Int,
     val unlockedSkinId: String?,
+    val completed: Boolean = false,      // 是否判为"完成"（决定成长/仪式，也决定结算文案口径）
     val isFirstFocus: Boolean = false,   // 首次专注完成 → 触发睁眼时刻
     val interrupted: Boolean = false,    // 被见证：离开超时结算
     val interruptedToday: Int = 0,       // 当日中断次数（≥3 → 蹭手）
 )
+
+/** 自由正计时判定为"完成"的最低时长（秒）。调整此值即可整体收紧/放宽成长与仪式门槛。 */
+const val FREE_MODE_MIN_COMPLETE_SECONDS = 5L * 60
 
 /** 经验规则：1 EXP / 分钟，向下取整，至少 1 */
 object ExpRules {
@@ -44,9 +48,14 @@ class FocusSessionManager(
         val endedAt = nowMillis()
         val actualSeconds = ((endedAt - startedAtMillis) / 1000).coerceAtLeast(1)
 
-        // 完成制：跑满计划时长才算"完成"（自由正计时视为完成；提前结束未达标不算）
-        val completed = settleReason == "completed" &&
-            (plannedSeconds == 0L || actualSeconds >= plannedSeconds)
+        // 完成制：跑满计划时长才算"完成"；提前结束未达标不算。
+        // 自由正计时没有"跑满"的概念，改用最低时长门槛 —— 否则一次十几秒的会话
+        // 也会被判为完成，进而永久消耗掉「睁眼时刻」这个一次性仪式（实测：19 秒会话
+        // 即触发睁眼，而 completedMinutes 仍为 0，成长贡献为零）。
+        val completed = settleReason == "completed" && when {
+            plannedSeconds > 0L -> actualSeconds >= plannedSeconds
+            else -> actualSeconds >= FREE_MODE_MIN_COMPLETE_SECONDS
+        }
 
         val interrupted = settleReason == "interrupted"
         val interruptedToday = if (interrupted) {
@@ -98,6 +107,7 @@ class FocusSessionManager(
         return FocusResult(
             actualSeconds = actualSeconds,
             expEarned = exp,
+            completed = completed,
             unlockedSkinId = unlocked,
             isFirstFocus = isFirstFocus,
             interrupted = interrupted,

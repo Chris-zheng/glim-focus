@@ -55,6 +55,7 @@ import com.chaozheng.glim.shared.generated.resources.settlement_minutes_unit
 import com.chaozheng.glim.shared.generated.resources.settlement_rub
 import com.chaozheng.glim.shared.generated.resources.settlement_title
 import com.chaozheng.glim.shared.generated.resources.settlement_unlocked
+import com.chaozheng.glim.shared.generated.resources.settlement_partial
 import com.chaozheng.glim.shared.generated.resources.settlement_witness
 import com.chaozheng.glim.shared.generated.resources.settlement_words
 import com.chaozheng.glim.shared.generated.resources.share_caption
@@ -192,10 +193,11 @@ fun SettlementScreen(
             Spacer(Modifier.height(28.dp))
             // 猫咪心得：正常"陪到底" / 被见证"它知道，但从不怪你"
             Text(
-                text = if (interrupted) {
-                    stringResource(Res.string.settlement_witness)
-                } else {
-                    stringResource(Res.string.settlement_words)
+                text = when {
+                    interrupted -> stringResource(Res.string.settlement_witness)
+                    // 未达完成门槛：不能用"陪到底"的口径，否则与"没有成长"自相矛盾
+                    !result.completed -> stringResource(Res.string.settlement_partial)
+                    else -> stringResource(Res.string.settlement_words)
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = GlimColors.SceneTextSoft,

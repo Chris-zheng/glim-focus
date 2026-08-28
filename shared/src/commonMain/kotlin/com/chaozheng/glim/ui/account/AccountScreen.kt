@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
 import com.chaozheng.glim.data.DevRepository
 import com.chaozheng.glim.data.remote.AuthRepository
+import com.chaozheng.glim.domain.FeatureFlags
 import com.chaozheng.glim.domain.ProService
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.account_back
@@ -145,10 +146,14 @@ fun AccountScreen(
             )
             Spacer(Modifier.height(16.dp))
 
-            if (loggedIn) {
-                LoggedInContent(authRepository)
-            } else {
-                LoginForm(authRepository)
+            // v1.0 不展示账号区：Supabase 后端未就绪，登录必然失败。
+            // 设置页其余功能（语言、提醒）不受影响 —— 本页同时是设置入口。
+            if (FeatureFlags.ACCOUNTS_ENABLED) {
+                if (loggedIn) {
+                    LoggedInContent(authRepository)
+                } else {
+                    LoginForm(authRepository)
+                }
             }
 
             // Pro 卡片：v1.0 不展示（ProService.PRO_ENABLED = false）。

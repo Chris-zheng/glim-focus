@@ -40,6 +40,7 @@ import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.design.GlimIcons
 import com.chaozheng.glim.design.SparklesOverlay
+import com.chaozheng.glim.domain.FeatureFlags
 import com.chaozheng.glim.domain.ProService
 import com.chaozheng.glim.model.SkinIds
 import com.chaozheng.glim.shared.generated.resources.Res
@@ -275,22 +276,26 @@ fun HomeScreen(
                     )
                 }
             }
-            Spacer(Modifier.height(6.dp))
-            if (isLoggedIn) {
-                Text(
-                    text = stringResource(Res.string.home_synced),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = GlimColors.InkSub,
-                    textAlign = TextAlign.Center,
-                )
-            } else {
-                TextButton(onClick = onOpenAccount) {
+            // v1.0 不展示登录/同步状态（FeatureFlags.ACCOUNTS_ENABLED = false）。
+            // ⚙️ 按钮仍通向设置页 —— 那里承载语言与提醒开关。
+            if (FeatureFlags.ACCOUNTS_ENABLED) {
+                Spacer(Modifier.height(6.dp))
+                if (isLoggedIn) {
                     Text(
-                        text = stringResource(Res.string.home_login_hint),
+                        text = stringResource(Res.string.home_synced),
                         style = MaterialTheme.typography.bodySmall,
                         color = GlimColors.InkSub,
                         textAlign = TextAlign.Center,
                     )
+                } else {
+                    TextButton(onClick = onOpenAccount) {
+                        Text(
+                            text = stringResource(Res.string.home_login_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = GlimColors.InkSub,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 }
             }
         }

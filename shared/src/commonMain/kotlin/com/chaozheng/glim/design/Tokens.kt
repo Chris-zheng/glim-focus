@@ -118,6 +118,11 @@ fun GlimTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
             onSurface = GlimColors.InkDark,
             surfaceVariant = GlimColors.PaperDark.copy(alpha = 0.55f),
             onSurfaceVariant = GlimColors.InkSubDark,
+            // surfaceContainer* 未定义时会回落 M3 基线紫。
+            // Switch 的未选中轨道走 surfaceContainerHighest —— 提醒开关曾因此显紫。
+            surfaceContainer = GlimColors.PaperDark.copy(alpha = 0.70f),
+            surfaceContainerHigh = GlimColors.PaperDark.copy(alpha = 0.80f),
+            surfaceContainerHighest = GlimColors.PaperDark.copy(alpha = 0.92f),
             outline = GlimColors.InkSubDark.copy(alpha = 0.5f),
         )
     } else {
@@ -133,6 +138,10 @@ fun GlimTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
             onSurface = GlimColors.Ink,
             surfaceVariant = GlimColors.PaperLight.copy(alpha = 0.6f),
             onSurfaceVariant = GlimColors.InkSub,
+            // 同上：补齐 surfaceContainer* 以覆盖 M3 基线紫
+            surfaceContainer = Color(0xFFF2EADE),
+            surfaceContainerHigh = Color(0xFFEDE3D4),
+            surfaceContainerHighest = Color(0xFFE7DBC9),
             outline = GlimColors.InkSub.copy(alpha = 0.5f),
         )
     }

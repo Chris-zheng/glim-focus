@@ -90,6 +90,7 @@ fun App() {
                     showStats -> AchievementScreen(
                         focusRepository = focusRepository,
                         skinRepository = skinRepository,
+                        catRepository = catRepository,
                         onBack = { showStats = false },
                     )
 

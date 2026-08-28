@@ -74,6 +74,7 @@ import com.chaozheng.glim.domain.focus.FocusTimer
 import com.chaozheng.glim.domain.focus.TimerMode
 import com.chaozheng.glim.model.FocusIntent
 import com.chaozheng.glim.model.FocusIntents
+import com.chaozheng.glim.model.SkinIds
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.focus_countdown
 import com.chaozheng.glim.shared.generated.resources.focus_countup
@@ -196,6 +197,7 @@ fun FocusScreen(
         FocusPhase.SETUP -> SetupContent(
             backdropForm = cat?.formLevel ?: 1,
             awakened = cat?.awakened ?: false,
+            skinId = cat?.currentSkinId ?: SkinIds.MAINE_COON,
             selectedIntentId = intentId,
             onIntentSelected = { intentId = it },
             selectedPlannedSeconds = plannedSeconds,
@@ -215,6 +217,7 @@ fun FocusScreen(
             intentId = intentId,
             form = cat?.formLevel ?: 1,
             awakened = cat?.awakened ?: false,
+            skinId = cat?.currentSkinId ?: SkinIds.MAINE_COON,
             onSettle = { settleWith("completed") }, // 5 秒长按 = 主动结束
         )
     }
@@ -233,6 +236,7 @@ fun FocusScreen(
                 SettlementScreen(
                     result = r,
                     form = currentForm,
+                    skinId = cat?.currentSkinId ?: SkinIds.MAINE_COON,
                     formAdvanced = currentForm > preForm,
                     awakened = cat?.awakened ?: false,
                     interrupted = r.interrupted,
@@ -253,6 +257,7 @@ fun FocusScreen(
 private fun SetupContent(
     backdropForm: Int,
     awakened: Boolean,
+    skinId: String,
     selectedIntentId: String?,
     onIntentSelected: (String) -> Unit,
     selectedPlannedSeconds: Long,
@@ -264,9 +269,9 @@ private fun SetupContent(
     val darkTheme = isSystemInDarkTheme()
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // 场景背景：当前形态猫图（压暗）+ 呼吸光晕
+        // 场景背景：当前形态/皮肤图（压暗）+ 呼吸光晕
         Image(
-            painter = painterResource(catDisplayImageRes(backdropForm, awakened)),
+            painter = painterResource(catDisplayImageRes(backdropForm, awakened, skinId)),
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
@@ -477,6 +482,7 @@ private fun ActiveContent(
     intentId: String?,
     form: Int,
     awakened: Boolean,
+    skinId: String,
     onSettle: () -> Unit,
 ) {
     val darkTheme = isSystemInDarkTheme()
@@ -585,7 +591,7 @@ private fun ActiveContent(
     ) {
         // 背景：当前形态专注态（-focus）整幅猫咪，缓慢呼吸缩放
         Image(
-            painter = painterResource(catDisplayFocusImageRes(form, awakened)),
+            painter = painterResource(catDisplayFocusImageRes(form, awakened, skinId)),
             contentDescription = null,
             modifier = Modifier
                 .fillMaxSize()

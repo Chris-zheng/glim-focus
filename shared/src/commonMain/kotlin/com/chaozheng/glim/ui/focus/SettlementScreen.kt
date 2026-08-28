@@ -80,6 +80,7 @@ import org.jetbrains.compose.resources.stringResource
 fun SettlementScreen(
     result: FocusResult,
     form: Int,
+    skinId: String = com.chaozheng.glim.model.SkinIds.MAINE_COON,
     formAdvanced: Boolean,
     awakened: Boolean,
     interrupted: Boolean = false,
@@ -108,7 +109,7 @@ fun SettlementScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         // 场景：当前形态猫图 + 压暗 + 呼吸光晕（进化时增强）
         Image(
-            painter = painterResource(catDisplayImageRes(form, awakened)),
+            painter = painterResource(catDisplayImageRes(form, awakened, skinId)),
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,

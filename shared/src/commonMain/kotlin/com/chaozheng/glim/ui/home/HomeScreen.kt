@@ -127,7 +127,7 @@ fun HomeScreen(
     val form = cat?.formLevel ?: 1
     val awakened = cat?.awakened ?: false
     val darkTheme = isSystemInDarkTheme()
-    val art = catDisplayImageRes(form, awakened)
+    val art = catDisplayImageRes(form, awakened, cat?.currentSkinId ?: SkinIds.MAINE_COON)
 
     // —— 猫言：欢迎 / 回声 / 留痕 / 触碰 ——
     var catLine by remember { mutableStateOf<String?>(null) }      // 当前显示猫言（null=不显示）

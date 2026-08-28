@@ -1,5 +1,6 @@
 package com.chaozheng.glim.ui.skins
 
+import com.chaozheng.glim.model.SkinIds
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.cat_eyes_closed
 import com.chaozheng.glim.shared.generated.resources.cat_form_1
@@ -15,6 +16,33 @@ import com.chaozheng.glim.shared.generated.resources.form_cat
 import com.chaozheng.glim.shared.generated.resources.form_celestial
 import com.chaozheng.glim.shared.generated.resources.form_kitten
 import com.chaozheng.glim.shared.generated.resources.form_sage
+import com.chaozheng.glim.shared.generated.resources.skin_american_shorthair
+import com.chaozheng.glim.shared.generated.resources.skin_american_shorthair_focus
+import com.chaozheng.glim.shared.generated.resources.skin_angel
+import com.chaozheng.glim.shared.generated.resources.skin_angel_focus
+import com.chaozheng.glim.shared.generated.resources.skin_chinchilla
+import com.chaozheng.glim.shared.generated.resources.skin_chinchilla_focus
+import com.chaozheng.glim.shared.generated.resources.skin_coffee_master
+import com.chaozheng.glim.shared.generated.resources.skin_coffee_master_focus
+import com.chaozheng.glim.shared.generated.resources.skin_deep_sea
+import com.chaozheng.glim.shared.generated.resources.skin_deep_sea_focus
+import com.chaozheng.glim.shared.generated.resources.skin_focus_buddy
+import com.chaozheng.glim.shared.generated.resources.skin_focus_buddy_focus
+import com.chaozheng.glim.shared.generated.resources.skin_lightning
+import com.chaozheng.glim.shared.generated.resources.skin_lightning_focus
+import com.chaozheng.glim.shared.generated.resources.skin_misty_night
+import com.chaozheng.glim.shared.generated.resources.skin_misty_night_focus
+import com.chaozheng.glim.shared.generated.resources.skin_morning_glory
+import com.chaozheng.glim.shared.generated.resources.skin_morning_glory_focus
+import com.chaozheng.glim.shared.generated.resources.skin_orange
+import com.chaozheng.glim.shared.generated.resources.skin_orange_focus
+import com.chaozheng.glim.shared.generated.resources.skin_orange_playing
+import com.chaozheng.glim.shared.generated.resources.skin_phoenix
+import com.chaozheng.glim.shared.generated.resources.skin_phoenix_focus
+import com.chaozheng.glim.shared.generated.resources.skin_rhythm
+import com.chaozheng.glim.shared.generated.resources.skin_rhythm_focus
+import com.chaozheng.glim.shared.generated.resources.skin_time_keeper
+import com.chaozheng.glim.shared.generated.resources.skin_time_keeper_focus
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.StringResource
@@ -39,19 +67,62 @@ fun formFocusImageRes(form: Int): DrawableResource = when (form) {
     else -> Res.drawable.cat_form_1_focus
 }
 
-/** 展示用形态图：幼猫未睁眼 → 闭眼小猫，否则按形态 */
+/** 皮肤 → 常态图（未接入素材的皮肤返回 null，回退形态图） */
 @OptIn(ExperimentalResourceApi::class)
-fun catDisplayImageRes(form: Int, awakened: Boolean): DrawableResource = when {
-    form == 1 && !awakened -> Res.drawable.cat_eyes_closed
-    else -> formImageRes(form)
+fun skinImageRes(skinId: String): DrawableResource? = when (skinId) {
+    SkinIds.ORANGE -> Res.drawable.skin_orange
+    SkinIds.AMERICAN_SHORTHAIR -> Res.drawable.skin_american_shorthair
+    SkinIds.CHINCHILLA -> Res.drawable.skin_chinchilla
+    SkinIds.COFFEE_MASTER -> Res.drawable.skin_coffee_master
+    SkinIds.FOCUS_BUDDY -> Res.drawable.skin_focus_buddy
+    SkinIds.MISTY_NIGHT -> Res.drawable.skin_misty_night
+    SkinIds.MORNING_GLORY -> Res.drawable.skin_morning_glory
+    SkinIds.RHYTHM -> Res.drawable.skin_rhythm
+    SkinIds.DEEP_SEA -> Res.drawable.skin_deep_sea
+    SkinIds.LIGHTNING -> Res.drawable.skin_lightning
+    SkinIds.TIME_KEEPER -> Res.drawable.skin_time_keeper
+    SkinIds.ANGEL -> Res.drawable.skin_angel
+    SkinIds.PHOENIX -> Res.drawable.skin_phoenix
+    else -> null
 }
 
-/** 展示用专注态图：幼猫未睁眼 → 闭眼小猫，否则按形态 -focus */
+/** 皮肤 → 专注态图（未接入返回 null，回退形态专注态） */
 @OptIn(ExperimentalResourceApi::class)
-fun catDisplayFocusImageRes(form: Int, awakened: Boolean): DrawableResource = when {
-    form == 1 && !awakened -> Res.drawable.cat_eyes_closed
-    else -> formFocusImageRes(form)
+fun skinFocusImageRes(skinId: String): DrawableResource? = when (skinId) {
+    SkinIds.ORANGE -> Res.drawable.skin_orange_focus
+    SkinIds.AMERICAN_SHORTHAIR -> Res.drawable.skin_american_shorthair_focus
+    SkinIds.CHINCHILLA -> Res.drawable.skin_chinchilla_focus
+    SkinIds.COFFEE_MASTER -> Res.drawable.skin_coffee_master_focus
+    SkinIds.FOCUS_BUDDY -> Res.drawable.skin_focus_buddy_focus
+    SkinIds.MISTY_NIGHT -> Res.drawable.skin_misty_night_focus
+    SkinIds.MORNING_GLORY -> Res.drawable.skin_morning_glory_focus
+    SkinIds.RHYTHM -> Res.drawable.skin_rhythm_focus
+    SkinIds.DEEP_SEA -> Res.drawable.skin_deep_sea_focus
+    SkinIds.LIGHTNING -> Res.drawable.skin_lightning_focus
+    SkinIds.TIME_KEEPER -> Res.drawable.skin_time_keeper_focus
+    SkinIds.ANGEL -> Res.drawable.skin_angel_focus
+    SkinIds.PHOENIX -> Res.drawable.skin_phoenix_focus
+    else -> null
 }
+
+/**
+ * 展示用形态/皮肤图：
+ * 已换装（skinId 非默认形态）→ 皮肤常态图；否则按形态（幼猫未睁眼 → 闭眼小猫）。
+ */
+@OptIn(ExperimentalResourceApi::class)
+fun catDisplayImageRes(form: Int, awakened: Boolean, skinId: String = SkinIds.MAINE_COON): DrawableResource =
+    skinImageRes(skinId) ?: when {
+        form == 1 && !awakened -> Res.drawable.cat_eyes_closed
+        else -> formImageRes(form)
+    }
+
+/** 展示用专注态图：已换装 → 皮肤 -focus 图（缺则常态图）；否则按形态 */
+@OptIn(ExperimentalResourceApi::class)
+fun catDisplayFocusImageRes(form: Int, awakened: Boolean, skinId: String = SkinIds.MAINE_COON): DrawableResource =
+    (skinFocusImageRes(skinId) ?: skinImageRes(skinId)) ?: when {
+        form == 1 && !awakened -> Res.drawable.cat_eyes_closed
+        else -> formFocusImageRes(form)
+    }
 
 /** 进化过渡图（漫画跳出）：升级进入新形态时展示对应 transition 帧 */
 @OptIn(ExperimentalResourceApi::class)

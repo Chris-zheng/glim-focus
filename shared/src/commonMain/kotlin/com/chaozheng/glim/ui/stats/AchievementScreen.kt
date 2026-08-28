@@ -1,11 +1,14 @@
 package com.chaozheng.glim.ui.stats
 
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,12 +31,15 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import com.chaozheng.glim.data.CatRepository
 import com.chaozheng.glim.data.DailyFocusSeconds
 import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.data.SkinRepository
@@ -41,6 +47,7 @@ import com.chaozheng.glim.design.CatSilhouetteIcon
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.domain.ProService
 import com.chaozheng.glim.model.SkinCatalog
+import com.chaozheng.glim.model.SkinIds
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.share_week
 import com.chaozheng.glim.shared.generated.resources.skin_progress_inprogress
@@ -50,7 +57,6 @@ import com.chaozheng.glim.shared.generated.resources.stats_intent
 import com.chaozheng.glim.shared.generated.resources.stats_pro_badge
 import com.chaozheng.glim.shared.generated.resources.stats_sessions
 import com.chaozheng.glim.shared.generated.resources.stats_skins
-import com.chaozheng.glim.shared.generated.resources.stats_skins_locked
 import com.chaozheng.glim.shared.generated.resources.stats_streak
 import com.chaozheng.glim.shared.generated.resources.stats_title
 import com.chaozheng.glim.shared.generated.resources.stats_total
@@ -59,25 +65,35 @@ import com.chaozheng.glim.shared.generated.resources.week_card_sessions
 import com.chaozheng.glim.shared.generated.resources.week_card_streak
 import com.chaozheng.glim.shared.generated.resources.week_card_title
 import com.chaozheng.glim.ui.focus.intentNameRes
+import com.chaozheng.glim.ui.skins.skinImageRes
 import com.chaozheng.glim.ui.skins.skinNameRes
 import com.chaozheng.glim.util.shareText
 import com.chaozheng.glim.util.startOfTodayMillis
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val DAY_MS = 86_400_000L
 private const val HEAT_DAYS = 35
 
 /**
- * 成就页（Pro 功能 + 皮肤收藏）：
+ * 成就页（皮肤收藏 + 换装）：
  * 近 35 天热力图 + 本周总结 + 已解锁皮肤图鉴。
+ * 已解锁皮肤点击即换装（写回 cat.currentSkinId，首页/专注页即时生效）。
  */
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalResourceApi::class)
 @Composable
 fun AchievementScreen(
     focusRepository: FocusRepository,
     skinRepository: SkinRepository,
+    catRepository: CatRepository,
     onBack: () -> Unit,
 ) {
+    val scope = rememberCoroutineScope()
+    val cat by catRepository.observeCat().collectAsState(initial = null)
+    val currentSkinId = cat?.currentSkinId ?: SkinIds.MAINE_COON
+
     var daily by remember { mutableStateOf<List<DailyFocusSeconds>>(emptyList()) }
     var weekTotal by remember { mutableStateOf(0L) }
     var weekCount by remember { mutableStateOf(0) }
@@ -187,16 +203,12 @@ fun AchievementScreen(
         }
         Spacer(Modifier.height(28.dp))
 
-        // —— 已解锁皮肤图鉴 ——
+        // —— 皮肤图鉴（点击已解锁 = 换装）——
         Text(stringResource(Res.string.stats_skins), style = MaterialTheme.typography.titleMedium)
         // v1.0 隐藏 Pro 专属皮肤：未接 IAP 前展示为"锁定"等于给一条无法走通的路。
         // PRO_ENABLED 置为 true 后自动恢复展示。
         val visibleSkins = SkinCatalog.all.filter { ProService.PRO_ENABLED || !it.isPro }
 
-        // 用 FlowRow 自动换行，不再按固定条数硬分两行。
-        // 原先是 Row + take(n)/drop(n)：Row 不换行也不滚动，条目多时最后一个只剩几像素，
-        // 文字被逐字竖排（英文「In progress…」实测挤成 5 行）。
-        // 皮肤数量会随版本增减，定长分行迟早再坏一次。
         Spacer(Modifier.height(12.dp))
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
@@ -207,7 +219,14 @@ fun AchievementScreen(
                 SkinChip(
                     spec = spec,
                     owned = spec.id in ownedIds,
+                    current = spec.id == currentSkinId,
                     progress = skinProgress(spec, totalSeconds),
+                    onClick = {
+                        scope.launch {
+                            val c = catRepository.getOrCreate()
+                            catRepository.update(c.copy(currentSkinId = spec.id))
+                        }
+                    },
                 )
             }
         }
@@ -217,25 +236,22 @@ fun AchievementScreen(
 
 /**
  * 皮肤解锁进度（仅对"已实现解锁逻辑"的皮肤返回 0..1，其余返回 null 不显示进度条）。
- *
- * 此前这里给深海守护硬编码了 100 小时阈值，于是成就页会显示一条能走到 100% 的进度条 ——
- * 但 FocusSessionManager.unlockCommonSkins() 在 rarity != COMMON 处就 continue 了，
- * 用户专注满 100 小时也不会解锁。承诺后违约比不展示更糟，故移除。
- *
- * TODO(解锁引擎): RARE/LEGEND 解锁逻辑接入后，进度与解锁必须由同一份条件派生，
- *  避免再次出现"进度满但不解锁"。
+ * 与 FocusSessionManager 的解锁条件共用 SkinCatalog.commonThresholdSeconds，保证"进度满必解锁"。
  */
 private fun skinProgress(spec: com.chaozheng.glim.model.SkinSpec, totalSeconds: Long): Float? {
     val threshold = SkinCatalog.commonThresholdSeconds(spec.id) ?: return null
     return (totalSeconds.toFloat() / threshold).coerceIn(0f, 1f)
 }
 
-/** 单款皮肤：已解锁 → 名称；未解锁 → 猫头剪影 + 进度条/进行中 */
+/** 单款皮肤：已解锁 → 缩略图 + 名称（点击换装，当前皮肤描边）；未解锁 → 猫头剪影 + 进度条/进行中 */
+@OptIn(ExperimentalResourceApi::class)
 @Composable
 private fun SkinChip(
     spec: com.chaozheng.glim.model.SkinSpec,
     owned: Boolean,
+    current: Boolean,
     progress: Float?,
+    onClick: () -> Unit,
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -250,9 +266,29 @@ private fun SkinChip(
                     GlimColors.PaperDark.copy(alpha = 0.08f)
                 }
             )
-            .padding(horizontal = 10.dp, vertical = 10.dp),
+            .then(
+                if (current) {
+                    Modifier.border(2.dp, GlimColors.CreamOrangeDark, RoundedCornerShape(14.dp))
+                } else {
+                    Modifier
+                }
+            )
+            .clickable(enabled = owned, onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 10.dp),
     ) {
         if (owned) {
+            skinImageRes(spec.id)?.let { art ->
+                Image(
+                    painter = painterResource(art),
+                    contentDescription = stringResource(skinNameRes(spec.id)),
+                    modifier = Modifier
+                        .width(64.dp)
+                        .height(88.dp)
+                        .clip(RoundedCornerShape(10.dp)),
+                    contentScale = ContentScale.Crop,
+                )
+                Spacer(Modifier.height(6.dp))
+            }
             Text(
                 text = stringResource(skinNameRes(spec.id)),
                 style = MaterialTheme.typography.bodySmall,
@@ -281,18 +317,6 @@ private fun SkinChip(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun SkinChipRow(
-    skins: List<com.chaozheng.glim.model.SkinSpec>,
-    ownedIds: Set<String>,
-    totalSeconds: Long,
-) {
-    skins.forEach { spec ->
-        val ownedSkin = spec.id in ownedIds
-        SkinChip(spec = spec, owned = ownedSkin, progress = skinProgress(spec, totalSeconds))
     }
 }
 

@@ -10,6 +10,18 @@ import com.chaozheng.glim.util.prefsSetString
  * TODO(IAP)：接入 StoreKit2 / Play Billing + 服务端校验后，改为真实订阅状态并随账号同步。
  */
 object ProService {
+    /**
+     * v1.0 不含任何付费功能，因此不展示 Pro 表面。
+     *
+     * 原因：IAP 尚未接入，app 内没有任何购买入口。若照常展示 7 天试用倒计时，
+     * 用户会在第 8 天失去权益且无处挽回 —— 这既是主动制造挫败，
+     * 也有被 Apple 按"功能不完整"(Guideline 2.1) 打回的实际风险。
+     *
+     * v1.1 接入 RevenueCat（StoreKit2 + Play Billing + 服务端校验 + 恢复购买）后置为 true。
+     * 届时需同步恢复：AccountScreen 的 Pro 卡片、AchievementScreen 的超传说皮肤展示。
+     */
+    const val PRO_ENABLED = false
+
     private const val KEY_FIRST_LAUNCH_DAY = "first_launch_day"
     const val TRIAL_DAYS = 7
 
@@ -32,9 +44,9 @@ object ProService {
     /** 试用剩余天数（0 = 已结束） */
     fun trialDaysLeft(): Int = (TRIAL_DAYS - dayCount() + 1).coerceAtLeast(0)
 
-    /** Pro 是否生效：试用期内或 IAP 已购（占位） */
+    /** Pro 是否生效。v1.0 恒为 false（见 PRO_ENABLED） */
     var purchased: Boolean = false
-    fun isPro(): Boolean = purchased || trialDaysLeft() > 0
+    fun isPro(): Boolean = PRO_ENABLED && (purchased || trialDaysLeft() > 0)
 
     private fun todayEpochDay(): Long = com.chaozheng.glim.util.startOfTodayMillis() / 86_400_000L
 }

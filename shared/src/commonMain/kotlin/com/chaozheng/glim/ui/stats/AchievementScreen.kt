@@ -1,5 +1,7 @@
 package com.chaozheng.glim.ui.stats
 
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,6 +39,7 @@ import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.data.SkinRepository
 import com.chaozheng.glim.design.CatSilhouetteIcon
 import com.chaozheng.glim.design.GlimColors
+import com.chaozheng.glim.domain.ProService
 import com.chaozheng.glim.model.SkinCatalog
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.share_week
@@ -68,6 +71,7 @@ private const val HEAT_DAYS = 35
  * 成就页（Pro 功能 + 皮肤收藏）：
  * 近 35 天热力图 + 本周总结 + 已解锁皮肤图鉴。
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AchievementScreen(
     focusRepository: FocusRepository,
@@ -117,11 +121,14 @@ fun AchievementScreen(
             Text(stringResource(Res.string.stats_back))
         }
         Text(stringResource(Res.string.stats_title), style = MaterialTheme.typography.headlineMedium)
-        Text(
-            text = stringResource(Res.string.stats_pro_badge),
-            style = MaterialTheme.typography.labelSmall,
-            color = GlimColors.CreamOrangeDark,
-        )
+        // v1.0 成就页完全免费，不应带 PRO 徽章（ProService.PRO_ENABLED = false）
+        if (ProService.PRO_ENABLED) {
+            Text(
+                text = stringResource(Res.string.stats_pro_badge),
+                style = MaterialTheme.typography.labelSmall,
+                color = GlimColors.CreamOrangeDark,
+            )
+        }
         Spacer(Modifier.height(24.dp))
 
         // —— 月度热力图（近 35 天）——
@@ -182,30 +189,44 @@ fun AchievementScreen(
 
         // —— 已解锁皮肤图鉴 ——
         Text(stringResource(Res.string.stats_skins), style = MaterialTheme.typography.titleMedium)
+        // v1.0 隐藏 Pro 专属皮肤：未接 IAP 前展示为"锁定"等于给一条无法走通的路。
+        // PRO_ENABLED 置为 true 后自动恢复展示。
+        val visibleSkins = SkinCatalog.all.filter { ProService.PRO_ENABLED || !it.isPro }
+
+        // 用 FlowRow 自动换行，不再按固定条数硬分两行。
+        // 原先是 Row + take(n)/drop(n)：Row 不换行也不滚动，条目多时最后一个只剩几像素，
+        // 文字被逐字竖排（英文「In progress…」实测挤成 5 行）。
+        // 皮肤数量会随版本增减，定长分行迟早再坏一次。
         Spacer(Modifier.height(12.dp))
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            // 前 7 款（剪影 + 进度）
-            SkinChipRow(SkinCatalog.all.take(7), ownedIds, totalSeconds)
-        }
-        Spacer(Modifier.height(8.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            SkinChipRow(SkinCatalog.all.drop(7), ownedIds, totalSeconds)
+            visibleSkins.forEach { spec ->
+                SkinChip(
+                    spec = spec,
+                    owned = spec.id in ownedIds,
+                    progress = skinProgress(spec, totalSeconds),
+                )
+            }
         }
         Spacer(Modifier.height(32.dp))
     }
 }
 
-/** 皮肤解锁进度（时长类返回 0..1，其他 null） */
+/**
+ * 皮肤解锁进度（仅对"已实现解锁逻辑"的皮肤返回 0..1，其余返回 null 不显示进度条）。
+ *
+ * 此前这里给深海守护硬编码了 100 小时阈值，于是成就页会显示一条能走到 100% 的进度条 ——
+ * 但 FocusSessionManager.unlockCommonSkins() 在 rarity != COMMON 处就 continue 了，
+ * 用户专注满 100 小时也不会解锁。承诺后违约比不展示更糟，故移除。
+ *
+ * TODO(解锁引擎): RARE/LEGEND 解锁逻辑接入后，进度与解锁必须由同一份条件派生，
+ *  避免再次出现"进度满但不解锁"。
+ */
 private fun skinProgress(spec: com.chaozheng.glim.model.SkinSpec, totalSeconds: Long): Float? {
-    val threshold = SkinCatalog.commonThresholdSeconds(spec.id)
-        ?: if (spec.id == com.chaozheng.glim.model.SkinIds.DEEP_SEA) 100L * 3600 else null
-        ?: return null
+    val threshold = SkinCatalog.commonThresholdSeconds(spec.id) ?: return null
     return (totalSeconds.toFloat() / threshold).coerceIn(0f, 1f)
 }
 
@@ -219,6 +240,8 @@ private fun SkinChip(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
+            // 定宽：保证与相邻 chip 对齐，且任何语言的标签都不会被压到换行
+            .width(96.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(
                 if (owned) {
@@ -234,6 +257,7 @@ private fun SkinChip(
                 text = stringResource(skinNameRes(spec.id)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
             )
         } else {
             CatSilhouetteIcon(
@@ -253,6 +277,7 @@ private fun SkinChip(
                     text = stringResource(Res.string.skin_progress_inprogress),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.35f),
+                    maxLines = 1,
                 )
             }
         }

@@ -151,19 +151,22 @@ fun AccountScreen(
                 LoginForm(authRepository)
             }
 
-            // Pro 状态（v1.0：试用期倒计时）
-            Spacer(Modifier.height(24.dp))
-            Text(
-                text = when {
-                    ProService.trialDaysLeft() > 0 -> stringResource(
-                        Res.string.pro_trial_left, ProService.trialDaysLeft()
-                    )
-                    ProService.isPro() -> stringResource(Res.string.pro_trial_active)
-                    else -> stringResource(Res.string.pro_trial_ended)
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            // Pro 卡片：v1.0 不展示（ProService.PRO_ENABLED = false）。
+            // 文案资源 pro_trial_* 保留在 strings.xml，v1.1 接 IAP 时直接复用。
+            if (ProService.PRO_ENABLED) {
+                Spacer(Modifier.height(24.dp))
+                Text(
+                    text = when {
+                        ProService.trialDaysLeft() > 0 -> stringResource(
+                            Res.string.pro_trial_left, ProService.trialDaysLeft()
+                        )
+                        ProService.isPro() -> stringResource(Res.string.pro_trial_active)
+                        else -> stringResource(Res.string.pro_trial_ended)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
 
             // 陪伴提醒（v0.3：每日 20:00 猫言通知）
             Spacer(Modifier.height(20.dp))

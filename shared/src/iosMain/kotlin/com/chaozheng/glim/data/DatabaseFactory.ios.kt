@@ -17,8 +17,9 @@ import platform.Foundation.NSUserDomainMask
 actual fun createGlimDatabase(): GlimDatabase =
     Room.databaseBuilder<GlimDatabase>(name = "${documentsDirectoryPath()}/$DATABASE_NAME")
         .setDriver(BundledSQLiteDriver())
-        // 发布前版本迭代直接重建（无真实用户数据）；正式版引入 migration
-        .fallbackToDestructiveMigration(true)
+        .addMigrations(*GlimDatabase.MIGRATIONS)
+        // Debug：发布前版本迭代直接重建（无真实用户数据）；Release：禁 fallback，走 MIGRATIONS
+        .apply { if (isDebugBuild) fallbackToDestructiveMigration(true) }
         .build()
 
 private const val DATABASE_NAME = "glim.db"

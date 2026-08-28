@@ -22,6 +22,24 @@ abstract class GlimDatabase : RoomDatabase() {
     abstract fun focusSessionDao(): FocusSessionDao
     abstract fun catProfileDao(): CatProfileDao
     abstract fun skinOwnershipDao(): SkinOwnershipDao
+
+    companion object {
+        /**
+         * 正式迁移注册中心（R-06）：
+         * Release 构建禁止破坏性重建（fallback 仅 Debug 允许），任何 schema 变更必须在
+         * 此追加 migration，否则 Release 升级会显式抛异常（宁可失败，不静默清用户数据）。
+         *
+         * 例：@Database(version = 6) 时 →
+         *   val MIGRATION_5_6 = object : Migration(5, 6) {
+         *       override fun migrate(db: SupportSQLiteDatabase) {
+         *           db.execSQL("ALTER TABLE ... ADD COLUMN ...")
+         *       }
+         *   }
+         */
+        val MIGRATIONS: Array<androidx.room.migration.Migration> = arrayOf(
+            // 当前 v5 无历史迁移；schema 变更时在此追加
+        )
+    }
 }
 
 /**

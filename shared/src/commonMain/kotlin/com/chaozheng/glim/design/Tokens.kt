@@ -128,7 +128,8 @@ fun GlimTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
     } else {
         lightColorScheme(
             primary = GlimColors.CreamOrange,
-            onPrimary = GlimColors.PaperLight,
+            // R-08 对比度修复：奶油橘底配深墨字（原米白 1.65:1 → 深墨 10.7:1，且更文艺）
+            onPrimary = GlimColors.Ink,
             secondary = GlimColors.GreyBlue,
             secondaryContainer = GlimColors.CreamOrange.copy(alpha = 0.24f),
             onSecondaryContainer = GlimColors.Ink,

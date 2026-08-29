@@ -181,4 +181,20 @@
 
     <!-- 冥想呼吸（v1.0） -->
     <string name="meditation_breathe">跟随它呼吸</string>
+
+    <!-- 首次引导（v1.0） -->
+    <string name="guide_first_hint">你的每一分钟专注都不会浪费，都会让小猫长大</string>
+    <string name="guide_second_hint">要开始你的第一轮专注，培育这只可爱的小猫吗？每次不需要太长，但是贵在坚持</string>
+    <string name="guide_start">开始第一轮专注</string>
+    <string name="guide_skip">先随便看看</string>
+    <string name="first_duration_title">你想专注多久呢？</string>
+    <string name="eyeopening_praise">你太棒了，看小猫睁眼了</string>
+    <string name="naming_ask">要给它起个名字吗？</string>
+
+    <!-- 主页 Tips（引导完成后轮换） -->
+    <string name="tip_skin">完成特定目标，就可以为你的猫咪解锁专属皮肤</string>
+    <string name="tip_offline">你可以读书、学习、画画，暂时远离手机</string>
+    <string name="tip_stay">多久不重要，重要的是从开始坚持到结束</string>
+    <string name="tip_never_blame">中断也没关系，它从不怪你</string>
+    <string name="tip_every_second">每一秒都算数，都会被它记住</string>
 </resources>

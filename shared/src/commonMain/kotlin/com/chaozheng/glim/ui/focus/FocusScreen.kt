@@ -87,6 +87,7 @@ import com.chaozheng.glim.shared.generated.resources.focus_intent_label
 import com.chaozheng.glim.shared.generated.resources.focus_start
 import com.chaozheng.glim.shared.generated.resources.focus_tap_hint
 import com.chaozheng.glim.shared.generated.resources.focus_title
+import com.chaozheng.glim.shared.generated.resources.first_duration_title
 import com.chaozheng.glim.shared.generated.resources.intent_coding
 import com.chaozheng.glim.shared.generated.resources.intent_creative
 import com.chaozheng.glim.shared.generated.resources.intent_deep_work
@@ -95,6 +96,7 @@ import com.chaozheng.glim.shared.generated.resources.intent_reading
 import com.chaozheng.glim.shared.generated.resources.intent_study
 import com.chaozheng.glim.shared.generated.resources.meditation_breathe
 import com.chaozheng.glim.shared.generated.resources.paw_guide
+import com.chaozheng.glim.ui.home.KEY_ONBOARDING_DONE
 import com.chaozheng.glim.ui.home.recordTrace
 import com.chaozheng.glim.ui.skins.catDisplayFocusImageRes
 import com.chaozheng.glim.ui.skins.catDisplayImageRes
@@ -120,11 +122,15 @@ private const val DOUBLE_TAP_MS = 300L
 /** 可选时长（分钟）；"自由"= 0 → 正计时 */
 private val durationOptionsMinutes = listOf(15L, 25L, 45L, 60L, 90L)
 
+/** 首轮时长（分钟）：首次引导未完成时仅展示 5/10/15，降低首轮门槛 */
+private val firstRunDurationOptionsMinutes = listOf(5L, 10L, 15L)
+
 @Composable
 fun FocusScreen(
     focusRepository: FocusRepository,
     catRepository: CatRepository,
     skinRepository: SkinRepository,
+    firstRun: Boolean = false,
     isLoggedIn: Boolean,
     onRequestLogin: () -> Unit,
     onFinish: () -> Unit,
@@ -167,7 +173,11 @@ fun FocusScreen(
         scope.launch {
             val r = manager.settleAndRecord(started, planned, intent, reason)
             result = r
-            if (r.isFirstFocus) showEyeOpening = true
+            if (r.isFirstFocus) {
+                showEyeOpening = true
+                // 首轮专注完成 → 引导结束，标记完成
+                prefsSetString(KEY_ONBOARDING_DONE, "1")
+            }
             showResult = true
             // 首日留痕：记录本次意图与日期（首页"它还记得昨天"）
             if (r.actualSeconds >= 60) {
@@ -198,6 +208,7 @@ fun FocusScreen(
             backdropForm = cat?.formLevel ?: 1,
             awakened = cat?.awakened ?: false,
             skinId = cat?.currentSkinId ?: SkinIds.MAINE_COON,
+            firstRun = firstRun,
             selectedIntentId = intentId,
             onIntentSelected = { intentId = it },
             selectedPlannedSeconds = plannedSeconds,
@@ -258,6 +269,7 @@ private fun SetupContent(
     backdropForm: Int,
     awakened: Boolean,
     skinId: String,
+    firstRun: Boolean,
     selectedIntentId: String?,
     onIntentSelected: (String) -> Unit,
     selectedPlannedSeconds: Long,
@@ -323,24 +335,27 @@ private fun SetupContent(
             Spacer(Modifier.height(20.dp))
 
             Text(
-                text = stringResource(Res.string.focus_duration_label),
+                text = stringResource(if (firstRun) Res.string.first_duration_title else Res.string.focus_duration_label),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
             )
             Spacer(Modifier.height(10.dp))
             FadingScrollRow {
-                durationOptionsMinutes.forEach { minutes ->
+                val options = if (firstRun) firstRunDurationOptionsMinutes else durationOptionsMinutes
+                options.forEach { minutes ->
                     DurationPill(
                         text = "$minutes",
                         selected = plannedSecondsOf(minutes) == selectedPlannedSeconds,
                         onClick = { onDurationSelected(plannedSecondsOf(minutes)) },
                     )
                 }
-                DurationPill(
-                    text = stringResource(Res.string.focus_free),
-                    selected = selectedPlannedSeconds == 0L,
-                    onClick = { onDurationSelected(0L) },
-                )
+                if (!firstRun) {
+                    DurationPill(
+                        text = stringResource(Res.string.focus_free),
+                        selected = selectedPlannedSeconds == 0L,
+                        onClick = { onDurationSelected(0L) },
+                    )
+                }
             }
             Spacer(Modifier.height(24.dp))
 

@@ -59,6 +59,11 @@ import com.chaozheng.glim.shared.generated.resources.home_today_minutes
 import com.chaozheng.glim.shared.generated.resources.skin_maine_coon
 import com.chaozheng.glim.shared.generated.resources.stats_title
 import com.chaozheng.glim.shared.generated.resources.tap_cat_hint
+import com.chaozheng.glim.shared.generated.resources.tip_every_second
+import com.chaozheng.glim.shared.generated.resources.tip_never_blame
+import com.chaozheng.glim.shared.generated.resources.tip_offline
+import com.chaozheng.glim.shared.generated.resources.tip_skin
+import com.chaozheng.glim.shared.generated.resources.tip_stay
 import com.chaozheng.glim.shared.generated.resources.trace_coding
 import com.chaozheng.glim.shared.generated.resources.trace_creative
 import com.chaozheng.glim.shared.generated.resources.trace_deep_work
@@ -156,12 +161,25 @@ fun HomeScreen(
         topIntentId = focusRepository.topIntentSince(startOfTodayMillis() - 6L * DAY_MS)?.intentId
     }
 
-    // 猫言优先级：欢迎（已设置 catLine）> 触碰提示 > 回声 > 留痕
+    // 猫言优先级：欢迎（已设置 catLine）> 触碰提示 > 回声 > 留痕 > 引导完成后 tips 轮换
+    val tips = listOf(
+        Res.string.tip_skin,
+        Res.string.tip_offline,
+        Res.string.tip_stay,
+        Res.string.tip_never_blame,
+        Res.string.tip_every_second,
+    )
+    val tipLine = if (isOnboardingDone()) {
+        stringResource(tips[((todayEpochDay() % tips.size).toInt())])
+    } else {
+        null
+    }
     val displayLine: String? = when {
         catLineTap > 0 -> stringResource(Res.string.tap_cat_hint)
         catLine != null -> catLine
         topIntentId != null -> stringResource(Res.string.echo_prefix) + stringResource(echoKey(topIntentId))
         traceIntent != null -> stringResource(Res.string.trace_line, stringResource(traceNameKey(traceIntent)))
+        tipLine != null -> tipLine
         else -> null
     }
 

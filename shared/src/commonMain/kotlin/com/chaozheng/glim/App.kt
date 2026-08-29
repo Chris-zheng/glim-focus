@@ -20,8 +20,11 @@ import com.chaozheng.glim.design.GlimTheme
 import com.chaozheng.glim.domain.ProService
 import com.chaozheng.glim.ui.account.AccountScreen
 import com.chaozheng.glim.ui.focus.FocusScreen
+import com.chaozheng.glim.ui.home.GuideOverlay
 import com.chaozheng.glim.ui.home.HomeScreen
+import com.chaozheng.glim.ui.home.KEY_ONBOARDING_DONE
 import com.chaozheng.glim.ui.home.SplashLayer
+import com.chaozheng.glim.ui.home.isOnboardingDone
 import com.chaozheng.glim.ui.stats.AchievementScreen
 import com.chaozheng.glim.util.prefsGetString
 import com.chaozheng.glim.util.prefsSetString
@@ -73,12 +76,22 @@ fun App() {
             }
             val cat by catRepository.observeCat().collectAsState(initial = null)
 
+            // 首次引导（v1.0）：未完成时启动即景后显示；跳过或首轮专注完成即标记完成
+            var showGuide by remember { mutableStateOf(isOnboardingDone().not()) }
+            val markOnboardingDone: () -> Unit = {
+                if (!isOnboardingDone()) {
+                    prefsSetString(KEY_ONBOARDING_DONE, "1")
+                }
+                showGuide = false
+            }
+
             Box {
                 when {
                     showFocus -> FocusScreen(
                         focusRepository = focusRepository,
                         catRepository = catRepository,
                         skinRepository = skinRepository,
+                        firstRun = !isOnboardingDone(),
                         isLoggedIn = loggedIn,
                         onRequestLogin = {
                             showFocus = false
@@ -120,6 +133,20 @@ fun App() {
                         dayCount = ProService.dayCount(),
                         isFirstLaunch = isFirstLaunch,
                         onFinish = { showSplash = false },
+                    )
+                }
+
+                // 首次引导卡（v1.0）：启动即景后显示
+                if (showGuide && !showSplash) {
+                    GuideOverlay(
+                        form = cat?.formLevel ?: 1,
+                        awakened = cat?.awakened ?: false,
+                        skinId = cat?.currentSkinId ?: com.chaozheng.glim.model.SkinIds.MAINE_COON,
+                        onStart = {
+                            showGuide = false
+                            showFocus = true
+                        },
+                        onSkip = markOnboardingDone,
                     )
                 }
             }

@@ -181,4 +181,20 @@
 
     <!-- Meditation breathing (v1.0) -->
     <string name="meditation_breathe">Breathe with it</string>
+
+    <!-- First-run onboarding (v1.0) -->
+    <string name="guide_first_hint">Every minute you focus is never wasted — it helps the kitten grow</string>
+    <string name="guide_second_hint">Shall we start your first session to raise this little cat? It needn't be long — showing up is what matters</string>
+    <string name="guide_start">Start the first session</string>
+    <string name="guide_skip">Maybe later</string>
+    <string name="first_duration_title">How long would you like to focus?</string>
+    <string name="eyeopening_praise">You did it! The kitten opened its eyes</string>
+    <string name="naming_ask">Would you like to name it?</string>
+
+    <!-- Home tips (rotate after onboarding) -->
+    <string name="tip_skin">Reach small goals to unlock exclusive skins for your cat</string>
+    <string name="tip_offline">Read, study, draw — take a break from your phone</string>
+    <string name="tip_stay">It's not about how long — it's about staying from start to finish</string>
+    <string name="tip_never_blame">It's okay to pause — it never blames you</string>
+    <string name="tip_every_second">Every second counts — and it remembers</string>
 </resources>

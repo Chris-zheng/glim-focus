@@ -39,10 +39,11 @@ import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.cat_eyes_closed
 import com.chaozheng.glim.shared.generated.resources.eyeopening_caption
+import com.chaozheng.glim.shared.generated.resources.eyeopening_praise
+import com.chaozheng.glim.shared.generated.resources.naming_ask
 import com.chaozheng.glim.shared.generated.resources.naming_confirm
 import com.chaozheng.glim.shared.generated.resources.naming_hint
 import com.chaozheng.glim.shared.generated.resources.naming_skip
-import com.chaozheng.glim.shared.generated.resources.naming_title
 import com.chaozheng.glim.ui.skins.formImageRes
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -140,8 +141,15 @@ fun EyeOpeningScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = stringResource(Res.string.naming_title),
+                    text = stringResource(Res.string.eyeopening_praise),
                     style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = stringResource(Res.string.naming_ask),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                 )
                 Spacer(Modifier.height(14.dp))
                 OutlinedTextField(

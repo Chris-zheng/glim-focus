@@ -32,6 +32,9 @@
 | 8 | APK debug 44.3MB（字体已减 22MB 仍偏大） | 未 minify 的多 DEX（classes.dex 41MB 未压缩） | 非问题：Release/R8 构建会大幅缩小（发布前验证） |
 | 9 | 多次 `file changed since it was read` | Mac 提交（`5dc206d`/`1ba7049` 等）改动过 FocusScreen/SettlementScreen/AchievementScreen/Tokens/FocusSessionManager | 重读后基于新版本编辑 |
 | 10 | 皮肤进度"进度满但不解锁"（Mac 注释指出） | 解锁逻辑只实现 COMMON | R-03 补齐 RARE/LEGEND，进度与解锁同源（SkinCatalog） |
+| 11 | 字体子集扩容（GB2312 全量）时子集不变 | **源字体已被第一轮子集覆盖**（1.7MB 只有 3874 字形，无二级字） | 从 git 历史（`88ccd1d`）恢复 24.4MB 原字体（46490 字形）后重子集 |
+| 12 | 橘猫/美短 focus 图方形（4096²） | 用户生图比例不同 | 用户已重生成 9:16（0.558），重压缩为 1143×2048 竖版（358/374KB） |
+| 13 | 字体子集化 1.7MB 覆盖不足 | GB2312 一级 3755 字不含命名常见二级字（喵/崽/珑/淼） | 扩容 GB2312 一级+二级全量 6763 字 → 3.22MB（6877 字形）；GB2312 之外生僻字由系统字体 fallback 渲染 |
 
 ## 验证记录
 

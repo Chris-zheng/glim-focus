@@ -184,6 +184,7 @@
 
     <!-- 首次引导（v1.0） -->
     <string name="guide_first_hint">你的每一分钟专注都不会浪费，都会让小猫长大</string>
+    <string name="guide_continue">我明白了</string>
     <string name="guide_second_hint">要开始你的第一轮专注，培育这只可爱的小猫吗？每次不需要太长，但是贵在坚持</string>
     <string name="guide_start">开始第一轮专注</string>
     <string name="guide_skip">先随便看看</string>

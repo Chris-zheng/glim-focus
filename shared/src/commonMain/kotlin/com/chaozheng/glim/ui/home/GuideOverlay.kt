@@ -31,6 +31,7 @@ import com.chaozheng.glim.design.BreathingGlow
 import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.shared.generated.resources.Res
+import com.chaozheng.glim.shared.generated.resources.guide_continue
 import com.chaozheng.glim.shared.generated.resources.guide_first_hint
 import com.chaozheng.glim.shared.generated.resources.guide_second_hint
 import com.chaozheng.glim.shared.generated.resources.guide_skip
@@ -90,6 +91,7 @@ fun GuideOverlay(
             verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
         ) {
             if (step == 0) {
+                // 第一段：告知性文案，按钮是"我明白了"推进到邀请段（不在此处开始专注）
                 Text(
                     text = stringResource(Res.string.guide_first_hint),
                     style = MaterialTheme.typography.headlineSmall,
@@ -102,7 +104,7 @@ fun GuideOverlay(
                     onClick = { step = 1 },
                     modifier = Modifier.fillMaxWidth().height(52.dp),
                 ) {
-                    Text(stringResource(Res.string.guide_start), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(Res.string.guide_continue), style = MaterialTheme.typography.titleMedium)
                 }
                 TextButton(onClick = onSkip) {
                     Text(
@@ -112,6 +114,7 @@ fun GuideOverlay(
                     )
                 }
             } else {
+                // 第二段：邀请开始第一轮专注，专注入口只在这里出现
                 Text(
                     text = stringResource(Res.string.guide_second_hint),
                     style = MaterialTheme.typography.headlineSmall,

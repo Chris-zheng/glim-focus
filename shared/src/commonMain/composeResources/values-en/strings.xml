@@ -184,6 +184,7 @@
 
     <!-- First-run onboarding (v1.0) -->
     <string name="guide_first_hint">Every minute you focus is never wasted — it helps the kitten grow</string>
+    <string name="guide_continue">I see</string>
     <string name="guide_second_hint">Shall we start your first session to raise this little cat? It needn't be long — showing up is what matters</string>
     <string name="guide_start">Start the first session</string>
     <string name="guide_skip">Maybe later</string>

@@ -198,4 +198,13 @@
     <string name="tip_stay">It's not about how long — it's about staying from start to finish</string>
     <string name="tip_never_blame">It's okay to pause — it never blames you</string>
     <string name="tip_every_second">Every second counts — and it remembers</string>
+
+    <!-- Rename the cat (v1.0) -->
+    <string name="rename_title">What's its name?</string>
+    <string name="rename_current">Currently: %1$s</string>
+    <string name="rename_unnamed">It has no name yet</string>
+    <string name="rename_btn">Rename it</string>
+    <string name="rename_hint">Enter a new name</string>
+    <string name="rename_save">OK</string>
+    <string name="rename_cancel">Cancel</string>
 </resources>

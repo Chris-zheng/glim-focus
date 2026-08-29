@@ -198,4 +198,13 @@
     <string name="tip_stay">多久不重要，重要的是从开始坚持到结束</string>
     <string name="tip_never_blame">中断也没关系，它从不怪你</string>
     <string name="tip_every_second">每一秒都算数，都会被它记住</string>
+
+    <!-- 给小猫改名（v1.0） -->
+    <string name="rename_title">它叫什么名字</string>
+    <string name="rename_current">现在叫：%1$s</string>
+    <string name="rename_unnamed">它还没有名字</string>
+    <string name="rename_btn">给它改名</string>
+    <string name="rename_hint">输入新名字</string>
+    <string name="rename_save">好的</string>
+    <string name="rename_cancel">取消</string>
 </resources>

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -42,6 +43,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
+import com.chaozheng.glim.data.CatRepository
 import com.chaozheng.glim.data.DevRepository
 import com.chaozheng.glim.data.remote.AuthRepository
 import com.chaozheng.glim.domain.FeatureFlags
@@ -72,6 +74,13 @@ import com.chaozheng.glim.shared.generated.resources.reminder_desc
 import com.chaozheng.glim.shared.generated.resources.reminder_off
 import com.chaozheng.glim.shared.generated.resources.reminder_on
 import com.chaozheng.glim.shared.generated.resources.reminder_title
+import com.chaozheng.glim.shared.generated.resources.rename_btn
+import com.chaozheng.glim.shared.generated.resources.rename_cancel
+import com.chaozheng.glim.shared.generated.resources.rename_current
+import com.chaozheng.glim.shared.generated.resources.rename_hint
+import com.chaozheng.glim.shared.generated.resources.rename_save
+import com.chaozheng.glim.shared.generated.resources.rename_title
+import com.chaozheng.glim.shared.generated.resources.rename_unnamed
 import com.chaozheng.glim.shared.generated.resources.settings_lang_en
 import com.chaozheng.glim.shared.generated.resources.settings_lang_system
 import com.chaozheng.glim.shared.generated.resources.settings_lang_title
@@ -94,12 +103,14 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun AccountScreen(
     authRepository: AuthRepository,
+    catRepository: CatRepository,
     devRepository: DevRepository,
     lang: String,
     onLangChange: (String) -> Unit,
     onBack: () -> Unit,
 ) {
     val loggedIn by authRepository.sessionStatus.collectAsState(initial = false)
+    val cat by catRepository.observeCat().collectAsState(initial = null)
     val scope = rememberCoroutineScope()
     var devMsg by remember { mutableStateOf<String?>(null) }
 
@@ -170,6 +181,64 @@ fun AccountScreen(
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
+                )
+            }
+
+            // 给小猫改名（v1.0）：防止命名界面误退出无法再改；日常可随时改名
+            Spacer(Modifier.height(24.dp))
+            var showRename by remember { mutableStateOf(false) }
+            var renameInput by remember { mutableStateOf("") }
+            Text(
+                text = stringResource(Res.string.rename_title),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+            )
+            Spacer(Modifier.height(4.dp))
+            val catName = cat?.name?.takeIf { it.isNotBlank() }
+            Text(
+                text = catName?.let { stringResource(Res.string.rename_current, it) }
+                    ?: stringResource(Res.string.rename_unnamed),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+            )
+            TextButton(onClick = {
+                renameInput = catName ?: ""
+                showRename = true
+            }) {
+                Text(
+                    text = stringResource(Res.string.rename_btn),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            if (showRename) {
+                AlertDialog(
+                    onDismissRequest = { showRename = false },
+                    title = { Text(stringResource(Res.string.rename_title)) },
+                    text = {
+                        OutlinedTextField(
+                            value = renameInput,
+                            onValueChange = { renameInput = it },
+                            label = { Text(stringResource(Res.string.rename_hint)) },
+                            singleLine = true,
+                        )
+                    },
+                    confirmButton = {
+                        Button(onClick = {
+                            showRename = false
+                            scope.launch {
+                                val c = catRepository.getOrCreate()
+                                catRepository.update(c.copy(name = renameInput.trim().ifBlank { null }))
+                            }
+                        }) {
+                            Text(stringResource(Res.string.rename_save))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showRename = false }) {
+                            Text(stringResource(Res.string.rename_cancel))
+                        }
+                    },
                 )
             }
 

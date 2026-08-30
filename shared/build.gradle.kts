@@ -43,6 +43,10 @@ kotlin {
             implementation(libs.sqlite.bundled)
             implementation(libs.ktor.client.darwin) // Supabase 网络引擎（iOS）
         }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+        }
+
         commonMain.dependencies {
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)

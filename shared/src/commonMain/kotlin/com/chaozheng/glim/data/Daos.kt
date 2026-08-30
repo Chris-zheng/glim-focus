@@ -1,5 +1,6 @@
 package com.chaozheng.glim.data
 
+import com.chaozheng.glim.domain.focus.FREE_MODE_MIN_COMPLETE_SECONDS
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -14,6 +15,21 @@ data class DailyFocusSeconds(val day: Long, val seconds: Long)
 
 /** 某时段最常用意图 */
 data class TopIntentRow(val intentId: String, val cnt: Int)
+
+
+/**
+ * "完成"的 SQL 口径，必须与 FocusSessionManager 中的 Kotlin 判定保持一致：
+ *   - 有计划时长：跑满才算
+ *   - 自由正计时：达到 FREE_MODE_MIN_COMPLETE_SECONDS 才算
+ *
+ * 曾经这里写死为 `plannedSeconds = 0 OR ...`（自由模式无条件完成），
+ * 与 Kotlin 侧新增的 5 分钟门槛不一致 —— 后果是刷 50 次十几秒的自由会话
+ * 即可解锁"专注搭子"，而猫咪的 completedMinutes 纹丝不动。
+ * 用常量拼接而非硬编码数字，使两处不可能再各自漂移。
+ */
+private const val COMPLETED_SQL =
+    "((plannedSeconds > 0 AND actualSeconds >= plannedSeconds) " +
+        "OR (plannedSeconds = 0 AND actualSeconds >= $FREE_MODE_MIN_COMPLETE_SECONDS))"
 
 @Dao
 interface FocusSessionDao {
@@ -44,11 +60,11 @@ interface FocusSessionDao {
     suspend fun countInterruptedSince(dayStart: Long): Int
 
     /** 完成制秒数：仅"跑满计划时长"的会话（natural 结束或提前结束但达标；自由正计时视为完成） */
-    @Query("SELECT COALESCE(SUM(actualSeconds), 0) FROM focus_sessions WHERE tombstone = 0 AND settleReason = 'completed' AND (plannedSeconds = 0 OR actualSeconds >= plannedSeconds)")
+    @Query("SELECT COALESCE(SUM(actualSeconds), 0) FROM focus_sessions WHERE tombstone = 0 AND settleReason = 'completed' AND " + COMPLETED_SQL + "")
     suspend fun completedSeconds(): Long
 
     /** 已完成会话数（睁眼/升级判定：首次完成） */
-    @Query("SELECT COUNT(*) FROM focus_sessions WHERE tombstone = 0 AND settleReason = 'completed' AND (plannedSeconds = 0 OR actualSeconds >= plannedSeconds)")
+    @Query("SELECT COUNT(*) FROM focus_sessions WHERE tombstone = 0 AND settleReason = 'completed' AND " + COMPLETED_SQL + "")
     suspend fun countCompleted(): Int
 
     @Query("DELETE FROM focus_sessions")
@@ -67,7 +83,7 @@ interface FocusSessionDao {
     suspend fun topIntentSince(since: Long): TopIntentRow?
 
     /** 完成制会话数（按意图，RARE 皮肤"咖啡大师 20 次深度工作"用） */
-    @Query("SELECT COUNT(*) FROM focus_sessions WHERE tombstone = 0 AND settleReason = 'completed' AND (plannedSeconds = 0 OR actualSeconds >= plannedSeconds) AND intentId = :intentId")
+    @Query("SELECT COUNT(*) FROM focus_sessions WHERE tombstone = 0 AND settleReason = 'completed' AND " + COMPLETED_SQL + " AND intentId = :intentId")
     suspend fun countCompletedByIntent(intentId: String): Int
 
     /** 夜间（startedAt 本地小时 ∈ [nightStartHour, 24) ∪ [0, nightEndHour)）累计秒（"迷雾之夜 20h 夜间"用） */

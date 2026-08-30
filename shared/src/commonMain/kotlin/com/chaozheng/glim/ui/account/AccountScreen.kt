@@ -1,5 +1,7 @@
 package com.chaozheng.glim.ui.account
 
+import com.chaozheng.glim.util.shareText
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -43,11 +45,18 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
+import com.chaozheng.glim.data.FocusRepository
+import com.chaozheng.glim.domain.export.DataExport
+import com.chaozheng.glim.util.nowMillis
 import com.chaozheng.glim.data.CatRepository
 import com.chaozheng.glim.data.DevRepository
 import com.chaozheng.glim.data.remote.AuthRepository
 import com.chaozheng.glim.domain.FeatureFlags
 import com.chaozheng.glim.domain.ProService
+import com.chaozheng.glim.shared.generated.resources.export_title
+import com.chaozheng.glim.shared.generated.resources.export_json
+import com.chaozheng.glim.shared.generated.resources.export_desc
+import com.chaozheng.glim.shared.generated.resources.export_csv
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.account_back
 import com.chaozheng.glim.shared.generated.resources.account_email_label
@@ -104,6 +113,7 @@ import org.jetbrains.compose.resources.stringResource
 fun AccountScreen(
     authRepository: AuthRepository,
     catRepository: CatRepository,
+    focusRepository: FocusRepository,
     devRepository: DevRepository,
     lang: String,
     onLangChange: (String) -> Unit,
@@ -290,6 +300,45 @@ fun AccountScreen(
                 LangPill(stringResource(Res.string.settings_lang_system), lang == "system") { onLangChange("system") }
                 LangPill(stringResource(Res.string.settings_lang_zh), lang == "zh") { onLangChange("zh") }
                 LangPill(stringResource(Res.string.settings_lang_en), lang == "en") { onLangChange("en") }
+            }
+
+            // 数据导出：v1.0 无账号无云同步，换机即数据全失。
+            // 导出是用户保住记录的唯一途径，也是 GDPR/CCPA 数据可携带权的落点。
+            // 走系统分享而非写文件：两端已有 shareText，无需新增权限与 FileProvider。
+            Spacer(Modifier.height(28.dp))
+            Text(
+                text = stringResource(Res.string.export_title),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+            )
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(Res.string.export_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
+            )
+            Spacer(Modifier.height(10.dp))
+            val csvLabel = stringResource(Res.string.export_csv)
+            val jsonLabel = stringResource(Res.string.export_json)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                FilledTonalButton(onClick = {
+                    scope.launch {
+                        shareText(DataExport.toCsv(focusRepository.allSessions()))
+                    }
+                }) { Text(csvLabel) }
+
+                FilledTonalButton(onClick = {
+                    scope.launch {
+                        shareText(
+                            DataExport.toJson(
+                                sessions = focusRepository.allSessions(),
+                                cat = catRepository.getOrCreate(),
+                                exportedAtMillis = nowMillis(),
+                                appVersion = "1.0",
+                            )
+                        )
+                    }
+                }) { Text(jsonLabel) }
             }
 
             // DEV 功能（仅 Debug 构建显示；Release 移除）

@@ -26,3 +26,8 @@ keys/
 
 # 网站本地预览
 web/.wrangler/
+
+# Release 签名凭据（切勿提交）
+keystore.properties
+*.jks
+*.keystore

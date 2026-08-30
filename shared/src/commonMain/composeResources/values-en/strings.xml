@@ -207,4 +207,8 @@
     <string name="rename_hint">Enter a new name</string>
     <string name="rename_save">OK</string>
     <string name="rename_cancel">Cancel</string>
+    <string name="export_title">Export your data</string>
+    <string name="export_desc">Take your focus history with you. Worth doing before you switch phones.</string>
+    <string name="export_csv">Export CSV</string>
+    <string name="export_json">Export JSON</string>
 </resources>

@@ -207,4 +207,8 @@
     <string name="rename_hint">输入新名字</string>
     <string name="rename_save">好的</string>
     <string name="rename_cancel">取消</string>
+    <string name="export_title">数据导出</string>
+    <string name="export_desc">把你的专注记录带走。换手机前记得导一份。</string>
+    <string name="export_csv">导出 CSV</string>
+    <string name="export_json">导出 JSON</string>
 </resources>

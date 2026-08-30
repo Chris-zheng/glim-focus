@@ -124,6 +124,32 @@ fun GlimTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
             surfaceContainerHigh = GlimColors.PaperDark.copy(alpha = 0.80f),
             surfaceContainerHighest = GlimColors.PaperDark.copy(alpha = 0.92f),
             outline = GlimColors.InkSubDark.copy(alpha = 0.5f),
+            // —— 以下为补齐项 ——
+            // M3 ColorScheme 有近 30 个槽位，未显式赋值的会回落到基线配色（紫）。
+            // 此前是"哪个组件显紫就补哪个槽"，因此修了三轮仍有残留
+            // （Chip 选中态 → 进度环/结算弹窗 → Switch 未选中轨道）。
+            // 这里一次性填满，杜绝下一个用到 tertiary/error/inverse 的组件再翻车。
+            primaryContainer = GlimColors.CreamOrangeDark.copy(alpha = 0.32f),
+            onPrimaryContainer = GlimColors.InkDark,
+            onSecondary = GlimColors.PaperDark,
+            tertiary = GlimColors.AmbienceCandle,
+            onTertiary = GlimColors.PaperDark,
+            tertiaryContainer = GlimColors.AmbienceCandle.copy(alpha = 0.24f),
+            onTertiaryContainer = GlimColors.InkDark,
+            error = Color(0xFFE08A7E),
+            onError = GlimColors.PaperDark,
+            errorContainer = Color(0xFF5A2E2A),
+            onErrorContainer = Color(0xFFFFD9D3),
+            outlineVariant = GlimColors.InkSubDark.copy(alpha = 0.24f),
+            surfaceContainerLowest = GlimColors.PaperDark.copy(alpha = 0.55f),
+            surfaceContainerLow = GlimColors.PaperDark.copy(alpha = 0.62f),
+            surfaceBright = GlimColors.PaperDark.copy(alpha = 0.96f),
+            surfaceDim = GlimColors.PaperDark,
+            inverseSurface = GlimColors.InkDark,
+            inverseOnSurface = GlimColors.PaperDark,
+            inversePrimary = GlimColors.CreamOrange,
+            surfaceTint = GlimColors.CreamOrangeDark,
+            scrim = Color(0xCC000000),
         )
     } else {
         lightColorScheme(
@@ -144,6 +170,28 @@ fun GlimTheme(darkTheme: Boolean, content: @Composable () -> Unit) {
             surfaceContainerHigh = Color(0xFFEDE3D4),
             surfaceContainerHighest = Color(0xFFE7DBC9),
             outline = GlimColors.InkSub.copy(alpha = 0.5f),
+            // —— 以下为补齐项（同上，见 darkColorScheme 处说明）——
+            primaryContainer = GlimColors.CreamOrange.copy(alpha = 0.30f),
+            onPrimaryContainer = GlimColors.Ink,
+            onSecondary = GlimColors.PaperLight,
+            tertiary = GlimColors.AmbienceSunset,
+            onTertiary = GlimColors.PaperLight,
+            tertiaryContainer = GlimColors.AmbienceSunset.copy(alpha = 0.20f),
+            onTertiaryContainer = GlimColors.Ink,
+            error = Color(0xFFA8443A),
+            onError = GlimColors.PaperLight,
+            errorContainer = Color(0xFFF7DED9),
+            onErrorContainer = Color(0xFF5A1F18),
+            outlineVariant = GlimColors.InkSub.copy(alpha = 0.22f),
+            surfaceContainerLowest = Color(0xFFFDFAF5),
+            surfaceContainerLow = Color(0xFFF8F2E9),
+            surfaceBright = Color(0xFFFDFAF5),
+            surfaceDim = Color(0xFFE7DBC9),
+            inverseSurface = GlimColors.Ink,
+            inverseOnSurface = GlimColors.PaperLight,
+            inversePrimary = GlimColors.CreamOrangeDark,
+            surfaceTint = GlimColors.CreamOrange,
+            scrim = Color(0x99000000),
         )
     }
     MaterialTheme(colorScheme = colorScheme, typography = glimTypography(), content = content)

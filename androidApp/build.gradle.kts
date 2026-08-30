@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -29,9 +30,34 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+    // Release 签名：凭据放在 keystore.properties（已 gitignore），不进版本库。
+    // 文件不存在时不注册该配置，assembleRelease 会输出未签名包 —— CI 与他人克隆不受影响。
+    signingConfigs {
+        val propsFile = rootProject.file("keystore.properties")
+        if (propsFile.exists()) {
+            val props = Properties().apply { propsFile.inputStream().use { load(it) } }
+            create("release") {
+                storeFile = rootProject.file(props.getProperty("storeFile"))
+                storePassword = props.getProperty("storePassword")
+                keyAlias = props.getProperty("keyAlias")
+                keyPassword = props.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         getByName("release") {
-            isMinifyEnabled = false
+            // 开启混淆与资源压缩。规则见 proguard-rules.pro —— Room/序列化/Compose
+            // 都依赖反射或按名查找，规则缺失时只会在运行时崩，因此必须在提审前
+            // 而不是提审时开启，留出跑通全流程的时间。
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+            // signingConfig 见下方 release 签名说明（需本机 keystore.properties）
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
     compileOptions {

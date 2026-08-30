@@ -109,6 +109,7 @@ fun App() {
 
                     showAccount -> AccountScreen(
                         authRepository = authRepository,
+                        focusRepository = focusRepository,
                         catRepository = catRepository,
                         devRepository = devRepository,
                         lang = lang,

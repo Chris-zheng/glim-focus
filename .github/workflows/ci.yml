@@ -81,6 +81,11 @@ jobs:
       - name: Compile shared (iOS simulator target)
         run: ./gradlew :shared:compileKotlinIosSimulatorArm64 --stacktrace
 
+      # 单元测试：产品口径常量（形态阈值 / EXP / 解锁条件）改动会直接改变
+      # 用户体验却不产生任何编译错误，必须由测试钉住
+      - name: Unit tests (shared)
+        run: ./gradlew :shared:iosSimulatorArm64Test --stacktrace
+
       # 完整 app：额外覆盖 Xcode 工程配置、Info.plist、资源打包
       - name: Build iOS app (simulator, unsigned)
         run: |

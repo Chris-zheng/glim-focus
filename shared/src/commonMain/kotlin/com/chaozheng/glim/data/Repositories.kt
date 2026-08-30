@@ -1,5 +1,6 @@
 package com.chaozheng.glim.data
 
+import kotlinx.coroutines.flow.first
 import com.chaozheng.glim.model.CatProfileEntity
 import com.chaozheng.glim.model.FocusSessionEntity
 import com.chaozheng.glim.model.SkinOwnershipEntity
@@ -8,6 +9,9 @@ import kotlinx.coroutines.flow.Flow
 
 class FocusRepository(private val dao: FocusSessionDao) {
     fun observeSessions(): Flow<List<FocusSessionEntity>> = dao.observeAll()
+
+    /** 一次性取全量（导出用；observeAll 已按 startedAt 倒序且排除 tombstone） */
+    suspend fun allSessions(): List<FocusSessionEntity> = dao.observeAll().first()
 
     /** 今日专注分钟（流式） */
     fun observeTodaySeconds(dayStart: Long): Flow<Long> = dao.observeTotalSecondsSince(dayStart)

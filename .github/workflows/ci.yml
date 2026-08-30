@@ -25,7 +25,7 @@ env:
 
 jobs:
   android:
-    name: Android · assembleDebug
+    name: android-build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -58,7 +58,7 @@ jobs:
           if-no-files-found: error
 
   ios:
-    name: iOS · framework + app
+    name: ios-build
     # macOS runner 在私有仓库按 10 倍计费，因此只在 PR 与 main 推送时运行
     runs-on: macos-latest
     steps:

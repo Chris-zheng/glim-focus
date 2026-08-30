@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,6 +57,9 @@ import com.chaozheng.glim.shared.generated.resources.home_login_hint
 import com.chaozheng.glim.shared.generated.resources.home_start_focus
 import com.chaozheng.glim.shared.generated.resources.home_synced
 import com.chaozheng.glim.shared.generated.resources.home_today_minutes
+import com.chaozheng.glim.shared.generated.resources.pose_back
+import com.chaozheng.glim.shared.generated.resources.pose_back_rear
+import com.chaozheng.glim.shared.generated.resources.pose_squint
 import com.chaozheng.glim.shared.generated.resources.skin_maine_coon
 import com.chaozheng.glim.shared.generated.resources.stats_title
 import com.chaozheng.glim.shared.generated.resources.tap_cat_hint
@@ -78,6 +82,9 @@ import com.chaozheng.glim.ui.skins.formNameRes
 import com.chaozheng.glim.util.prefsGetString
 import com.chaozheng.glim.util.prefsSetString
 import com.chaozheng.glim.util.startOfTodayMillis
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
@@ -134,23 +141,48 @@ fun HomeScreen(
     val darkTheme = isSystemInDarkTheme()
     val art = catDisplayImageRes(form, awakened, cat?.currentSkinId ?: SkinIds.MAINE_COON)
 
+    // —— 姿态包（美工需求单：背对等待 → 轻触回望；平时点击眯眼满足）——
+    val scope = rememberCoroutineScope()
+    var catLineTap by remember { mutableIntStateOf(0) }            // 触碰计数（切换"它想你了"）
+    var poseStage by remember { mutableIntStateOf(0) }   // 0 正常, 1 背对（欢迎）, 2 回望
+    var squintActive by remember { mutableStateOf(false) } // 眯眼（点击互动）
+    val onCatTap: () -> Unit = {
+        catLineTap++
+        if (poseStage == 1) {
+            poseStage = 2
+        } else {
+            squintActive = true
+            scope.launch {
+                delay(1500)
+                squintActive = false
+            }
+        }
+    }
+    val displayArt: DrawableResource = when {
+        squintActive -> Res.drawable.pose_squint
+        poseStage == 2 -> Res.drawable.pose_back_rear
+        poseStage == 1 -> Res.drawable.pose_back
+        else -> art
+    }
+
     // —— 猫言：欢迎 / 回声 / 留痕 / 触碰 ——
     var catLine by remember { mutableStateOf<String?>(null) }      // 当前显示猫言（null=不显示）
-    var catLineTap by remember { mutableIntStateOf(0) }            // 触碰计数（切换"它想你了"）
     var topIntentId by remember { mutableStateOf<String?>(null) }
     var traceIntent by remember { mutableStateOf<String?>(null) }  // 昨日留痕意图
     val welcomeBack = stringResource(Res.string.welcome_back)
     val welcomeBackLong = stringResource(Res.string.welcome_back_long)
 
     LaunchedEffect(Unit) {
-        // 上次访问 gap：gap>=2 → 欢迎回来（昨天没来）
+        // 上次访问 gap：gap>=2 → 欢迎回来（昨天没来），猫咪背对等待
         val lastSeen = prefsGetString(KEY_LAST_SEEN_DAY)?.toLongOrNull()
         val gap = if (lastSeen == null) 0 else (todayEpochDay() - lastSeen).toInt()
         prefsSetString(KEY_LAST_SEEN_DAY, todayEpochDay().toString())
         if (gap >= 3) {
             catLine = welcomeBackLong
+            poseStage = 1
         } else if (gap >= 2) {
             catLine = welcomeBack
+            poseStage = 1
         }
         // 昨日留痕
         val traceDay = prefsGetString(KEY_TRACE_DAY)?.toLongOrNull()
@@ -188,7 +220,7 @@ fun HomeScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         Image(
-            painter = painterResource(art),
+            painter = painterResource(displayArt),
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
@@ -202,7 +234,7 @@ fun HomeScreen(
             SparklesOverlay(color = GlimColors.SceneTextGold, modifier = Modifier.fillMaxSize())
         }
 
-        // 猫言行（触碰猫咪区域切换"它想你了"）
+        // 猫言行（触碰猫咪区域：欢迎时回望，平时眯眼）
         displayLine?.let { line ->
             Text(
                 text = line,
@@ -212,7 +244,7 @@ fun HomeScreen(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .padding(top = 120.dp, start = 32.dp, end = 32.dp)
-                    .clickable { catLineTap++ },
+                    .clickable(onClick = onCatTap),
             )
         }
         if (catLineTap == 0 && displayLine == null) {
@@ -221,7 +253,7 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(bottom = 180.dp)
-                    .clickable { catLineTap++ },
+                    .clickable(onClick = onCatTap),
             )
         }
 

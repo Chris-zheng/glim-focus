@@ -1,0 +1,44 @@
+#!/bin/sh
+# ============================================================
+# 阻止直接推送到 main，强制走 Pull Request。
+#
+# 背景：2026-08-30 之前，两台机器都直接 push main，
+# 结果在一个 iOS 编译不过的 main 上连续推进了 8 个提交，
+# 期间 CI 每次都报错，但红灯不阻断任何东西。
+#
+# 服务端分支保护需要 GitHub Pro（私有仓库），暂未启用，
+# 因此用客户端钩子兜底。它挡得住误操作，挡不住刻意绕过
+# （--no-verify 即可跳过）—— 这是已知且接受的局限。
+#
+# 安装（每台机器各执行一次）：
+#   git config core.hooksPath .githooks
+# ============================================================
+
+protected="main"
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+    case "$remote_ref" in
+        "refs/heads/$protected")
+            cat >&2 <<'MSG'
+
+  ✋ 已阻止直接推送到 main
+
+  请改走 Pull Request：
+
+      git checkout -b feat/你的改动名
+      git push -u origin feat/你的改动名
+      gh pr create --fill
+
+  CI 两个检查（android-build / ios-build）变绿后即可自行 Merge，
+  不需要他人批准。
+
+  详见仓库根目录《工作流变更通知（Windows 端）.md》。
+
+  确需绕过（仅限 CI 本身故障等紧急情况）：
+      git push --no-verify origin main
+
+MSG
+            exit 1
+            ;;
+    esac
+done
+exit 0

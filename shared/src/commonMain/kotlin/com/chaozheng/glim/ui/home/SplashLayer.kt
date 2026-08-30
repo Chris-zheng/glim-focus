@@ -49,12 +49,13 @@ import org.jetbrains.compose.resources.stringResource
 fun SplashLayer(
     form: Int,
     awakened: Boolean,
+    skinId: String = com.chaozheng.glim.model.SkinIds.MAINE_COON,
     dayCount: Int,
     isFirstLaunch: Boolean,
     onFinish: () -> Unit,
 ) {
     val darkTheme = isSystemInDarkTheme()
-    val art = catDisplayImageRes(form, awakened)
+    val art = catDisplayImageRes(form, awakened, skinId)
 
     val appear = remember { Animatable(0f) }
     val fade = remember { Animatable(1f) }

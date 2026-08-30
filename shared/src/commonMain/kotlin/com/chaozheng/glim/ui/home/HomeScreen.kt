@@ -142,26 +142,31 @@ fun HomeScreen(
     val art = catDisplayImageRes(form, awakened, cat?.currentSkinId ?: SkinIds.MAINE_COON)
 
     // —— 姿态包（美工需求单：背对等待 → 轻触回望；平时点击眯眼满足）——
+    // 姿态图只有幼猫·缅因猫版：非默认皮肤或成猫以上时禁用（避免与当前形态/皮肤混淆），
+    // 回退当前形态/皮肤图，仅保留猫言交互。
     val scope = rememberCoroutineScope()
     var catLineTap by remember { mutableIntStateOf(0) }            // 触碰计数（切换"它想你了"）
     var poseStage by remember { mutableIntStateOf(0) }   // 0 正常, 1 背对（欢迎）, 2 回望
     var squintActive by remember { mutableStateOf(false) } // 眯眼（点击互动）
+    val poseApplicable = form == 1 && (cat?.currentSkinId ?: SkinIds.MAINE_COON) == SkinIds.MAINE_COON
     val onCatTap: () -> Unit = {
         catLineTap++
-        if (poseStage == 1) {
-            poseStage = 2
-        } else {
-            squintActive = true
-            scope.launch {
-                delay(1500)
-                squintActive = false
+        if (poseApplicable) {
+            if (poseStage == 1) {
+                poseStage = 2
+            } else {
+                squintActive = true
+                scope.launch {
+                    delay(1500)
+                    squintActive = false
+                }
             }
         }
     }
     val displayArt: DrawableResource = when {
-        squintActive -> Res.drawable.pose_squint
-        poseStage == 2 -> Res.drawable.pose_back_rear
-        poseStage == 1 -> Res.drawable.pose_back
+        poseApplicable && squintActive -> Res.drawable.pose_squint
+        poseApplicable && poseStage == 2 -> Res.drawable.pose_back_rear
+        poseApplicable && poseStage == 1 -> Res.drawable.pose_back
         else -> art
     }
 

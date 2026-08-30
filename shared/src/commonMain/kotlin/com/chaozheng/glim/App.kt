@@ -126,11 +126,12 @@ fun App() {
                     )
                 }
 
-                // 启动即景覆盖层（v0.3 T0）
+                // 启动即景覆盖层（v0.3 T0）：皮肤跟随当前猫咪（防止换装用户显示默认缅因猫）
                 if (showSplash) {
                     SplashLayer(
                         form = cat?.formLevel ?: 1,
                         awakened = cat?.awakened ?: false,
+                        skinId = cat?.currentSkinId ?: com.chaozheng.glim.model.SkinIds.MAINE_COON,
                         dayCount = ProService.dayCount(),
                         isFirstLaunch = isFirstLaunch,
                         onFinish = { showSplash = false },

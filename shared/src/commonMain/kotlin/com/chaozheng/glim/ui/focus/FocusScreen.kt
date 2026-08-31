@@ -69,6 +69,8 @@ import com.chaozheng.glim.analytics.analyticsTrack
 import com.chaozheng.glim.data.CatRepository
 import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.data.SkinRepository
+import com.chaozheng.glim.design.AmbientEdgeLight
+import com.chaozheng.glim.design.GlimMotion
 import com.chaozheng.glim.design.BreathingGlow
 import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimColors
@@ -629,10 +631,12 @@ private fun ActiveContent(
 
     // 猫咪呼吸：整幅缓慢缩放（1.0↔1.025，3s 周期；冥想意图 → 4s 吸 / 6s 呼 引导周期 10s）
     // 呼吸同步（E-02）：首次专注 5.5 次/分（≈10.9s 周期，生理平静）；冥想 4s/6s；其他 3s
+    // 常规专注原为 3s（20 次/分），快于成人静息呼吸近一倍，潜意识里是催促感；
+    // 放慢到 5.5s 后与"陪着你"的基调一致。首次与冥想沿用共振呼吸频率。
     val breathPeriod = when {
-        firstRun -> 10_900L
+        firstRun -> GlimMotion.BreathCalmMs
         intentId == "meditation" -> 10_000L
-        else -> 3_000L
+        else -> GlimMotion.BreathRestMs
     }
     val breath = rememberInfiniteTransition(label = "catBreath")
     val breathScale by breath.animateFloat(
@@ -707,6 +711,23 @@ private fun ActiveContent(
             intensity = 0.3f,
             glowColor = GlimAmbience.glow(darkTheme),
             modifier = Modifier.fillMaxSize(),
+            periodMs = breathPeriod, // 与猫同一节奏，避免两套速率互相打拍
+        )
+
+        // 边缘氛围光：亮弧沿边框行进，走完一圈 = 一次会话。
+        // 产品鼓励双击隐藏时间，但隐藏后用户会完全失去时间感而不敢藏 ——
+        // 这里给的是余光可感的进度：不看数字，心里有数。
+        // 自由正计时无终点，传 null 退化为纯呼吸。
+        // UI 隐藏后强度减半而非归零：省电，但保留时间感。
+        AmbientEdgeLight(
+            progress = if (timer.plannedSeconds > 0) {
+                (elapsedMs.toFloat() / (timer.plannedSeconds * 1000f)).coerceIn(0f, 1f)
+            } else null,
+            glowColor = GlimAmbience.glow(darkTheme),
+            modifier = Modifier.fillMaxSize(),
+            periodMs = breathPeriod,
+            intensity = if (uiVisible) 1f else 0.55f,
+            onLightBackground = bgLight,
         )
 
         // 顶部小字：意图 / 时间 / 模式提示（10s 后随 UI 淡出；自适应对比色 + 柔和阴影）

@@ -23,13 +23,19 @@ fun BreathingGlow(
     intensity: Float,
     glowColor: Color,
     modifier: Modifier = Modifier,
+    /**
+     * 呼吸周期。专注页必须与猫的缩放周期传同一个值 ——
+     * 此前光晕固定 1.8s 而猫是 3s，两者速率相差近两倍会互相打拍，
+     * 是"看久了觉得死板/烦躁"的来源之一。
+     */
+    periodMs: Long = GlimMotion.BreathMaxMs,
 ) {
     val transition = rememberInfiniteTransition(label = "breath")
     val alpha by transition.animateFloat(
         initialValue = 0.16f * intensity,
         targetValue = 0.42f * intensity,
         animationSpec = infiniteRepeatable(
-            animation = tween(GlimMotion.BreathMaxMs.toInt(), easing = FastOutSlowInEasing),
+            animation = tween(periodMs.toInt(), easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse,
         ),
         label = "glowAlpha",
@@ -38,7 +44,7 @@ fun BreathingGlow(
         initialValue = 0.92f,
         targetValue = 1.1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(GlimMotion.BreathMaxMs.toInt(), easing = FastOutSlowInEasing),
+            animation = tween(periodMs.toInt(), easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse,
         ),
         label = "glowScale",

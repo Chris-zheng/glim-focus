@@ -211,4 +211,5 @@
     <string name="export_desc">Take your focus history with you. Worth doing before you switch phones.</string>
     <string name="export_csv">Export CSV</string>
     <string name="export_json">Export JSON</string>
+    <string name="settings_lang_restart">Takes effect next time you open the app 🐾</string>
 </resources>

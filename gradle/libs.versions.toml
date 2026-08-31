@@ -1,4 +1,5 @@
 [versions]
+androidx-appcompat = "1.7.0"
 agp = "9.3.2"
 android-compileSdk = "36"
 android-minSdk = "24"
@@ -20,6 +21,7 @@ sqlite = "2.7.0"
 supabase = "3.8.0"
 
 [libraries]
+androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "androidx-appcompat" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 androidx-lifecycle-runtimeCompose = { group = "org.jetbrains.androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }

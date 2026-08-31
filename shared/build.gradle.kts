@@ -35,6 +35,7 @@ kotlin {
 
     sourceSets {
         androidMain.dependencies {
+            implementation(libs.androidx.appcompat) // Per-app language（API<33 向后兼容）
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.ktor.client.okhttp) // Supabase 网络引擎（Android）
         }

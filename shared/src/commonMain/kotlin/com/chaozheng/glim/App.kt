@@ -26,6 +26,8 @@ import com.chaozheng.glim.ui.home.KEY_ONBOARDING_DONE
 import com.chaozheng.glim.ui.home.SplashLayer
 import com.chaozheng.glim.ui.home.isOnboardingDone
 import com.chaozheng.glim.ui.stats.AchievementScreen
+import com.chaozheng.glim.util.applyAppLanguage
+import com.chaozheng.glim.util.LANG_SYSTEM
 import com.chaozheng.glim.util.prefsGetString
 import com.chaozheng.glim.util.prefsSetString
 import com.chaozheng.glim.util.startOfTodayMillis
@@ -60,11 +62,16 @@ fun App() {
             var showAccount by remember { mutableStateOf(false) }
             var showStats by remember { mutableStateOf(false) }
 
-            // 语言设置（持久化；首启跟随系统由 CMP 自动处理）
-            var lang by remember { mutableStateOf(prefsGetString(KEY_LANG) ?: "system") }
+            // 语言设置：持久化 + 真正应用到平台层。
+            // 此前只写 prefs 从未使用，用户点选后重启仍是系统语言（坏开关）。
+            // CMP 1.11 无公开 locale 覆盖 API（ResourceEnvironment 构造函数为 internal），
+            // 因此走平台层：iOS 写 app 域 AppleLanguages，Android 用 Per-app language。
+            var lang by remember { mutableStateOf(prefsGetString(KEY_LANG) ?: LANG_SYSTEM) }
+            var langNeedsRestart by remember { mutableStateOf(false) }
             val onLangChange: (String) -> Unit = { newLang ->
                 lang = newLang
                 prefsSetString(KEY_LANG, newLang)
+                langNeedsRestart = applyAppLanguage(newLang)
             }
 
             // 启动即景（v0.3）：首次启动标记 + 天数 + 记录最后访问
@@ -113,6 +120,7 @@ fun App() {
                         catRepository = catRepository,
                         devRepository = devRepository,
                         lang = lang,
+                        langNeedsRestart = langNeedsRestart,
                         onLangChange = onLangChange,
                         onBack = { showAccount = false },
                     )

@@ -92,6 +92,7 @@ import com.chaozheng.glim.shared.generated.resources.rename_title
 import com.chaozheng.glim.shared.generated.resources.rename_unnamed
 import com.chaozheng.glim.shared.generated.resources.settings_lang_en
 import com.chaozheng.glim.shared.generated.resources.settings_lang_system
+import com.chaozheng.glim.shared.generated.resources.settings_lang_restart
 import com.chaozheng.glim.shared.generated.resources.settings_lang_title
 import com.chaozheng.glim.shared.generated.resources.settings_lang_zh
 import com.chaozheng.glim.util.isDebugBuild
@@ -116,6 +117,7 @@ fun AccountScreen(
     focusRepository: FocusRepository,
     devRepository: DevRepository,
     lang: String,
+    langNeedsRestart: Boolean = false,
     onLangChange: (String) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -305,6 +307,17 @@ fun AccountScreen(
             // 数据导出：v1.0 无账号无云同步，换机即数据全失。
             // 导出是用户保住记录的唯一途径，也是 GDPR/CCPA 数据可携带权的落点。
             // 走系统分享而非写文件：两端已有 shareText，无需新增权限与 FileProvider。
+            // iOS 上语言覆盖需重启进程才生效（系统限制），此处明确告知，
+            // 避免用户以为开关无效 —— 那正是它此前给人的印象。
+            if (langNeedsRestart) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = stringResource(Res.string.settings_lang_restart),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+
             Spacer(Modifier.height(28.dp))
             Text(
                 text = stringResource(Res.string.export_title),

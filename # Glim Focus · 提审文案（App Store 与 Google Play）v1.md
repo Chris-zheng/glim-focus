@@ -116,7 +116,21 @@ focus,pomodoro,timer,study,habit,cat,pet,minimal,deep work,productivity,mindful,
 | 数据收集 | **匿名分析（可关闭）** |
 
 ### Apple 隐私标签
-选择 **Data Not Collected**（数据不收集）以外的需谨慎：PostHog 匿名分析属"开发者数据——分析（Analytics）"类别，建议如实填写 **Analytics** 用途并说明"匿名、不关联身份、可在设置页关闭"。无账号体系、无其他网络调用点。
+
+不能填 **Data Not Collected** —— 应用集成了 PostHog 匿名分析。
+App Store Connect 的表单对每个类别会连问三题，逐条答案如下：
+
+| 数据类别 | 是否收集 | 关联到用户身份 | 用于追踪 | 用途 |
+| :--- | :--- | :--- | :--- | :--- |
+| Product Interaction | **是** | **否** | **否** | Analytics |
+| Identifiers → Device ID | **是**（PostHog 匿名 id） | **否** | **否** | Analytics |
+| 其余全部类别 | 否 | — | — | — |
+
+**「用于追踪（Used for Tracking）」必须选「否」。**
+选「是」会强制要求接入 ATT 弹窗（App Tracking Transparency），
+而本应用不与第三方数据合并、不做定向广告，如实填「否」即可。
+
+「关联到用户身份」选「否」的依据：无账号体系，事件不携带任何可识别信息。
 
 ### Google Play 数据安全表
 

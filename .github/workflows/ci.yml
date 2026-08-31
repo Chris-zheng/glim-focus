@@ -23,6 +23,23 @@ env:
   # AGP 9.3.2 请求的工具链版本。Gradle 的 foojay 自动下载在 CI 上不可靠，显式安装。
   JAVA_VERSION: '25'
 
+# ─────────────────────────────────────────────────────────────
+# ⚠️ 临时降级中（2026-08-31）：Actions 分钟数耗尽
+#
+# 现象：所有 job 瞬间失败、无失败步骤、日志为空，而同一提交本地全过。
+# 原因：Free 计划每月 2000 分钟，macOS runner 按 10 倍计费，
+#       单次完整运行约 90 分钟额度，跑到 run #48 时告罄。
+#
+# 降级内容：本文件中两处 `if: github.event_name == 'push' && ...main`
+#   1. iOS 完整 xcodebuild
+#   2. Android APK 产物上传
+#
+# 【升级 GitHub Pro（3000 分钟）后如何恢复】
+#   删掉那两行 if 即可，两个步骤会恢复为逐 PR 执行。
+#   恢复后 Xcode 工程配置类问题（Bundle ID / Info.plist / 资源打包）
+#   能重新在 PR 阶段被拦下，而不是等到合并后或提审时。
+# ─────────────────────────────────────────────────────────────
+
 jobs:
   android:
     name: android-build
@@ -51,7 +68,9 @@ jobs:
       - name: Build debug APK
         run: ./gradlew :androidApp:assembleDebug --stacktrace
 
+      # 产物只在 main 上传：PR 阶段无人下载，白占额度与存储配额
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
           name: androidApp-debug
           path: androidApp/build/outputs/apk/debug/*.apk
@@ -86,8 +105,16 @@ jobs:
       - name: Unit tests (shared)
         run: ./gradlew :shared:iosSimulatorArm64Test --stacktrace
 
-      # 完整 app：额外覆盖 Xcode 工程配置、Info.plist、资源打包
+      # 完整 xcodebuild 只在 main 推送时跑。
+      # 它是 macOS runner 上最慢的一步，而 macOS 按 10 倍计费 ——
+      # 每个 PR 都跑会迅速耗尽配额（实测 run #48 时额度告罄，双端 job 瞬间失败）。
+      #
+      # 代价：Xcode 工程配置类问题（Bundle ID、Info.plist、资源打包）
+      # 要到合并后才暴露。上方的 :shared 编译 + 单元测试仍逐 PR 执行，
+      # 覆盖了绝大多数"只在 iOS 暴露"的错误（缺 import、缺 opt-in、
+      # Kotlin/Native 限制、Room KMP 签名等本项目实际踩过的坑）。
       - name: Build iOS app (simulator, unsigned)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           xcodebuild -project iosApp/iosApp.xcodeproj \
             -scheme iosApp \

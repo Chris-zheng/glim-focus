@@ -21,9 +21,9 @@
   // 未绑定时 /api/subscribe 返回 503，页面其余部分完全正常。
   // 注意：填占位字符串会让 deploy 直接失败，所以默认整块注释掉。
   //
-  // "kv_namespaces": [
-  //   { "binding": "SUBSCRIBERS", "id": "你的KV_ID" }
-  // ],
+  "kv_namespaces": [
+     { "binding": "SUBSCRIBERS", "id": "817b9e70e05f485a861367fb4fcdc035" }
+  ],
 
   "observability": { "enabled": true }
 }

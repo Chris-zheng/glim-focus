@@ -31,3 +31,5 @@ web/.wrangler/
 keystore.properties
 *.jks
 *.keystore
+
+# wrangler ????(????,???).wrangler/

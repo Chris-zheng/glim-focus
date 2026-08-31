@@ -96,6 +96,7 @@ import com.chaozheng.glim.shared.generated.resources.intent_deep_work
 import com.chaozheng.glim.shared.generated.resources.intent_meditation
 import com.chaozheng.glim.shared.generated.resources.intent_reading
 import com.chaozheng.glim.shared.generated.resources.intent_study
+import com.chaozheng.glim.shared.generated.resources.breathe_guide_first
 import com.chaozheng.glim.shared.generated.resources.meditation_breathe
 import com.chaozheng.glim.shared.generated.resources.paw_guide
 import com.chaozheng.glim.ui.home.KEY_ONBOARDING_DONE
@@ -241,6 +242,7 @@ fun FocusScreen(
             form = cat?.formLevel ?: 1,
             awakened = cat?.awakened ?: false,
             skinId = cat?.currentSkinId ?: SkinIds.MAINE_COON,
+            firstRun = firstRun,
             onSettle = { settleWith("completed") }, // 5 秒长按 = 主动结束
         )
     }
@@ -526,6 +528,7 @@ private fun ActiveContent(
     form: Int,
     awakened: Boolean,
     skinId: String,
+    firstRun: Boolean = false,
     onSettle: () -> Unit,
 ) {
     val darkTheme = isSystemInDarkTheme()
@@ -576,7 +579,12 @@ private fun ActiveContent(
     }
 
     // 猫咪呼吸：整幅缓慢缩放（1.0↔1.025，3s 周期；冥想意图 → 4s 吸 / 6s 呼 引导周期 10s）
-    val breathPeriod = if (intentId == "meditation") 10_000L else 3_000L
+    // 呼吸同步（E-02）：首次专注 5.5 次/分（≈10.9s 周期，生理平静）；冥想 4s/6s；其他 3s
+    val breathPeriod = when {
+        firstRun -> 10_900L
+        intentId == "meditation" -> 10_000L
+        else -> 3_000L
+    }
     val breath = rememberInfiniteTransition(label = "catBreath")
     val breathScale by breath.animateFloat(
         initialValue = 1f,
@@ -691,10 +699,12 @@ private fun ActiveContent(
                 text = stringResource(Res.string.focus_tap_hint),
                 style = MaterialTheme.typography.bodySmall.copy(color = subColor, shadow = textShadow),
             )
-            if (intentId == "meditation") {
+            if (firstRun || intentId == "meditation") {
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = stringResource(Res.string.meditation_breathe),
+                    text = stringResource(
+                        if (firstRun) Res.string.breathe_guide_first else Res.string.meditation_breathe
+                    ),
                     style = MaterialTheme.typography.bodySmall.copy(
                         color = GlimColors.SceneTextGold,
                         shadow = textShadow,

@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.chaozheng.glim.data.CatRepository
 import com.chaozheng.glim.data.FocusRepository
+import com.chaozheng.glim.data.GuessRow
 import com.chaozheng.glim.design.BreathingGlow
 import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimColors
@@ -62,6 +63,7 @@ import com.chaozheng.glim.shared.generated.resources.home_login_hint
 import com.chaozheng.glim.shared.generated.resources.home_start_focus
 import com.chaozheng.glim.shared.generated.resources.home_synced
 import com.chaozheng.glim.shared.generated.resources.home_today_minutes
+import com.chaozheng.glim.shared.generated.resources.guess_line
 import com.chaozheng.glim.shared.generated.resources.pose_back
 import com.chaozheng.glim.shared.generated.resources.pose_back_rear
 import com.chaozheng.glim.shared.generated.resources.pose_squint
@@ -85,12 +87,14 @@ import com.chaozheng.glim.shared.generated.resources.welcome_2
 import com.chaozheng.glim.shared.generated.resources.welcome_3
 import com.chaozheng.glim.shared.generated.resources.welcome_4
 import com.chaozheng.glim.ui.skins.catDisplayImageRes
+import com.chaozheng.glim.ui.focus.intentNameRes
 import com.chaozheng.glim.ui.skins.formNameRes
 import com.chaozheng.glim.util.prefsGetString
 import com.chaozheng.glim.util.prefsSetString
 import com.chaozheng.glim.util.startOfTodayMillis
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.StringResource
@@ -178,8 +182,9 @@ fun HomeScreen(
         else -> art
     }
 
-    // —— 猫言：欢迎 / 回声 / 留痕 / 触碰 ——
+    // —— 猫言：欢迎 / 回声 / 留痕 / 猜你 / 触碰 ——
     var catLine by remember { mutableStateOf<String?>(null) }      // 当前显示猫言（null=不显示）
+    var guess by remember { mutableStateOf<GuessRow?>(null) }      // 猜你（E-03）
     var topIntentId by remember { mutableStateOf<String?>(null) }
     var traceIntent by remember { mutableStateOf<String?>(null) }  // 昨日留痕意图
     // 4 档问候（《沉浸感构想》A-3：按离开天数分档，离开越久越温柔）
@@ -211,9 +216,15 @@ fun HomeScreen(
         }
         // 意图回声（本周主意图）
         topIntentId = focusRepository.topIntentSince(startOfTodayMillis() - 6L * DAY_MS)?.intentId
+        // 猜你（E-03）：10+ 完成会话后，按当前时段猜常用 意图×时长
+        if (focusRepository.countCompleted() >= 10) {
+            val h = kotlinx.datetime.Clock.System.now()
+                .toLocalDateTime(kotlinx.datetime.TimeZone.currentSystemDefault()).hour
+            guess = focusRepository.guessByHourRange(h - 2, h + 2)
+        }
     }
 
-    // 猫言优先级：欢迎（已设置 catLine）> 触碰提示 > 回声 > 留痕 > 引导完成后 tips 轮换
+    // 猫言优先级：欢迎 > 触碰提示 > 回声 > 留痕 > 猜你 > tips 轮换
     val tips = listOf(
         Res.string.tip_skin,
         Res.string.tip_offline,
@@ -231,6 +242,11 @@ fun HomeScreen(
         catLine != null -> catLine
         topIntentId != null -> stringResource(Res.string.echo_prefix) + stringResource(echoKey(topIntentId))
         traceIntent != null -> stringResource(Res.string.trace_line, stringResource(traceNameKey(traceIntent)))
+        guess != null -> stringResource(
+            Res.string.guess_line,
+            (guess!!.plannedSeconds / 60).toInt(),
+            stringResource(intentNameRes(guess!!.intentId)),
+        )
         tipLine != null -> tipLine
         else -> null
     }
@@ -268,7 +284,9 @@ fun HomeScreen(
             PawPrintIcon(color = GlimColors.Ink, modifier = Modifier.size(22.dp))
         }
 
-        // 猫言行（触碰猫咪区域：欢迎时回望，平时眯眼）
+        // 猫言行（触碰猫咪区域：欢迎时回望，平时眯眼；猜你行点击进专注设置）
+        val isGuessShown = guess != null && catLineTap == 0 && catLine == null &&
+            topIntentId == null && traceIntent == null
         displayLine?.let { line ->
             Text(
                 text = line,
@@ -278,7 +296,7 @@ fun HomeScreen(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .padding(top = 120.dp, start = 32.dp, end = 32.dp)
-                    .clickable(onClick = onCatTap),
+                    .clickable(onClick = if (isGuessShown) onStartFocus else onCatTap),
             )
         }
         if (catLineTap == 0 && displayLine == null) {

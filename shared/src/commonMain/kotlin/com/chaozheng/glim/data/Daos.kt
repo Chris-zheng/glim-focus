@@ -17,6 +17,9 @@ data class DailyFocusSeconds(val day: Long, val seconds: Long)
 /** 某时段最常用意图 */
 data class TopIntentRow(val intentId: String, val cnt: Int)
 
+/** 猜你（E-03）：某时段最常见的 意图×时长 组合 */
+data class GuessRow(val intentId: String, val plannedSeconds: Long, val cnt: Int)
+
 
 /**
  * "完成"的 SQL 口径，必须与 FocusSessionManager 中的 Kotlin 判定保持一致：
@@ -90,6 +93,10 @@ interface FocusSessionDao {
     /** 历史单次最长会话（猫咪日记"最久一次"破纪录判定） */
     @Query("SELECT COALESCE(MAX(actualSeconds), 0) FROM focus_sessions WHERE tombstone = 0")
     suspend fun maxSeconds(): Long
+
+    /** 猜你（E-03）：某时段（小时区间）最常见的 意图×时长 组合 */
+    @Query("SELECT intentId, plannedSeconds, COUNT(*) AS cnt FROM focus_sessions WHERE tombstone = 0 AND intentId IS NOT NULL AND CAST(strftime('%H', startedAt / 1000.0, 'unixepoch', 'localtime') AS INTEGER) BETWEEN :hMin AND :hMax GROUP BY intentId, plannedSeconds ORDER BY cnt DESC LIMIT 1")
+    suspend fun guessByHourRange(hMin: Int, hMax: Int): GuessRow?
 
     /** 夜间（startedAt 本地小时 ∈ [nightStartHour, 24) ∪ [0, nightEndHour)）累计秒（"迷雾之夜 20h 夜间"用） */
     @Query("SELECT COALESCE(SUM(actualSeconds), 0) FROM focus_sessions WHERE tombstone = 0 AND startedAt >= :since AND (CAST(strftime('%H', startedAt / 1000.0, 'unixepoch', 'localtime') AS INTEGER) >= :nightStartHour OR CAST(strftime('%H', startedAt / 1000.0, 'unixepoch', 'localtime') AS INTEGER) < :nightEndHour)")

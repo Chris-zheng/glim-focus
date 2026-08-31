@@ -46,6 +46,9 @@ class FocusRepository(private val dao: FocusSessionDao) {
     /** 历史单次最长会话（日记破纪录判定） */
     suspend fun maxSeconds(): Long = dao.maxSeconds()
 
+    /** 猜你（E-03）：某时段最常见的 意图×时长 */
+    suspend fun guessByHourRange(hMin: Int, hMax: Int): GuessRow? = dao.guessByHourRange(hMin, hMax)
+
     /** 夜间累计秒 */
     suspend fun nightSecondsSince(since: Long, nightStartHour: Int, nightEndHour: Int): Long =
         dao.nightSecondsSince(since, nightStartHour, nightEndHour)

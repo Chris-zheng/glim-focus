@@ -184,6 +184,10 @@
     <!-- 冥想呼吸（v1.0） -->
     <string name="meditation_breathe">跟随它呼吸</string>
 
+    <!-- 呼吸同步（E-02）与猜你（E-03） -->
+    <string name="breathe_guide_first">跟着它呼吸就好</string>
+    <string name="guess_line">这个点你通常专注 %1$d 分钟，%2$s。要开始吗？</string>
+
     <!-- 首次引导（v1.0） -->
     <string name="guide_first_hint">它睡着了。要不要陪它坐五分钟，别把它吵醒？</string>
     <string name="guide_continue">好</string>

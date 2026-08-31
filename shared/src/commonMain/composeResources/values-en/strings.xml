@@ -184,6 +184,10 @@
     <!-- Meditation breathing (v1.0) -->
     <string name="meditation_breathe">Breathe with it</string>
 
+    <!-- Breathing guide (E-02) & Guess you (E-03) -->
+    <string name="breathe_guide_first">Just breathe with it</string>
+    <string name="guess_line">Around this time you usually focus for %1$d minutes — %2$s. Shall we start?</string>
+
     <!-- First-run onboarding (v1.0) -->
     <string name="guide_first_hint">It's asleep. Want to sit with it for five minutes — without waking it?</string>
     <string name="guide_continue">Okay</string>

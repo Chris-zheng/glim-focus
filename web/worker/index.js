@@ -2,14 +2,29 @@
  * Glim Focus 官网 Worker（Workers Static Assets 模式）
  *
  * 静态文件由 assets 绑定直接命中；只有匹配不到静态资源的路径才会进到这里，
- * 因此本 Worker 只需处理 /api/*。
+ * 因此本 Worker 只需处理 /api/* 与规范重定向。
  *
  * 依赖：KV namespace 绑定 SUBSCRIBERS（见 web/README.md）。
  * 未绑定时 /api/subscribe 返回 503，页面其余部分不受影响。
  */
+
+/** 规范域名：www 与子域重定向到它（保留路径与查询串） */
+const CANONICAL_HOST = 'glim-app.online';
+const REDIRECT_HOSTS = new Set(['www.glim-app.online']);
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const host = url.hostname;
+
+    // 规范重定向：www → 根域（301 保留路径/查询）；workers.dev 预览不重定向
+    if (REDIRECT_HOSTS.has(host)) {
+      url.hostname = CANONICAL_HOST;
+      return new Response(null, {
+        status: 301,
+        headers: { Location: url.toString() },
+      });
+    }
 
     if (url.pathname === '/api/subscribe') {
       if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);

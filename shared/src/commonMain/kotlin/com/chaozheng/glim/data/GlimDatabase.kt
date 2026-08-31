@@ -4,6 +4,7 @@ import androidx.room.ConstructedBy
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
+import com.chaozheng.glim.model.CatDiaryEntity
 import com.chaozheng.glim.model.CatProfileEntity
 import com.chaozheng.glim.model.FocusSessionEntity
 import com.chaozheng.glim.model.SkinOwnershipEntity
@@ -13,8 +14,9 @@ import com.chaozheng.glim.model.SkinOwnershipEntity
         FocusSessionEntity::class,
         CatProfileEntity::class,
         SkinOwnershipEntity::class,
+        CatDiaryEntity::class,
     ],
-    version = 6, // v6: cat_profile 新增 namedAt（命名时刻，纪念日依赖）
+    version = 7, // v7: 新增 cat_diary（猫咪日记 E-01）
     exportSchema = false,
 )
 @ConstructedBy(GlimDatabaseConstructor::class)
@@ -22,12 +24,28 @@ abstract class GlimDatabase : RoomDatabase() {
     abstract fun focusSessionDao(): FocusSessionDao
     abstract fun catProfileDao(): CatProfileDao
     abstract fun skinOwnershipDao(): SkinOwnershipDao
+    abstract fun catDiaryDao(): CatDiaryDao
 
     companion object {
         /** v5 → v6：cat_profile 新增 namedAt 列（可空，旧数据为 NULL） */
         val MIGRATION_5_6 = object : androidx.room.migration.Migration(5, 6) {
             override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE cat_profile ADD COLUMN namedAt INTEGER")
+            }
+        }
+
+        /** v6 → v7：新增 cat_diary 表（猫咪日记） */
+        val MIGRATION_6_7 = object : androidx.room.migration.Migration(6, 7) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `cat_diary` (" +
+                        "`id` TEXT NOT NULL, " +
+                        "`date` TEXT NOT NULL, " +
+                        "`sentence` TEXT NOT NULL, " +
+                        "`sessionId` TEXT, " +
+                        "`updatedAt` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`id`))"
+                )
             }
         }
 
@@ -38,6 +56,7 @@ abstract class GlimDatabase : RoomDatabase() {
          */
         val MIGRATIONS: Array<androidx.room.migration.Migration> = arrayOf(
             MIGRATION_5_6,
+            MIGRATION_6_7,
         )
     }
 }

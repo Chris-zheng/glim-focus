@@ -3,12 +3,15 @@ package com.chaozheng.glim.domain.focus
 import com.chaozheng.glim.data.CatRepository
 import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.data.SkinRepository
+import com.chaozheng.glim.domain.diary.DiaryGenerator
 import com.chaozheng.glim.model.FocusSessionEntity
 import com.chaozheng.glim.model.Rarity
 import com.chaozheng.glim.model.SkinCatalog
 import com.chaozheng.glim.model.SkinIds
+import com.chaozheng.glim.util.currentSystemLanguage
 import com.chaozheng.glim.util.nowMillis
 import com.chaozheng.glim.util.startOfTodayMillis
+import com.chaozheng.glim.util.todayDateString
 import kotlin.uuid.Uuid
 
 /** 一次专注的结果（用于结算 UI） */
@@ -38,6 +41,7 @@ class FocusSessionManager(
     private val focusRepository: FocusRepository,
     private val catRepository: CatRepository,
     private val skinRepository: SkinRepository,
+    private val diaryRepository: com.chaozheng.glim.data.DiaryRepository,
 ) {
     suspend fun settleAndRecord(
         startedAtMillis: Long,
@@ -66,11 +70,18 @@ class FocusSessionManager(
         // 首次完成（睁眼时刻 / 登录提醒触发点）
         val isFirstFocus = completed && focusRepository.countCompleted() == 0
 
+        // 日记判定（E-01）：本次前是否首次使用该意图 / 是否破最长纪录
+        val isFirstIntent = completed && intentId != null &&
+            focusRepository.countCompletedByIntent(intentId) == 0
+        val maxBefore = focusRepository.maxSeconds()
+        val isRecord = completed && actualSeconds > maxBefore
+
         val exp = ExpRules.expFor(actualSeconds)
+        val sessionId = Uuid.random().toString()
 
         focusRepository.recordSession(
             FocusSessionEntity(
-                id = Uuid.random().toString(),
+                id = sessionId,
                 startedAt = startedAtMillis,
                 endedAt = endedAt,
                 plannedSeconds = plannedSeconds,
@@ -81,6 +92,31 @@ class FocusSessionManager(
                 settleReason = settleReason,
             )
         )
+
+        // 猫咪日记（E-01）：结算后生成当日记录（含中断/未完成——它是"记得"而非"评判"）
+        val lang = currentSystemLanguage()
+        val sentence = DiaryGenerator.generate(
+            startedAt = startedAtMillis,
+            endedAt = endedAt,
+            actualSeconds = actualSeconds,
+            intentId = intentId,
+            completed = completed,
+            interrupted = interrupted,
+            isFirstIntent = isFirstIntent,
+            isRecord = isRecord,
+            lang = lang,
+        )
+        if (sentence != null) {
+            diaryRepository.upsert(
+                com.chaozheng.glim.model.CatDiaryEntity(
+                    id = todayDateString(),
+                    date = todayDateString(),
+                    sentence = sentence,
+                    sessionId = sessionId,
+                    updatedAt = endedAt,
+                )
+            )
+        }
 
         // 猫咪：EXP（累计）+ 完成制成长（仅完成会话计入形态升级）+ 睁眼
         val cat = catRepository.getOrCreate()

@@ -215,4 +215,9 @@
     <string name="export_csv">Export CSV</string>
     <string name="export_json">Export JSON</string>
     <string name="settings_lang_restart">Takes effect next time you open the app 🐾</string>
+
+    <!-- Cat diary (E-01) -->
+    <string name="diary_title">It remembers</string>
+    <string name="diary_empty">No diary yet. Finish a session and it will write the first line.</string>
+    <string name="diary_back">‹ Back</string>
 </resources>

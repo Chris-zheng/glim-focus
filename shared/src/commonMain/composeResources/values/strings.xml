@@ -215,4 +215,9 @@
     <string name="export_csv">导出 CSV</string>
     <string name="export_json">导出 JSON</string>
     <string name="settings_lang_restart">下次启动后生效 🐾</string>
+
+    <!-- 猫咪日记（E-01） -->
+    <string name="diary_title">它记得</string>
+    <string name="diary_empty">还没有日记。完成一次专注后，它会写下第一行。</string>
+    <string name="diary_back">‹ 返回</string>
 </resources>

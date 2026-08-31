@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -31,6 +34,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -40,6 +44,7 @@ import com.chaozheng.glim.design.BreathingGlow
 import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.design.GlimIcons
+import com.chaozheng.glim.design.PawPrintIcon
 import com.chaozheng.glim.design.SparklesOverlay
 import com.chaozheng.glim.domain.FeatureFlags
 import com.chaozheng.glim.domain.ProService
@@ -135,6 +140,7 @@ fun HomeScreen(
     onStartFocus: () -> Unit,
     onOpenStats: () -> Unit,
     onOpenAccount: () -> Unit,
+    onOpenDiary: () -> Unit,
 ) {
     val cat by catRepository.observeCat().collectAsState(initial = null)
     val todayMinutes by focusRepository.observeTodaySeconds(startOfTodayMillis()).collectAsState(initial = 0L)
@@ -246,6 +252,20 @@ fun HomeScreen(
         )
         if (proSkin) {
             SparklesOverlay(color = GlimColors.SceneTextGold, modifier = Modifier.fillMaxSize())
+        }
+
+        // 猫咪日记入口（E-01）：右上角爪印书签，随时翻看"它记得"
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .statusBarsPadding()
+                .padding(top = 12.dp, end = 20.dp)
+                .clip(CircleShape)
+                .background(androidx.compose.ui.graphics.Color(0x59FFFFFF))
+                .clickable(onClick = onOpenDiary)
+                .padding(10.dp),
+        ) {
+            PawPrintIcon(color = GlimColors.Ink, modifier = Modifier.size(22.dp))
         }
 
         // 猫言行（触碰猫咪区域：欢迎时回望，平时眯眼）

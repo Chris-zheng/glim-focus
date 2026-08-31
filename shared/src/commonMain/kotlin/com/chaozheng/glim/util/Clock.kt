@@ -14,3 +14,9 @@ fun startOfTodayMillis(): Long {
     val today = Clock.System.now().toLocalDateTime(zone).date
     return today.atStartOfDayIn(zone).toEpochMilliseconds()
 }
+
+/** 今日日期字符串（yyyy-MM-dd，猫咪日记主键用） */
+fun todayDateString(): String {
+    val zone = TimeZone.currentSystemDefault()
+    return Clock.System.now().toLocalDateTime(zone).date.toString()
+}

@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.chaozheng.glim.data.CatRepository
+import com.chaozheng.glim.data.DiaryRepository
 import com.chaozheng.glim.data.DevRepository
 import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.data.SkinRepository
@@ -19,6 +20,7 @@ import com.chaozheng.glim.data.remote.SupabaseAuthRepository
 import com.chaozheng.glim.design.GlimTheme
 import com.chaozheng.glim.domain.ProService
 import com.chaozheng.glim.ui.account.AccountScreen
+import com.chaozheng.glim.ui.diary.DiaryScreen
 import com.chaozheng.glim.ui.focus.FocusScreen
 import com.chaozheng.glim.ui.home.GuideOverlay
 import com.chaozheng.glim.ui.home.HomeScreen
@@ -52,6 +54,7 @@ fun App() {
             val focusRepository = remember { FocusRepository(db.focusSessionDao()) }
             val catRepository = remember { CatRepository(db.catProfileDao()) }
             val skinRepository = remember { SkinRepository(db.skinOwnershipDao()) }
+            val diaryRepository = remember { DiaryRepository(db.catDiaryDao()) }
             val devRepository = remember {
                 DevRepository(db.focusSessionDao(), db.catProfileDao(), db.skinOwnershipDao())
             }
@@ -61,6 +64,7 @@ fun App() {
             var showFocus by remember { mutableStateOf(false) }
             var showAccount by remember { mutableStateOf(false) }
             var showStats by remember { mutableStateOf(false) }
+            var showDiary by remember { mutableStateOf(false) }
 
             // 语言设置：持久化 + 真正应用到平台层。
             // 此前只写 prefs 从未使用，用户点选后重启仍是系统语言（坏开关）。
@@ -98,6 +102,7 @@ fun App() {
                         focusRepository = focusRepository,
                         catRepository = catRepository,
                         skinRepository = skinRepository,
+                        diaryRepository = diaryRepository,
                         firstRun = !isOnboardingDone(),
                         isLoggedIn = loggedIn,
                         onRequestLogin = {
@@ -105,6 +110,11 @@ fun App() {
                             showAccount = true
                         },
                         onFinish = { showFocus = false },
+                    )
+
+                    showDiary -> DiaryScreen(
+                        diaryRepository = diaryRepository,
+                        onBack = { showDiary = false },
                     )
 
                     showStats -> AchievementScreen(
@@ -132,6 +142,7 @@ fun App() {
                         onStartFocus = { showFocus = true },
                         onOpenStats = { showStats = true },
                         onOpenAccount = { showAccount = true },
+                        onOpenDiary = { showDiary = true },
                     )
                 }
 

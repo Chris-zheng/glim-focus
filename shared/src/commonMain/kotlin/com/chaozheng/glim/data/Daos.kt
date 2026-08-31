@@ -5,6 +5,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import com.chaozheng.glim.model.CatDiaryEntity
 import com.chaozheng.glim.model.CatProfileEntity
 import com.chaozheng.glim.model.FocusSessionEntity
 import com.chaozheng.glim.model.SkinOwnershipEntity
@@ -86,6 +87,10 @@ interface FocusSessionDao {
     @Query("SELECT COUNT(*) FROM focus_sessions WHERE tombstone = 0 AND settleReason = 'completed' AND " + COMPLETED_SQL + " AND intentId = :intentId")
     suspend fun countCompletedByIntent(intentId: String): Int
 
+    /** 历史单次最长会话（猫咪日记"最久一次"破纪录判定） */
+    @Query("SELECT COALESCE(MAX(actualSeconds), 0) FROM focus_sessions WHERE tombstone = 0")
+    suspend fun maxSeconds(): Long
+
     /** 夜间（startedAt 本地小时 ∈ [nightStartHour, 24) ∪ [0, nightEndHour)）累计秒（"迷雾之夜 20h 夜间"用） */
     @Query("SELECT COALESCE(SUM(actualSeconds), 0) FROM focus_sessions WHERE tombstone = 0 AND startedAt >= :since AND (CAST(strftime('%H', startedAt / 1000.0, 'unixepoch', 'localtime') AS INTEGER) >= :nightStartHour OR CAST(strftime('%H', startedAt / 1000.0, 'unixepoch', 'localtime') AS INTEGER) < :nightEndHour)")
     suspend fun nightSecondsSince(since: Long, nightStartHour: Int, nightEndHour: Int): Long
@@ -117,6 +122,25 @@ interface CatProfileDao {
     suspend fun upsert(profile: CatProfileEntity)
 
     @Query("DELETE FROM cat_profile")
+    suspend fun clear()
+}
+
+/** 猫咪日记 DAO（E-01）：每天一条，按日期倒序 */
+@Dao
+interface CatDiaryDao {
+    @Query("SELECT * FROM cat_diary ORDER BY date DESC")
+    fun observeAll(): Flow<List<CatDiaryEntity>>
+
+    @Query("SELECT * FROM cat_diary ORDER BY date DESC LIMIT 1")
+    suspend fun latest(): CatDiaryEntity?
+
+    @Query("SELECT sentence FROM cat_diary ORDER BY date DESC LIMIT 1")
+    suspend fun latestSentence(): String?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(entry: CatDiaryEntity)
+
+    @Query("DELETE FROM cat_diary")
     suspend fun clear()
 }
 

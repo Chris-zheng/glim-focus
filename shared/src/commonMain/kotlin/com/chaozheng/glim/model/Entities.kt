@@ -42,3 +42,17 @@ data class SkinOwnershipEntity(
     val updatedAt: Long,
     val tombstone: Boolean = false,
 )
+
+/**
+ * 猫咪日记（E-01：《沉浸感构想》B-1）：
+ * 每天一条，猫的视角第一人称记录"关于你"的一天。纯本地，不同步。
+ * id = date（yyyy-MM-dd），同一天覆盖（防重复）。
+ */
+@Entity(tableName = "cat_diary")
+data class CatDiaryEntity(
+    @PrimaryKey val id: String,
+    val date: String,               // yyyy-MM-dd
+    val sentence: String,           // 生成的日记句（含槽位填充后）
+    val sessionId: String?,         // 来源会话 id（可选）
+    val updatedAt: Long,
+)

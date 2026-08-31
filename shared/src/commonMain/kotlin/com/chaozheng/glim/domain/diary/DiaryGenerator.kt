@@ -105,7 +105,8 @@ object DiaryGenerator {
                 h > 12 -> h - 12
                 else -> h
             }
-            "%d:%02d %s".format(h12, m, if (am) "AM" else "PM")
+            // String.format 是 JVM 专有，common 里不可用 —— 手动补零
+            "$h12:${m.toString().padStart(2, '0')} ${if (am) "AM" else "PM"}"
         }
     }
 

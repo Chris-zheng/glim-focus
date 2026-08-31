@@ -1,5 +1,6 @@
 package com.chaozheng.glim.data
 
+import androidx.sqlite.execSQL
 import androidx.room.ConstructedBy
 import androidx.room.Database
 import androidx.room.RoomDatabase
@@ -32,15 +33,15 @@ abstract class GlimDatabase : RoomDatabase() {
     companion object {
         /** v5 → v6：cat_profile 新增 namedAt 列（可空，旧数据为 NULL） */
         val MIGRATION_5_6 = object : androidx.room.migration.Migration(5, 6) {
-            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
-                db.execSQL("ALTER TABLE cat_profile ADD COLUMN namedAt INTEGER")
+            override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+                connection.execSQL("ALTER TABLE cat_profile ADD COLUMN namedAt INTEGER")
             }
         }
 
         /** v6 → v7：新增 cat_diary 表（猫咪日记） */
         val MIGRATION_6_7 = object : androidx.room.migration.Migration(6, 7) {
-            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
-                db.execSQL(
+            override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+                connection.execSQL(
                     "CREATE TABLE IF NOT EXISTS `cat_diary` (" +
                         "`id` TEXT NOT NULL, " +
                         "`date` TEXT NOT NULL, " +
@@ -54,8 +55,8 @@ abstract class GlimDatabase : RoomDatabase() {
 
         /** v7 → v8：新增 cat_letter 表（灯下信） */
         val MIGRATION_7_8 = object : androidx.room.migration.Migration(7, 8) {
-            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
-                db.execSQL(
+            override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+                connection.execSQL(
                     "CREATE TABLE IF NOT EXISTS `cat_letter` (" +
                         "`id` TEXT NOT NULL, " +
                         "`weekStart` TEXT NOT NULL, " +

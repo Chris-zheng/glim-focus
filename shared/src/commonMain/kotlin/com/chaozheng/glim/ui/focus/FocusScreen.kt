@@ -1,5 +1,7 @@
 package com.chaozheng.glim.ui.focus
 
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -273,7 +275,7 @@ fun FocusScreen(
 
 // ---------------- Setup（场景 + 底部轻量控制面板，C2） ----------------
 
-@OptIn(ExperimentalResourceApi::class)
+@OptIn(ExperimentalResourceApi::class, ExperimentalLayoutApi::class)
 @Composable
 private fun SetupContent(
     backdropForm: Int,
@@ -333,7 +335,17 @@ private fun SetupContent(
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
             )
             Spacer(Modifier.height(10.dp))
-            FadingScrollRow {
+            // 意图改为两行平铺，不再横向滚动。
+            // 6 个意图在任何屏宽下都放不进一行，横滚会把末项截断
+            // （实测 iPhone 17 Pro Max 上截成 "Codi…"），既需要用户主动划一下才能
+            // 发现剩余选项，在商店截图里也像渲染缺陷。
+            // 每行 3 个正好两行对称，一屏尽览。
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                maxItemsInEachRow = 3,
+            ) {
                 FocusIntents.all.forEach { intent ->
                     IntentPill(
                         intent = intent,

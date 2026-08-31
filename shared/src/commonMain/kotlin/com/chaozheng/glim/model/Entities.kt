@@ -26,6 +26,7 @@ data class CatProfileEntity(
     val formLevel: Int = 1,
     val currentSkinId: String = SkinIds.MAINE_COON,
     val name: String? = null,           // 睁眼仪式中由用户命名
+    val namedAt: Long? = null,          // 命名时刻（v1.0 起记录；纪念日 100/365 天依赖，补不回来）
     val awakened: Boolean = false,      // 首次专注完成 → 睁眼（此前显示闭眼小猫）
     val completedMinutes: Long = 0,     // 完成时长（完成=跑满计划时长），形态升级依据
     val lastIntentId: String? = null,   // 上次专注意图（下次自动预选；跨端同步）

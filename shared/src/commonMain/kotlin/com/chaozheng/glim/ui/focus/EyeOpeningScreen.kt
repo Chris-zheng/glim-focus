@@ -92,7 +92,10 @@ fun EyeOpeningScreen(
         scope.launch {
             val cat = catRepository.getOrCreate()
             if (name.isNotBlank()) {
-                catRepository.update(cat.copy(name = name.trim()))
+                // 命名时刻（namedAt）：首次命名记录，纪念日 100/365 天依赖
+                catRepository.update(
+                    cat.copy(name = name.trim(), namedAt = cat.namedAt ?: com.chaozheng.glim.util.nowMillis())
+                )
             }
             onFinish()
         }

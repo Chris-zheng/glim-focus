@@ -139,9 +139,11 @@
     <string name="trace_creative">creating</string>
     <string name="trace_meditation">being still</string>
 
-    <!-- Waiting & missing (v0.3) -->
-    <string name="welcome_back">You're back — it was waiting</string>
-    <string name="welcome_back_long">It dreamed you were coming back</string>
+    <!-- Waiting & missing (v0.3: 4-tier greeting by absence) -->
+    <string name="welcome_1">It napped three times while you were gone.</string>
+    <string name="welcome_2">The sun has moved across the sill twice.</string>
+    <string name="welcome_3">The wind has swept the sill again and again — it\'s still waiting.</string>
+    <string name="welcome_4">It\'s been keeping your spot.</string>
     <string name="tap_cat_hint">Tap the cat — it misses you</string>
 
     <!-- Intent echo (v0.3) -->
@@ -183,8 +185,8 @@
     <string name="meditation_breathe">Breathe with it</string>
 
     <!-- First-run onboarding (v1.0) -->
-    <string name="guide_first_hint">Every minute you focus is never wasted — it helps the kitten grow</string>
-    <string name="guide_continue">I see</string>
+    <string name="guide_first_hint">It\'s asleep. Want to sit with it for five minutes — quietly?</string>
+    <string name="guide_continue">Okay</string>
     <string name="guide_second_hint">Shall we start your first session to raise this little cat? It needn't be long — showing up is what matters</string>
     <string name="guide_start">Start the first session</string>
     <string name="guide_skip">Maybe later</string>

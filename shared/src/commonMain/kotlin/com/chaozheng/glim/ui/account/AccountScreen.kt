@@ -240,7 +240,14 @@ fun AccountScreen(
                             showRename = false
                             scope.launch {
                                 val c = catRepository.getOrCreate()
-                                catRepository.update(c.copy(name = renameInput.trim().ifBlank { null }))
+                                val newName = renameInput.trim().ifBlank { null }
+                                // 首次命名（此前未命名）→ 记录 namedAt；改名不覆盖原命名时刻
+                                val namedAt = if (newName != null && c.namedAt == null) {
+                                    com.chaozheng.glim.util.nowMillis()
+                                } else {
+                                    c.namedAt
+                                }
+                                catRepository.update(c.copy(name = newName, namedAt = namedAt))
                             }
                         }) {
                             Text(stringResource(Res.string.rename_save))

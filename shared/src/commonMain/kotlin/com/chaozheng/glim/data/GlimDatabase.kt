@@ -14,7 +14,7 @@ import com.chaozheng.glim.model.SkinOwnershipEntity
         CatProfileEntity::class,
         SkinOwnershipEntity::class,
     ],
-    version = 5, // v5: cat_profile 新增 lastIntentId（意图记忆）
+    version = 6, // v6: cat_profile 新增 namedAt（命名时刻，纪念日依赖）
     exportSchema = false,
 )
 @ConstructedBy(GlimDatabaseConstructor::class)
@@ -24,20 +24,20 @@ abstract class GlimDatabase : RoomDatabase() {
     abstract fun skinOwnershipDao(): SkinOwnershipDao
 
     companion object {
+        /** v5 → v6：cat_profile 新增 namedAt 列（可空，旧数据为 NULL） */
+        val MIGRATION_5_6 = object : androidx.room.migration.Migration(5, 6) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE cat_profile ADD COLUMN namedAt INTEGER")
+            }
+        }
+
         /**
          * 正式迁移注册中心（R-06）：
          * Release 构建禁止破坏性重建（fallback 仅 Debug 允许），任何 schema 变更必须在
          * 此追加 migration，否则 Release 升级会显式抛异常（宁可失败，不静默清用户数据）。
-         *
-         * 例：@Database(version = 6) 时 →
-         *   val MIGRATION_5_6 = object : Migration(5, 6) {
-         *       override fun migrate(db: SupportSQLiteDatabase) {
-         *           db.execSQL("ALTER TABLE ... ADD COLUMN ...")
-         *       }
-         *   }
          */
         val MIGRATIONS: Array<androidx.room.migration.Migration> = arrayOf(
-            // 当前 v5 无历史迁移；schema 变更时在此追加
+            MIGRATION_5_6,
         )
     }
 }

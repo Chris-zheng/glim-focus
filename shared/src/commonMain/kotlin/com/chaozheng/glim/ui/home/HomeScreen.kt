@@ -75,8 +75,10 @@ import com.chaozheng.glim.shared.generated.resources.trace_line
 import com.chaozheng.glim.shared.generated.resources.trace_meditation
 import com.chaozheng.glim.shared.generated.resources.trace_reading
 import com.chaozheng.glim.shared.generated.resources.trace_study
-import com.chaozheng.glim.shared.generated.resources.welcome_back
-import com.chaozheng.glim.shared.generated.resources.welcome_back_long
+import com.chaozheng.glim.shared.generated.resources.welcome_1
+import com.chaozheng.glim.shared.generated.resources.welcome_2
+import com.chaozheng.glim.shared.generated.resources.welcome_3
+import com.chaozheng.glim.shared.generated.resources.welcome_4
 import com.chaozheng.glim.ui.skins.catDisplayImageRes
 import com.chaozheng.glim.ui.skins.formNameRes
 import com.chaozheng.glim.util.prefsGetString
@@ -174,19 +176,26 @@ fun HomeScreen(
     var catLine by remember { mutableStateOf<String?>(null) }      // 当前显示猫言（null=不显示）
     var topIntentId by remember { mutableStateOf<String?>(null) }
     var traceIntent by remember { mutableStateOf<String?>(null) }  // 昨日留痕意图
-    val welcomeBack = stringResource(Res.string.welcome_back)
-    val welcomeBackLong = stringResource(Res.string.welcome_back_long)
+    // 4 档问候（《沉浸感构想》A-3：按离开天数分档，离开越久越温柔）
+    val welcome1 = stringResource(Res.string.welcome_1)
+    val welcome2 = stringResource(Res.string.welcome_2)
+    val welcome3 = stringResource(Res.string.welcome_3)
+    val welcome4 = stringResource(Res.string.welcome_4)
 
     LaunchedEffect(Unit) {
-        // 上次访问 gap：gap>=2 → 欢迎回来（昨天没来），猫咪背对等待
+        // 上次访问 gap（天数差）：档 1 当天/昨天 → 档 2 间隔 2–5 天 → 档 3 间隔 6–12 → 档 4 间隔 14+
         val lastSeen = prefsGetString(KEY_LAST_SEEN_DAY)?.toLongOrNull()
         val gap = if (lastSeen == null) 0 else (todayEpochDay() - lastSeen).toInt()
         prefsSetString(KEY_LAST_SEEN_DAY, todayEpochDay().toString())
-        if (gap >= 3) {
-            catLine = welcomeBackLong
-            poseStage = 1
-        } else if (gap >= 2) {
-            catLine = welcomeBack
+        val welcomeText = when {
+            gap >= 13 -> welcome4
+            gap >= 6 -> welcome3
+            gap >= 2 -> welcome2
+            gap >= 1 -> welcome1
+            else -> null
+        }
+        if (welcomeText != null) {
+            catLine = welcomeText
             poseStage = 1
         }
         // 昨日留痕

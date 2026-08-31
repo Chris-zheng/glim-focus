@@ -169,6 +169,46 @@
     display:block;margin-bottom:18px;border-radius:2px;
   }
 
+  /* ---------- 皮肤收藏（部分公布 + 待发现） ---------- */
+  .skins{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:22px;margin-top:44px;
+  }
+  .skin{text-align:center}
+  .skin img{
+    width:100%;aspect-ratio:9/16;object-fit:cover;
+    border-radius:16px;box-shadow:var(--shadow);margin-bottom:12px;
+  }
+  .skin b{font-family:var(--f-display);font-weight:600;font-size:1.02rem}
+  .skin.mystery{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    aspect-ratio:9/16;border-radius:16px;
+    border:1.5px dashed var(--rule);background:rgba(252,248,242,.55);
+    color:var(--ink-faint);gap:6px;
+  }
+  .skin.mystery .q{font-family:var(--f-display);font-size:3rem;line-height:1}
+  .skin.mystery b{font-size:.92rem;font-weight:500}
+  .skin-note{text-align:center;color:var(--ink-sub);margin:26px 0 0;font-size:.98rem}
+
+  /* ---------- 下载（QR 占位） ---------- */
+  .stores{
+    display:flex;flex-wrap:wrap;gap:34px;justify-content:center;margin-top:44px;
+  }
+  .store{
+    width:190px;text-align:center;
+    background:var(--paper-2);border:1px solid var(--rule);border-radius:22px;
+    padding:26px 20px 22px;box-shadow:var(--shadow);
+  }
+  .qrph{
+    width:128px;height:128px;margin:0 auto 16px;
+    display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);
+    gap:3px;padding:10px;background:#fff;border-radius:10px;
+  }
+  .qrph span{background:var(--ink);border-radius:2px}
+  .store b{font-family:var(--f-display);font-weight:600;font-size:1.12rem;display:block;margin-bottom:4px}
+  .store .soon{font-size:13px;color:var(--ink-faint);letter-spacing:.04em}
+  .store .soon.on{color:var(--cream-orange-deep)}
+
   /* 底部 CTA */
   .closing{text-align:center;padding:clamp(84px,12vw,150px) 0}
   .closing h2{margin-bottom:14px}
@@ -318,6 +358,39 @@
   </div>
 </section>
 
+<!-- ===================== 皮肤收藏（部分公布） ===================== -->
+<section class="band">
+  <div class="wrap">
+    <p class="eyebrow"><span data-zh>皮肤收藏</span><span data-en>Skin collection</span></p>
+    <h2><span data-zh>先给你看这几只，剩下的自己发现</span><span data-en>A few to show — the rest are yours to find</span></h2>
+    <p class="lead">
+      <span data-zh>完成特定的专注目标，就能为它解锁新的外观。更多皮肤还藏在路上，等你慢慢解锁。</span>
+      <span data-en>Reach focused-time goals and it gains new looks. More skins are still on the way — unlock them at your own pace.</span>
+    </p>
+    <div class="skins">
+      <div class="skin">
+        <img src="assets/skin-orange.jpg" alt="橘猫皮肤 / The Orange Cat skin" loading="lazy">
+        <b><span data-zh>橘猫</span><span data-en>Orange Cat</span></b>
+      </div>
+      <div class="skin">
+        <img src="assets/skin-meiduan.jpg" alt="美短皮肤 / The American Shorthair skin" loading="lazy">
+        <b><span data-zh>美短</span><span data-en>American Shorthair</span></b>
+      </div>
+      <div class="skin">
+        <img src="assets/skin-jinjila.jpg" alt="金吉拉皮肤 / The Chinchilla skin" loading="lazy">
+        <b><span data-zh>金吉拉</span><span data-en>Chinchilla</span></b>
+      </div>
+      <div class="skin mystery"><span class="q">?</span><b><span data-zh>待发现</span><span data-en>?</span></b></div>
+      <div class="skin mystery"><span class="q">?</span><b><span data-zh>待发现</span><span data-en>?</span></b></div>
+      <div class="skin mystery"><span class="q">?</span><b><span data-zh>待发现</span><span data-en>?</span></b></div>
+    </div>
+    <p class="skin-note">
+      <span data-zh>更多皮肤，留给你慢慢发现 🐾</span>
+      <span data-en>More to be discovered — by you 🐾</span>
+    </p>
+  </div>
+</section>
+
 <!-- ===================== 三个承诺 ===================== -->
 <section class="band">
   <div class="wrap">
@@ -347,6 +420,30 @@
           <span data-zh>猫咪的成长与图鉴的解锁，只能靠真实的专注时间换取。首个版本没有任何内购。</span>
           <span data-en>Growth and collection are earned with real focused time only. The first release has no in-app purchases at all.</span>
         </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 下载（QR 占位） ===================== -->
+<section class="band">
+  <div class="wrap">
+    <p class="eyebrow"><span data-zh>下载</span><span data-en>Download</span></p>
+    <h2><span data-zh>很快就能把它带回家</span><span data-en>Almost ready to bring it home</span></h2>
+    <p class="lead" style="text-align:center;margin:0 auto">
+      <span data-zh>上线后，扫码即可下载。两个商店的二维码很快就会亮起来。</span>
+      <span data-en>Scan to download once we launch. Both QR codes will light up soon.</span>
+    </p>
+    <div class="stores">
+      <div class="store">
+        <div class="qrph" data-qr="0" role="img" aria-label="App Store 下载二维码（即将上线）"></div>
+        <b>App Store</b>
+        <span class="soon"><span data-zh>即将上线</span><span data-en>Coming soon</span></span>
+      </div>
+      <div class="store">
+        <div class="qrph" data-qr="1" role="img" aria-label="Google Play 下载二维码（即将上线）"></div>
+        <b>Google Play</b>
+        <span class="soon"><span data-zh>即将上线</span><span data-en>Coming soon</span></span>
       </div>
     </div>
   </div>
@@ -405,6 +502,26 @@
 
   document.getElementById('langToggle').addEventListener('click', function () {
     setLang(document.documentElement.lang === 'en' ? 'zh-CN' : 'en');
+  });
+
+  // ---------- 下载二维码占位（上线后替换为真实链接/图片） ----------
+  // 固定伪随机内部块，做出"即将点亮"的 QR 质感；边框三边实心模拟定位角。
+  var QR_FILLS = [
+    [14, 16, 20, 22, 27, 30, 33, 35, 40, 43, 46, 24],
+    [13, 18, 21, 25, 28, 31, 36, 38, 42, 45, 47, 23]
+  ];
+  document.querySelectorAll('[data-qr]').forEach(function (el, idx) {
+    var fills = QR_FILLS[idx % QR_FILLS.length];
+    var cells = '';
+    for (var i = 0; i < 49; i++) {
+      var row = Math.floor(i / 7), col = i % 7;
+      // 外框 + 左上/右下定位角（QR 视觉）
+      var onFrame = (row === 0 || row === 6 || col === 0 || col === 6);
+      var corner = (row < 3 && col < 3) || (row > 3 && col > 3);
+      var filled = onFrame || corner || fills.indexOf(i) > -1;
+      cells += '<span' + (filled ? '' : ' style="background:transparent"') + '></span>';
+    }
+    el.innerHTML = cells;
   });
 
   // ---------- 订阅 ----------

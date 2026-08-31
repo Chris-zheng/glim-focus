@@ -34,7 +34,7 @@
     <string name="settlement_minutes_unit">minutes</string>
     <string name="settlement_exp">+%1$d XP</string>
     <string name="settlement_words">It doesn't count how long you sat, only whether you stayed till the end</string>
-    <string name="settlement_partial">It hasn't gone far — stay a little longer next time 🐾</string>
+    <string name="settlement_partial">It hasn't gone far — your spot is still there 🐾</string>
     <string name="settlement_witness">It knows — but never blames you 🐾</string>
     <string name="settlement_rub">Today, it rubbed against your hand</string>
     <string name="settlement_unlocked">New skin unlocked: %1$s ✨</string>
@@ -185,9 +185,9 @@
     <string name="meditation_breathe">Breathe with it</string>
 
     <!-- First-run onboarding (v1.0) -->
-    <string name="guide_first_hint">It\'s asleep. Want to sit with it for five minutes — quietly?</string>
+    <string name="guide_first_hint">It\'s asleep. Want to sit with it for five minutes — without waking it?</string>
     <string name="guide_continue">Okay</string>
-    <string name="guide_second_hint">Shall we start your first session to raise this little cat? It needn't be long — showing up is what matters</string>
+    <string name="guide_second_hint">Shall we start your first session to raise this little cat? It needn\'t be long — take your time.</string>
     <string name="guide_start">Start the first session</string>
     <string name="guide_skip">Maybe later</string>
     <string name="first_duration_title">How long would you like to focus?</string>
@@ -210,7 +210,7 @@
     <string name="rename_save">OK</string>
     <string name="rename_cancel">Cancel</string>
     <string name="export_title">Export your data</string>
-    <string name="export_desc">Take your focus history with you. Worth doing before you switch phones.</string>
+    <string name="export_desc">Your focus history is all here — take it with you anytime.</string>
     <string name="export_csv">Export CSV</string>
     <string name="export_json">Export JSON</string>
     <string name="settings_lang_restart">Takes effect next time you open the app 🐾</string>

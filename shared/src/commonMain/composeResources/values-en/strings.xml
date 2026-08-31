@@ -231,4 +231,10 @@
 
     <!-- Weekly letter (E-04) -->
     <string name="letter_title">This week's letter</string>
+
+    <!-- Analytics (PostHog) -->
+    <string name="analytics_title">Help improve Glim</string>
+    <string name="analytics_desc">Send anonymous usage data (never any content) to help us improve. You can turn this off anytime.</string>
+    <string name="analytics_on">Anonymous data on</string>
+    <string name="analytics_off">Off</string>
 </resources>

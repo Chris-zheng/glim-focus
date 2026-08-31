@@ -63,6 +63,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.chaozheng.glim.analytics.AnalyticsEvents
+import com.chaozheng.glim.analytics.analyticsTrack
 import com.chaozheng.glim.data.CatRepository
 import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.data.SkinRepository
@@ -186,6 +188,11 @@ fun FocusScreen(
         timer.stop()
         scope.launch {
             val r = manager.settleAndRecord(started, planned, intent, reason)
+            // 匿名分析：完成/中断事件（仅秒数与完成态，不含内容）
+            analyticsTrack(
+                if (r.interrupted) AnalyticsEvents.FOCUS_INTERRUPTED else AnalyticsEvents.FOCUS_COMPLETE,
+                mapOf("seconds" to r.actualSeconds, "completed" to r.completed, "intent" to (intent ?: "none")),
+            )
             result = r
             if (r.isFirstFocus) {
                 showEyeOpening = true
@@ -232,6 +239,7 @@ fun FocusScreen(
             onStart = {
                 markPawGuideDone()
                 preForm = cat?.formLevel ?: 1
+                analyticsTrack(AnalyticsEvents.FOCUS_START, mapOf("planned" to plannedSeconds))
                 timer.start(plannedSeconds)
                 phase = FocusPhase.ACTIVE
             },

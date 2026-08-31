@@ -10,6 +10,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.chaozheng.glim.analytics.AnalyticsEvents
+import com.chaozheng.glim.analytics.analyticsInit
+import com.chaozheng.glim.analytics.analyticsSetEnabled
+import com.chaozheng.glim.analytics.analyticsTrack
 import com.chaozheng.glim.data.CatRepository
 import com.chaozheng.glim.data.DiaryRepository
 import com.chaozheng.glim.data.LetterRepository
@@ -83,7 +87,11 @@ fun App() {
             // 启动即景（v0.3）：首次启动标记 + 天数 + 记录最后访问
             var showSplash by remember { mutableStateOf(true) }
             var isFirstLaunch by remember { mutableStateOf(false) }
+            // 匿名分析（PostHog）：启动初始化 + 记录启动；读取设置开关
             LaunchedEffect(Unit) {
+                analyticsSetEnabled(prefsGetString("analytics_enabled") != "0")
+                analyticsInit()
+                analyticsTrack(AnalyticsEvents.APP_LAUNCH)
                 isFirstLaunch = ProService.ensureFirstLaunch()
                 prefsSetString(KEY_LAST_SEEN_DAY, todayEpochDay().toString())
             }
@@ -99,6 +107,18 @@ fun App() {
             }
 
             Box {
+                // 屏幕埋点（匿名，仅事件名 + 屏名）
+                val currentScreen = when {
+                    showFocus -> "focus"
+                    showStats -> "stats"
+                    showAccount -> "settings"
+                    showDiary -> "diary"
+                    else -> "home"
+                }
+                LaunchedEffect(currentScreen) {
+                    analyticsTrack(AnalyticsEvents.SCREEN_VIEW, mapOf("screen" to currentScreen))
+                }
+
                 when {
                     showFocus -> FocusScreen(
                         focusRepository = focusRepository,

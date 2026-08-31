@@ -49,7 +49,7 @@
 
 **我们不做的事**
 
-- 不收集你的任何数据。首个版本完全离线运行，不需要注册，不发出任何网络请求。你的专注记录只存在你自己的手机里。
+- 你的数据留在你手里。专注记录只存在你自己的手机里，不需要注册，日记内容永远不上传。应用只上报一份完全匿名的使用统计（PostHog，可随时在设置页关闭），帮助我们改进产品。
 - 不用愧疚感留住你。没有连续记录被打断的警告，没有"你让它失望了"。
 - 不卖进度。成长与收集只能靠真实的专注时间换取。首个版本没有任何内购。
 
@@ -81,7 +81,7 @@ Some unlock with accumulated hours. Others come from how you focus — the perso
 
 **What we don't do**
 
-- No data collection. This first release runs fully offline: no account, no network requests. Your sessions live on your own phone.
+- Your data stays yours. Focus records live only on your own phone, no account required, diary content is never uploaded. The app only reports fully anonymous usage analytics (PostHog, disable anytime in Settings) to help us improve.
 - No guilt loops. No broken-streak alarms, no "you let it down."
 - No paid shortcuts. Growth and collection are earned with real focused time. This release has no in-app purchases at all.
 
@@ -113,27 +113,35 @@ focus,pomodoro,timer,study,habit,cat,pet,minimal,deep work,productivity,mindful,
 | Google Play 内容分级 | Everyone |
 | 含广告 | 否 |
 | 含内购 | **否**（v1.0 无 IAP） |
-| 数据收集 | **不收集** |
+| 数据收集 | **匿名分析（可关闭）** |
 
 ### Apple 隐私标签
-全部选 **Data Not Collected**。依据：无账号体系、无网络调用点、无分析 SDK。
+选择 **Data Not Collected**（数据不收集）以外的需谨慎：PostHog 匿名分析属"开发者数据——分析（Analytics）"类别，建议如实填写 **Analytics** 用途并说明"匿名、不关联身份、可在设置页关闭"。无账号体系、无其他网络调用点。
 
 ### Google Play 数据安全表
 
 | 问题 | 回答 |
 | :--- | :--- |
-| 是否收集或分享用户数据 | 否 |
-| 数据是否加密传输 | 不适用（无数据传输） |
-| 是否可请求删除数据 | 是——卸载即删除；设置页提供导出 |
+| 是否收集或分享用户数据 | 收集**匿名分析**（行为事件，不含内容与身份信息） |
+| 数据类型 | 应用使用情况（启动/专注/屏幕事件）；非个人身份信息 |
+| 数据是否加密传输 | 是（HTTPS） |
+| 数据是否可删除 | 是——关闭"帮助改进 Glim"即停止收集；历史匿名数据与身份无关联 |
+| 是否可请求删除数据 | 是——卸载即删除本地数据；设置页提供导出 |
 
 ---
 
 ## 七、审核备注（Review Notes）
 
 ```
-This release is fully offline. There is no account system, no in-app purchase,
-and no network request of any kind. All focus records are stored locally in the
+This release is offline-first: there is no account system and no in-app
+purchase. All focus records, diary and settings are stored locally in the
 app sandbox and are removed when the app is uninstalled.
+
+The only network activity is fully anonymous usage analytics (PostHog) for
+feature statistics: app launch, screen views, and focus session start/end.
+No content (focus topics, diary text) and no personal identifiers are ever
+collected, and analytics can be disabled in Settings ("Help improve Glim").
+Once disabled, nothing is sent.
 
 Settings > Export lets users take their data out via the system share sheet
 (CSV or JSON).

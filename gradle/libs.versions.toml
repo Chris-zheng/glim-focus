@@ -16,6 +16,7 @@ kotlin = "2.4.10"
 kotlinx-datetime = "0.8.0-0.6.x-compat"
 ksp = "2.3.11"
 ktor = "3.5.1"
+posthog = "3.34.1"
 room = "2.8.4"
 sqlite = "2.7.0"
 supabase = "3.8.0"
@@ -44,6 +45,7 @@ ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "kto
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
 ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
 navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "androidx-navigation" }
+posthog-android = { module = "com.posthog:posthog-android", version.ref = "posthog" }
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }

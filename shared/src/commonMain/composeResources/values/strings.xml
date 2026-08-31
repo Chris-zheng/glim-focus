@@ -231,4 +231,10 @@
 
     <!-- 灯下信（E-04） -->
     <string name="letter_title">本周来信</string>
+
+    <!-- 分析（PostHog） -->
+    <string name="analytics_title">帮助改进 Glim</string>
+    <string name="analytics_desc">发送匿名使用数据（不含任何内容），帮助我们做得更好。可随时关闭。</string>
+    <string name="analytics_on">匿名数据已开启</string>
+    <string name="analytics_off">已关闭</string>
 </resources>

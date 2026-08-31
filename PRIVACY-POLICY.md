@@ -1,23 +1,29 @@
 # Glim Focus · 隐私政策 / Privacy Policy
 
-> 版本：v1.0 草案（2026-08-29）｜适用：iOS + Android 双端
+> 版本：v1.0（2026-09-03）｜适用：iOS + Android 双端
 
 ## 中文
 
 **我们收集什么**
-Glim Focus 是一款**完全离线运行**的专注陪伴应用。当前版本：
-- **不收集、不上传任何个人信息**（无账号系统、无注册、无购买入口、无网络请求）
-- 所有数据（专注记录、猫咪成长、设置）仅保存在**您的设备本地**（SQLite 数据库），卸载即删除
+Glim Focus 是一款**离线优先**的专注陪伴应用。你的全部数据——专注记录、猫咪成长、设置——**仅保存在你的设备本地**（SQLite 数据库），卸载即删除。我们无法访问、无法查看你的任何个人内容（专注主题、日记句子、设置项等）。
+
+为改进产品，应用默认开启**匿名行为分析**（PostHog），仅采集轻量行为事件，例如：
+- 应用启动、页面浏览
+- 开始/完成/中断一次专注（仅时长与完成与否，**不含**专注主题文字）
+- 功能开关（如是否使用引导）
+
+这些分析**不包含**你的姓名、邮箱、设备识别码、日记内容或任何输入文本，且**可以在设置页随时关闭**（"帮助改进 Glim"开关）。关闭后不再发生任何上报。
 
 **数据存储**
 - 专注历史、猫咪档案、皮肤解锁均存储于设备本地数据库
-- 我们无法访问、无法查看您的任何数据
+- 匿名分析数据由 PostHog（美国云）处理，用于功能使用情况统计
 
 **第三方服务**
-- 当前版本无任何第三方 SDK 网络调用（无统计、无广告、无崩溃上报）
+- 匿名分析：PostHog（可在设置页关闭）
+- 无广告 SDK、无崩溃上报 SDK、无账号系统
 
 **儿童隐私**
-- 本应用适合所有年龄；因不收集数据，不涉及未成年人个人信息处理
+- 本应用适合所有年龄；匿名分析不采集个人信息，不涉及未成年人个人信息处理
 
 **变更**
 - 若未来版本引入账号/同步/订阅（v1.1+），将在本政策中更新，并在应用内明示
@@ -30,19 +36,25 @@ Glim Focus 是一款**完全离线运行**的专注陪伴应用。当前版本�
 ## English
 
 **What We Collect**
-Glim Focus is a **fully offline** focus companion app. The current version:
-- **Does not collect or upload any personal information** (no account system, no sign-up, no purchase entry, no network requests)
-- All data (focus history, cat growth, settings) is stored **only on your device** (SQLite database) and is deleted when you uninstall
+Glim Focus is an **offline-first** focus companion app. All of your data — focus history, cat growth, settings — is stored **only on your device** (SQLite database) and is deleted when you uninstall. We cannot access or view any of your personal content (focus topics, diary text, settings, etc.).
+
+To improve the product, the app enables **anonymous usage analytics** (PostHog) by default, collecting only lightweight behavioral events such as:
+- App launch and screen views
+- Starting / completing / interrupting a focus session (duration and completion only, **not** the focus topic text)
+- Feature usage (e.g., whether onboarding was used)
+
+These analytics contain **no** name, email, device identifiers, diary content, or any input text, and can be **disabled at any time** in Settings (the "Help improve Glim" toggle). Once disabled, nothing is reported.
 
 **Data Storage**
 - Focus sessions, cat profile, and skin unlocks live in a local on-device database
-- We cannot access or view any of your data
+- Anonymous analytics are processed by PostHog (US cloud) for feature-usage statistics
 
 **Third-Party Services**
-- No third-party SDK network calls in the current version (no analytics, no ads, no crash reporting)
+- Anonymous analytics: PostHog (can be disabled in Settings)
+- No ad SDKs, no crash-reporting SDKs, no account system
 
 **Children's Privacy**
-- This app is suitable for all ages; since we collect no data, no children's personal information is processed
+- This app is suitable for all ages; anonymous analytics collect no personal information, so no children's personal data is processed
 
 **Changes**
 - If future versions introduce accounts/sync/subscriptions (v1.1+), this policy will be updated and disclosed in-app

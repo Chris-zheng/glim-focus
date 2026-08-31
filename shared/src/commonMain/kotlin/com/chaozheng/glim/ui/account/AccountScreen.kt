@@ -48,6 +48,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.domain.export.DataExport
 import com.chaozheng.glim.util.nowMillis
+import com.chaozheng.glim.analytics.analyticsSetEnabled
 import com.chaozheng.glim.data.CatRepository
 import com.chaozheng.glim.data.DevRepository
 import com.chaozheng.glim.data.remote.AuthRepository
@@ -83,6 +84,10 @@ import com.chaozheng.glim.shared.generated.resources.reminder_desc
 import com.chaozheng.glim.shared.generated.resources.reminder_off
 import com.chaozheng.glim.shared.generated.resources.reminder_on
 import com.chaozheng.glim.shared.generated.resources.reminder_title
+import com.chaozheng.glim.shared.generated.resources.analytics_desc
+import com.chaozheng.glim.shared.generated.resources.analytics_off
+import com.chaozheng.glim.shared.generated.resources.analytics_on
+import com.chaozheng.glim.shared.generated.resources.analytics_title
 import com.chaozheng.glim.shared.generated.resources.rename_btn
 import com.chaozheng.glim.shared.generated.resources.rename_cancel
 import com.chaozheng.glim.shared.generated.resources.rename_current
@@ -293,6 +298,41 @@ fun AccountScreen(
                         prefsSetString(reminderKey, if (on) "1" else "0")
                         if (on) requestNotificationPermissionIfNeeded()
                         scheduleCompanionReminder(on)
+                    },
+                )
+            }
+
+            // 帮助改进 Glim（匿名分析开关，PostHog）
+            Spacer(Modifier.height(20.dp))
+            val analyticsKey = "analytics_enabled"
+            var analyticsOn by remember { mutableStateOf(prefsGetString(analyticsKey) != "0") }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(Res.string.analytics_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = if (analyticsOn) {
+                            stringResource(Res.string.analytics_on)
+                        } else {
+                            stringResource(Res.string.analytics_desc)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
+                    )
+                }
+                Switch(
+                    checked = analyticsOn,
+                    onCheckedChange = { on ->
+                        analyticsOn = on
+                        prefsSetString(analyticsKey, if (on) "1" else "0")
+                        analyticsSetEnabled(on)
                     },
                 )
             }

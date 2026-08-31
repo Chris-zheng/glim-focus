@@ -142,7 +142,17 @@ fun FocusScreen(
 
     var phase by remember { mutableStateOf(FocusPhase.SETUP) }
     var intentId by remember { mutableStateOf<String?>(null) }
-    var plannedSeconds by remember { mutableStateOf(25L * 60) }
+    // 默认时长必须落在当前展示的选项集内。
+    // 首轮只给 5/10/15 并主打"不必很长"，若默认仍是 25 分钟，
+    // 新用户直接点 Start 会拿到一个屏幕上根本没出现过、且比最短项长 5 倍的时长 ——
+    // 引导降低门槛的意图被完全抵消。（实测：首轮点 Start 得到 24:55）
+    var plannedSeconds by remember {
+        mutableStateOf(
+            plannedSecondsOf(
+                if (firstRun) firstRunDurationOptionsMinutes.first() else 25L
+            )
+        )
+    }
     var result by remember { mutableStateOf<FocusResult?>(null) }
     var showResult by remember { mutableStateOf(false) }
     var showEyeOpening by remember { mutableStateOf(false) }

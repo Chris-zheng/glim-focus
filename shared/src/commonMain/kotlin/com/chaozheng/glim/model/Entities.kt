@@ -56,3 +56,15 @@ data class CatDiaryEntity(
     val sessionId: String?,         // 来源会话 id（可选）
     val updatedAt: Long,
 )
+
+/**
+ * 灯下信（E-04）：每周日生成的周报，猫写的一封信。纯本地。
+ * id = weekStart（本周一日期），每周覆盖。
+ */
+@Entity(tableName = "cat_letter")
+data class CatLetterEntity(
+    @PrimaryKey val id: String,
+    val weekStart: String,          // yyyy-MM-dd（本周一）
+    val content: String,            // 完整信内容（含落款）
+    val updatedAt: Long,
+)

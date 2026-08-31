@@ -5,6 +5,7 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.RoomDatabaseConstructor
 import com.chaozheng.glim.model.CatDiaryEntity
+import com.chaozheng.glim.model.CatLetterEntity
 import com.chaozheng.glim.model.CatProfileEntity
 import com.chaozheng.glim.model.FocusSessionEntity
 import com.chaozheng.glim.model.SkinOwnershipEntity
@@ -15,8 +16,9 @@ import com.chaozheng.glim.model.SkinOwnershipEntity
         CatProfileEntity::class,
         SkinOwnershipEntity::class,
         CatDiaryEntity::class,
+        CatLetterEntity::class,
     ],
-    version = 7, // v7: 新增 cat_diary（猫咪日记 E-01）
+    version = 8, // v8: 新增 cat_letter（灯下信 E-04）
     exportSchema = false,
 )
 @ConstructedBy(GlimDatabaseConstructor::class)
@@ -25,6 +27,7 @@ abstract class GlimDatabase : RoomDatabase() {
     abstract fun catProfileDao(): CatProfileDao
     abstract fun skinOwnershipDao(): SkinOwnershipDao
     abstract fun catDiaryDao(): CatDiaryDao
+    abstract fun catLetterDao(): CatLetterDao
 
     companion object {
         /** v5 → v6：cat_profile 新增 namedAt 列（可空，旧数据为 NULL） */
@@ -49,6 +52,20 @@ abstract class GlimDatabase : RoomDatabase() {
             }
         }
 
+        /** v7 → v8：新增 cat_letter 表（灯下信） */
+        val MIGRATION_7_8 = object : androidx.room.migration.Migration(7, 8) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `cat_letter` (" +
+                        "`id` TEXT NOT NULL, " +
+                        "`weekStart` TEXT NOT NULL, " +
+                        "`content` TEXT NOT NULL, " +
+                        "`updatedAt` INTEGER NOT NULL, " +
+                        "PRIMARY KEY(`id`))"
+                )
+            }
+        }
+
         /**
          * 正式迁移注册中心（R-06）：
          * Release 构建禁止破坏性重建（fallback 仅 Debug 允许），任何 schema 变更必须在
@@ -57,6 +74,7 @@ abstract class GlimDatabase : RoomDatabase() {
         val MIGRATIONS: Array<androidx.room.migration.Migration> = arrayOf(
             MIGRATION_5_6,
             MIGRATION_6_7,
+            MIGRATION_7_8,
         )
     }
 }

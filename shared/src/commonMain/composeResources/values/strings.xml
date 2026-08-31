@@ -228,4 +228,7 @@
     <!-- 专注指纹（E-05） -->
     <string name="fingerprint_title">你的专注指纹</string>
     <string name="fingerprint_share">分享我的指纹</string>
+
+    <!-- 灯下信（E-04） -->
+    <string name="letter_title">本周来信</string>
 </resources>

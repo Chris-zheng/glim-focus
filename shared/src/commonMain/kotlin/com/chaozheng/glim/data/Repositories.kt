@@ -2,6 +2,7 @@ package com.chaozheng.glim.data
 
 import kotlinx.coroutines.flow.first
 import com.chaozheng.glim.model.CatDiaryEntity
+import com.chaozheng.glim.model.CatLetterEntity
 import com.chaozheng.glim.model.CatProfileEntity
 import com.chaozheng.glim.model.FocusSessionEntity
 import com.chaozheng.glim.model.SkinOwnershipEntity
@@ -91,6 +92,13 @@ class DiaryRepository(private val dao: CatDiaryDao) {
     suspend fun upsert(entry: CatDiaryEntity) = dao.upsert(entry)
 
     suspend fun latestSentence(): String? = dao.latestSentence()
+}
+
+/** 灯下信仓库（E-04）：纯本地，按周倒序 */
+class LetterRepository(private val dao: CatLetterDao) {
+    fun observeAll(): Flow<List<CatLetterEntity>> = dao.observeAll()
+
+    suspend fun upsert(letter: CatLetterEntity) = dao.upsert(letter)
 }
 
 /** DEV 工具：清空全部本地进度（仅 Debug 构建暴露，Release 移除） */

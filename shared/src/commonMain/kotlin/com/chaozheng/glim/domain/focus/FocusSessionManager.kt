@@ -4,6 +4,7 @@ import com.chaozheng.glim.data.CatRepository
 import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.data.SkinRepository
 import com.chaozheng.glim.domain.diary.DiaryGenerator
+import com.chaozheng.glim.domain.diary.LetterGenerator
 import com.chaozheng.glim.model.FocusSessionEntity
 import com.chaozheng.glim.model.Rarity
 import com.chaozheng.glim.model.SkinCatalog
@@ -12,6 +13,14 @@ import com.chaozheng.glim.util.currentSystemLanguage
 import com.chaozheng.glim.util.nowMillis
 import com.chaozheng.glim.util.startOfTodayMillis
 import com.chaozheng.glim.util.todayDateString
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.minus
+import kotlinx.datetime.toLocalDateTime
 import kotlin.uuid.Uuid
 
 /** 一次专注的结果（用于结算 UI） */
@@ -42,6 +51,7 @@ class FocusSessionManager(
     private val catRepository: CatRepository,
     private val skinRepository: SkinRepository,
     private val diaryRepository: com.chaozheng.glim.data.DiaryRepository,
+    private val letterRepository: com.chaozheng.glim.data.LetterRepository,
 ) {
     suspend fun settleAndRecord(
         startedAtMillis: Long,
@@ -113,6 +123,30 @@ class FocusSessionManager(
                     date = todayDateString(),
                     sentence = sentence,
                     sessionId = sessionId,
+                    updatedAt = endedAt,
+                )
+            )
+        }
+
+        // 灯下信（E-04）：周日结算后生成本周信
+        if (isSunday(endedAt)) {
+            val catNow = catRepository.getOrCreate()
+            val weekStartMs = weekStartMillis(endedAt)
+            val weekCount = focusRepository.countSince(weekStartMs)
+            val activeDays = focusRepository.dailySecondsSince(weekStartMs).size
+            val absentDays = (7 - activeDays).coerceAtLeast(0)
+            val letterContent = LetterGenerator.generate(
+                count = weekCount,
+                maxSeconds = focusRepository.maxSeconds(),
+                absentDays = absentDays,
+                catName = catNow.name,
+                lang = lang,
+            )
+            letterRepository.upsert(
+                com.chaozheng.glim.model.CatLetterEntity(
+                    id = weekStartDateString(endedAt),
+                    weekStart = weekStartDateString(endedAt),
+                    content = letterContent,
                     updatedAt = endedAt,
                 )
             )
@@ -216,4 +250,24 @@ class FocusSessionManager(
     private companion object {
         const val DAY_MS = 86_400_000L
     }
+}
+
+/** 是否周日（灯下信生成日） */
+private fun isSunday(epochMillis: Long): Boolean =
+    Instant.fromEpochMilliseconds(epochMillis)
+        .toLocalDateTime(TimeZone.currentSystemDefault()).dayOfWeek == DayOfWeek.SUNDAY
+
+/** 本周一 00:00 的 epoch 毫秒 */
+private fun weekStartMillis(epochMillis: Long): Long {
+    val zone = TimeZone.currentSystemDefault()
+    val dt = Instant.fromEpochMilliseconds(epochMillis).toLocalDateTime(zone)
+    val monday = dt.date.minus((dt.dayOfWeek.isoDayNumber - 1).toLong(), DateTimeUnit.DAY)
+    return monday.atStartOfDayIn(zone).toEpochMilliseconds()
+}
+
+/** 本周一日期字符串（yyyy-MM-dd，灯下信主键） */
+private fun weekStartDateString(epochMillis: Long): String {
+    val zone = TimeZone.currentSystemDefault()
+    val dt = Instant.fromEpochMilliseconds(epochMillis).toLocalDateTime(zone)
+    return dt.date.minus((dt.dayOfWeek.isoDayNumber - 1).toLong(), DateTimeUnit.DAY).toString()
 }

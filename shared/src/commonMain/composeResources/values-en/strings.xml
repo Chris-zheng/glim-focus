@@ -228,4 +228,7 @@
     <!-- Focus fingerprint (E-05) -->
     <string name="fingerprint_title">Your Focus Fingerprint</string>
     <string name="fingerprint_share">Share my fingerprint</string>
+
+    <!-- Weekly letter (E-04) -->
+    <string name="letter_title">This week's letter</string>
 </resources>

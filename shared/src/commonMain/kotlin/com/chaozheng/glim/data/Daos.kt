@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.chaozheng.glim.model.CatDiaryEntity
+import com.chaozheng.glim.model.CatLetterEntity
 import com.chaozheng.glim.model.CatProfileEntity
 import com.chaozheng.glim.model.FocusSessionEntity
 import com.chaozheng.glim.model.SkinOwnershipEntity
@@ -148,6 +149,19 @@ interface CatDiaryDao {
     suspend fun upsert(entry: CatDiaryEntity)
 
     @Query("DELETE FROM cat_diary")
+    suspend fun clear()
+}
+
+/** 灯下信 DAO（E-04）：每周一封，按周倒序 */
+@Dao
+interface CatLetterDao {
+    @Query("SELECT * FROM cat_letter ORDER BY weekStart DESC")
+    fun observeAll(): Flow<List<CatLetterEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(letter: CatLetterEntity)
+
+    @Query("DELETE FROM cat_letter")
     suspend fun clear()
 }
 

@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.chaozheng.glim.data.CatRepository
 import com.chaozheng.glim.data.DiaryRepository
+import com.chaozheng.glim.data.LetterRepository
 import com.chaozheng.glim.data.DevRepository
 import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.data.SkinRepository
@@ -55,6 +56,7 @@ fun App() {
             val catRepository = remember { CatRepository(db.catProfileDao()) }
             val skinRepository = remember { SkinRepository(db.skinOwnershipDao()) }
             val diaryRepository = remember { DiaryRepository(db.catDiaryDao()) }
+            val letterRepository = remember { LetterRepository(db.catLetterDao()) }
             val devRepository = remember {
                 DevRepository(db.focusSessionDao(), db.catProfileDao(), db.skinOwnershipDao())
             }
@@ -103,6 +105,7 @@ fun App() {
                         catRepository = catRepository,
                         skinRepository = skinRepository,
                         diaryRepository = diaryRepository,
+                        letterRepository = letterRepository,
                         firstRun = !isOnboardingDone(),
                         isLoggedIn = loggedIn,
                         onRequestLogin = {
@@ -114,6 +117,7 @@ fun App() {
 
                     showDiary -> DiaryScreen(
                         diaryRepository = diaryRepository,
+                        letterRepository = letterRepository,
                         onBack = { showDiary = false },
                     )
 

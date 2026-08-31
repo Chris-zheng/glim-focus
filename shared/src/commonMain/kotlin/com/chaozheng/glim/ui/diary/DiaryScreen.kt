@@ -26,24 +26,29 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.chaozheng.glim.data.DiaryRepository
+import com.chaozheng.glim.data.LetterRepository
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.model.CatDiaryEntity
+import com.chaozheng.glim.model.CatLetterEntity
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.diary_back
 import com.chaozheng.glim.shared.generated.resources.diary_empty
 import com.chaozheng.glim.shared.generated.resources.diary_title
+import com.chaozheng.glim.shared.generated.resources.letter_title
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * 猫咪日记页（E-01）：猫的视角第一人称，按日期倒序。
- * 每完成一次专注/中断/未完成，结算后生成一条；纯本地。
+ * 猫咪日记页（E-01 + E-04）：顶部显示最新"灯下信"，下方为按日期倒序的日记。
  */
 @Composable
 fun DiaryScreen(
     diaryRepository: DiaryRepository,
+    letterRepository: LetterRepository,
     onBack: () -> Unit,
 ) {
     val entries by diaryRepository.observeAll().collectAsState(initial = emptyList())
+    val letters by letterRepository.observeAll().collectAsState(initial = emptyList())
+    val latestLetter = letters.firstOrNull()
 
     Column(
         modifier = Modifier
@@ -65,7 +70,7 @@ fun DiaryScreen(
         Text(stringResource(Res.string.diary_title), style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(20.dp))
 
-        if (entries.isEmpty()) {
+        if (entries.isEmpty() && latestLetter == null) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(
                     text = stringResource(Res.string.diary_empty),
@@ -79,12 +84,46 @@ fun DiaryScreen(
                 verticalArrangement = Arrangement.spacedBy(14.dp),
                 modifier = Modifier.fillMaxSize(),
             ) {
+                if (latestLetter != null) {
+                    item { LetterCard(latestLetter) }
+                    item { Spacer(Modifier.height(6.dp)) }
+                }
                 items(entries, key = { it.id }) { entry ->
                     DiaryEntryCard(entry)
                 }
                 item { Spacer(Modifier.height(24.dp)) }
             }
         }
+    }
+}
+
+/** 灯下信卡片（E-04）：本周来信，猫的视角周报 */
+@Composable
+private fun LetterCard(letter: CatLetterEntity) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(GlimColors.CreamOrange.copy(alpha = 0.18f))
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+    ) {
+        Text(
+            text = stringResource(Res.string.letter_title),
+            style = MaterialTheme.typography.labelSmall,
+            color = GlimColors.CreamOrangeDark,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = letter.weekStart,
+            style = MaterialTheme.typography.labelSmall,
+            color = GlimColors.InkSub,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = letter.content,
+            style = MaterialTheme.typography.bodyLarge,
+            color = GlimColors.Ink,
+        )
     }
 }
 

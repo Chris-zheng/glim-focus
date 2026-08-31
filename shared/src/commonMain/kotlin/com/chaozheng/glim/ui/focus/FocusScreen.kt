@@ -131,6 +131,7 @@ fun FocusScreen(
     catRepository: CatRepository,
     skinRepository: SkinRepository,
     diaryRepository: com.chaozheng.glim.data.DiaryRepository,
+    letterRepository: com.chaozheng.glim.data.LetterRepository,
     firstRun: Boolean = false,
     isLoggedIn: Boolean,
     onRequestLogin: () -> Unit,
@@ -138,7 +139,7 @@ fun FocusScreen(
 ) {
     val scope = rememberCoroutineScope()
     val manager = remember {
-        FocusSessionManager(focusRepository, catRepository, skinRepository, diaryRepository)
+        FocusSessionManager(focusRepository, catRepository, skinRepository, diaryRepository, letterRepository)
     }
     val timer = remember { FocusTimer(scope) }
     val cat by catRepository.observeCat().collectAsState(initial = null)

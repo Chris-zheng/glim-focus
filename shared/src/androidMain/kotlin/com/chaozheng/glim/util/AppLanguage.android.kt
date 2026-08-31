@@ -5,6 +5,7 @@ import android.os.Build
 import android.os.LocaleList
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
+import com.chaozheng.glim.data.appContext
 
 /**
  * Android 语言覆盖：Per-app language。

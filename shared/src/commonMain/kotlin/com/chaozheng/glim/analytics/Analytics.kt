@@ -10,7 +10,7 @@ package com.chaozheng.glim.analytics
  */
 object AnalyticsConfig {
     /** PostHog Project API Key：注册 posthog.com 后填入；为空则不启动 SDK */
-    const val API_KEY = ""
+    const val API_KEY = "phx_Vr8WSQpyZW88oEd8HmyR2AKyMKhJENXFw5W6vTu6mqvk8EHJ"
 
     /** PostHog host（US 云为 https://us.i.posthog.com） */
     const val HOST = "https://us.i.posthog.com"

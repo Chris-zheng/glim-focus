@@ -142,8 +142,8 @@
     <!-- Waiting & missing (v0.3: 4-tier greeting by absence) -->
     <string name="welcome_1">It napped three times while you were gone.</string>
     <string name="welcome_2">The sun has moved across the sill twice.</string>
-    <string name="welcome_3">The wind has swept the sill again and again — it\'s still waiting.</string>
-    <string name="welcome_4">It\'s been keeping your spot.</string>
+    <string name="welcome_3">The wind has swept the sill again and again — it's still waiting.</string>
+    <string name="welcome_4">It's been keeping your spot.</string>
     <string name="tap_cat_hint">Tap the cat — it misses you</string>
 
     <!-- Intent echo (v0.3) -->
@@ -185,10 +185,10 @@
     <string name="meditation_breathe">Breathe with it</string>
 
     <!-- First-run onboarding (v1.0) -->
-    <string name="guide_first_hint">It\'s asleep. Want to sit with it for five minutes — without waking it?</string>
+    <string name="guide_first_hint">It's asleep. Want to sit with it for five minutes — without waking it?</string>
     <string name="guide_continue">Okay</string>
-    <string name="guide_second_hint">Then let\'s sit with it for five minutes — it\'s waiting.</string>
-    <string name="guide_start">Let\'s start</string>
+    <string name="guide_second_hint">Then let's sit with it for five minutes — it's waiting.</string>
+    <string name="guide_start">Let's start</string>
     <string name="guide_skip">Maybe later</string>
     <string name="first_run_hint">Your first session — just five minutes.</string>
     <string name="first_duration_title">How long would you like to focus?</string>

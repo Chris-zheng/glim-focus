@@ -89,7 +89,7 @@ import com.chaozheng.glim.shared.generated.resources.focus_intent_label
 import com.chaozheng.glim.shared.generated.resources.focus_start
 import com.chaozheng.glim.shared.generated.resources.focus_tap_hint
 import com.chaozheng.glim.shared.generated.resources.focus_title
-import com.chaozheng.glim.shared.generated.resources.first_duration_title
+import com.chaozheng.glim.shared.generated.resources.first_run_hint
 import com.chaozheng.glim.shared.generated.resources.intent_coding
 import com.chaozheng.glim.shared.generated.resources.intent_creative
 import com.chaozheng.glim.shared.generated.resources.intent_deep_work
@@ -124,9 +124,6 @@ private const val DOUBLE_TAP_MS = 300L
 /** 可选时长（分钟）；"自由"= 0 → 正计时 */
 private val durationOptionsMinutes = listOf(15L, 25L, 45L, 60L, 90L)
 
-/** 首轮时长（分钟）：首次引导未完成时仅展示 5/10/15，降低首轮门槛 */
-private val firstRunDurationOptionsMinutes = listOf(5L, 10L, 15L)
-
 @Composable
 fun FocusScreen(
     focusRepository: FocusRepository,
@@ -151,7 +148,7 @@ fun FocusScreen(
     var plannedSeconds by remember {
         mutableStateOf(
             plannedSecondsOf(
-                if (firstRun) firstRunDurationOptionsMinutes.first() else 25L
+                if (firstRun) 5L else 25L   // 首轮固定 5 分钟（"陪它坐五分钟"）；之后默认 25
             )
         )
     }
@@ -356,22 +353,28 @@ private fun SetupContent(
             }
             Spacer(Modifier.height(20.dp))
 
-            Text(
-                text = stringResource(if (firstRun) Res.string.first_duration_title else Res.string.focus_duration_label),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-            )
-            Spacer(Modifier.height(10.dp))
-            FadingScrollRow {
-                val options = if (firstRun) firstRunDurationOptionsMinutes else durationOptionsMinutes
-                options.forEach { minutes ->
-                    DurationPill(
-                        text = "$minutes",
-                        selected = plannedSecondsOf(minutes) == selectedPlannedSeconds,
-                        onClick = { onDurationSelected(plannedSecondsOf(minutes)) },
-                    )
-                }
-                if (!firstRun) {
+            if (firstRun) {
+                // 首轮固定 5 分钟（"陪它坐五分钟"叙事锚点，无选择摩擦，完成率最高）
+                Text(
+                    text = stringResource(Res.string.first_run_hint),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            } else {
+                Text(
+                    text = stringResource(Res.string.focus_duration_label),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                )
+                Spacer(Modifier.height(10.dp))
+                FadingScrollRow {
+                    durationOptionsMinutes.forEach { minutes ->
+                        DurationPill(
+                            text = "$minutes",
+                            selected = plannedSecondsOf(minutes) == selectedPlannedSeconds,
+                            onClick = { onDurationSelected(plannedSecondsOf(minutes)) },
+                        )
+                    }
                     DurationPill(
                         text = stringResource(Res.string.focus_free),
                         selected = selectedPlannedSeconds == 0L,

@@ -187,9 +187,10 @@
     <!-- 首次引导（v1.0） -->
     <string name="guide_first_hint">它睡着了。要不要陪它坐五分钟，别把它吵醒？</string>
     <string name="guide_continue">好</string>
-    <string name="guide_second_hint">要开始你的第一轮专注，培育这只可爱的小猫吗？每次不需要太长，慢慢来就好。</string>
-    <string name="guide_start">开始第一轮专注</string>
+    <string name="guide_second_hint">那就陪它坐五分钟吧。它在等你。</string>
+    <string name="guide_start">开始吧</string>
     <string name="guide_skip">以后再说</string>
+    <string name="first_run_hint">第一轮，就五分钟。</string>
     <string name="first_duration_title">你想专注多久呢？</string>
     <string name="eyeopening_praise">你太棒了，看小猫睁眼了</string>
     <string name="naming_ask">要给它起个名字吗？</string>

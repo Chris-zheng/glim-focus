@@ -187,9 +187,10 @@
     <!-- First-run onboarding (v1.0) -->
     <string name="guide_first_hint">It\'s asleep. Want to sit with it for five minutes — without waking it?</string>
     <string name="guide_continue">Okay</string>
-    <string name="guide_second_hint">Shall we start your first session to raise this little cat? It needn\'t be long — take your time.</string>
-    <string name="guide_start">Start the first session</string>
+    <string name="guide_second_hint">Then let\'s sit with it for five minutes — it\'s waiting.</string>
+    <string name="guide_start">Let\'s start</string>
     <string name="guide_skip">Maybe later</string>
+    <string name="first_run_hint">Your first session — just five minutes.</string>
     <string name="first_duration_title">How long would you like to focus?</string>
     <string name="eyeopening_praise">You did it! The kitten opened its eyes</string>
     <string name="naming_ask">Would you like to name it?</string>

@@ -105,6 +105,7 @@ fun AchievementScreen(
     var nightSeconds by remember { mutableStateOf(0L) }
     var morningDays by remember { mutableStateOf(0) }
     val owned by skinRepository.observeOwned().collectAsState(initial = emptyList())
+    val sessions by focusRepository.observeSessions().collectAsState(initial = emptyList())
 
     val todayKey = startOfTodayMillis() / DAY_MS
 
@@ -163,6 +164,10 @@ fun AchievementScreen(
                 color = GlimColors.CreamOrangeDark,
             )
         }
+        Spacer(Modifier.height(24.dp))
+
+        // —— 专注指纹（E-05）：每次会话一笔，独一无二 ——
+        FingerprintCard(sessions = sessions)
         Spacer(Modifier.height(24.dp))
 
         // —— 月度热力图（近 35 天）——

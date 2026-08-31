@@ -224,4 +224,8 @@
     <string name="diary_title">It remembers</string>
     <string name="diary_empty">No diary yet. Finish a session and it will write the first line.</string>
     <string name="diary_back">‹ Back</string>
+
+    <!-- Focus fingerprint (E-05) -->
+    <string name="fingerprint_title">Your Focus Fingerprint</string>
+    <string name="fingerprint_share">Share my fingerprint</string>
 </resources>

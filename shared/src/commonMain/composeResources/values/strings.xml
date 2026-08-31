@@ -224,4 +224,8 @@
     <string name="diary_title">它记得</string>
     <string name="diary_empty">还没有日记。完成一次专注后，它会写下第一行。</string>
     <string name="diary_back">‹ 返回</string>
+
+    <!-- 专注指纹（E-05） -->
+    <string name="fingerprint_title">你的专注指纹</string>
+    <string name="fingerprint_share">分享我的指纹</string>
 </resources>

@@ -24,11 +24,21 @@ env:
   JAVA_VERSION: '25'
 
 # ─────────────────────────────────────────────────────────────
-# ⚠️ 临时降级中（2026-08-31）：Actions 分钟数耗尽
+# 额度优化（2026-09-01 补充）
+#   macOS runner 按 10 倍计费，是本流水线的主要成本。已做两项：
+#     1. 缓存 ~/.konan（Kotlin/Native 工具链约 1.8GB，否则每次重下）
+#     2. 完整 xcodebuild 与 APK 产物上传仅在 main 执行
+#   预计单次 PR 的 macOS 分钟数可降低一半以上。
 #
-# 现象：所有 job 瞬间失败、无失败步骤、日志为空，而同一提交本地全过。
-# 原因：Free 计划每月 2000 分钟，macOS runner 按 10 倍计费，
-#       单次完整运行约 90 分钟额度，跑到 run #48 时告罄。
+# ⚠️ 临时降级中（2026-08-31）：Actions 额度受阻
+#
+# 现象：所有 job 瞬间失败（约 3 秒）、无失败步骤、日志为空，而同一提交本地全过。
+# 真实原因（2026-09-01 由 Actions 页面横幅确认）：
+#   "The job was not started because recent account payments have failed
+#    or your spending limit needs to be increased."
+#   即付款失败或消费上限为 0，超出 Free 计划 2000 分钟后无法继续。
+#   注意：账单 API 此时返回 $0.00 —— 那是因为超额部分根本无法计费，
+#   不代表没有用量，容易误判。
 #
 # 降级内容：本文件中两处 `if: github.event_name == 'push' && ...main`
 #   1. iOS 完整 xcodebuild
@@ -89,6 +99,17 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
 
       - uses: gradle/actions/setup-gradle@v4
+
+      # Kotlin/Native 工具链约 1.8GB，不缓存的话每次运行都要重新下载。
+      # macOS runner 按 10 倍计费，这一步是本 job 最大的额度消耗来源。
+      # key 绑定 Kotlin 版本：升级 Kotlin 时自动失效重建。
+      - name: Cache Kotlin/Native toolchain
+        uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: |
+            konan-${{ runner.os }}-
 
       - name: Toolchain versions
         run: |

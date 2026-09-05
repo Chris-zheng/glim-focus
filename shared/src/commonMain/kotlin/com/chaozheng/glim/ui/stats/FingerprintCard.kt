@@ -145,7 +145,14 @@ private fun renderFingerprint(sessions: List<FocusSessionEntity>, w: Int, h: Int
 private fun intentColor(intentId: String?): Color {
     val hex = FocusIntents.byId(intentId)?.colorHex ?: "#A3CB38"
     val v = hex.removePrefix("#").toLong(16)
-    return Color((0xFF000000L or v).toULong())
+    // 注意：Color(ULong) 在 CMP 会把高位字节当 colorSpace 索引（0xFF→34 → 越界崩溃），
+    // 必须用分量构造而非整型打包构造。
+    return Color(
+        red = ((v shr 16) and 0xFF) / 255f,
+        green = ((v shr 8) and 0xFF) / 255f,
+        blue = (v and 0xFF) / 255f,
+        alpha = 1f,
+    )
 }
 
 private const val PI = kotlin.math.PI

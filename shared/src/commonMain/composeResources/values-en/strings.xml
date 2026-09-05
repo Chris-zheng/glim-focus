@@ -34,6 +34,7 @@
     <string name="settlement_minutes_unit">minutes</string>
     <string name="settlement_exp">+%1$d XP</string>
     <string name="settlement_words">It doesn't count how long you sat, only whether you stayed till the end</string>
+<string name="settlement_evolved_sub">Its coat deepened and its eyes grew brighter — it remembers every moment you gave it</string>
     <string name="settlement_partial">It hasn't gone far — your spot is still there 🐾</string>
     <string name="settlement_witness">It knows — but never blames you 🐾</string>
     <string name="settlement_rub">Today, it rubbed against your hand</string>
@@ -105,6 +106,8 @@
     <string name="stats_pro_badge">PRO</string>
     <string name="stats_heatmap">Last 35 days</string>
     <string name="stats_total">This week: %1$d min</string>
+<string name="stats_today">Today: %1$d min</string>
+<string name="stats_all_time">All time: %1$d min</string>
     <string name="stats_sessions">%1$d sessions</string>
     <string name="stats_streak">%1$d-day streak</string>
     <string name="stats_intent">Top intent: %1$s</string>

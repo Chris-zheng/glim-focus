@@ -49,6 +49,7 @@ import com.chaozheng.glim.shared.generated.resources.badge_first_caption
 import com.chaozheng.glim.shared.generated.resources.badge_first_title
 import com.chaozheng.glim.shared.generated.resources.settlement_done
 import com.chaozheng.glim.shared.generated.resources.settlement_evolved
+import com.chaozheng.glim.shared.generated.resources.settlement_evolved_sub
 import com.chaozheng.glim.shared.generated.resources.settlement_exp
 import com.chaozheng.glim.shared.generated.resources.settlement_login_prompt
 import com.chaozheng.glim.shared.generated.resources.settlement_minutes_unit
@@ -105,6 +106,20 @@ fun SettlementScreen(
         animationSpec = tween(300),
         label = "popAlpha",
     )
+
+    // —— 进化全屏揭晓（C3 升级版）：进入新形态时，transition 图以整幅场景展开，
+    //    不再是一张嵌在结算页里的小图 —— 黑场 → 全屏过渡图渐现 → 短暂定格 → 淡出到结算页。
+    var evoShown by remember(formAdvanced) { mutableStateOf(formAdvanced) }
+    val evoAlpha = remember(formAdvanced) { Animatable(if (formAdvanced) 0f else 1f) }
+    LaunchedEffect(formAdvanced) {
+        if (formAdvanced) {
+            evoAlpha.snapTo(0f)
+            evoAlpha.animateTo(1f, tween(450))   // 渐现
+            delay(2000)                          // 全屏定格约 2 秒（看清"它长大了"）
+            evoAlpha.animateTo(0f, tween(650))   // 淡出
+            evoShown = false
+        }
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         // 场景：当前形态猫图 + 压暗 + 呼吸光晕（进化时增强）
@@ -165,29 +180,6 @@ fun SettlementScreen(
                     style = MaterialTheme.typography.titleMedium,
                     color = GlimColors.SceneTextGold,
                     modifier = Modifier.scale(popScale).alpha(popAlpha),
-                )
-            }
-            if (formAdvanced) {
-                Spacer(Modifier.height(12.dp))
-                // 进化过渡图漫画跳出（transition 帧弹入）
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(16.dp))
-                        .scale(popScale)
-                        .alpha(popAlpha),
-                ) {
-                    Image(
-                        painter = painterResource(formTransitionImageRes(form)),
-                        contentDescription = null,
-                        modifier = Modifier.width(160.dp).height(200.dp),
-                        contentScale = ContentScale.Crop,
-                    )
-                }
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    text = stringResource(Res.string.settlement_evolved, stringResource(formNameRes(form))),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = GlimColors.SceneTextGold,
                 )
             }
 
@@ -264,6 +256,54 @@ fun SettlementScreen(
                 modifier = Modifier.fillMaxWidth().height(56.dp),
             ) {
                 Text(stringResource(Res.string.settlement_done), style = MaterialTheme.typography.titleMedium)
+            }
+        }
+
+        // —— 进化全屏揭晓 overlay：transition 图整幅铺满，替代嵌在内容里的小图 ——
+        if (evoShown) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black)
+                    .alpha(evoAlpha.value),
+            ) {
+                Image(
+                    painter = painterResource(formTransitionImageRes(form)),
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop,
+                )
+                // 上下压暗，保证文字可读
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(Color(0x55000000), Color(0x22000000), Color(0x77000000))
+                            )
+                        ),
+                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 32.dp, vertical = 48.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        text = stringResource(Res.string.settlement_evolved, stringResource(formNameRes(form))),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = GlimColors.SceneTextGold,
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        text = stringResource(Res.string.settlement_evolved_sub, stringResource(formNameRes(form))),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = GlimColors.SceneTextSoft,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
         }
     }

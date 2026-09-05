@@ -42,7 +42,8 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * 启动即景（计划书 T0）：替代闪屏——
  * 黑场 → 猫咪在暖光中渐现（未睁眼幼猫用闭眼图）→ 字幕"第 X 天，它又在等你"→ 自动淡出。
- * 全程可轻触跳过；约 2.6 秒。
+ * 全程可轻触跳过。总时长约 4 秒：渐入 0.9s + 字幕完整停留 2.4s + 渐出 0.8s，
+ * 保证一句话被真正读完再消失（用户反馈"还没看清就没了"，此前字幕只停留约 1 秒）。
  */
 @OptIn(ExperimentalResourceApi::class)
 @Composable
@@ -62,8 +63,8 @@ fun SplashLayer(
 
     LaunchedEffect(Unit) {
         appear.animateTo(1f, tween(900))
-        delay(1000)
-        fade.animateTo(0f, tween(700))
+        delay(2400) // 字幕完整停留：留足阅读时间（此前仅 1000ms，用户反馈看不清）
+        fade.animateTo(0f, tween(800))
         onFinish()
     }
 

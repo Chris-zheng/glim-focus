@@ -59,6 +59,8 @@ import com.chaozheng.glim.shared.generated.resources.stats_sessions
 import com.chaozheng.glim.shared.generated.resources.stats_skins
 import com.chaozheng.glim.shared.generated.resources.stats_streak
 import com.chaozheng.glim.shared.generated.resources.stats_title
+import com.chaozheng.glim.shared.generated.resources.stats_today
+import com.chaozheng.glim.shared.generated.resources.stats_all_time
 import com.chaozheng.glim.shared.generated.resources.stats_total
 import com.chaozheng.glim.shared.generated.resources.week_card_minutes
 import com.chaozheng.glim.shared.generated.resources.week_card_sessions
@@ -95,6 +97,7 @@ fun AchievementScreen(
     val currentSkinId = cat?.currentSkinId ?: SkinIds.MAINE_COON
 
     var daily by remember { mutableStateOf<List<DailyFocusSeconds>>(emptyList()) }
+    var todaySecs by remember { mutableStateOf(0L) }
     var weekTotal by remember { mutableStateOf(0L) }
     var weekCount by remember { mutableStateOf(0) }
     var topIntent by remember { mutableStateOf<String?>(null) }
@@ -111,6 +114,7 @@ fun AchievementScreen(
 
     LaunchedEffect(Unit) {
         val dayStart = startOfTodayMillis()
+        todaySecs = focusRepository.todaySeconds(dayStart)
         daily = focusRepository.dailySecondsSince(dayStart - (HEAT_DAYS - 1) * DAY_MS)
         weekTotal = focusRepository.todaySeconds(dayStart - 6L * DAY_MS)
         weekCount = focusRepository.countSince(dayStart - 6L * DAY_MS)
@@ -164,7 +168,26 @@ fun AchievementScreen(
                 color = GlimColors.CreamOrangeDark,
             )
         }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(12.dp))
+
+        // —— 今日 / 本周 / 累计 三段式（防"今日看着像累计"的歧义：各自独立成行，一眼分清）——
+        Text(
+            text = stringResource(Res.string.stats_today, todaySecs / 60),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = stringResource(Res.string.stats_total, weekTotal / 60),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = stringResource(Res.string.stats_all_time, totalSeconds / 60),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
+        )
+        Spacer(Modifier.height(20.dp))
 
         // —— 专注指纹（E-05）：每次会话一笔，独一无二 ——
         FingerprintCard(sessions = sessions)
@@ -195,9 +218,7 @@ fun AchievementScreen(
         }
         Spacer(Modifier.height(24.dp))
 
-        // —— 本周总结 ——
-        Text(stringResource(Res.string.stats_total, weekTotal / 60), style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(6.dp))
+        // —— 会话 / 连续 / 主意图（周维度明细；总分钟数已在页面顶部三段式展示）——
         Text(
             text = stringResource(Res.string.stats_sessions, weekCount),
             style = MaterialTheme.typography.bodyMedium,

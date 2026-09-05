@@ -1,5 +1,6 @@
 package com.chaozheng.glim.data
 
+import com.chaozheng.glim.util.dayBucketShiftMillis
 import kotlinx.coroutines.flow.first
 import com.chaozheng.glim.model.CatDiaryEntity
 import com.chaozheng.glim.model.CatLetterEntity
@@ -33,7 +34,12 @@ class FocusRepository(private val dao: FocusSessionDao) {
     suspend fun countCompleted(): Int = dao.countCompleted()
 
     /** 每日专注秒数（热力图） */
-    suspend fun dailySecondsSince(since: Long): List<DailyFocusSeconds> = dao.dailySecondsSince(since)
+    /**
+     * 每日专注秒数。时区偏移在此统一注入 —— 分天必须按本地日历，
+     * 否则与 startOfTodayMillis() 的口径差一天（详见 CatDiaryDao 上方注释）。
+     */
+    suspend fun dailySecondsSince(since: Long): List<DailyFocusSeconds> =
+        dao.dailySecondsSince(since, dayBucketShiftMillis())
 
     /** 某时段会话数（周总结） */
     suspend fun countSince(since: Long): Int = dao.countSince(since)

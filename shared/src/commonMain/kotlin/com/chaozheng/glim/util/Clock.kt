@@ -20,3 +20,19 @@ fun todayDateString(): String {
     val zone = TimeZone.currentSystemDefault()
     return Clock.System.now().toLocalDateTime(zone).date.toString()
 }
+
+/**
+ * 当前时区相对 UTC 的偏移（毫秒）。
+ * 供 SQL 按本地日历分天使用 —— 直接 `endedAt / 86400000` 得到的是 UTC 天，
+ * 与 [startOfTodayMillis] 的本地口径不一致。
+ */
+fun dayBucketShiftMillis(): Long {
+    // SQL 里 `(endedAt - shift) / 86400000` 要得到与 startOfTodayMillis()/DAY
+    // 相同的天号，shift 就是「本地零点落在 UTC 日内的位置」。
+    //
+    // 例（UTC+8）：本地零点 = 该 UTC 日的 16:00 → shift = 16h。
+    //   endedAt 本地 18:02 → UTC 10:02 → 减 16h 落回前一个 UTC 日 → 天号与本地一致。
+    //
+    // 不用 TimeZone.offsetAt：当前 kotlinx-datetime 版本未提供该 API。
+    return startOfTodayMillis() % 86_400_000L
+}

@@ -1,5 +1,7 @@
 package com.chaozheng.glim.ui.stats
 
+import androidx.compose.ui.text.style.TextAlign
+import com.chaozheng.glim.shared.generated.resources.fingerprint_pending
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -42,8 +44,22 @@ import kotlin.math.sin
  * 专注指纹（E-05）：每次会话一笔 —— 角度=时段(24h→360°)、长度=时长、颜色=意图。
  * 每个人都不一样且无法伪造，天然的分享物。
  */
+/**
+ * 指纹成形所需的最少会话数。
+ *
+ * 少于此数时不画图形 —— 一两条线的"指纹"看起来像渲染故障，
+ * 而旁边挂个分享按钮更荒谬（没人想分享一个空圆）。
+ *
+ * 但也不整块隐藏：新用户的成就页本就稀疏（空热力图、0 streak），
+ * 再砍一块只会更空，而且用户将永远不知道有这个功能。
+ * 改为显示一句引导语 —— 把空状态变成一个具体的期待。
+ * 与"深海守护假进度条"不同，这个承诺是确定能兑现的。
+ */
+private const val MIN_SESSIONS_FOR_FINGERPRINT = 5
+
 @Composable
 fun FingerprintCard(sessions: List<FocusSessionEntity>) {
+    val ready = sessions.size >= MIN_SESSIONS_FOR_FINGERPRINT
     val shareCaption = stringResource(Res.string.fingerprint_share)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -63,18 +79,34 @@ fun FingerprintCard(sessions: List<FocusSessionEntity>) {
                 .background(GlimColors.PaperDark.copy(alpha = 0.06f)),
             contentAlignment = Alignment.Center,
         ) {
-            Canvas(Modifier.size(160.dp)) {
-                drawFingerprint(sessions, size.width / 2f)
+            if (ready) {
+                Canvas(Modifier.size(160.dp)) {
+                    drawFingerprint(sessions, size.width / 2f)
+                }
+            } else {
+                Text(
+                    text = stringResource(
+                        Res.string.fingerprint_pending,
+                        MIN_SESSIONS_FOR_FINGERPRINT - sessions.size,
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 28.dp),
+                )
             }
         }
-        Spacer(Modifier.height(16.dp))
-        Button(onClick = {
-            shareImage(
-                renderFingerprint(sessions, 1080, 1080),
-                shareCaption,
-            )
-        }) {
-            Text(shareCaption)
+        // 分享按钮仅在指纹成形后出现 —— 空圆没有分享价值
+        if (ready) {
+            Spacer(Modifier.height(16.dp))
+            Button(onClick = {
+                shareImage(
+                    renderFingerprint(sessions, 1080, 1080),
+                    shareCaption,
+                )
+            }) {
+                Text(shareCaption)
+            }
         }
     }
 }

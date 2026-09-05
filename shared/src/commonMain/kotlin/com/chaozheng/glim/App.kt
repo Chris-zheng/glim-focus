@@ -23,6 +23,7 @@ import com.chaozheng.glim.data.SkinRepository
 import com.chaozheng.glim.data.createGlimDatabase
 import com.chaozheng.glim.data.remote.SupabaseAuthRepository
 import com.chaozheng.glim.design.GlimTheme
+import com.chaozheng.glim.domain.focus.FocusSessionManager
 import com.chaozheng.glim.domain.ProService
 import com.chaozheng.glim.ui.account.AccountScreen
 import com.chaozheng.glim.ui.diary.DiaryScreen
@@ -94,6 +95,17 @@ fun App() {
                 analyticsTrack(AnalyticsEvents.APP_LAUNCH)
                 isFirstLaunch = ProService.ensureFirstLaunch()
                 prefsSetString(KEY_LAST_SEEN_DAY, todayEpochDay().toString())
+
+                // 灯下信补生成：此前只在"周日完成一次专注"时生成，
+                // 而信的内容是写给那周很少来的人的 —— 他们最不可能周日专注。
+                // 这里在启动时补上一周缺失的信（那周确有记录才写）。
+                FocusSessionManager(
+                    focusRepository = focusRepository,
+                    catRepository = catRepository,
+                    skinRepository = skinRepository,
+                    diaryRepository = diaryRepository,
+                    letterRepository = letterRepository,
+                ).ensureLastWeekLetter(lang)
             }
             val cat by catRepository.observeCat().collectAsState(initial = null)
 

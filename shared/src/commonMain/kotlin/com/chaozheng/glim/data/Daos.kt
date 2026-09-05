@@ -166,6 +166,9 @@ interface CatDiaryDao {
 /** 灯下信 DAO（E-04）：每周一封，按周倒序 */
 @Dao
 interface CatLetterDao {
+    @Query("SELECT * FROM cat_letter WHERE weekStart = :weekStart LIMIT 1")
+    suspend fun byWeekStart(weekStart: String): CatLetterEntity?
+
     @Query("SELECT * FROM cat_letter ORDER BY weekStart DESC")
     fun observeAll(): Flow<List<CatLetterEntity>>
 

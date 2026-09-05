@@ -128,28 +128,10 @@ class FocusSessionManager(
             )
         }
 
-        // 灯下信（E-04）：周日结算后生成本周信
+        // 灯下信（E-04）：周日结算后生成本周信。
+        // 另有启动补生成兜底 —— 见 ensureLetterFor()。
         if (isSunday(endedAt)) {
-            val catNow = catRepository.getOrCreate()
-            val weekStartMs = weekStartMillis(endedAt)
-            val weekCount = focusRepository.countSince(weekStartMs)
-            val activeDays = focusRepository.dailySecondsSince(weekStartMs).size
-            val absentDays = (7 - activeDays).coerceAtLeast(0)
-            val letterContent = LetterGenerator.generate(
-                count = weekCount,
-                maxSeconds = focusRepository.maxSeconds(),
-                absentDays = absentDays,
-                catName = catNow.name,
-                lang = lang,
-            )
-            letterRepository.upsert(
-                com.chaozheng.glim.model.CatLetterEntity(
-                    id = weekStartDateString(endedAt),
-                    weekStart = weekStartDateString(endedAt),
-                    content = letterContent,
-                    updatedAt = endedAt,
-                )
-            )
+            writeLetterFor(endedAt, lang)
         }
 
         // 猫咪：EXP（累计）+ 完成制成长（仅完成会话计入形态升级）+ 睁眼
@@ -233,6 +215,54 @@ class FocusSessionManager(
     }
 
     /** 连续专注天数（今天有记录从今天起算，否则从昨天起算） */
+    /**
+     * 生成并写入 [anyMillisInWeek] 所在那一周的信。
+     * 结算与启动补生成共用，避免两处逻辑漂移。
+     */
+    private suspend fun writeLetterFor(anyMillisInWeek: Long, lang: String) {
+        val catNow = catRepository.getOrCreate()
+        val weekStartMs = weekStartMillis(anyMillisInWeek)
+        val weekCount = focusRepository.countSince(weekStartMs)
+        val activeDays = focusRepository.dailySecondsSince(weekStartMs).size
+        val absentDays = (7 - activeDays).coerceAtLeast(0)
+        val content = LetterGenerator.generate(
+            count = weekCount,
+            maxSeconds = focusRepository.maxSeconds(),
+            absentDays = absentDays,
+            catName = catNow.name,
+            lang = lang,
+        )
+        letterRepository.upsert(
+            com.chaozheng.glim.model.CatLetterEntity(
+                id = weekStartDateString(anyMillisInWeek),
+                weekStart = weekStartDateString(anyMillisInWeek),
+                content = content,
+                updatedAt = anyMillisInWeek,
+            )
+        )
+    }
+
+    /**
+     * 启动时补生成"上一周"的信（若尚未生成且那周确实有专注记录）。
+     *
+     * 此前灯下信只在"周日完成一次专注"时生成，但信的内容恰恰是写给
+     * 那周很少来的人的（"周五你没来，我猜你很忙"）——
+     * 而这些人最不可能在周日专注，**最需要这封信的人反而收不到**。
+     * 周日本身也是很多人不工作的日子，这个前提本就偏。
+     *
+     * 补生成放在启动而非定时任务：灯下信的定位是"打开时发现有封信"，
+     * 不是即时通知，无需平台调度。
+     */
+    suspend fun ensureLastWeekLetter(lang: String) {
+        val lastWeekMs = nowMillis() - 7L * DAY_MS
+        val weekStart = weekStartDateString(lastWeekMs)
+        if (letterRepository.exists(weekStart)) return
+        // 那周没有任何专注记录就不写信 —— 无话可说时不硬凑
+        val weekStartMs = weekStartMillis(lastWeekMs)
+        if (focusRepository.countSince(weekStartMs) == 0) return
+        writeLetterFor(lastWeekMs, lang)
+    }
+
     private suspend fun currentStreakDays(): Int {
         val todayStart = startOfTodayMillis()
         val daily = focusRepository.dailySecondsSince(todayStart - 400L * DAY_MS)

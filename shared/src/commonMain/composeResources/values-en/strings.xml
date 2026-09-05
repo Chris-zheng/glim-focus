@@ -241,4 +241,5 @@
     <string name="analytics_desc">Send anonymous usage data (never any content) to help us improve. You can turn this off anytime.</string>
     <string name="analytics_on">Anonymous data on</string>
     <string name="analytics_off">Off</string>
+    <string name="fingerprint_pending">Focus %1$d more times and your fingerprint will appear</string>
 </resources>

@@ -105,6 +105,9 @@ class LetterRepository(private val dao: CatLetterDao) {
     fun observeAll(): Flow<List<CatLetterEntity>> = dao.observeAll()
 
     suspend fun upsert(letter: CatLetterEntity) = dao.upsert(letter)
+
+    /** 某周的信是否已生成（weekStart 为该周周一的 yyyy-MM-dd） */
+    suspend fun exists(weekStart: String): Boolean = dao.byWeekStart(weekStart) != null
 }
 
 /** DEV 工具：清空全部本地进度（仅 Debug 构建暴露，Release 移除） */

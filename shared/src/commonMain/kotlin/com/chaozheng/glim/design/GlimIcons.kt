@@ -63,4 +63,22 @@ object GlimIcons {
             )
         }.build()
     }
+
+    /** 返回箭头（左上角返回入口；Material ArrowBack） */
+    val Back: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Back",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            addPath(
+                pathData = PathParser().parsePathString(
+                    "M20,11H7.83l5.59,-5.59L12,4l-8,8l8,8l1.41,-1.41L7.83,13H20V11z",
+                ).toNodes(),
+                fill = SolidColor(Color.Black),
+            )
+        }.build()
+    }
 }

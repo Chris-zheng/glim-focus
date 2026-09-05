@@ -35,6 +35,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -71,6 +72,7 @@ import com.chaozheng.glim.data.SkinRepository
 import com.chaozheng.glim.design.BreathingGlow
 import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimColors
+import com.chaozheng.glim.design.GlimIcons
 import com.chaozheng.glim.design.PawPrintIcon
 import com.chaozheng.glim.domain.focus.FocusResult
 import com.chaozheng.glim.domain.focus.FocusSessionManager
@@ -85,6 +87,7 @@ import com.chaozheng.glim.shared.generated.resources.focus_countup
 import com.chaozheng.glim.shared.generated.resources.focus_duration_label
 import com.chaozheng.glim.shared.generated.resources.focus_end_pill
 import com.chaozheng.glim.shared.generated.resources.focus_free
+import com.chaozheng.glim.shared.generated.resources.focus_back
 import com.chaozheng.glim.shared.generated.resources.focus_hidden
 import com.chaozheng.glim.shared.generated.resources.focus_hold_hint
 import com.chaozheng.glim.shared.generated.resources.focus_intent_label
@@ -236,6 +239,7 @@ fun FocusScreen(
             onDurationSelected = { plannedSeconds = it },
             pawGuide = !pawGuideShown,
             onPawGuideDone = markPawGuideDone,
+            onBack = onFinish,
             onStart = {
                 markPawGuideDone()
                 preForm = cat?.formLevel ?: 1
@@ -299,6 +303,7 @@ private fun SetupContent(
     onDurationSelected: (Long) -> Unit,
     pawGuide: Boolean,
     onPawGuideDone: () -> Unit,
+    onBack: () -> Unit,
     onStart: () -> Unit,
 ) {
     val darkTheme = isSystemInDarkTheme()
@@ -311,9 +316,12 @@ private fun SetupContent(
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop,
         )
+        // 压暗层同时承载"点击面板外 = 返回"：底部面板声明在后（z 序更高）自行消费点击，
+        // 面板以外的场景区域点击统一回到上一屏。
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .clickable(onClick = onBack)
                 .background(Brush.verticalGradient(listOf(Color(0x4D000000), Color(0xB3000000)))),
         )
         BreathingGlow(
@@ -322,21 +330,53 @@ private fun SetupContent(
             modifier = Modifier.fillMaxSize(),
         )
 
-        // 顶部标题（场景之上，文艺衬线）
-        Text(
-            text = stringResource(Res.string.focus_title),
-            style = MaterialTheme.typography.headlineMedium,
-            color = Color(0xFFFFF6E9),
-            modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 28.dp),
-        )
+        // 顶部栏：返回（左上）+ 标题（居中）—— 场景之上，独立于底部面板。
+        // 之前整个 Setup 屏没有返回入口：用户进来后只能点 Start 或按系统返回
+        // （而系统返回在纯状态切换的 App 里是直接退出应用），Android 用户尤其会卡住。
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(top = 16.dp, start = 8.dp, end = 8.dp),
+        ) {
+            Text(
+                text = stringResource(Res.string.focus_title),
+                style = MaterialTheme.typography.headlineMedium,
+                color = Color(0xFFFFF6E9),
+                modifier = Modifier.align(Alignment.Center),
+            )
+            // 返回按钮：半透明圆底 + 浅色箭头（压在水彩/深色渐变上都清晰）
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(Color(0x33000000))
+                    .clickable(onClick = onBack),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = GlimIcons.Back,
+                    contentDescription = stringResource(Res.string.focus_back),
+                    tint = Color(0xFFFFF6E9),
+                    modifier = Modifier.size(22.dp),
+                )
+            }
+        }
 
         // 底部轻量控制面板（唯一区块：两个选择行 + 一个主按钮）
+        // 面板自身消费点击（无视觉反馈）：防止面板内空白处的点击穿透到背景的"点场景返回"。
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f))
+                .clickable(
+                    interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                    indication = null,
+                    onClick = {},
+                )
                 .padding(horizontal = 24.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

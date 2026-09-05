@@ -52,6 +52,7 @@
 
     <!-- Focus setup -->
     <string name="focus_title">Start Focus</string>
+<string name="focus_back">Back</string>
     <string name="focus_intent_label">Intent</string>
     <string name="focus_duration_label">Duration</string>
     <string name="focus_free">Free</string>

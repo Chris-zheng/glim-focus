@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.chaozheng.glim.domain.FeatureFlags
 import com.chaozheng.glim.design.BreathingGlow
 import com.chaozheng.glim.design.BadgeFirstIcon
 import com.chaozheng.glim.design.GlimAmbience
@@ -238,7 +239,11 @@ fun SettlementScreen(
                 }
                 Spacer(Modifier.height(14.dp))
             }
-            if (result.isFirstFocus && !isLoggedIn) {
+            // v1.0 账号功能已关闭（FeatureFlags.ACCOUNTS_ENABLED=false），
+            // 首页与设置页的入口都已隐藏，此处是唯一漏网的登录提示。
+            // 点进去会走到一个无法完成的流程 —— 与 Pro 试用、语言开关同属
+            // "界面在、行为不在"，是本项目反复出现的一类缺陷。
+            if (FeatureFlags.ACCOUNTS_ENABLED && result.isFirstFocus && !isLoggedIn) {
                 TextButton(onClick = onRequestLogin) {
                     Text(
                         text = stringResource(Res.string.settlement_login_prompt),

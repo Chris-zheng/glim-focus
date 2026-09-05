@@ -75,9 +75,20 @@ interface FocusSessionDao {
     @Query("DELETE FROM focus_sessions")
     suspend fun clear()
 
-    /** 每日专注秒数（热力图：按天分组） */
-    @Query("SELECT (endedAt / 86400000) AS day, COALESCE(SUM(actualSeconds), 0) AS seconds FROM focus_sessions WHERE tombstone = 0 AND endedAt >= :since GROUP BY day ORDER BY day")
-    suspend fun dailySecondsSince(since: Long): List<DailyFocusSeconds>
+    /**
+     * 每日专注秒数（热力图与 streak：按天分组）。
+     *
+     * 必须传入 [dayShiftMs] —— 本地零点落在 UTC 日内的位置（见 dayBucketShiftMillis）。
+     * 此前直接用 `endedAt / 86400000` 按 UTC 分天，而调用方用
+     * startOfTodayMillis()（本地零点）作为今天的键，两者在非 UTC 时区下差一天：
+     * 实测 UTC+8 环境中当天完成一次专注后 streak 仍显示 0。
+     *
+     * 影响不止显示 —— FocusSessionManager.currentStreakDays() 用同一数据，
+     * 而它决定「韵律」(streak≥7) 与「时间守望者」(streak≥30) 两款皮肤的解锁，
+     * 在 UTC 以东的时区这两款可能永远无法解锁。
+     */
+    @Query("SELECT ((endedAt - :dayShiftMs) / 86400000) AS day, COALESCE(SUM(actualSeconds), 0) AS seconds FROM focus_sessions WHERE tombstone = 0 AND endedAt >= :since GROUP BY day ORDER BY day")
+    suspend fun dailySecondsSince(since: Long, dayShiftMs: Long): List<DailyFocusSeconds>
 
     /** 某时段会话数（周总结） */
     @Query("SELECT COUNT(*) FROM focus_sessions WHERE tombstone = 0 AND endedAt >= :since")

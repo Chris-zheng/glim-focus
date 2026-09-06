@@ -13,9 +13,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -26,23 +29,77 @@ import kotlin.math.sin
  * 全部由程序生成，颜色随调用方暖色体系传入，保证与整体配色一致。
  */
 
-/** 猫爪印：1 掌垫 + 4 趾垫 */
+/**
+ * 猫爪印几何（唯一定义）。图标与专注页边缘进度光共用这一份 ——
+ * 同一个形状在两处各画一遍，迟早会漂移。
+ *
+ * 两种趾型不是随手加的开关，而是尺寸决定的：
+ *  - [PAW_TOES_ICON]（中趾 + 两对外趾）用于成就页等静态图标，尺寸足够看清细节；
+ *  - [PAW_TOES_TRAIL]（两对，真实猫爪落地印的形态）用于边缘光，
+ *    那里爪印只有几十 pt 且透明度极低，第五颗趾垫会退化成噪点。
+ *
+ * @param center 爪印视觉重心（趾型 4 已做过重心补偿，直接对齐给定点）
+ * @param sizePx 爪印外接尺寸
+ * @param rotationDeg 顺时针旋转，0 = 趾尖朝上；沿路径行走时传行进方向角
+ */
+fun DrawScope.drawPawPrint(
+    center: Offset,
+    sizePx: Float,
+    color: Color,
+    toes: Int = PAW_TOES_ICON,
+    rotationDeg: Float = 0f,
+    blendMode: BlendMode = DrawScope.DefaultBlendMode,
+) {
+    rotate(degrees = rotationDeg, pivot = center) {
+        val s = sizePx
+        val cx = center.x
+        if (toes >= PAW_TOES_ICON) {
+            val cy = center.y
+            // 掌垫（下方大圆）
+            drawCircle(color, s * 0.30f, Offset(cx, cy + s * 0.18f), blendMode = blendMode)
+            // 趾垫（上方 5 小圆）
+            val toeR = s * 0.12f
+            val toeY = cy - s * 0.16f
+            drawCircle(color, toeR, Offset(cx, toeY), blendMode = blendMode)
+            drawCircle(color, toeR, Offset(cx - s * 0.22f, toeY + s * 0.04f), blendMode = blendMode)
+            drawCircle(color, toeR, Offset(cx + s * 0.22f, toeY + s * 0.04f), blendMode = blendMode)
+            drawCircle(color, toeR * 0.9f, Offset(cx - s * 0.38f, toeY + s * 0.22f), blendMode = blendMode)
+            drawCircle(color, toeR * 0.9f, Offset(cx + s * 0.38f, toeY + s * 0.22f), blendMode = blendMode)
+        } else {
+            // 四趾：趾垫沿掌垫上方一段圆弧排开。
+            // 趾垫与掌垫刻意取「相切」而非留空：真机实测留空后，低透明度下
+            // 每个垫各自成为一团柔光，看上去是一堆散圆点而不是一只爪子。
+            // 相切既保住了整体轮廓，又不至于相交（相交处会叠成一道深色月牙）。
+            // 趾垫彼此之间仍留空 —— 脚趾本来就该是分开的。
+            // 几何跨度 y ∈ [-0.370s, +0.48s]，重心偏下 0.055s，
+            // 这里先上移补偿，让调用方传入的 center 就是看上去的中心。
+            val cy = center.y - s * 0.055f
+            drawCircle(color, s * 0.30f, Offset(cx, cy + s * 0.18f), blendMode = blendMode)
+            val inner = s * 0.125f
+            val outer = s * 0.105f
+            drawCircle(color, inner, Offset(cx - s * 0.172f, cy - s * 0.245f), blendMode = blendMode)
+            drawCircle(color, inner, Offset(cx + s * 0.172f, cy - s * 0.245f), blendMode = blendMode)
+            drawCircle(color, outer, Offset(cx - s * 0.336f, cy - s * 0.055f), blendMode = blendMode)
+            drawCircle(color, outer, Offset(cx + s * 0.336f, cy - s * 0.055f), blendMode = blendMode)
+        }
+    }
+}
+
+/** 静态图标用趾型：中趾 + 两对外趾 */
+const val PAW_TOES_ICON = 5
+
+/** 行进爪印用趾型：两对，猫爪落地实际留下的形态 */
+const val PAW_TOES_TRAIL = 4
+
+/** 猫爪印图标：1 掌垫 + 5 趾垫 */
 @Composable
 fun PawPrintIcon(color: Color, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
-        val s = size.minDimension
-        val cx = size.width / 2f
-        val cy = size.height / 2f
-        // 掌垫（下方大圆）
-        drawCircle(color = color, radius = s * 0.30f, center = Offset(cx, cy + s * 0.18f))
-        // 趾垫（上方 4 小圆）
-        val toeR = s * 0.12f
-        val toeY = cy - s * 0.16f
-        drawCircle(color, toeR, Offset(cx, toeY))
-        drawCircle(color, toeR, Offset(cx - s * 0.22f, toeY + s * 0.04f))
-        drawCircle(color, toeR, Offset(cx + s * 0.22f, toeY + s * 0.04f))
-        drawCircle(color, toeR * 0.9f, Offset(cx - s * 0.38f, toeY + s * 0.22f))
-        drawCircle(color, toeR * 0.9f, Offset(cx + s * 0.38f, toeY + s * 0.22f))
+        drawPawPrint(
+            center = Offset(size.width / 2f, size.height / 2f),
+            sizePx = size.minDimension,
+            color = color,
+        )
     }
 }
 

@@ -1,5 +1,6 @@
 package com.chaozheng.glim
 
+import com.chaozheng.glim.design.pawStepTarget
 import com.chaozheng.glim.design.perimeterPoint
 import com.chaozheng.glim.design.perimeterTangentDeg
 import com.chaozheng.glim.design.wrap01
@@ -91,5 +92,39 @@ class PawTrailGeometryTest {
         val after = perimeterTangentDeg(w, h, 0.1f + eps / 2f, eps)
         assertTrue(before in 90f..atCorner, "before=$before")
         assertTrue(after in atCorner..180f, "after=$after")
+    }
+
+    // —— 阵发步态的量化 ——
+
+    @Test
+    fun `两端对齐 起点在第零步 终点走满一圈`() {
+        assertEquals(0, pawStepTarget(0f))
+        assertEquals(33, pawStepTarget(1f))
+        // 越界输入不应该把猫送出圈外
+        assertEquals(0, pawStepTarget(-0.5f))
+        assertEquals(33, pawStepTarget(2f))
+    }
+
+    @Test
+    fun `按组推进 组内静止`() {
+        // 一组 = 3 步；进度走完 1/11 圈目标才前进一组
+        val oneBurst = 1f / 11f
+        assertEquals(0, pawStepTarget(oneBurst * 0.99f), "还没到就不该抬脚")
+        assertEquals(3, pawStepTarget(oneBurst))
+        assertEquals(3, pawStepTarget(oneBurst * 1.99f), "组内应当停着不动")
+        assertEquals(6, pawStepTarget(oneBurst * 2f))
+    }
+
+    @Test
+    fun `目标单调不倒退 且永远落在合法落脚点上`() {
+        var prev = 0
+        for (i in 0..1000) {
+            val v = pawStepTarget(i / 1000f)
+            assertTrue(v >= prev, "progress=${i / 1000f} 时目标从 $prev 退到 $v")
+            assertTrue(v % 3 == 0, "目标 $v 不是整组")
+            assertTrue(v in 0..33, "目标 $v 越界")
+            prev = v
+        }
+        assertEquals(33, prev)
     }
 }

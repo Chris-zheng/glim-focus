@@ -1,5 +1,6 @@
 package com.chaozheng.glim.design
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -9,7 +10,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -25,6 +30,7 @@ import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.pow
 import kotlin.math.sin
+import kotlinx.coroutines.delay
 
 /**
  * 边缘氛围光。
@@ -80,7 +86,38 @@ fun AmbientEdgeLight(
             label = "edgeBreathAlpha",
         )
     } else {
-        androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0.8f) }
+        remember { mutableStateOf(0.8f) }
+    }
+
+    // 目标落脚点：把连续进度量化成「第几个脚印」，且按组推进 ——
+    // 一组 = 一次踏步（连迈 PAW_STEPS_PER_BURST 步再停下）。
+    // 为什么不能均匀迈步见 pawStepTarget 的注释。
+    val target = progress?.let { pawStepTarget(it) }
+
+    // 实际画到第几步。它自己按固定节拍追赶 target，而不是跟着 progress 走 ——
+    // progress 的刷新节拍是 0.5s（UI 隐藏后 5s），根本采样不到 0.5s 一步的步频；
+    // 靠 progress 驱动的话，一次踏步会变成「三枚脚印同时冒出来」。
+    var shown by remember { mutableStateOf(target ?: 0) }
+    LaunchedEffect(target, animated) {
+        val t = target ?: return@LaunchedEffect
+        // 落差过大（切后台很久、中途进入页面）直接对齐，不表演一段长征
+        if (!animated || t - shown > PAW_SNAP_STEPS || t < shown) {
+            shown = t
+            return@LaunchedEffect
+        }
+        while (shown < t) {
+            delay(PAW_STEP_MS)
+            shown++
+        }
+    }
+
+    // 新脚印落地的一点渐入。瞬间出现在余光里太"跳"，
+    // 而这一页的原则是不许抢视线；260ms 足够让它像"踩下去"而不是"闪出来"。
+    val landing = remember { Animatable(1f) }
+    LaunchedEffect(shown, animated) {
+        if (!animated) return@LaunchedEffect
+        landing.snapTo(PAW_LANDING_FROM)
+        landing.animateTo(1f, tween(PAW_LANDING_MS, easing = FastOutSlowInEasing))
     }
 
     val density = LocalDensity.current
@@ -103,10 +140,11 @@ fun AmbientEdgeLight(
 
         drawEdgeBands(bandColor, amp * baseA)
 
-        progress?.let { p ->
+        target?.let {
             drawPawTrail(
                 color = pawColor,
-                progress = p.coerceIn(0f, 1f),
+                headStep = shown,
+                headLanding = landing.value,
                 alpha = amp * pawA,
                 onLight = onLightBackground,
                 safeTop = safeTop,
@@ -161,13 +199,25 @@ private fun DrawScope.drawEdgeBands(color: Color, alpha: Float) {
 // 顺时针」这个我们从没讲过的约定。爪印有朝向，趾尖指着行进方向，
 // 转圈方向不需要教。
 //
-// 这里刻意**不追求「像猫在走路」**：真猫步频约 0.5s/步，25 分钟的会话
-// 按真步频要走 3000 步/圈；而爪印互不重叠的几何上限只有约 33 枚/圈
-// （相当于 43s 才迈一步）。二者差三个数量级，不可兼得。
-// 本版取「连续滑行 + 爪印形态」；阵发式踏步（睡一阵、快走三步）成本更高，
-// 留到看过真机观感之后再决定，不在这一版里赌。
+// 步态：为什么是「阵发」而不是匀速迈步。
+//
+// 真猫步频约 0.5s/步，25 分钟的会话按真步频要走 3000 步/圈；而爪印互不重叠
+// 的几何上限只有 33 枚/圈 —— 均匀分摊就是 45s 才迈一步，太慢不像走路、
+// 太跳不像滑行，两头不靠。
+//
+// 出路是把这 33 步攒成 11 组：大部分时间猫是趴着的，隔一阵起身，
+// 用真步频连迈三步，再停下。进度映射一点没变（走完一圈仍是一次会话），
+// 但运动变成周期性的「动一下」—— 在余光里这比匀速滑行更不打扰，
+// 也更像个活物。转角还白捡一个好处：90° 转向发生在两步之间，看不见突变。
 private const val PAW_COUNT = 6          // 领头 1 枚 + 身后 5 枚渐隐旧印
-private const val PAW_STRIDE = 0.034f    // 相邻爪印间距占周长比例（≈ 33 枚/圈）
+private const val PAW_SLOTS = 33         // 一圈的落脚点数；由「爪印不重叠」的几何上限决定
+private const val PAW_STEPS_PER_BURST = 3   // 一次踏步连迈几步
+private const val PAW_BURSTS_PER_LAP = PAW_SLOTS / PAW_STEPS_PER_BURST   // = 11
+private const val PAW_STEP_MS = 480L     // 迈一步的间隔，取真猫步频
+private const val PAW_SNAP_STEPS = 2 * PAW_STEPS_PER_BURST  // 落差超过这个就直接对齐
+private const val PAW_LANDING_MS = 260   // 新脚印渐入时长
+private const val PAW_LANDING_FROM = 0.35f  // 渐入起始不透明度比例
+private const val PAW_STRIDE = 1f / PAW_SLOTS   // 相邻爪印间距占周长比例
 private const val PAW_SIZE = 0.130f      // 爪印外接尺寸占短边比例
 private const val PAW_SIDE = 0.020f      // 沿法线左右交替的偏移占短边比例 ——
                                          // 这一条才是「脚印」与「盖章」的区别，成本只有一个正负号
@@ -175,9 +225,26 @@ private const val PAW_INSET = 0.095f     // 离屏幕边缘的最小距离（占
 private const val TAIL_DECAY = 1.2f      // 拖尾衰减指数；比平方缓，否则第 5、6 枚直接消失
 private const val TANGENT_EPS = 0.010f   // 求行进角用的差分半径
 
+/**
+ * 连续进度 → 目标落脚点序号（0..[PAW_SLOTS]）。
+ *
+ * 按「组」推进：progress 走完 1/11 圈，目标才前进 3 步。中间那 2 分多钟
+ * 目标不变，猫就是停着的 —— 这正是阵发步态想要的静止段。
+ *
+ * 两端是准的：progress = 0 落在起点，progress = 1 正好走满一圈。
+ * 代价是中途最多滞后一组（约 1/11 圈）—— 边缘光本来就是个粗读数，
+ * 换来的是「看得出在走路」，这笔买卖划算。
+ */
+internal fun pawStepTarget(progress: Float): Int {
+    val p = progress.coerceIn(0f, 1f)
+    val bursts = floor(p * PAW_BURSTS_PER_LAP).toInt().coerceAtMost(PAW_BURSTS_PER_LAP)
+    return (bursts * PAW_STEPS_PER_BURST).coerceIn(0, PAW_SLOTS)
+}
+
 private fun DrawScope.drawPawTrail(
     color: Color,
-    progress: Float,
+    headStep: Int,
+    headLanding: Float,
     alpha: Float,
     onLight: Boolean,
     safeTop: Float,
@@ -207,13 +274,15 @@ private fun DrawScope.drawPawTrail(
     if (rw <= 0f || rh <= 0f) return
 
     for (i in 0 until PAW_COUNT) {
-        val t = progress - i * PAW_STRIDE
-        // 不绕回：会话刚开始时（progress≈0）若让拖尾环绕到周长末端，
+        val step = headStep - i
+        // 不绕回：会话刚开始时若让拖尾环绕到周长末端，
         // 脚印会出现在左侧而非顶部，与「从顶部出发」的直觉相反
-        if (t < 0f) break
+        if (step < 0) break
+        val t = step * PAW_STRIDE
 
         val fade = 1f - i.toFloat() / PAW_COUNT
-        val a = alpha * fade.pow(TAIL_DECAY)
+        // 最新一枚带落地渐入；旧脚印不受影响，否则整条拖尾会一起闪
+        val a = alpha * fade.pow(TAIL_DECAY) * if (i == 0) headLanding else 1f
         if (a < 0.004f) continue
 
         val deg = perimeterTangentDeg(rw, rh, t, TANGENT_EPS)

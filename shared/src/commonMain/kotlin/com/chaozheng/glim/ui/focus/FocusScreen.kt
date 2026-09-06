@@ -29,6 +29,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -125,6 +127,7 @@ private enum class FocusPhase { SETUP, ACTIVE }
 
 /** 专注页 UI 自动隐藏时长：10 秒后只留猫，触屏重新显示 */
 private const val HIDE_UI_MS = 10_000L
+private const val HIDDEN_TICK_MS = 5_000L   // UI 隐藏后的降频节拍，只为驱动边缘进度光
 
 /** 双击判定窗口（两次点击间隔 < 300ms 视为双击） */
 private const val DOUBLE_TAP_MS = 300L
@@ -602,12 +605,22 @@ private fun ActiveContent(
         }
     }
 
-    // 墙钟节拍：仅 UI 可见时刷新（省电）；隐藏后重新显示时立即校准
+    // 墙钟节拍：UI 可见时按 TICK_MS 刷新数字，隐藏后降频但**不能停**。
+    //
+    // 原先这里是 `while (timer.isRunning && uiVisible)`，UI 一淡出节拍就停，
+    // now 冻结 → elapsedMs 冻结 → 边缘进度光停在原地不动（真机实测：
+    // 100 秒内爪印一步没挪）。而边缘光存在的理由恰恰是「隐藏时间后仍有进度感」，
+    // 等于在它唯一该干活的场景里把它关掉了。
+    //
+    // 结算不受影响：那是 FocusTimer 自己的循环在管，与这里的显示节拍无关。
+    // 降频到 5s 的依据：一圈约 33 枚爪印，5 秒里进度只走几个 pt，
+    // 余光里看不出跳变，而唤醒次数只有原来的 1/10。
     LaunchedEffect(timer.isRunning, uiVisible) {
         if (timer.isRunning) {
             now = nowMillis()
-            while (timer.isRunning && uiVisible) {
-                delay(FocusTimer.TICK_MS)
+            val tick = if (uiVisible) FocusTimer.TICK_MS else HIDDEN_TICK_MS
+            while (timer.isRunning) {
+                delay(tick)
                 now = nowMillis()
             }
         }
@@ -727,6 +740,8 @@ private fun ActiveContent(
             modifier = Modifier.fillMaxSize(),
             periodMs = breathPeriod,
             intensity = if (uiVisible) 1f else 0.55f,
+            // 爪印让开状态栏/灵动岛/home 指示条，否则顶边整段会和状态栏图标糊在一起
+            safeInsets = WindowInsets.safeDrawing,
             onLightBackground = bgLight,
         )
 

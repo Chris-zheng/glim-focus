@@ -837,7 +837,12 @@ private fun HoldPill(progress: Float) {
                 .background(GlimColors.CreamOrange.copy(alpha = 0.4f)),
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("⏻", style = MaterialTheme.typography.titleMedium, color = GlimColors.SceneText)
+            Icon(
+                imageVector = GlimIcons.Power,
+                contentDescription = null,
+                tint = GlimColors.SceneText,
+                modifier = Modifier.size(18.dp),
+            )
             Spacer(Modifier.width(6.dp))
             Text(
                 text = stringResource(Res.string.focus_end_pill),

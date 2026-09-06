@@ -81,4 +81,28 @@ object GlimIcons {
             )
         }.build()
     }
+
+    /**
+     * 结束专注（长按 5 秒结算胶囊上的图标；Material PowerSettingsNew）。
+     * 之前用 Unicode 字符 "⏻"（U+23FB）——它在部分 Android 系统字体里缺失，
+     * 渲染成豆腐块/怪异方块。矢量图标不依赖字体，任何平台着色一致。
+     */
+    val Power: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "Power",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            addPath(
+                pathData = PathParser().parsePathString(
+                    "M13,3h-2v10h2V3zM17.83,5.17l-1.42,1.42C17.99,7.86 19,9.81 19,12c0,3.87-3.13,7-7,7" +
+                        "s-7,-3.13-7,-7c0,-2.19 1.01,-4.14 2.58,-5.42L6.17,5.17C4.23,6.82 3,9.26 3,12" +
+                        "c0,4.97 4.03,9 9,9s9,-4.03 9,-9C21,9.26 19.77,6.82 17.83,5.17z",
+                ).toNodes(),
+                fill = SolidColor(Color.Black),
+            )
+        }.build()
+    }
 }

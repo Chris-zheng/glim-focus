@@ -271,17 +271,19 @@ fun HomeScreen(
         }
 
         // 猫咪日记入口（E-01）：右上角爪印书签，随时翻看"它记得"
+        // 配色要融进水彩场景：白色冷底 + 近黑爪印在暖插画上像贴了块黑色补丁。
+        // 换暖奶油半透明底 + 暖金爪印（与全 app 主色 CreamOrangeDark 一致），温柔不抢。
         Box(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .statusBarsPadding()
                 .padding(top = 12.dp, end = 20.dp)
                 .clip(CircleShape)
-                .background(androidx.compose.ui.graphics.Color(0x59FFFFFF))
+                .background(GlimColors.CreamOrange.copy(alpha = 0.16f))
                 .clickable(onClick = onOpenDiary)
                 .padding(10.dp),
         ) {
-            PawPrintIcon(color = GlimColors.Ink, modifier = Modifier.size(22.dp))
+            PawPrintIcon(color = GlimColors.CreamOrangeDark, modifier = Modifier.size(20.dp))
         }
 
         // 猫言行（触碰猫咪区域：欢迎时回望，平时眯眼；猜你行点击进专注设置）

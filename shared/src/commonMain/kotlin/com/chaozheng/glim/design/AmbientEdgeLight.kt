@@ -134,7 +134,9 @@ fun AmbientEdgeLight(
         // 浅底：把氛围色压深成"暖影"，靠变暗而非发光来显形
         // 包边压深到接近中性暖影；进度头保留饱和度，读起来是"一点金光"而非灰斑
         val bandColor = if (onLightBackground) glowColor.deepen(0.42f) else glowColor
-        val pawColor = if (onLightBackground) glowColor.deepen(0.80f) else glowColor
+        // 爪印只需轻微压深（0.95）——完全用氛围原色在近白水彩纸上会发虚，
+        // 但压到 0.80 又太暗（用户反馈不像"暖金"）。0.95 保留接近全部的饱和与亮度。
+        val pawColor = if (onLightBackground) glowColor.deepen(0.95f) else glowColor
         val baseA = if (onLightBackground) BASE_ALPHA_LIGHT else BASE_ALPHA_DARK
         val pawA = if (onLightBackground) PAW_ALPHA_LIGHT else PAW_ALPHA_DARK
 

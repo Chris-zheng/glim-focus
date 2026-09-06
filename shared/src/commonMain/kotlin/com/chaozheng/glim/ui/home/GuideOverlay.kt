@@ -2,7 +2,6 @@ package com.chaozheng.glim.ui.home
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -75,7 +74,7 @@ fun GuideOverlay(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Color(0x66000000), Color(0xC0000000)))),
+                .background(Brush.verticalGradient(listOf(Color(0x33000000), Color(0x88000000)))),
         )
         BreathingGlow(
             intensity = 0.6f,
@@ -83,23 +82,33 @@ fun GuideOverlay(
             modifier = Modifier.fillMaxSize(),
         )
 
+        // 底部轻量面板（与专注设置页同款观感）：猫咪完整展示在画面中央，
+        // 文案/按钮沉到底部，不再遮挡睡猫 —— 用户反馈"提示正好挡住猫，
+        // 看不到它可爱的样子会打消开始第一轮专注的念头"。
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 40.dp),
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            Color(0x00F2E9DC),
+                            GlimColors.PaperLight.copy(alpha = 0.96f),
+                        )
+                    )
+                )
+                .padding(horizontal = 36.dp, vertical = 30.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
         ) {
             if (step == 0) {
-                // 第一段：告知性文案，按钮是"我明白了"推进到邀请段（不在此处开始专注）
+                // 第一段：告知性文案，按钮是"好"推进到邀请段（不在此处开始专注）
                 Text(
                     text = stringResource(Res.string.guide_first_hint),
                     style = MaterialTheme.typography.headlineSmall,
-                    color = GlimColors.SceneText,
+                    color = GlimColors.Ink,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.clickable { step = 1 },
                 )
-                Spacer(Modifier.height(28.dp))
+                Spacer(Modifier.height(24.dp))
                 Button(
                     onClick = { step = 1 },
                     modifier = Modifier.fillMaxWidth().height(52.dp),
@@ -110,7 +119,7 @@ fun GuideOverlay(
                     Text(
                         text = stringResource(Res.string.guide_skip),
                         style = MaterialTheme.typography.bodySmall,
-                        color = GlimColors.SceneTextSoft,
+                        color = GlimColors.InkSub,
                     )
                 }
             } else {
@@ -118,10 +127,10 @@ fun GuideOverlay(
                 Text(
                     text = stringResource(Res.string.guide_second_hint),
                     style = MaterialTheme.typography.headlineSmall,
-                    color = GlimColors.SceneText,
+                    color = GlimColors.Ink,
                     textAlign = TextAlign.Center,
                 )
-                Spacer(Modifier.height(28.dp))
+                Spacer(Modifier.height(24.dp))
                 Button(
                     onClick = onStart,
                     modifier = Modifier.fillMaxWidth().height(56.dp),
@@ -132,7 +141,7 @@ fun GuideOverlay(
                     Text(
                         text = stringResource(Res.string.guide_skip),
                         style = MaterialTheme.typography.bodySmall,
-                        color = GlimColors.SceneTextSoft,
+                        color = GlimColors.InkSub,
                     )
                 }
             }

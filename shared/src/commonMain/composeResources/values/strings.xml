@@ -192,10 +192,10 @@
     <string name="breathe_guide_first">跟着它呼吸就好</string>
     <string name="guess_line">这个点你通常专注 %1$d 分钟，%2$s。要开始吗？</string>
 
-    <!-- 首次引导（v1.0） -->
-    <string name="guide_first_hint">它睡着了。要不要陪它坐五分钟，别把它吵醒？</string>
+    <!-- 首次引导（v1.0）：睡猫设定 + 点明"专注=陪伴它长大" -->
+    <string name="guide_first_hint">它睡着了，正在等你来。你放下手机，安安静静陪它一会儿——你给的每分每秒，它都会记得。</string>
     <string name="guide_continue">好</string>
-    <string name="guide_second_hint">那就陪它坐五分钟吧。它在等你。</string>
+    <string name="guide_second_hint">就五分钟。你专心的时候，它会悄悄长大一点——这段时光，会变成它记住你的模样。</string>
     <string name="guide_start">开始吧</string>
     <string name="guide_skip">以后再说</string>
     <string name="first_run_hint">第一轮，就五分钟。</string>

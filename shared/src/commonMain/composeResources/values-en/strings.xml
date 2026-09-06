@@ -192,10 +192,10 @@
     <string name="breathe_guide_first">Just breathe with it</string>
     <string name="guess_line">Around this time you usually focus for %1$d minutes — %2$s. Shall we start?</string>
 
-    <!-- First-run onboarding (v1.0) -->
-    <string name="guide_first_hint">It's asleep. Want to sit with it for five minutes — without waking it?</string>
+    <!-- First-run onboarding (v1.0): sleeping cat + "focus = time it grows & remembers" -->
+    <string name="guide_first_hint">It's asleep, waiting for you. Put your phone down and stay quietly with it — every minute you give it, it will remember.</string>
     <string name="guide_continue">Okay</string>
-    <string name="guide_second_hint">Then let's sit with it for five minutes — it's waiting.</string>
+    <string name="guide_second_hint">Just five minutes. While you focus, it grows a little — this time becomes how it remembers you.</string>
     <string name="guide_start">Let's start</string>
     <string name="guide_skip">Maybe later</string>
     <string name="first_run_hint">Your first session — just five minutes.</string>

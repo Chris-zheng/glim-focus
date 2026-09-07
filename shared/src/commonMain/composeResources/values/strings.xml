@@ -63,7 +63,7 @@
     <string name="focus_countup">正计时</string>
     <string name="focus_hidden">隐形微光模式</string>
     <string name="focus_tap_hint">单击切换模式 · 双击隐藏时间</string>
-    <string name="focus_hold_hint">长按 5 秒安全结算</string>
+    <string name="focus_hold_hint">长按 5 秒，和它道别</string>
     <string name="focus_end_pill">结束</string>
 
     <!-- 结算 -->

@@ -144,6 +144,10 @@ fun App() {
                             showFocus = false
                             showAccount = true
                         },
+                        onOpenSkins = {
+                            showFocus = false
+                            showStats = true
+                        },
                         onFinish = { showFocus = false },
                     )
 

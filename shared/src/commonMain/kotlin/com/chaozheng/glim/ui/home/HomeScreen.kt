@@ -45,7 +45,7 @@ import com.chaozheng.glim.design.BreathingGlow
 import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.design.GlimIcons
-import com.chaozheng.glim.design.PawPrintIcon
+import com.chaozheng.glim.design.PawPrintOutlineIcon
 import com.chaozheng.glim.design.SparklesOverlay
 import com.chaozheng.glim.domain.FeatureFlags
 import com.chaozheng.glim.domain.ProService
@@ -318,7 +318,13 @@ fun HomeScreen(
                 .clickable(onClick = onOpenDiary)
                 .padding(10.dp),
         ) {
-            PawPrintIcon(color = GlimColors.CreamOrangeDark, modifier = Modifier.size(20.dp))
+            // 实心单色在 20dp 里糊成一团色块，看不出是爪子。
+            // 淡粉填充 + 金边：靠描边把每个垫的边界画回来，形状才立得住。
+            PawPrintOutlineIcon(
+                fillColor = GlimColors.PurrPink.copy(alpha = 0.55f),
+                strokeColor = GlimColors.CreamOrangeDark,
+                modifier = Modifier.size(22.dp),
+            )
         }
 
         // 猫言行（触碰猫咪区域：欢迎时回望，平时眯眼；猜你行点击进专注设置）

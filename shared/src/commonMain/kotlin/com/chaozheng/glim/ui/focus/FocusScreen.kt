@@ -145,6 +145,8 @@ fun FocusScreen(
     firstRun: Boolean = false,
     isLoggedIn: Boolean,
     onRequestLogin: () -> Unit,
+    /** 解锁弹窗的「去换上」直达成就页；为 null 时该按钮不出现 */
+    onOpenSkins: (() -> Unit)? = null,
     onFinish: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -286,6 +288,7 @@ fun FocusScreen(
                     interruptedToday = r.interruptedToday,
                     isLoggedIn = isLoggedIn,
                     onRequestLogin = onRequestLogin,
+                    onOpenSkins = onOpenSkins,
                     onFinish = onFinish,
                 )
             }

@@ -154,8 +154,12 @@ class FocusSessionManager(
             )
         )
 
-        // 皮肤解锁：先普通（时长），再稀有/传说（行为成就）；Pro 皮肤由 FeatureFlags 控制展示
-        val unlocked = unlockCommonSkins() ?: unlockRareAndLegend()
+        // 皮肤解锁：先普通（时长），再稀有/传说（行为成就）；Pro 皮肤由 FeatureFlags 控制展示。
+        // 成年（成猫）之前一律不解锁 —— 先把它养大，再谈给它换装；
+        // 顺序反过来会把成长线和收集线搅在一起，两头都体会不到。
+        val adult = SkinCatalog.canUnlockSkins(newCompletedMinutes)
+        val unlocked = if (adult) unlockCommonSkins() ?: unlockRareAndLegend() else null
+        if (!adult) ensureDefaultFormOwned()
 
         return FocusResult(
             actualSeconds = actualSeconds,
@@ -168,11 +172,16 @@ class FocusSessionManager(
         )
     }
 
-    private suspend fun unlockCommonSkins(): String? {
-        val owned = skinRepository.ownedIds()
-        if (SkinIds.MAINE_COON !in owned) {
-            skinRepository.unlock(SkinIds.MAINE_COON) // 默认形态永久拥有
+    /** 缅因猫本体不是收集品，是猫自己 —— 任何阶段都得拥有，否则没有外观可显示 */
+    private suspend fun ensureDefaultFormOwned() {
+        if (SkinIds.MAINE_COON !in skinRepository.ownedIds()) {
+            skinRepository.unlock(SkinIds.MAINE_COON)
         }
+    }
+
+    private suspend fun unlockCommonSkins(): String? {
+        ensureDefaultFormOwned()
+        val owned = skinRepository.ownedIds()
         val totalSeconds = focusRepository.totalSeconds()
         for (spec in SkinCatalog.all) {
             if (spec.isDefaultForm || spec.isPro || spec.rarity != Rarity.COMMON) continue

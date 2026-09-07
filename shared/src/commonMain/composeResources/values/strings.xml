@@ -258,4 +258,27 @@
     <string name="analytics_on">匿名数据已开启</string>
     <string name="analytics_off">已关闭</string>
     <string name="fingerprint_pending">再专注 %1$d 次，你的指纹就会浮现</string>
+
+    <!-- 皮肤解锁条件与解锁弹窗 -->
+    <string name="unlock_cond_default">本体</string>
+    <string name="unlock_cond_3h">累计专注 3 小时</string>
+    <string name="unlock_cond_10h">累计专注 10 小时</string>
+    <string name="unlock_cond_30h">累计专注 30 小时</string>
+    <string name="unlock_cond_100h">累计专注 100 小时</string>
+    <string name="unlock_cond_deep_work_20">完成 20 次深度工作</string>
+    <string name="unlock_cond_sessions_50">完成 50 次专注</string>
+    <string name="unlock_cond_night_20h">夜间累计 20 小时</string>
+    <string name="unlock_cond_morning_15d">晨间专注满 15 天</string>
+    <string name="unlock_cond_streak_7d">连续专注 7 天</string>
+    <string name="unlock_cond_streak_30d">连续专注 30 天</string>
+    <string name="unlock_cond_35h_7d">7 天内专注 35 小时</string>
+    <string name="unlock_cond_pro">Pro 专属</string>
+    <string name="unlock_cond_pro_all">Pro + 集齐全部皮肤</string>
+    <string name="skins_locked_until_adult">等它长成成猫，就可以开始收集皮肤了</string>
+    <string name="skins_adult_progress">还差 %1$d 分钟专注</string>
+    <string name="skin_default_badge">本体</string>
+    <string name="unlock_dialog_title">解锁新皮肤</string>
+    <string name="unlock_dialog_where">在「成就 · 皮肤图鉴」里点它就能换上</string>
+    <string name="unlock_dialog_ok">知道了</string>
+    <string name="unlock_dialog_go">去换上</string>
 </resources>

@@ -49,22 +49,31 @@ fun DrawScope.drawPawPrint(
     toes: Int = PAW_TOES_ICON,
     rotationDeg: Float = 0f,
     blendMode: BlendMode = DrawScope.DefaultBlendMode,
+    /** 描边色；给了就在填充之外再勾一圈边（空心+描边的观感） */
+    strokeColor: Color? = null,
+    /** 描边宽度占爪印外接尺寸的比例 */
+    strokeRatio: Float = 0.055f,
 ) {
     rotate(degrees = rotationDeg, pivot = center) {
         val s = sizePx
         val cx = center.x
+        val stroke = strokeColor?.let { Stroke(width = s * strokeRatio) }
+        fun pad(radius: Float, at: Offset) {
+            drawCircle(color, radius, at, blendMode = blendMode)
+            if (stroke != null) drawCircle(strokeColor, radius, at, style = stroke, blendMode = blendMode)
+        }
         if (toes >= PAW_TOES_ICON) {
             val cy = center.y
             // 掌垫（下方大圆）
-            drawCircle(color, s * 0.30f, Offset(cx, cy + s * 0.18f), blendMode = blendMode)
+            pad(s * 0.30f, Offset(cx, cy + s * 0.18f))
             // 趾垫（上方 5 小圆）
             val toeR = s * 0.12f
             val toeY = cy - s * 0.16f
-            drawCircle(color, toeR, Offset(cx, toeY), blendMode = blendMode)
-            drawCircle(color, toeR, Offset(cx - s * 0.22f, toeY + s * 0.04f), blendMode = blendMode)
-            drawCircle(color, toeR, Offset(cx + s * 0.22f, toeY + s * 0.04f), blendMode = blendMode)
-            drawCircle(color, toeR * 0.9f, Offset(cx - s * 0.38f, toeY + s * 0.22f), blendMode = blendMode)
-            drawCircle(color, toeR * 0.9f, Offset(cx + s * 0.38f, toeY + s * 0.22f), blendMode = blendMode)
+            pad(toeR, Offset(cx, toeY))
+            pad(toeR, Offset(cx - s * 0.22f, toeY + s * 0.04f))
+            pad(toeR, Offset(cx + s * 0.22f, toeY + s * 0.04f))
+            pad(toeR * 0.9f, Offset(cx - s * 0.38f, toeY + s * 0.22f))
+            pad(toeR * 0.9f, Offset(cx + s * 0.38f, toeY + s * 0.22f))
         } else {
             // 四趾：趾垫沿掌垫上方一段圆弧排开。
             // 趾垫与掌垫刻意取「相切」而非留空：真机实测留空后，低透明度下
@@ -74,13 +83,13 @@ fun DrawScope.drawPawPrint(
             // 几何跨度 y ∈ [-0.370s, +0.48s]，重心偏下 0.055s，
             // 这里先上移补偿，让调用方传入的 center 就是看上去的中心。
             val cy = center.y - s * 0.055f
-            drawCircle(color, s * 0.30f, Offset(cx, cy + s * 0.18f), blendMode = blendMode)
+            pad(s * 0.30f, Offset(cx, cy + s * 0.18f))
             val inner = s * 0.125f
             val outer = s * 0.105f
-            drawCircle(color, inner, Offset(cx - s * 0.172f, cy - s * 0.245f), blendMode = blendMode)
-            drawCircle(color, inner, Offset(cx + s * 0.172f, cy - s * 0.245f), blendMode = blendMode)
-            drawCircle(color, outer, Offset(cx - s * 0.336f, cy - s * 0.055f), blendMode = blendMode)
-            drawCircle(color, outer, Offset(cx + s * 0.336f, cy - s * 0.055f), blendMode = blendMode)
+            pad(inner, Offset(cx - s * 0.172f, cy - s * 0.245f))
+            pad(inner, Offset(cx + s * 0.172f, cy - s * 0.245f))
+            pad(outer, Offset(cx - s * 0.336f, cy - s * 0.055f))
+            pad(outer, Offset(cx + s * 0.336f, cy - s * 0.055f))
         }
     }
 }
@@ -99,6 +108,29 @@ fun PawPrintIcon(color: Color, modifier: Modifier = Modifier) {
             center = Offset(size.width / 2f, size.height / 2f),
             sizePx = size.minDimension,
             color = color,
+        )
+    }
+}
+
+/**
+ * 描边款猫爪印：淡色填充 + 金边。
+ *
+ * 实心单色版在首页那个小圆底上只剩一团色块，看不出是爪子 ——
+ * 20dp 见方里，五个实心圆糊成一片，轮廓全靠留白，而留白在小尺寸下最先消失。
+ * 描边把每个垫的边界重新画出来，形状才立得住。
+ */
+@Composable
+fun PawPrintOutlineIcon(
+    fillColor: Color,
+    strokeColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    Canvas(modifier = modifier) {
+        drawPawPrint(
+            center = Offset(size.width / 2f, size.height / 2f),
+            sizePx = size.minDimension,
+            color = fillColor,
+            strokeColor = strokeColor,
         )
     }
 }

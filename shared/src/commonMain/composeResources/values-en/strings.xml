@@ -149,10 +149,10 @@
     <string name="welcome_1_c">It just woke up, and heard you.</string>
     <string name="welcome_1_d">It sat by the door for a while.</string>
     <string name="welcome_1_e">While you were away, it lay still.</string>
-    <string name="welcome_2_a">The sun has moved across the sill twice.</string>
-    <string name="welcome_2_b">It's been keeping your spot.</string>
-    <string name="welcome_2_c">It hasn't moved much these two days.</string>
-    <string name="welcome_2_d">It shifted twice, always facing the door.</string>
+    <string name="welcome_2_a">The sun has crossed the sill a few times.</string>
+    <string name="welcome_2_b">It woke a few times, and looked at the door first each time.</string>
+    <string name="welcome_2_c">It hasn't moved much these past days.</string>
+    <string name="welcome_2_d">It shifted a few times, always facing the door.</string>
     <string name="welcome_2_e">The water bowl is a little lower. Nothing else changed.</string>
     <string name="welcome_3_a">The wind has swept the sill again and again — it's still waiting.</string>
     <string name="welcome_3_b">It's counted a few sunrises now.</string>

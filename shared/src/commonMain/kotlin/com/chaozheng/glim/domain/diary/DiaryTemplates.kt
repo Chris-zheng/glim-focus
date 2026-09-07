@@ -72,7 +72,7 @@ object DiaryTemplates {
             "你起来倒了水，回来的时候位置还热着。",
             "有人敲门，你去了一趟。我在原地。",
             "你走开的时候忘了合上东西，我看了两眼。",
-            "中间断了一次。没关系，接着来就好。",
+            "你起身时碰了一下杯子，我听见了。",
         ),
         "incomplete" to listOf(
             "今天你来过，坐了一会儿就走了。我把位置留着。",
@@ -149,7 +149,7 @@ object DiaryTemplates {
             "You got up for water. Your spot was still warm when you came back.",
             "Someone knocked. You went. I stayed.",
             "You left it open when you stepped away. I had a look.",
-            "It broke once in the middle. That's fine — you picked it back up.",
+            "You knocked your cup when you stood up. I heard it.",
         ),
         "incomplete" to listOf(
             "You came today, sat a while, then left. I'm keeping your spot.",

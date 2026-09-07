@@ -70,18 +70,33 @@ object DiaryGenerator {
         if (coda.isNullOrBlank()) main else if (zh) main + coda else "$main $coda"
 
 
-    private fun fill(
+    /**
+     * 填槽。
+     *
+     * 中英模板用了两套槽位名（{意图} 与 {intent}），这里必须都认 ——
+     * 原先只替换中文槽位，于是英文日记直接把 "while you did {intent}"
+     * 原样写进数据库给用户看（实测确认）。
+     * 两套一起替换，不是按 lang 二选一：模板作者用哪套都不会漏。
+     * [DiaryFillTest] 会遍历所有模板确认没有残留花括号。
+     */
+    internal fun fill(
         template: String,
         startedAt: Long,
         endedAt: Long,
         actualSeconds: Long,
         intentId: String?,
         lang: String,
-    ): String = template
-        .replace("{时段}", timeOfDayName(startedAt, lang))
-        .replace("{时长}", durationText(actualSeconds, lang))
-        .replace("{意图}", intentName(intentId, lang))
-        .replace("{结束时刻}", endTimeText(endedAt, lang))
+    ): String {
+        val period = timeOfDayName(startedAt, lang)
+        val duration = durationText(actualSeconds, lang)
+        val intent = intentName(intentId, lang)
+        val endTime = endTimeText(endedAt, lang)
+        return template
+            .replace("{时段}", period).replace("{period}", period)
+            .replace("{时长}", duration).replace("{duration}", duration)
+            .replace("{意图}", intent).replace("{intent}", intent)
+            .replace("{结束时刻}", endTime).replace("{endTime}", endTime)
+    }
 
     // ---------------- 槽位值 ----------------
 

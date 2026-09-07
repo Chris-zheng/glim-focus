@@ -22,6 +22,24 @@ const val LANG_SYSTEM = "system"
 const val LANG_ZH = "zh"
 const val LANG_EN = "en"
 
+/** 用户所选语言的存储键。生成端与界面端必须读同一个键，否则会各说各话。 */
+const val KEY_APP_LANG = "app_lang"
+
+/**
+ * 生成内容（日记、灯下信）该用哪种语言。
+ *
+ * 必须走这里，不能直接用 [currentSystemLanguage] —— 那读的是**系统**语言，
+ * 完全绕过了应用内的语言选择。用户在设置里选了中文、系统是英文时，
+ * 界面是中文而日记是英文（实测确认）。
+ *
+ * 只支持中/英两套文案，其余语言一律落到英文。
+ */
+fun contentLanguage(): String {
+    val chosen = prefsGetString(KEY_APP_LANG)
+    val tag = if (chosen.isNullOrBlank() || chosen == LANG_SYSTEM) currentSystemLanguage() else chosen
+    return if (tag.startsWith(LANG_ZH)) LANG_ZH else LANG_EN
+}
+
 /**
  * 应用语言覆盖。
  *

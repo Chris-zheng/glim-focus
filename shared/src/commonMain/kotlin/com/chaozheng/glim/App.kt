@@ -34,13 +34,13 @@ import com.chaozheng.glim.ui.home.KEY_ONBOARDING_DONE
 import com.chaozheng.glim.ui.home.SplashLayer
 import com.chaozheng.glim.ui.home.isOnboardingDone
 import com.chaozheng.glim.ui.stats.AchievementScreen
+import com.chaozheng.glim.util.KEY_APP_LANG
 import com.chaozheng.glim.util.applyAppLanguage
 import com.chaozheng.glim.util.LANG_SYSTEM
 import com.chaozheng.glim.util.prefsGetString
 import com.chaozheng.glim.util.prefsSetString
 import com.chaozheng.glim.util.startOfTodayMillis
 
-private const val KEY_LANG = "app_lang"
 private const val KEY_LAST_SEEN_DAY = "last_seen_day"
 
 /** 今日 epoch 天数（跨端一致，用于首日/想念计算） */
@@ -77,11 +77,11 @@ fun App() {
             // 此前只写 prefs 从未使用，用户点选后重启仍是系统语言（坏开关）。
             // CMP 1.11 无公开 locale 覆盖 API（ResourceEnvironment 构造函数为 internal），
             // 因此走平台层：iOS 写 app 域 AppleLanguages，Android 用 Per-app language。
-            var lang by remember { mutableStateOf(prefsGetString(KEY_LANG) ?: LANG_SYSTEM) }
+            var lang by remember { mutableStateOf(prefsGetString(KEY_APP_LANG) ?: LANG_SYSTEM) }
             var langNeedsRestart by remember { mutableStateOf(false) }
             val onLangChange: (String) -> Unit = { newLang ->
                 lang = newLang
-                prefsSetString(KEY_LANG, newLang)
+                prefsSetString(KEY_APP_LANG, newLang)
                 langNeedsRestart = applyAppLanguage(newLang)
             }
 

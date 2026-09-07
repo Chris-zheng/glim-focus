@@ -9,7 +9,7 @@ import com.chaozheng.glim.model.FocusSessionEntity
 import com.chaozheng.glim.model.Rarity
 import com.chaozheng.glim.model.SkinCatalog
 import com.chaozheng.glim.model.SkinIds
-import com.chaozheng.glim.util.currentSystemLanguage
+import com.chaozheng.glim.util.contentLanguage
 import com.chaozheng.glim.util.nowMillis
 import com.chaozheng.glim.util.startOfTodayMillis
 import com.chaozheng.glim.util.todayDateString
@@ -104,7 +104,8 @@ class FocusSessionManager(
         )
 
         // 猫咪日记（E-01）：结算后生成当日记录（含中断/未完成——它是"记得"而非"评判"）
-        val lang = currentSystemLanguage()
+        // 必须是应用内所选语言，不是系统语言 —— 见 contentLanguage() 的说明
+        val lang = contentLanguage()
         val sentence = DiaryGenerator.generate(
             startedAt = startedAtMillis,
             endedAt = endedAt,

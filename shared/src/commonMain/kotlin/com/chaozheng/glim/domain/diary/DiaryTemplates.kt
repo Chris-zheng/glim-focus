@@ -102,6 +102,9 @@ object DiaryTemplates {
     private val zhCoda: Map<String, List<String>> = emptyMap()
     private val enCoda: Map<String, List<String>> = emptyMap()
 
+    /** 全部情境类别，供测试遍历 —— 漏填槽位这类错不会报错，只会写进数据库给用户看 */
+    fun categories(lang: String): Set<String> = (if (lang == "zh") zh else en).keys
+
     /** 主句池；类别不存在返回空表 */
     fun mainPool(category: String, lang: String): List<String> =
         (if (lang == "zh") zh[category] else en[category]).orEmpty()

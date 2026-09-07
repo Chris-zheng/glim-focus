@@ -3,10 +3,18 @@ package com.chaozheng.glim.domain.diary
 /**
  * 猫咪日记模板（《v1.0 粘性文案第一版》：7 类情境，中英各一组）。
  * 模板含槽位 {时段}{时长}{意图}{结束时刻}，由 [DiaryGenerator] 填充。
- * 防重复：生成时记录上次 key（"类别#索引"），下次避开同句。
+ *
+ * 两级结构：
+ *  - [main] 主句，每篇必有；
+ *  - [coda] 补句，按概率追加。它的作用不是补充信息，而是让**句子长度参差** ——
+ *    长短不一是「像人写的」最强信号，比换词有用得多。
+ *
+ * 防重复交给 [RecentPicker]（按类别独立记忆最近若干条）。
+ * 原先的「排除上一条」在池子只有 2 句时会退化成严格交替，见那里的说明。
  */
 object DiaryTemplates {
 
+    // ——— 主句 ———
     private val zh: Map<String, List<String>> = mapOf(
         "morning" to listOf(
             "今天你{时段}就开始了，我陪你到{结束时刻}。",
@@ -87,16 +95,18 @@ object DiaryTemplates {
         "first_meditation" to listOf("First time being still with you — the world went quiet."),
     )
 
-    /**
-     * 从指定类别选一句模板，避开上次用过的 key。
-     * @return Pair(key, template)；无可用返回 null
-     */
-    fun pick(category: String, lang: String, excludeKey: String?): Pair<String, String>? {
-        val pool = (if (lang == "zh") zh[category] else en[category]) ?: return null
-        if (pool.isEmpty()) return null
-        val candidates = pool.mapIndexed { i, s -> "$category#$i" to s }
-            .filterNot { it.first == excludeKey }
-        val list = candidates.ifEmpty { pool.mapIndexed { i, s -> "$category#$i" to s } }
-        return list.random()
-    }
+    // ——— 补句 ———
+    // 只写与主句不重复的观察，不是把主句换个说法。近义改写凑出来的池子
+    // 看着大，读起来还是同一句，用户分辨得出来。
+    // TODO(文案): 待《文案扩充草案》定稿后填充；空池时不追加补句，行为与旧版一致。
+    private val zhCoda: Map<String, List<String>> = emptyMap()
+    private val enCoda: Map<String, List<String>> = emptyMap()
+
+    /** 主句池；类别不存在返回空表 */
+    fun mainPool(category: String, lang: String): List<String> =
+        (if (lang == "zh") zh[category] else en[category]).orEmpty()
+
+    /** 补句池；可能为空，为空则本篇只有主句 */
+    fun codaPool(category: String, lang: String): List<String> =
+        (if (lang == "zh") zhCoda[category] else enCoda[category]).orEmpty()
 }

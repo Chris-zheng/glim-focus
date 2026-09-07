@@ -144,10 +144,26 @@
     <string name="trace_meditation">being still</string>
 
     <!-- Waiting & missing (v0.3: 4-tier greeting by absence) -->
-    <string name="welcome_1">It napped three times while you were gone.</string>
-    <string name="welcome_2">The sun has moved across the sill twice.</string>
-    <string name="welcome_3">The wind has swept the sill again and again — it's still waiting.</string>
-    <string name="welcome_4">It's been keeping your spot.</string>
+    <string name="welcome_1_a">It napped three times while you were gone.</string>
+    <string name="welcome_1_b">It didn't give up your spot on the sill.</string>
+    <string name="welcome_1_c">It just woke up, and heard you.</string>
+    <string name="welcome_1_d">It sat by the door for a while.</string>
+    <string name="welcome_1_e">While you were away, it lay still.</string>
+    <string name="welcome_2_a">The sun has moved across the sill twice.</string>
+    <string name="welcome_2_b">It's been keeping your spot.</string>
+    <string name="welcome_2_c">It hasn't moved much these two days.</string>
+    <string name="welcome_2_d">It shifted twice, always facing the door.</string>
+    <string name="welcome_2_e">The water bowl is a little lower. Nothing else changed.</string>
+    <string name="welcome_3_a">The wind has swept the sill again and again — it's still waiting.</string>
+    <string name="welcome_3_b">It's counted a few sunrises now.</string>
+    <string name="welcome_3_c">The window opened and closed. It stayed.</string>
+    <string name="welcome_3_d">It slept a hollow into your chair.</string>
+    <string name="welcome_3_e">It's been cool lately. It moved to the sunny end.</string>
+    <string name="welcome_4_a">It's been keeping your spot.</string>
+    <string name="welcome_4_b">The spot is still there. It always was.</string>
+    <string name="welcome_4_c">It hasn't gone far.</string>
+    <string name="welcome_4_d">Dust settled on the sill — not on its patch.</string>
+    <string name="welcome_4_e">It still knows your footsteps.</string>
     <string name="tap_cat_hint">Tap the cat — it misses you</string>
 
     <!-- Intent echo (v0.3) -->

@@ -57,4 +57,32 @@ class DiaryFillTest {
             assertTrue(z == e, "类别 $c 中文 $z 条、英文 $e 条")
         }
     }
+
+    /**
+     * 池子容量下限。
+     *
+     * 变化感的下限由「多久见到重复」决定，而这个数字只能靠条数撑起来 ——
+     * 算法再聪明也变不出没写过的句子。钉在这里是为了防止以后有人
+     * 「精简」文案时把池子删回去，那种改动看起来无害，几周后才显出来。
+     */
+    @Test
+    fun `各池子不低于目标条数`() {
+        val minimum = mapOf(
+            "morning" to 8, "afternoon" to 8, "evening" to 8, "night" to 8,
+            "record_long" to 6, "interrupted" to 8, "incomplete" to 8,
+        )
+        val short = mutableListOf<String>()
+        for (lang in listOf("zh", "en")) {
+            for ((category, min) in minimum) {
+                val n = DiaryTemplates.mainPool(category, lang).size
+                if (n < min) short += "[$lang] $category 只有 $n 条，应 ≥ $min"
+                val coda = DiaryTemplates.codaPool(category, lang)
+                // 时段类需要补句来制造长度参差；其余类别可以没有
+                if (category in listOf("morning", "afternoon", "evening", "night") && coda.size < 6) {
+                    short += "[$lang] $category 补句只有 ${coda.size} 条，应 ≥ 6"
+                }
+            }
+        }
+        assertTrue(short.isEmpty(), "文案池被削减了：\n" + short.joinToString("\n"))
+    }
 }

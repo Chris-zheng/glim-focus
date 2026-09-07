@@ -65,6 +65,7 @@ import com.chaozheng.glim.shared.generated.resources.share_moment
 import com.chaozheng.glim.ui.skins.catDisplayImageRes
 import com.chaozheng.glim.ui.skins.formNameRes
 import com.chaozheng.glim.ui.skins.formTransitionImageRes
+import com.chaozheng.glim.ui.skins.SkinUnlockDialog
 import com.chaozheng.glim.ui.skins.skinNameRes
 import com.chaozheng.glim.util.shareText
 import kotlinx.coroutines.delay
@@ -89,6 +90,8 @@ fun SettlementScreen(
     interruptedToday: Int = 0,
     isLoggedIn: Boolean = true,
     onRequestLogin: () -> Unit = {},
+    /** 解锁弹窗里的「去换上」；为 null 时只显示「知道了」 */
+    onOpenSkins: (() -> Unit)? = null,
     onFinish: () -> Unit,
 ) {
     val darkTheme = isSystemInDarkTheme()
@@ -311,8 +314,28 @@ fun SettlementScreen(
                 }
             }
         }
+
+        // 解锁庆祝层。刻意晚 1.2 秒 —— 结算页本身有一段揭晓节奏，
+        // 立刻弹窗会和它撞在一起，两个都没看清；错开之后读起来是「先结算，再庆祝」。
+        result.unlockedSkinId?.let { skinId ->
+            var showUnlock by remember(skinId) { mutableStateOf(false) }
+            LaunchedEffect(skinId) {
+                delay(UNLOCK_DIALOG_DELAY_MS)
+                showUnlock = true
+            }
+            if (showUnlock) {
+                SkinUnlockDialog(
+                    skinId = skinId,
+                    onDismiss = { showUnlock = false },
+                    onGoToSkins = onOpenSkins,
+                )
+            }
+        }
     }
 }
+
+/** 解锁弹窗相对结算页揭晓动画的延迟 */
+private const val UNLOCK_DIALOG_DELAY_MS = 1200L
 
 /** 被见证信号：台灯熄灭一瞬再亮起（120ms 暗 → 420ms 恢复） */
 @Composable

@@ -44,9 +44,12 @@ import com.chaozheng.glim.data.DailyFocusSeconds
 import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.data.SkinRepository
 import com.chaozheng.glim.design.CatSilhouetteIcon
+import androidx.compose.ui.text.style.TextAlign
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.domain.ProService
 import com.chaozheng.glim.model.SkinCatalog
+import com.chaozheng.glim.ui.skins.catDisplayImageRes
+import com.chaozheng.glim.ui.skins.unlockConditionRes
 import com.chaozheng.glim.model.SkinIds
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.share_week
@@ -56,6 +59,9 @@ import com.chaozheng.glim.shared.generated.resources.stats_heatmap
 import com.chaozheng.glim.shared.generated.resources.stats_intent
 import com.chaozheng.glim.shared.generated.resources.stats_pro_badge
 import com.chaozheng.glim.shared.generated.resources.stats_sessions
+import com.chaozheng.glim.shared.generated.resources.skin_default_badge
+import com.chaozheng.glim.shared.generated.resources.skins_locked_until_adult
+import com.chaozheng.glim.shared.generated.resources.skins_adult_progress
 import com.chaozheng.glim.shared.generated.resources.stats_skins
 import com.chaozheng.glim.shared.generated.resources.stats_streak
 import com.chaozheng.glim.shared.generated.resources.stats_title
@@ -253,6 +259,35 @@ fun AchievementScreen(
         // PRO_ENABLED 置为 true 后自动恢复展示。
         val visibleSkins = SkinCatalog.all.filter { ProService.PRO_ENABLED || !it.isPro }
 
+        // 成年前皮肤一律不解锁，但必须说清楚为什么 ——
+        // 只是「解锁不了」而不给理由，用户会以为是 bug 或者自己做得不够。
+        val completedMinutes = cat?.completedMinutes ?: 0L
+        if (!SkinCatalog.canUnlockSkins(completedMinutes)) {
+            Spacer(Modifier.height(10.dp))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(GlimColors.CreamOrange.copy(alpha = 0.14f))
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+            ) {
+                Text(
+                    text = stringResource(Res.string.skins_locked_until_adult),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(
+                        Res.string.skins_adult_progress,
+                        (SkinCatalog.ADULT_COMPLETED_MINUTES - completedMinutes).coerceAtLeast(0L).toInt(),
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = GlimColors.CreamOrangeDark,
+                )
+            }
+        }
+
         Spacer(Modifier.height(12.dp))
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
@@ -262,9 +297,14 @@ fun AchievementScreen(
             visibleSkins.forEach { spec ->
                 SkinChip(
                     spec = spec,
-                    owned = spec.id in ownedIds,
+                    // 本体恒为已拥有：它是猫自己，不是解锁表里的一条记录。
+                    // 此前依赖解锁表，全新安装且一次专注都没做时，
+                    // 图鉴里当前正穿着的形态反而显示为「未解锁」。
+                    owned = spec.isDefaultForm || spec.id in ownedIds,
                     current = spec.id == currentSkinId,
                     progress = skinProgress(spec, progressData),
+                    formLevel = cat?.formLevel ?: 1,
+                    awakened = cat?.awakened ?: false,
                     onClick = {
                         scope.launch {
                             val c = catRepository.getOrCreate()
@@ -329,6 +369,9 @@ private fun SkinChip(
     owned: Boolean,
     current: Boolean,
     progress: Float?,
+    /** 本体卡片按当前形态取图，故需要形态信息 */
+    formLevel: Int,
+    awakened: Boolean,
     onClick: () -> Unit,
 ) {
     Column(
@@ -355,7 +398,15 @@ private fun SkinChip(
             .padding(horizontal = 8.dp, vertical = 10.dp),
     ) {
         if (owned) {
-            skinImageRes(spec.id)?.let { art ->
+            // 缅因猫没有独立皮肤图（它的美术是分阶段成长图），
+            // 直接用 skinImageRes 会得到 null，卡片就空了一块。
+            // 本体按当前形态取图 —— 图鉴里它也该有张脸。
+            val art = if (spec.isDefaultForm) {
+                catDisplayImageRes(formLevel, awakened)
+            } else {
+                skinImageRes(spec.id)
+            }
+            art?.let { art ->
                 Image(
                     painter = painterResource(art),
                     contentDescription = stringResource(skinNameRes(spec.id)),
@@ -373,12 +424,30 @@ private fun SkinChip(
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
             )
+            // 缅因猫是猫自己，不是收集来的皮肤 —— 标出来，
+            // 否则用户会以为「还没长大就先解锁了一个皮肤」
+            if (spec.isDefaultForm) {
+                Text(
+                    text = stringResource(Res.string.skin_default_badge),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.45f),
+                    maxLines = 1,
+                )
+            }
         } else {
             CatSilhouetteIcon(
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.30f),
                 modifier = Modifier.width(28.dp).height(24.dp),
             )
             Spacer(Modifier.height(6.dp))
+            // 锁定态也报出名字：不写名字的剪影只是个谜，写了才是个目标
+            Text(
+                text = stringResource(skinNameRes(spec.id)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
+                maxLines = 1,
+            )
+            Spacer(Modifier.height(4.dp))
             if (progress != null) {
                 LinearProgressIndicator(
                     progress = { progress },
@@ -386,14 +455,18 @@ private fun SkinChip(
                     color = GlimColors.CreamOrange,
                     trackColor = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.12f),
                 )
-            } else {
-                Text(
-                    text = stringResource(Res.string.skin_progress_inprogress),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.35f),
-                    maxLines = 1,
-                )
+                Spacer(Modifier.height(4.dp))
             }
+            // 解锁条件。没有条件文案时退回旧的「进行中…」——
+            // 宁可含糊，也不要显示一个与实际判定对不上的条件
+            val cond = unlockConditionRes(spec)
+            Text(
+                text = if (cond != null) stringResource(cond) else stringResource(Res.string.skin_progress_inprogress),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.45f),
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+            )
         }
     }
 }

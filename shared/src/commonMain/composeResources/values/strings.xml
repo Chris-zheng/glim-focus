@@ -63,7 +63,7 @@
     <string name="focus_countup">正计时</string>
     <string name="focus_hidden">隐形微光模式</string>
     <string name="focus_tap_hint">单击切换模式 · 双击隐藏时间</string>
-    <string name="focus_hold_hint">长按 5 秒安全结算</string>
+    <string name="focus_hold_hint">长按 5 秒，和它道别</string>
     <string name="focus_end_pill">结束</string>
 
     <!-- 结算 -->
@@ -144,10 +144,26 @@
     <string name="trace_meditation">静心</string>
 
     <!-- 等待与想念（v0.3：4 档问候，按离开天数） -->
-    <string name="welcome_1">你走后它睡了三觉。</string>
-    <string name="welcome_2">窗台的太阳挪了两次位置。</string>
-    <string name="welcome_3">风把窗台吹了一遍又一遍，它还在等。</string>
-    <string name="welcome_4">它把你常坐的位置守着呢。</string>
+    <string name="welcome_1_a">你走后它睡了三觉。</string>
+    <string name="welcome_1_b">窗台的位置它没让。</string>
+    <string name="welcome_1_c">它刚醒，就听见你了。</string>
+    <string name="welcome_1_d">它在门口坐了一会儿。</string>
+    <string name="welcome_1_e">你不在的时候，它趴着没动。</string>
+    <string name="welcome_2_a">窗台的太阳挪过好几次位置。</string>
+    <string name="welcome_2_b">它睡醒过好几回，每次都先看门口。</string>
+    <string name="welcome_2_c">这几天它没怎么动地方。</string>
+    <string name="welcome_2_d">它换过几次姿势，一直朝着门。</string>
+    <string name="welcome_2_e">水碗的水少了一点，别的没变。</string>
+    <string name="welcome_3_a">风把窗台吹了一遍又一遍，它还在等。</string>
+    <string name="welcome_3_b">它数过几次日出了。</string>
+    <string name="welcome_3_c">窗户开过又关上，它一直在。</string>
+    <string name="welcome_3_d">它把你的椅子睡出了个窝。</string>
+    <string name="welcome_3_e">这几天有点凉，它挪到了有光的那头。</string>
+    <string name="welcome_4_a">它把你常坐的位置守着呢。</string>
+    <string name="welcome_4_b">位置还在，一直都在。</string>
+    <string name="welcome_4_c">它没走远。</string>
+    <string name="welcome_4_d">窗台上落了点灰，它那块没有。</string>
+    <string name="welcome_4_e">它还认得你的脚步。</string>
     <string name="tap_cat_hint">轻触猫咪，它想你了</string>
 
     <!-- 意图回声（v0.3） -->
@@ -242,4 +258,27 @@
     <string name="analytics_on">匿名数据已开启</string>
     <string name="analytics_off">已关闭</string>
     <string name="fingerprint_pending">再专注 %1$d 次，你的指纹就会浮现</string>
+
+    <!-- 皮肤解锁条件与解锁弹窗 -->
+    <string name="unlock_cond_default">本体</string>
+    <string name="unlock_cond_3h">累计专注 3 小时</string>
+    <string name="unlock_cond_10h">累计专注 10 小时</string>
+    <string name="unlock_cond_30h">累计专注 30 小时</string>
+    <string name="unlock_cond_100h">累计专注 100 小时</string>
+    <string name="unlock_cond_deep_work_20">完成 20 次深度工作</string>
+    <string name="unlock_cond_sessions_50">完成 50 次专注</string>
+    <string name="unlock_cond_night_20h">夜间累计 20 小时</string>
+    <string name="unlock_cond_morning_15d">晨间专注满 15 天</string>
+    <string name="unlock_cond_streak_7d">连续专注 7 天</string>
+    <string name="unlock_cond_streak_30d">连续专注 30 天</string>
+    <string name="unlock_cond_35h_7d">7 天内专注 35 小时</string>
+    <string name="unlock_cond_pro">Pro 专属</string>
+    <string name="unlock_cond_pro_all">Pro + 集齐全部皮肤</string>
+    <string name="skins_locked_until_adult">等它长成成猫，就可以开始收集皮肤了</string>
+    <string name="skins_adult_progress">还差 %1$d 分钟专注</string>
+    <string name="skin_default_badge">本体</string>
+    <string name="unlock_dialog_title">解锁新皮肤</string>
+    <string name="unlock_dialog_where">在「成就 · 皮肤图鉴」里点它就能换上</string>
+    <string name="unlock_dialog_ok">知道了</string>
+    <string name="unlock_dialog_go">去换上</string>
 </resources>

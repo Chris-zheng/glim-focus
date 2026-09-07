@@ -45,7 +45,7 @@ import com.chaozheng.glim.design.BreathingGlow
 import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.design.GlimIcons
-import com.chaozheng.glim.design.PawPrintIcon
+import com.chaozheng.glim.design.PawPrintOutlineIcon
 import com.chaozheng.glim.design.SparklesOverlay
 import com.chaozheng.glim.domain.FeatureFlags
 import com.chaozheng.glim.domain.ProService
@@ -82,13 +82,30 @@ import com.chaozheng.glim.shared.generated.resources.trace_line
 import com.chaozheng.glim.shared.generated.resources.trace_meditation
 import com.chaozheng.glim.shared.generated.resources.trace_reading
 import com.chaozheng.glim.shared.generated.resources.trace_study
-import com.chaozheng.glim.shared.generated.resources.welcome_1
-import com.chaozheng.glim.shared.generated.resources.welcome_2
-import com.chaozheng.glim.shared.generated.resources.welcome_3
-import com.chaozheng.glim.shared.generated.resources.welcome_4
+import com.chaozheng.glim.shared.generated.resources.welcome_1_a
+import com.chaozheng.glim.shared.generated.resources.welcome_1_b
+import com.chaozheng.glim.shared.generated.resources.welcome_1_c
+import com.chaozheng.glim.shared.generated.resources.welcome_1_d
+import com.chaozheng.glim.shared.generated.resources.welcome_1_e
+import com.chaozheng.glim.shared.generated.resources.welcome_2_a
+import com.chaozheng.glim.shared.generated.resources.welcome_2_b
+import com.chaozheng.glim.shared.generated.resources.welcome_2_c
+import com.chaozheng.glim.shared.generated.resources.welcome_2_d
+import com.chaozheng.glim.shared.generated.resources.welcome_2_e
+import com.chaozheng.glim.shared.generated.resources.welcome_3_a
+import com.chaozheng.glim.shared.generated.resources.welcome_3_b
+import com.chaozheng.glim.shared.generated.resources.welcome_3_c
+import com.chaozheng.glim.shared.generated.resources.welcome_3_d
+import com.chaozheng.glim.shared.generated.resources.welcome_3_e
+import com.chaozheng.glim.shared.generated.resources.welcome_4_a
+import com.chaozheng.glim.shared.generated.resources.welcome_4_b
+import com.chaozheng.glim.shared.generated.resources.welcome_4_c
+import com.chaozheng.glim.shared.generated.resources.welcome_4_d
+import com.chaozheng.glim.shared.generated.resources.welcome_4_e
 import com.chaozheng.glim.ui.skins.catDisplayImageRes
 import com.chaozheng.glim.ui.focus.intentNameRes
 import com.chaozheng.glim.ui.skins.formNameRes
+import com.chaozheng.glim.domain.diary.RecentPicker
 import com.chaozheng.glim.util.prefsGetString
 import com.chaozheng.glim.util.prefsSetString
 import com.chaozheng.glim.util.startOfTodayMillis
@@ -188,23 +205,41 @@ fun HomeScreen(
     var topIntentId by remember { mutableStateOf<String?>(null) }
     var traceIntent by remember { mutableStateOf<String?>(null) }  // 昨日留痕意图
     // 4 档问候（《沉浸感构想》A-3：按离开天数分档，离开越久越温柔）
-    val welcome1 = stringResource(Res.string.welcome_1)
-    val welcome2 = stringResource(Res.string.welcome_2)
-    val welcome3 = stringResource(Res.string.welcome_3)
-    val welcome4 = stringResource(Res.string.welcome_4)
+    val welcome1 = listOf(
+        stringResource(Res.string.welcome_1_a), stringResource(Res.string.welcome_1_b), stringResource(Res.string.welcome_1_c), stringResource(Res.string.welcome_1_d), stringResource(Res.string.welcome_1_e),
+    )
+    val welcome2 = listOf(
+        stringResource(Res.string.welcome_2_a), stringResource(Res.string.welcome_2_b), stringResource(Res.string.welcome_2_c), stringResource(Res.string.welcome_2_d), stringResource(Res.string.welcome_2_e),
+    )
+    val welcome3 = listOf(
+        stringResource(Res.string.welcome_3_a), stringResource(Res.string.welcome_3_b), stringResource(Res.string.welcome_3_c), stringResource(Res.string.welcome_3_d), stringResource(Res.string.welcome_3_e),
+    )
+    val welcome4 = listOf(
+        stringResource(Res.string.welcome_4_a), stringResource(Res.string.welcome_4_b), stringResource(Res.string.welcome_4_c), stringResource(Res.string.welcome_4_d), stringResource(Res.string.welcome_4_e),
+    )
 
     LaunchedEffect(Unit) {
         // 上次访问 gap（天数差）：档 1 当天/昨天 → 档 2 间隔 2–5 天 → 档 3 间隔 6–12 → 档 4 间隔 14+
         val lastSeen = prefsGetString(KEY_LAST_SEEN_DAY)?.toLongOrNull()
         val gap = if (lastSeen == null) 0 else (todayEpochDay() - lastSeen).toInt()
+        val gapTier = when {
+            gap >= 13 -> 4
+            gap >= 6 -> 3
+            gap >= 2 -> 2
+            gap >= 1 -> 1
+            else -> 0
+        }
         prefsSetString(KEY_LAST_SEEN_DAY, todayEpochDay().toString())
-        val welcomeText = when {
+        // 每档 5 条，档内避开最近说过的 —— 每档只有一条时，
+        // 隔一天回来看到的永远是同一句，「它记得你」会变成「它只会这一句」。
+        val pool = when {
             gap >= 13 -> welcome4
             gap >= 6 -> welcome3
             gap >= 2 -> welcome2
             gap >= 1 -> welcome1
             else -> null
         }
+        val welcomeText = pool?.let { RecentPicker.pick(it, "welcome_tier_$gapTier") }
         if (welcomeText != null) {
             catLine = welcomeText
             poseStage = 1
@@ -283,7 +318,13 @@ fun HomeScreen(
                 .clickable(onClick = onOpenDiary)
                 .padding(10.dp),
         ) {
-            PawPrintIcon(color = GlimColors.CreamOrangeDark, modifier = Modifier.size(20.dp))
+            // 实心单色在 20dp 里糊成一团色块，看不出是爪子。
+            // 淡粉填充 + 金边：靠描边把每个垫的边界画回来，形状才立得住。
+            PawPrintOutlineIcon(
+                fillColor = GlimColors.PurrPink.copy(alpha = 0.55f),
+                strokeColor = GlimColors.CreamOrangeDark,
+                modifier = Modifier.size(22.dp),
+            )
         }
 
         // 猫言行（触碰猫咪区域：欢迎时回望，平时眯眼；猜你行点击进专注设置）

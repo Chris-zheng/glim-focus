@@ -66,4 +66,23 @@ object SkinCatalog {
         completedMinutes >= 90 -> 2
         else -> 1
     }
+
+    /** 成猫档位。皮肤收集从这里才开始 —— 见 [canUnlockSkins] */
+    const val ADULT_FORM_LEVEL = 2
+
+    /** 成年所需的完成分钟数，用于成就页展示「还差多少」 */
+    const val ADULT_COMPLETED_MINUTES = 90L
+
+    /**
+     * 是否已经可以开始解锁皮肤。
+     *
+     * 皮肤是「养大了它，然后给它换装」，顺序反过来就没有意义了 ——
+     * 幼猫阶段就攒到一堆皮肤，会把成长线和收集线搅在一起，
+     * 用户既没体会到长大，也没体会到收集。
+     *
+     * 唯一的例外是缅因猫本体（isDefaultForm）：那不是收集品，
+     * 是猫自己，锁掉它猫就没有外观了。
+     */
+    fun canUnlockSkins(completedMinutes: Long): Boolean =
+        formFromCompletedMinutes(completedMinutes) >= ADULT_FORM_LEVEL
 }

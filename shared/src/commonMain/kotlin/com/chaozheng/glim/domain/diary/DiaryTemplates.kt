@@ -57,7 +57,7 @@ object DiaryTemplates {
             "你今天没有开大灯。",
         ),
         "record_long" to listOf(
-            "你{意图}了{时长}，是这个月最久的一次。我一直趴在旁边。",
+            "你{意图}了{时长}，比你从前任何一次都久。我一直趴在旁边。",
             "{时长}。这是我陪你坐过最久的一次。",
             "今天你没停。{时长}，我数着的。",
             "{时长}，比以前都久。我腿都麻了。",
@@ -77,8 +77,8 @@ object DiaryTemplates {
         "incomplete" to listOf(
             "今天你来过，坐了一会儿就走了。我把位置留着。",
             "你今天只待了一会儿。没关系，窗台还是你的。",
-            "你没坐满就走啦。它没问为什么。",
-            "今天很短，但它记得你来过。",
+            "你没坐满就走啦。我没问为什么。",
+            "今天很短，但我记得你来过。",
             "你来过。",
             "今天只坐了一小会儿。窗台没变。",
             "你走的时候把椅子推回去了。",
@@ -134,7 +134,7 @@ object DiaryTemplates {
             "You didn't turn on the overhead light tonight.",
         ),
         "record_long" to listOf(
-            "You spent {duration} on {intent} — the longest this month. I stayed right beside you.",
+            "You spent {duration} on {intent} — longer than ever before. I stayed right beside you.",
             "{duration}. The longest I've sat with you.",
             "You didn't stop today. {duration} — I was counting.",
             "{duration}, longer than ever. My legs went numb.",
@@ -154,8 +154,8 @@ object DiaryTemplates {
         "incomplete" to listOf(
             "You came today, sat a while, then left. I'm keeping your spot.",
             "You only stayed a little while today. It's okay — the sill is still yours.",
-            "You didn't finish. It didn't ask why.",
-            "Today was short, but it remembers you came.",
+            "You didn't finish. I didn't ask why.",
+            "Today was short, but I remember you came.",
             "You came by.",
             "Just a little while today. The sill hasn't changed.",
             "You pushed the chair back in when you left.",

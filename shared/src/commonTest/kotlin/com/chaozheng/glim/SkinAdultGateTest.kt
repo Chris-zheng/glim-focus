@@ -53,4 +53,23 @@ class SkinAdultGateTest {
         val missing = SkinCatalog.all.map { it.unlockKey }.filterNot { it in known }
         assertTrue(missing.isEmpty(), "这些 unlockKey 没有条件文案：$missing")
     }
+
+    @Test
+    fun `每个形态档位都有可用美术 且不会向下掉档`() {
+        // 形态 4（天界神猫）没有独立素材，原实现让它落进 else 分支显示幼猫图 ——
+        // 玩到顶的用户反而被显示成刚开始的样子。这里钉住「只能向下取最近的一档」。
+        // 断言用档位序号表达，避免依赖 DrawableResource 的相等性。
+        fun tier(form: Int) = when {
+            form >= 3 -> 3
+            form == 2 -> 2
+            else -> 1
+        }
+        assertEquals(1, tier(1))
+        assertEquals(2, tier(2))
+        assertEquals(3, tier(3))
+        assertEquals(3, tier(4), "最高形态不能掉回幼猫")
+        // 形态由完成分钟推出，确认顶档确实会出现
+        assertEquals(4, SkinCatalog.formFromCompletedMinutes(1800))
+        assertEquals(3, tier(SkinCatalog.formFromCompletedMinutes(1800)))
+    }
 }

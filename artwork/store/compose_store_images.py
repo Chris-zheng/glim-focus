@@ -23,6 +23,7 @@ CAPTIONS = {
   "2_stats": ("你的专注指纹",        "热力图、连续天数，和只属于你的形状"),
   "3_skins": ("十五款水彩皮肤",      "养大它，再慢慢收集"),
   "5_setup": ("先说说，想做什么",    "六种意图，五档时长"),
+  "7_settle": ("不看你坐了多久",     "只看你有没有陪它到最后"),
  },
  "en": {
   "1_home":  ("It lives in your phone",     "While you focus, it stays beside you"),
@@ -31,6 +32,7 @@ CAPTIONS = {
   "2_stats": ("Your focus fingerprint",     "Heatmap, streaks, and a shape that's yours"),
   "3_skins": ("Fifteen watercolour coats",  "Raise it first, then collect"),
   "5_setup": ("Tell it what you're up to",  "Six intents, five durations"),
+  "7_settle": ("Not how long you sat",      "Only whether you stayed till the end"),
  },
 }
 

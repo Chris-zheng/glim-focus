@@ -53,17 +53,22 @@ import org.jetbrains.compose.resources.StringResource
  * 形态 4 复用成猫图 + 增强光效。
  */
 @OptIn(ExperimentalResourceApi::class)
-fun formImageRes(form: Int): DrawableResource = when (form) {
-    3 -> Res.drawable.cat_form_3
-    2 -> Res.drawable.cat_form_2
+fun formImageRes(form: Int): DrawableResource = when {
+    // 形态 4（天界神猫）目前没有独立美术，只有 1~3 三套。
+    // 原先写成 when(form) { 3 -> ...; 2 -> ...; else -> form_1 }，
+    // 于是最高形态落进 else，玩到顶的用户反而被显示成幼猫 —— 越努力越倒退。
+    // 在 form_4 素材到位前，一律向下取最高可用的那套。
+    form >= 3 -> Res.drawable.cat_form_3
+    form == 2 -> Res.drawable.cat_form_2
     else -> Res.drawable.cat_form_1
 }
 
 /** 形态对应的专注态（-focus）artwork：专注页整幅背景 */
 @OptIn(ExperimentalResourceApi::class)
-fun formFocusImageRes(form: Int): DrawableResource = when (form) {
-    3 -> Res.drawable.cat_form_3_focus
-    2 -> Res.drawable.cat_form_2_focus
+fun formFocusImageRes(form: Int): DrawableResource = when {
+    // 同 formImageRes：形态 4 无素材，向下取 3，不能掉回幼猫
+    form >= 3 -> Res.drawable.cat_form_3_focus
+    form == 2 -> Res.drawable.cat_form_2_focus
     else -> Res.drawable.cat_form_1_focus
 }
 

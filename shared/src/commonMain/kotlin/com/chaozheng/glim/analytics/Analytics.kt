@@ -9,8 +9,13 @@ package com.chaozheng.glim.analytics
  * - 与"完全离线"的隐私承诺差异：分析默认开启但可关闭；商店声明与隐私政策已同步标注
  */
 object AnalyticsConfig {
-    /** PostHog Project API Key：注册 posthog.com 后填入；为空则不启动 SDK */
-    const val API_KEY = "phx_Vr8WSQpyZW88oEd8HmyR2AKyMKhJENXFw5W6vTu6mqvk8EHJ"
+    /**
+     * PostHog **Project** API Key（phc_ 前缀）——这一类设计上就是要嵌进客户端的，写死无妨。
+     * 不要换成 phx_ 开头的 Personal API Key：那一类等同账号凭据，
+     * 打进 APK/ipa 后任何人反编译即可取得，能读写整个 PostHog 账号。
+     * 为空则不启动 SDK。
+     */
+    const val API_KEY = "phc_xTT9aLeZQeWEdd3KyW9aHMfScpEcsbCvJpoAMvZJNWCo"
 
     /** PostHog host（US 云为 https://us.i.posthog.com） */
     const val HOST = "https://us.i.posthog.com"

@@ -76,6 +76,7 @@ import com.chaozheng.glim.design.GlimMotion
 import com.chaozheng.glim.design.BreathingGlow
 import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimColors
+import com.chaozheng.glim.design.readableWidth
 import com.chaozheng.glim.design.GlimIcons
 import com.chaozheng.glim.design.PawPrintIcon
 import com.chaozheng.glim.domain.focus.FocusResult
@@ -378,6 +379,7 @@ private fun SetupContent(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
+                // 面板本身仍满幅（圆角贴底更自然）；限宽加在下面的内容列上
                 .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.94f))
                 .clickable(
@@ -400,8 +402,9 @@ private fun SetupContent(
             // 发现剩余选项，在商店截图里也像渲染缺陷。
             // 每行 3 个正好两行对称，一屏尽览。
             FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.readableWidth().fillMaxWidth(),
+                // 居中排列：iPad 上左对齐会让六个胶囊挤在左上角、右边空一大片
+                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 maxItemsInEachRow = 3,
             ) {
@@ -454,7 +457,7 @@ private fun SetupContent(
 
             Button(
                 onClick = onStart,
-                modifier = Modifier.fillMaxWidth().height(56.dp),
+                modifier = Modifier.readableWidth().fillMaxWidth().height(56.dp),
             ) {
                 Text(stringResource(Res.string.focus_start), style = MaterialTheme.typography.titleMedium)
             }
@@ -805,6 +808,7 @@ private fun ActiveContent(
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                .readableWidth()
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp, vertical = 36.dp)
                 .alpha(uiAlpha),

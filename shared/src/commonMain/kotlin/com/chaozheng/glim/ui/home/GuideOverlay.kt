@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.chaozheng.glim.design.BreathingGlow
 import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimColors
+import com.chaozheng.glim.design.readableWidth
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.guide_continue
 import com.chaozheng.glim.shared.generated.resources.guide_first_hint
@@ -88,6 +89,8 @@ fun GuideOverlay(
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                // 引导是审核员看到的第一屏，iPad 上按钮会拉成横贯全屏的色带
+                .readableWidth()
                 .fillMaxWidth()
                 .background(
                     Brush.verticalGradient(

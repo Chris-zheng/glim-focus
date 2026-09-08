@@ -44,6 +44,7 @@ import com.chaozheng.glim.data.GuessRow
 import com.chaozheng.glim.design.BreathingGlow
 import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimColors
+import com.chaozheng.glim.design.readableWidth
 import com.chaozheng.glim.design.GlimIcons
 import com.chaozheng.glim.design.PawPrintOutlineIcon
 import com.chaozheng.glim.design.SparklesOverlay
@@ -375,6 +376,9 @@ fun HomeScreen(
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                // 控件层限宽；上方渐变与猫的插画仍然满幅。
+                // widthIn 必须在 fillMaxWidth 之外，否则 fill 先把宽度撑满
+                .readableWidth()
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp, vertical = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

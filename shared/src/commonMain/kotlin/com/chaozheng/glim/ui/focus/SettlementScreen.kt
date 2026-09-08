@@ -44,6 +44,7 @@ import com.chaozheng.glim.design.BreathingGlow
 import com.chaozheng.glim.design.BadgeFirstIcon
 import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimColors
+import com.chaozheng.glim.design.readableWidth
 import com.chaozheng.glim.domain.focus.FocusResult
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.badge_first_caption
@@ -261,7 +262,8 @@ fun SettlementScreen(
             Spacer(Modifier.height(8.dp))
             Button(
                 onClick = onFinish,
-                modifier = Modifier.fillMaxWidth().height(56.dp),
+                // iPad 上 fillMaxWidth 会拉到 966pt 宽（实测），一条横贯全屏的胶囊不像按钮
+                modifier = Modifier.readableWidth().fillMaxWidth().height(56.dp),
             ) {
                 Text(stringResource(Res.string.settlement_done), style = MaterialTheme.typography.titleMedium)
             }

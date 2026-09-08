@@ -1,0 +1,90 @@
+# -*- coding: utf-8 -*-
+"""给模拟器的 glim.db 播种一份"用了两个月的账号"，供商店截图使用。
+
+不改 app 代码：截图用的假数据不该有机会混进发布包。
+"""
+import sqlite3, sys, time, random, datetime
+
+db, lang = sys.argv[1], sys.argv[2]
+random.seed(20260908)
+
+now = int(time.time() * 1000)
+DAY = 86_400_000
+today = datetime.date.today()
+
+INTENTS = ["deep_work", "study", "reading", "coding", "creative", "meditation"]
+WEIGHTS = [34, 22, 18, 14, 8, 4]
+
+con = sqlite3.connect(db)
+cur = con.cursor()
+for t in ("focus_sessions", "cat_diary", "cat_letter", "skin_ownership", "cat_profile"):
+    cur.execute(f"DELETE FROM {t}")
+
+# —— 会话：过去 56 天，近 12 天连续（streak=12）——
+rows, total_completed_min, sid = [], 0, 0
+for d in range(56, -1, -1):
+    if d > 12 and random.random() < 0.35:
+        continue                      # 早期有断档，热力图才有呼吸
+    n = 1 if d > 12 else random.choice([1, 2, 2, 3])
+    for k in range(n):
+        sid += 1
+        hour = random.choice([7, 9, 10, 14, 15, 16, 20, 21, 22])
+        planned = random.choice([25, 25, 25, 45, 60]) * 60
+        done = random.random() < 0.86
+        actual = planned if done else int(planned * random.uniform(0.35, 0.8))
+        start_date = today - datetime.timedelta(days=d)
+        started = int(datetime.datetime.combine(
+            start_date, datetime.time(hour, random.randint(0, 50))).timestamp() * 1000)
+        ended = started + actual * 1000
+        if ended > now:
+            ended, started = now - 600_000, now - 600_000 - actual * 1000
+        intent = random.choices(INTENTS, WEIGHTS)[0]
+        if done:
+            total_completed_min += actual // 60
+        rows.append((f"s{sid}", started, ended, planned, actual, intent,
+                     max(1, actual // 300), ended, 0, "completed" if done else "manual"))
+cur.executemany("INSERT INTO focus_sessions VALUES (?,?,?,?,?,?,?,?,?,?)", rows)
+
+# —— 猫：灵猫（≥600 完成分钟）——
+cur.execute("INSERT INTO cat_profile VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            ("default", total_completed_min * 3, 3, "maine_coon",
+             "Pepper" if lang == "en" else "胡椒", now - 40 * DAY, 1,
+             total_completed_min, "deep_work", now, 0))
+
+# —— 皮肤：解锁 7 款，留 5 款锁着（图鉴要同时展示"已得"和"可追"）——
+for i, s in enumerate(["maine_coon", "orange", "american_shorthair", "chinchilla",
+                       "coffee_master", "focus_buddy", "rhythm"]):
+    cur.execute("INSERT INTO skin_ownership VALUES (?,?,?,?)",
+                (s, now - (30 - i * 4) * DAY, now, 0))
+
+# —— 日记：直接用线上模板的真实产出，不另造文案 ——
+DIARY = {
+    "zh": ["午后你深度工作了 52 分钟，阳光正好落在我们中间。光慢慢挪走了。",
+           "今天你在深夜编程，我陪你到二十三点一十分。",
+           "清晨的阅读，我趴在旁边，看光慢慢亮起来。",
+           "你起身时碰了一下杯子，我听见了。",
+           "傍晚你回来坐了一会儿，学习到十九点四十分。"],
+    "en": ["Afternoon deep work, 52 minutes long — the sun landed between us. The light drifted off.",
+           "You worked deep into the night — I stayed till 11:10 PM.",
+           "Morning reading: I lay beside you as the light came in.",
+           "You knocked your cup when you stood up. I heard it.",
+           "You came back in the evening and stayed with studying till 7:40 PM."],
+}
+for i, sen in enumerate(DIARY[lang]):
+    d = today - datetime.timedelta(days=i)
+    cur.execute("INSERT INTO cat_diary VALUES (?,?,?,?,?)",
+                (d.isoformat(), d.isoformat(), sen, None, now - i * DAY))
+
+LETTER = {
+ "zh": "又到周日了。\n\n这周你来了 14 次。\n这周最久的一次专注，你坐了 60 分钟。我一直趴在旁边。\n昨天有只鸟停在窗外，我看了很久，它飞走了。\n\n你慢慢来。\n—— 胡椒",
+ "en": "It's Sunday again.\n\nYou came by 14 times this week.\nYour longest session this week — 60 minutes. I stayed right beside you.\nA bird landed outside yesterday. I watched a long time. Then it left.\n\nTake your time.\n—— Pepper",
+}
+ws = today - datetime.timedelta(days=today.weekday() + 7)
+cur.execute("INSERT INTO cat_letter VALUES (?,?,?,?)",
+            (ws.isoformat(), ws.isoformat(), LETTER[lang], now))
+
+con.commit()
+cur.execute("SELECT COUNT(*), SUM(actualSeconds)/3600 FROM focus_sessions")
+n, hrs = cur.fetchone()
+print(f"  会话 {n} 次 · 累计 {hrs} 小时 · 完成 {total_completed_min} 分钟 · 皮肤 7/12 · 语言 {lang}")
+con.close()

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.chaozheng.glim.data.DiaryRepository
 import com.chaozheng.glim.data.LetterRepository
 import com.chaozheng.glim.design.GlimColors
+import com.chaozheng.glim.design.readableWidth
 import com.chaozheng.glim.model.CatDiaryEntity
 import com.chaozheng.glim.model.CatLetterEntity
 import com.chaozheng.glim.shared.generated.resources.Res
@@ -53,6 +55,10 @@ fun DiaryScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            // 日记是长文，iPad 上不限宽会让一行跨到 900pt 以上，读起来累。
+            // 这一屏是根容器，没有父级来居中，靠 wrapContentWidth 自己居中
+            .wrapContentWidth(Alignment.CenterHorizontally)
+            .readableWidth()
             .statusBarsPadding()
             .padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

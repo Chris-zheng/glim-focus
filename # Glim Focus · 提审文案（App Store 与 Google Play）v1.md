@@ -43,7 +43,7 @@
 
 从蜷在月亮上的幼猫，到成猫、灵猫，最后是天界神猫。成长只看你真正完成的专注时长，没有捷径。第一次完成专注时，它会睁开眼睛——那一刻，你可以给它取一个名字。
 
-**十五款水彩皮肤**
+**十四款水彩皮肤**
 
 橘猫、美短、金吉拉靠累计时长解锁；咖啡大师、晨光、深海守护、时间守望者等则来自你的专注习惯——深夜工作的人和清晨早起的人，会遇见不同的猫。
 
@@ -75,7 +75,7 @@ From a kitten curled on the moon, through Cat and Sage, to a Celestial form. Gro
 
 The first time you finish a session, it opens its eyes. That is when you get to give it a name.
 
-**Fifteen watercolour coats**
+**Fourteen watercolour coats**
 
 Some unlock with accumulated hours. Others come from how you focus — the person who works at midnight and the person who rises at dawn will meet different cats.
 
@@ -206,7 +206,7 @@ first launch.
 ```
 初次见面。
 
-一只住在手机里的水彩猫，陪你专注。你每完成一次专注，它就长大一点；十五款皮肤，等你慢慢收集。
+一只住在手机里的水彩猫，陪你专注。你每完成一次专注，它就长大一点；十四款皮肤，等你慢慢收集。
 
 没有账号，没有广告，数据只留在你自己的设备上。
 ```
@@ -216,7 +216,7 @@ first launch.
 ```
 First release.
 
-A watercolour cat that lives in your phone and sits with you while you focus. Every session you finish helps it grow. Fifteen coats to collect, slowly.
+A watercolour cat that lives in your phone and sits with you while you focus. Every session you finish helps it grow. Fourteen coats to collect, slowly.
 
 No account, no ads. Your data stays on your device.
 ```
@@ -235,3 +235,40 @@ No account, no ads. Your data stays on your device.
 支持页含联系方式、回复时限（2 个工作日）与 6 条常见问题。
 其中「换手机能不能带走记录」如实写了**目前没有跨设备同步**、
 导出文件不能导回 —— 审核和用户都会试这条路，不如自己先说清楚。
+
+---
+
+## 十二、变现边界（2026-09-09 拍板）
+
+商店描述里那句 **「不卖进度。成长与收集只能靠真实的专注时间换取。」**
+是**永久承诺**，不随版本失效。后半句「首个版本没有任何内购」才是留门的那句。
+
+原本预留的两款 Pro 皮肤（圣羽天使 `unlock_pro`、涅槃凤凰 `unlock_pro_all`）
+与这句承诺直接冲突 —— 卖皮肤就是卖收集。已于本日改为可赚取：
+
+| 皮肤 | 新条件 |
+| :--- | :--- |
+| 圣羽天使 | 累计专注 200 小时 |
+| 涅槃凤凰 | 集齐其余全部皮肤 |
+
+### 将来可以卖什么
+
+判据一句话：**用户花钱买到的东西，不能是本来要靠专注时间换的东西。**
+
+| 可以 | 理由 |
+| :--- | :--- |
+| 跨设备同步 | 有真实且持续的服务器成本 —— 这是订阅制唯一站得住的理由 |
+| 云备份与恢复 | 同上 |
+| 小组件 / 灵动岛 | 便利性，不影响成长与收集 |
+| 声景 | 氛围内容，不解锁任何进度 |
+
+| 不可以 | 理由 |
+| :--- | :--- |
+| 付费解锁皮肤 | 直接违反承诺 |
+| 加速成长 / 买经验 | 同上 |
+| 付费跳过解锁条件 | 同上 |
+
+### 数量口径
+
+目录 14 款（含缅因猫本体），全部可赚取，**用户可见 14 款**。
+文案与代码必须一致 —— 已加测试 `皮肤数量与商店文案口径一致` 钉住。

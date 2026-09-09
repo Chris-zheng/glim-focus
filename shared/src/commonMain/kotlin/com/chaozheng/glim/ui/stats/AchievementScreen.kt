@@ -335,7 +335,7 @@ private data class SkinProgressData(
  */
 private fun skinProgress(spec: com.chaozheng.glim.model.SkinSpec, d: SkinProgressData): Float? {
     val current: Long = when (spec.unlockKey) {
-        "unlock_3h", "unlock_10h", "unlock_30h", "unlock_100h" -> d.totalSeconds
+        "unlock_3h", "unlock_10h", "unlock_30h", "unlock_100h", "unlock_200h" -> d.totalSeconds
         "unlock_deep_work_20" -> d.deepWorkCount * 60L
         "unlock_sessions_50" -> d.completedCount * 60L
         "unlock_night_20h" -> d.nightSeconds
@@ -349,6 +349,7 @@ private fun skinProgress(spec: com.chaozheng.glim.model.SkinSpec, d: SkinProgres
         "unlock_10h" -> 10L * 3600
         "unlock_30h" -> 30L * 3600
         "unlock_100h" -> 100L * 3600
+        "unlock_200h" -> 200L * 3600
         "unlock_deep_work_20" -> 20L * 60
         "unlock_sessions_50" -> 50L * 60
         "unlock_night_20h" -> 20L * 3600

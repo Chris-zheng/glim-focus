@@ -11,8 +11,8 @@ import com.chaozheng.glim.shared.generated.resources.unlock_cond_deep_work_20
 import com.chaozheng.glim.shared.generated.resources.unlock_cond_default
 import com.chaozheng.glim.shared.generated.resources.unlock_cond_morning_15d
 import com.chaozheng.glim.shared.generated.resources.unlock_cond_night_20h
-import com.chaozheng.glim.shared.generated.resources.unlock_cond_pro
-import com.chaozheng.glim.shared.generated.resources.unlock_cond_pro_all
+import com.chaozheng.glim.shared.generated.resources.unlock_cond_200h
+import com.chaozheng.glim.shared.generated.resources.unlock_cond_collection
 import com.chaozheng.glim.shared.generated.resources.unlock_cond_sessions_50
 import com.chaozheng.glim.shared.generated.resources.unlock_cond_streak_30d
 import com.chaozheng.glim.shared.generated.resources.unlock_cond_streak_7d
@@ -43,7 +43,7 @@ private fun forKey(key: String): StringResource? = when (key) {
     "unlock_streak_7d" -> Res.string.unlock_cond_streak_7d
     "unlock_streak_30d" -> Res.string.unlock_cond_streak_30d
     "unlock_35h_7d" -> Res.string.unlock_cond_35h_7d
-    "unlock_pro" -> Res.string.unlock_cond_pro
-    "unlock_pro_all" -> Res.string.unlock_cond_pro_all
+    "unlock_200h" -> Res.string.unlock_cond_200h
+    "unlock_collection" -> Res.string.unlock_cond_collection
     else -> null
 }

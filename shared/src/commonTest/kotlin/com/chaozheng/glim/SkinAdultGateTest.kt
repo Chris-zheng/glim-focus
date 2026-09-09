@@ -48,7 +48,7 @@ class SkinAdultGateTest {
             "unlock_default", "unlock_3h", "unlock_10h", "unlock_30h", "unlock_100h",
             "unlock_deep_work_20", "unlock_sessions_50", "unlock_night_20h",
             "unlock_morning_15d", "unlock_streak_7d", "unlock_streak_30d",
-            "unlock_35h_7d", "unlock_pro", "unlock_pro_all",
+            "unlock_35h_7d", "unlock_200h", "unlock_collection",
         )
         val missing = SkinCatalog.all.map { it.unlockKey }.filterNot { it in known }
         assertTrue(missing.isEmpty(), "这些 unlockKey 没有条件文案：$missing")
@@ -71,5 +71,21 @@ class SkinAdultGateTest {
         // 形态由完成分钟推出，确认顶档确实会出现
         assertEquals(4, SkinCatalog.formFromCompletedMinutes(1800))
         assertEquals(3, tier(SkinCatalog.formFromCompletedMinutes(1800)))
+    }
+
+    @Test
+    fun `皮肤数量与商店文案口径一致`() {
+        // 商店描述写着「十四款水彩皮肤」。文案和目录分居两处，
+        // 加一款忘了改文案（或反过来）不会有任何报错，只会让描述与事实不符 ——
+        // 而描述夸大内容是审核会挑的事。
+        assertEquals(14, SkinCatalog.all.size, "改了皮肤数量就要同步改《提审文案》§三/§四/§十")
+    }
+
+    @Test
+    fun `没有任何皮肤靠付费解锁`() {
+        // 商店描述承诺「不卖进度，成长与收集只能靠真实的专注时间换取」，
+        // 这是永久承诺。任何 isPro 皮肤或 unlock_pro* 条件都会让它变成谎话。
+        val paid = SkinCatalog.all.filter { it.isPro || it.unlockKey.startsWith("unlock_pro") }
+        assertTrue(paid.isEmpty(), "这些皮肤是付费解锁，与商店承诺冲突：${paid.map { it.id }}")
     }
 }

@@ -170,6 +170,68 @@ first launch.
 
 ## 八、待补
 
-- [ ] 7 场景 × 中英 × 双端截图（见《商店素材清单 v1》）
-- [ ] 隐私政策与用户协议公开 URL（可托管在 glim-app.online）
+- [x] ~~7 场景 × 中英 × 双端截图~~ iOS 侧已出（2026-09-08，`artwork/store/`，
+      iPhone 6.9" 中英各 7 张 + iPad 13" 中英各 4 张，裸图与合成图各一套）；
+      Android 侧在 Android 端出
+- [x] ~~隐私政策公开 URL~~ `https://glim-app.online/privacy` 已上线
+- [x] ~~支持 URL~~ `https://glim-app.online/support`（本轮新增，待部署）
+- [ ] Google Play 特色图 1024×500（Android 端）
 - [ ] App Store 预览视频（可选）
+
+---
+
+## 九、促销文本（App Store，170 字符上限）
+
+> 这一栏**不需要重新审核就能改**，是上架后唯一可以随时调整的文案位。
+> 首发先用「初次见面」的口径；之后做活动、上新皮肤都从这里说。
+
+**中文（59/170）**
+
+> 初次见面。它还没长大，也还不认识你——陪它安静地坐几次，它会睁开眼睛，会慢慢长大，会开始在日记里记下你来过的那些下午。
+
+**English（155/170）**
+
+> First time meeting. It hasn't grown up and doesn't know you yet — sit with it a few times: it opens its eyes, grows, and remembers the afternoons you came.
+
+---
+
+## 十、更新说明 / What's New（首版）
+
+> App Store 上限 4000 字符，Google Play 上限 **500 字符**（以 Play 为准写）。
+> 首版没有"更新"可写，所以写的是"这是什么"，并把三条不做的事放在最后 ——
+> 无账号/无广告/数据不出设备，这三点是选择 Glim 的实际理由。
+
+**中文（78/500）**
+
+```
+初次见面。
+
+一只住在手机里的水彩猫，陪你专注。你每完成一次专注，它就长大一点；十五款皮肤，等你慢慢收集。
+
+没有账号，没有广告，数据只留在你自己的设备上。
+```
+
+**English（220/500）**
+
+```
+First release.
+
+A watercolour cat that lives in your phone and sits with you while you focus. Every session you finish helps it grow. Fifteen coats to collect, slowly.
+
+No account, no ads. Your data stays on your device.
+```
+
+---
+
+## 十一、URL 栏位
+
+| 栏位 | 值 | 平台 | 必填 |
+| :--- | :--- | :--- | :--- |
+| 支持 URL（Support URL） | `https://glim-app.online/support` | App Store | ✅ |
+| 隐私政策 URL | `https://glim-app.online/privacy` | 双端 | ✅ |
+| 营销 URL（Marketing URL） | `https://glim-app.online` | App Store | 可选 |
+| 支持邮箱 | `hello@glim-app.online` | Google Play | ✅ |
+
+支持页含联系方式、回复时限（2 个工作日）与 6 条常见问题。
+其中「换手机能不能带走记录」如实写了**目前没有跨设备同步**、
+导出文件不能导回 —— 审核和用户都会试这条路，不如自己先说清楚。

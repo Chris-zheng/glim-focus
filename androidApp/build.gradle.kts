@@ -58,6 +58,13 @@ android {
             )
             // signingConfig 见下方 release 签名说明（需本机 keystore.properties）
             signingConfigs.findByName("release")?.let { signingConfig = it }
+
+            // native debug symbols（Play 崩溃/ANR 分析）：AAB 含 native 代码
+            // （androidx.graphics.path 等 .so），不配置则 Play 提示上传符号文件。
+            // FULL = 完整符号表；产物在 outputs/native-symbols，上传 Play 控制台。
+            ndk {
+                debugSymbolLevel = "FULL"
+            }
         }
     }
     compileOptions {

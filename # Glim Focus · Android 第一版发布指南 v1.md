@@ -158,6 +158,7 @@
 | 同日双端 | 与 iOS 提审同日为目标；若 iOS 慢，允许 3-5 天错峰 |
 | 截图语言 | zh/en 各一套，截图内文字需与所选语言一致（已按播种数据拍） |
 | PostHog | 确认 key 为 production 项目 key（`Analytics.kt` 已填 `phx_...`） |
+| **Native symbols 提示** | Play 上传页提示"未上传 native debug symbols"——**可忽略**：AAB 内唯一 .so 是 Google 预编译的 `androidx.graphics.path`（系统组件），无自有 NDK 代码，AGP 不产出符号是预期。Kotlin 层崩溃由 R8 mapping.txt 分析（随 AAB 自动关联）。`ndk.debugSymbolLevel="FULL"` 已配置以备将来自有 native 代码 |
 
 ---
 

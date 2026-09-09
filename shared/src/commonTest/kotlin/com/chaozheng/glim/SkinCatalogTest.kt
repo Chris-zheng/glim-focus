@@ -32,16 +32,20 @@ class SkinCatalogTest {
 
     @Test
     fun every_skin_is_reachable_or_explicitly_pro() {
-        // 每一款非默认皮肤要么有时长阈值，要么是行为成就，要么标记为 Pro。
-        // 三者皆非 = 图鉴里存在一个无法解锁的条目。
+        // 每一款非默认皮肤要么有时长阈值，要么是行为成就。
+        // 两者皆非 = 图鉴里存在一个无法解锁的条目。
+        //
+        // 原先还有第三条豁免「或标记为 Pro」。2026-09-09 拿掉了 ——
+        // 商店描述承诺「不卖进度」，付费解锁的皮肤不该存在，
+        // 天使与凤凰已改为可赚取（200 小时 / 集齐其余全部）。
         val behaviourUnlocked = setOf(
             SkinIds.COFFEE_MASTER, SkinIds.FOCUS_BUDDY, SkinIds.MISTY_NIGHT,
             SkinIds.MORNING_GLORY, SkinIds.RHYTHM, SkinIds.DEEP_SEA,
             SkinIds.LIGHTNING, SkinIds.TIME_KEEPER,
+            SkinIds.ANGEL, SkinIds.PHOENIX,
         )
         val orphans = SkinCatalog.all.filter { spec ->
             !spec.isDefaultForm &&
-                !spec.isPro &&
                 SkinCatalog.commonThresholdSeconds(spec.id) == null &&
                 spec.id !in behaviourUnlocked
         }

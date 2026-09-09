@@ -20,6 +20,14 @@ data class FocusSessionEntity(
 
 /** 猫咪档案（单只默认猫；皮肤=外观层，形态=成长层） */
 @Entity(tableName = "cat_profile")
+/**
+ * 猫咪档案。
+ *
+ * ⚠️ 同步注意：[exp]/[completedMinutes]/[formLevel] 是结算时增量累加的派生量，
+ * **不能**和其他表一样走 updatedAt LWW 合并 —— 两台设备各自离线专注过时，
+ * 单行谁后写谁赢，另一台的分钟数会丢。正确做法是同步完 focus_sessions 后
+ * 从会话重算。详见《未来开发计划》§二·C。
+ */
 data class CatProfileEntity(
     @PrimaryKey val id: String = "default",
     val exp: Long = 0,

@@ -272,8 +272,8 @@
     <string name="unlock_cond_streak_7d">连续专注 7 天</string>
     <string name="unlock_cond_streak_30d">连续专注 30 天</string>
     <string name="unlock_cond_35h_7d">7 天内专注 35 小时</string>
-    <string name="unlock_cond_pro">Pro 专属</string>
-    <string name="unlock_cond_pro_all">Pro + 集齐全部皮肤</string>
+    <string name="unlock_cond_200h">累计专注 200 小时</string>
+    <string name="unlock_cond_collection">集齐其余全部皮肤</string>
     <string name="skins_locked_until_adult">等它长成成猫，就可以开始收集皮肤了</string>
     <string name="skins_adult_progress">还差 %1$d 分钟专注</string>
     <string name="skin_default_badge">本体</string>

@@ -1,0 +1,171 @@
+# Glim Focus · iOS 首发提审操作手册 v1
+
+> 2026-09-09 · 适用于 **1.0 首次上架**，不适用于后续更新
+> 手册里的配置值都是从仓库里核出来的，不是模板值。
+> 商店后台的界面和尺寸要求会变，**以你操作当天的后台为准**；
+> 本手册负责的是「我们这边要准备什么、哪里容易翻车」。
+
+---
+
+## 〇、现在能做 vs 必须等公司账号
+
+分界线很清楚：**一切与证书相关的事都要等 Apple Developer 公司账号。**
+
+| 现在就能做 | 等账号 |
+| :--- | :--- |
+| 素材、文案、隐私合规（都已完成） | 证书与 Provisioning Profile |
+| 本地 Release 构建验证 | 归档上传 |
+| ~~网站部署~~ ✅ `/support` `/privacy` 均已上线（2026-09-09 实测 200） | App Store Connect 建 App 记录 |
+| ICP 备案（若上大陆区） | TestFlight |
+
+---
+
+## 一、关键配置
+
+来源：`iosApp/Configuration/Config.xcconfig`、`iosApp/iosApp/Info.plist`、
+`iosApp/iosApp.xcodeproj`。
+
+| 项 | 当前值 | 说明 |
+| :--- | :--- | :--- |
+| Bundle ID | `com.chaozheng.glim` | 双端一致；App Store Connect 建 App 时必须逐字符相同 |
+| App 名称 | `Glim Focus` | |
+| **Team ID** | **`7APT78R6A9`** | ⚠️ **个人账号，公司账号下来后必须改** |
+| 版本号 | `1.0`（`CFBundleShortVersionString`） | |
+| 构建号 | `1`（`CFBundleVersion`） | 每次上传必须递增，见 §四 |
+| 部署目标 | iOS **15.3** | |
+| 设备族 | `1,2` = iPhone + iPad | 决定了 iPad 截图是必交项 |
+| 出口合规 | `ITSAppUsesNonExemptEncryption = false` | 已写入，免去每次上传手答 |
+| 隐私清单 | `iosApp/iosApp/PrivacyInfo.xcprivacy` | 已验证会打进 `.app` bundle |
+| 脚本沙箱 | `ENABLE_USER_SCRIPT_SANDBOXING = NO` | KMP 构建脚本需要，**不要改成 YES** |
+
+### 公司账号到位后要改的两处
+
+1. `iosApp/Configuration/Config.xcconfig` → `TEAM_ID=<公司 Team ID>`
+2. Xcode → Signing & Capabilities → Team 选公司实体
+
+改完先在真机跑一次，确认自动签名能出证书，再谈归档。
+
+---
+
+## 二、提审前的本地验证
+
+> 逐条打勾的版本在《正式发布检查清单》§三·B（B-01~B-26），
+> 那里是操作当天照着划的清单；本节讲的是为什么要这么做。
+
+CI **不覆盖发布路径** —— 它只构建 Debug 模拟器版，从不归档、从不为设备构建。
+所以下面几步是首次执行，别指望 CI 已经帮你验过。
+
+```bash
+# 1. 共享层双端编译 + 单元测试
+./gradlew :shared:compileKotlinIosSimulatorArm64 :shared:compileAndroidMain :shared:iosSimulatorArm64Test
+
+# 2. Release 模式的设备端 framework（这一步 CI 从没跑过）
+./gradlew :shared:linkReleaseFrameworkIosArm64
+```
+
+第 2 步 2026-09-09 已验证通过，耗时约 3 分半，产物 148MB
+（未裁剪，含调试符号；打包时会瘦身）。
+
+---
+
+## 三、证书与 App 记录
+
+1. **Apple Developer 公司账号**（需 D-U-N-S 编号，申请本身约 1–2 周）
+2. Xcode → Settings → Accounts 登录公司账号
+3. 保持 **Automatic signing**。KMP 工程的签名由
+   `embedAndSignAppleFrameworkForXcode` 参与，手动配置 profile 容易和它打架
+4. App Store Connect → 我的 App → 新建
+   - 平台 iOS，名称 `Glim Focus`，主要语言**简体中文**
+   - Bundle ID 选 `com.chaozheng.glim`
+   - SKU 自定（如 `glim-focus-ios`），仅内部可见
+
+---
+
+## 四、归档与上传
+
+```
+Xcode → 目标设备选 "Any iOS Device (arm64)" → Product → Archive
+```
+
+⚠️ 选模拟器是归档不了的，这是最常见的第一次卡点。
+
+归档成功后 Organizer → Distribute App → App Store Connect → Upload。
+
+**构建号规则**：`CFBundleVersion` 每次上传必须比上一次大。
+被拒后重传也算一次 —— 改 `Info.plist` 里的 `CFBundleVersion`（1 → 2 → 3…），
+`CFBundleShortVersionString` 保持 `1.0` 不动。
+
+上传后等 10–30 分钟处理完毕，构建才会出现在版本页的「构建」栏里。
+
+---
+
+## 五、填元数据：哪个字段抄哪里
+
+全部在 **《Glim Focus · 提审文案（App Store 与 Google Play）v1》** 里，
+按节对应：
+
+| App Store Connect 字段 | 出处 | 备注 |
+| :--- | :--- | :--- |
+| 名称（30） | §一 | |
+| 副标题（30） | §二 | |
+| 描述 | §三（中）/ §四（英） | |
+| 关键词（100） | §五 | 逗号分隔**不加空格**，空格会占字符 |
+| 促销文本（170） | §九 | 唯一改动不需重新审核的栏位 |
+| 更新说明 | §十 | 首版写「这是什么」 |
+| 支持 URL | §十一 | `https://glim-app.online/support` |
+| 隐私政策 URL | §十一 | `https://glim-app.online/privacy` |
+| 营销 URL | §十一 | 可选 |
+| 年龄分级 | §六 | 目标 4+ |
+| App 隐私（问卷） | §六 | PostHog 匿名分析；**「用于追踪」必须选否** |
+| 审核备注 | §七 | 说明无账号无内购、无需测试账号 |
+
+### 截图
+
+在 `artwork/store/composed/`（**不在 git 里**，见该目录 README）。
+
+| 槽位 | 文件前缀 | 张数 |
+| :--- | :--- | :--- |
+| iPhone 6.9"（1320×2868） | `AppStore_iPhone69_zh_*` / `_en_*` | 各 7 |
+| iPad 13"（2064×2752） | `AppStore_iPad13_zh_*` / `_en_*` | 各 4 |
+
+**四组要分别上传**：尺寸是两个独立槽位，中英是两个 localization。
+裸图在 `raw/`，万一审核觉得带文案的图不合适，可以直接换。
+
+---
+
+## 六、本地化
+
+至少建 **简体中文** 与 **English** 两个 localization，每个都要有自己的
+描述、关键词、截图。少传一组截图就提交不了。
+
+---
+
+## 七、已知风险
+
+| 风险 | 说明 | 处置 |
+| :--- | :--- | :--- |
+| **大陆区 ICP 备案** | 2023 起 Apple 要求大陆区上架应用提供备案号，备案主体须为境内公司 | 你在办；未就绪则先不勾大陆区，其余区照常 |
+| **Team ID 未换** | 仓库里仍是个人 `7APT78R6A9` | 见 §一 |
+| **Release 路径无 CI 覆盖** | CI 只构建 Debug 模拟器版 | 归档前先跑 §二 |
+| **iPad 质量** | 支持 iPad 意味着审核员会在 iPad 上试。已做控件限宽（560dp），但布局仍是手机版按比例放大 | 已可提交；若被质疑「未针对 iPad 优化」，退路是把设备族改回 `1` 重提 |
+| **签名身份** | Release 配置里写着 `CODE_SIGN_IDENTITY = "Apple Development"` | 自动签名通常会在归档时替换为分发证书。若归档报「找不到签名证书」，把 Release 配置里这一行删掉，交给自动签名 |
+| ~~**PostHog 旧密钥**~~ ✅ | 曾误填 `phx_` 开头的个人密钥并进过 git 历史 | 已换为 `phc_` project key，旧密钥已于 2026-09-09 在 PostHog 后台删除。git 历史里仍留有那串字符，但它已失效 |
+
+---
+
+## 八、提交后
+
+- 审核通常 24–48 小时，首次提交可能更久
+- 被拒不要慌：绝大多数是元数据问题（截图不符、描述与功能不符），
+  改完在同一版本页回复即可，不必重新上传构建
+- 通过后可选「手动发布」，自己挑上架时间
+- 上架当天：再确认一次 `/support` 与 `/privacy` 可访问 —— 填了打不开的 URL 会被拒
+  （2026-09-09 已验证两者均 200、无重定向；但发布日再点一次，成本一分钟）
+
+---
+
+## 九、本手册未覆盖
+
+- **Google Play**：在 Android 端做，另见《商店素材清单》
+- **TestFlight 外部测试**：需额外的 Beta 审核，首发不走这条
+- **App 内购买 / 订阅**：v1.0 无内购（`FeatureFlags.PRO_ENABLED = false`）

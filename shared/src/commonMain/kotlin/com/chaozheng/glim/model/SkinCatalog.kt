@@ -13,8 +13,8 @@ object SkinIds {
     const val DEEP_SEA = "deep_sea"                // 深海守护（累计 100h）
     const val LIGHTNING = "lightning"              // 流光（7 天 35h）
     const val TIME_KEEPER = "time_keeper"          // 时之守护（30 天 Streak）
-    const val ANGEL = "angel"                      // 圣羽天使（Pro）
-    const val PHOENIX = "phoenix"                  // 涅槃凤凰（Pro + 全图鉴）
+    const val ANGEL = "angel"                      // 圣羽天使（累计 200h）
+    const val PHOENIX = "phoenix"                  // 涅槃凤凰（集齐其余全部）
 }
 
 enum class Rarity { COMMON, RARE, LEGEND, ULTRA_LEGEND }
@@ -44,8 +44,12 @@ object SkinCatalog {
         SkinSpec(SkinIds.DEEP_SEA, "skin_deep_sea", Rarity.LEGEND, "30-legend-deep-sea", unlockKey = "unlock_100h"),
         SkinSpec(SkinIds.LIGHTNING, "skin_lightning", Rarity.LEGEND, "30-legend-lighting", unlockKey = "unlock_35h_7d"),
         SkinSpec(SkinIds.TIME_KEEPER, "skin_time_keeper", Rarity.LEGEND, "30-legend-time", unlockKey = "unlock_streak_30d"),
-        SkinSpec(SkinIds.ANGEL, "skin_angel", Rarity.ULTRA_LEGEND, "40-ulegend-angel", isPro = true, unlockKey = "unlock_pro"),
-        SkinSpec(SkinIds.PHOENIX, "skin_phoenix", Rarity.ULTRA_LEGEND, "40-ulegend-phoenix", isPro = true, unlockKey = "unlock_pro_all"),
+        // 天使与凤凰原本是纯付费解锁（unlock_pro / unlock_pro_all）。
+        // 但商店描述里承诺了「不卖进度。成长与收集只能靠真实的专注时间换取」——
+        // 卖皮肤就是卖收集，与那句话直接冲突。承诺保留，改为可赚取：
+        // 变现另找不属于「进度」的东西（同步、备份这类有真实持续成本的）。
+        SkinSpec(SkinIds.ANGEL, "skin_angel", Rarity.ULTRA_LEGEND, "40-ulegend-angel", unlockKey = "unlock_200h"),
+        SkinSpec(SkinIds.PHOENIX, "skin_phoenix", Rarity.ULTRA_LEGEND, "40-ulegend-phoenix", unlockKey = "unlock_collection"),
     )
 
     fun byId(id: String): SkinSpec? = all.firstOrNull { it.id == id }

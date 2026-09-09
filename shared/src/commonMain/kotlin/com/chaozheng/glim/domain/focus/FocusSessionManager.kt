@@ -214,6 +214,11 @@ class FocusSessionManager(
                 SkinIds.DEEP_SEA -> focusRepository.totalSeconds() >= 100 * 3600
                 SkinIds.LIGHTNING -> focusRepository.todaySeconds(now - 7L * DAY_MS) >= 35 * 3600
                 SkinIds.TIME_KEEPER -> streak >= 30
+                SkinIds.ANGEL -> focusRepository.totalSeconds() >= 200 * 3600
+                // 收藏家封顶：除本体与它自己之外全部到手
+                SkinIds.PHOENIX -> SkinCatalog.all
+                    .filterNot { it.isDefaultForm || it.id == SkinIds.PHOENIX }
+                    .all { it.id in owned }
                 else -> false
             }
             if (met) {

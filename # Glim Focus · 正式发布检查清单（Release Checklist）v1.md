@@ -69,7 +69,7 @@
 | R-11 | **设置页收敛确认**：语言/陪伴提醒/DEV（Release 移除）；语言切换"下次启动生效"记录为已知 | ✅ 已确认（无账号区块，FeatureFlags 关闭；DEV 仅 Debug） | 走查通过 |
 | R-12 | **声景系统**（程序化合成） | ✅ 已拍板（2026-08-31 用户选 **B：v1.0 无声景，v1.1 补**；后台音频审核风险推迟） | 决策已记录 |
 | R-13 | **隐私政策/用户协议草稿**（中/EN） | ✅ 已起草（2026-09-03，`PRIVACY-POLICY.md`；含匿名分析章节，PostHog 可关闭） | 发布前托管 URL（glim-app.online/privacy 已就绪） |
-| R-14 | **商店截图素材**（双端、中/EN） | ⬜ 已出拍摄清单（`商店素材清单 v1`：7 场景 × 中英 2 套）；需设备拍摄 | 截图 10 张 |
+| R-14 | **商店截图素材**（双端、中/EN） | ✅ iOS 侧已完成（2026-09-08）：iPhone 6.9″ 1320×2868 中英各 7 张 + iPad 13″ 2064×2752 中英各 4 张，裸图与合成图各一套，在 `artwork/store/`（不进 git，见该目录 README 的生成脚本）；Android 侧在 Android 端出 | 44 张 |
 | R-15 | **版本号定版**：1.0.0 + changelog | ✅ 已就绪（versionName=1.0/versionCode=1；`CHANGELOG.md`） | 提审前复核 |
 | R-16 | **素材版权登记**（artwork 来源留档） | ✅ 已登记（`素材版权登记 v1`：AI 自产 + OFL 字体声明） | 提审材料 |
 
@@ -85,6 +85,72 @@
 | C-04 | 双端提审材料：截图/描述（中/EN）/隐私政策/版权声明 | R-13/R-14/R-16 |
 | C-05 | **双端同日提审 + 上架**（目标 2027-05 中旬，含审核缓冲） | C-01~C-04 + 全部 R 项 |
 | C-06 | 发布后监控：崩溃（48h 无 P0）、留存基线、商店位运营 | 上架后 |
+
+---
+
+## 三·B、iOS 本地构建与归档（提审当天逐条打勾）
+
+> 详细说明与踩坑见《iOS 首发提审操作手册 v1》，本节只保留可打勾的动作。
+>
+> **为什么单列一节**：CI 只构建 Debug 模拟器版，从不归档、从不为设备构建
+> （见 `ci.yml` 的 `ios-build`）。下面这条路径**首次归档时才第一次被走**，
+> 不能默认它是通的。
+
+### B-0 · 前置（一次性，公司账号到位后做）
+
+| # | 动作 | 完成 |
+| :--- | :--- | :--- |
+| B-01 | `iosApp/Configuration/Config.xcconfig` 里 `TEAM_ID` 换成公司 Team ID（现为个人 `7APT78R6A9`） | ⬜ |
+| B-02 | Xcode → Settings → Accounts 登录公司账号 | ⬜ |
+| B-03 | Xcode → Signing & Capabilities → Team 选公司实体，保持 **Automatic signing** | ⬜ |
+| B-04 | 真机跑一次 Debug，确认自动签名能出证书 | ⬜ |
+
+### B-1 · 构建前验证（每次提审都跑）
+
+| # | 命令 / 动作 | 通过标准 | 完成 |
+| :--- | :--- | :--- | :--- |
+| B-05 | `./gradlew :shared:compileKotlinIosSimulatorArm64 :shared:compileAndroidMain` | 双端编译通过 | ⬜ |
+| B-06 | `./gradlew :shared:iosSimulatorArm64Test` | 全部通过（2026-09-09 为 56 条） | ⬜ |
+| B-07 | `./gradlew :shared:linkReleaseFrameworkIosArm64` | BUILD SUCCESSFUL（首次约 3.5 分钟） | ⬜ |
+| B-08 | 确认 `Info.plist` 的 `CFBundleVersion` 比上次上传大 | 被拒后重传也算一次 | ⬜ |
+| B-09 | 模拟器装一次 Release 构建，走通「开始专注 → 结算 → 它记得」 | 无崩溃、文案正确 | ⬜ |
+
+### B-2 · 归档
+
+| # | 动作 | 注意 | 完成 |
+| :--- | :--- | :--- | :--- |
+| B-10 | Xcode 目标设备选 **Any iOS Device (arm64)** | ⚠️ 选模拟器时 Archive 菜单是灰的，这是第一次做最常见的卡点 | ⬜ |
+| B-11 | Product → Archive | 失败若报「找不到签名证书」，删掉 Release 配置里的 `CODE_SIGN_IDENTITY = "Apple Development"` 一行，交给自动签名 | ⬜ |
+| B-12 | Organizer 里确认 App 图标、版本号、构建号正确 | | ⬜ |
+| B-13 | 确认归档包内含 `PrivacyInfo.xcprivacy` | 缺失会被 Apple 邮件警告 | ⬜ |
+
+### B-3 · 上传
+
+| # | 动作 | 注意 | 完成 |
+| :--- | :--- | :--- | :--- |
+| B-14 | Organizer → Distribute App → App Store Connect → Upload | | ⬜ |
+| B-15 | 等 10–30 分钟，构建出现在 App Store Connect 版本页的「构建」栏 | 处理期间无法选中 | ⬜ |
+| B-16 | 出口合规问题 | 已由 `ITSAppUsesNonExemptEncryption = false` 免答 | ✅ |
+
+### B-4 · 提交
+
+| # | 动作 | 出处 | 完成 |
+| :--- | :--- | :--- | :--- |
+| B-17 | 填元数据（名称/副标题/描述/关键词/促销文本/更新说明） | 《提审文案 v1》§一~§五、§九、§十 | ⬜ |
+| B-18 | 上传截图 **四组**：iPhone×中、iPhone×英、iPad×中、iPad×英 | `artwork/store/composed/` | ⬜ |
+| B-19 | 填 URL：支持 / 隐私政策 / 营销 | 《提审文案 v1》§十一 | ⬜ |
+| B-20 | App 隐私问卷 —— **「用于追踪」必须选否** | 《提审文案 v1》§六 | ⬜ |
+| B-21 | 年龄分级问卷（目标 4+） | | ⬜ |
+| B-22 | 审核备注：无账号、无内购、不需要测试账号 | 《提审文案 v1》§七 | ⬜ |
+| B-23 | 大陆区：填 ICP 备案号；未就绪则不勾大陆区 | | ⬜ |
+| B-24 | 提交审核 | | ⬜ |
+
+### B-5 · 上架当天
+
+| # | 动作 | 完成 |
+| :--- | :--- | :--- |
+| B-25 | 点开 `glim-app.online/support` 与 `/privacy`，确认可访问 | ⬜ |
+| B-26 | 下载正式版，走通首次启动 → 命名 → 第一次专注 | ⬜ |
 
 ---
 

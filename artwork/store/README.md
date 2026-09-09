@@ -1,6 +1,6 @@
 # 商店截图生成
 
-两个脚本，可重复产出 App Store 素材。图片本身**不进 git**
+三个脚本，可重复产出 App Store 与 Google Play 素材。图片本身**不进 git**
 （单次约 90MB，且每次发版都会重拍），只保留生成方式。
 
 ## 1. 播种演示数据
@@ -16,20 +16,38 @@ SQLite，造出一份"用了两个月的账号"：53 次会话、连续 15 天�
 **不在 app 里加播种代码**：截图用的假数据不该有机会混进发布包。
 
 找库路径：
-```bash
-xcrun simctl get_app_container <UDID> com.chaozheng.glim data
-# 库在 .../Documents/glim.db
-```
+- iOS：`xcrun simctl get_app_container <UDID> com.chaozheng.glim data`（库在 `.../Documents/glim.db`）
+- Android：`adb exec-out run-as com.chaozheng.glim cat databases/glim.db`（含 WAL 需三件套一起拉，见下）
 
 注意两个坑：
 - `cat_profile` 的主键是 `'default'`，不是 `'cat'`
-- 写库前必须 `simctl terminate`，否则 Room 的内存态会盖掉播种结果
+- 写库前必须终止 app（iOS `simctl terminate` / Android `am force-stop`），否则 Room 的内存态会盖掉播种结果
+
+Android 播种回写流程：
+```bash
+# 拉备份(主库+wal+shm 到同目录，sqlite 会自动合并 WAL)
+adb exec-out run-as com.chaozheng.glim cat databases/glim.db  > backup.db
+adb exec-out run-as com.chaozheng.glim cat databases/glim.db-wal > backup.db-wal
+python3 seed_demo_data.py backup.db zh
+# 回写并清 WAL，让 Room 冷启动读主库
+adb push backup.db /data/local/tmp/seed.db
+adb shell run-as com.chaozheng.glim sh -c 'cp /data/local/tmp/seed.db databases/glim.db && rm -f databases/glim.db-wal databases/glim.db-shm'
+```
+界面语言在 app 设置页切换（写 `app_lang` + 平台层），切换后 app 重启生效。
 
 ## 2. 合成商店图
 
+App Store（iOS 裸截图）：
 ```bash
 python3 compose_store_images.py <裸截图目录> <输出目录>
 ```
+
+Google Play（Android 裸截图）：
+```bash
+python3 compose_play_images.py <裸截图目录> <输出目录>
+```
+输入命名 `android_{zh|en}_{key}.png`（key 与 CAPTIONS 对齐：1_home / 2_stats /
+3_skins / 4_diary / 5_setup / 6_focus / 7_settle）；输出 `Play_{lang}_{key}.png`。
 
 宣纸底 + 暖金标题 + 圆角设备卡片 + 投影。标题用 app 同款霞鹜文楷，
 保证商店页和 app 内是同一副嗓子。文案表在脚本里的 `CAPTIONS`。
@@ -40,8 +58,9 @@ python3 compose_store_images.py <裸截图目录> <输出目录>
 | :--- | :--- | :--- |
 | iPhone 6.9" | iPhone 17 Pro Max | 1320×2868 |
 | iPad 13" | iPad Pro 13-inch (M5) | 2064×2752 |
+| Android | Pixel 10 Pro 模拟器 | 1280×2856（Play 接受，可上传时裁 1080×2400） |
 
-两者都精确命中 App Store 要求，不需要缩放。
+iPhone/iPad 精确命中 App Store 要求，不需要缩放。
 
 状态栏统一：
 ```bash

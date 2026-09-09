@@ -109,6 +109,12 @@
 
 ## 六、上传 AAB 与发布
 
+### 上传 AAB 与发布
+
+> **⚠️ 2026-09-09 皮肤订正后需重建 AAB**：天使/凤凰已从 Pro 改为可赚取（200h / 集齐全部），
+> v1.0 图鉴现显示全部 **14 款**（商店文案同步"十四款"）。当前构建产物若早于该改动需重新
+> `gradlew :androidApp:bundleRelease`——本指南生成的 AAB（`7801cc3` 之后）已含此改动。
+
 ### 首次内部测试（可选但推荐，先在内部测试轨道验证）
 1. **Testing → Internal testing** → 新建轨道
 2. **Upload** `androidApp-release.aab`

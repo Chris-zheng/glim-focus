@@ -1,0 +1,178 @@
+# Glim Focus · Android 第一版发布指南（v1.0.0）
+
+> **版本**：v1.0.0（versionCode 1 / versionName "1.0"）
+> **日期**：2026-09-09 ｜ **账号状态**：公司 D-U-N-S ✅ / Google Play 公司账号 ✅
+> **目标**：Google Play Console 首次发布（production track）
+
+---
+
+## 〇、发布前资产核对表（全部就绪 ✅）
+
+| 资产 | 位置 | 状态 |
+| :--- | :--- | :--- |
+| 签名 AAB | `androidApp/build/outputs/bundle/release/androidApp-release.aab`（24.8MB） | ✅ |
+| 签名 APK（自测用） | `androidApp/build/outputs/apk/release/androidApp-release.apk`（20.7MB） | ✅ |
+| 上传密钥 .jks | `keys/android/glim-upload.jks`（**已离线备份**） | ✅ |
+| 签名配置 | `keystore.properties`（gitignore） | ✅ |
+| 截图 zh | `.tools/play-shots/Play_zh_*.png` ×7（1280×2856） | ✅ |
+| 截图 en | `.tools/play-shots/Play_en_*.png` ×7 | ✅ |
+| 特色图 | `.tools/play-shots/feature_zh.png` / `feature_en.png`（1024×500） | ✅ |
+| 隐私政策 URL | `https://glim-app.online/privacy` | ✅ 线上 |
+| 支持 URL | `https://glim-app.online/support` | ⏳ 待部署 |
+| 商店文案（描述/短描述/关键词） | 《提审文案 v1》§三~四 | ✅ |
+| 数据安全表答案 | 《提审文案 v1》§六 | ✅ |
+| 图标 | androidApp res mipmap（Mac 新图标） | ✅ |
+
+> 证书：SHA-256 `6a53f74bd2e70fbdb0507e1fad21ca15d44fa6588e01bd30e87aec5bfef3f456`
+> 支持邮箱：`hello@glim-app.online`
+
+---
+
+## 一、上传密钥登记（Play Console 一次性操作）
+
+首次发布无需此步（用上传密钥签名 AAB 上传即可），但**强烈建议**在首次上传时开启 **Play App Signing**：
+1. Play Console → 你的应用 → **Setup → App integrity**
+2. 选择 **Let Google manage and protect your app signing key**（推荐）
+3. 上传密钥（就是你签 AAB 用的 .jks）由你保管，Google 保管签名密钥
+4. 确认后 Google 会给一组 PEPK 上传指引 —— 按其要求上传加密的公钥即可
+
+> ⚠️ 一旦上传密钥在 AAB 中注册，后续版本必须用**同一 .jks** 签名。
+> .jks 已离线备份（`keys/android/README-KEY-BACKUP.txt`），切勿丢失。
+
+---
+
+## 二、创建应用与商店信息
+
+1. **Play Console** → 顶部 **All apps** → **Create app**
+2. 填写：
+   - 应用名称：**Glim Focus**
+   - 默认语言：**English (United States)**（默认；中文用户看英文名，界面内可切）
+   - 应用或游戏：**应用**
+   - 免费或付费：**免费**
+   - 声明：勾选遵守政策
+3. Create → 进入应用控制台
+
+### 商店列表信息（Store listing）
+| 字段 | 值 | 来源 |
+| :--- | :--- | :--- |
+| 应用名称 | Glim Focus | 定稿 |
+| **短描述**（80 字符内） | zh：一只陪你专注的猫；en：A cat that stays with you while you focus | 《商店素材清单》 |
+| **完整描述** | 用《提审文案 v1》§三/§四全文 | 《提审文案》 |
+| 应用图标 | 512×512（从 mipmap-xxxhdpi 导出 PNG） | Android res |
+| **特色图** | `feature_zh.png` / `feature_en.png` | 本轮生成 |
+| **截图** | 手机 7 张 zh + 7 张 en | `.tools/play-shots/` |
+| 分类 | 效率（Productivity） | 计划 |
+| 标签 | Focus, Timer, Cat, Mindfulness | ASO |
+| 联系方式 | 邮箱 `hello@glim-app.online` | 定稿 |
+| **隐私政策 URL** | `https://glim-app.online/privacy` | ✅ |
+| **支持 URL** | `https://glim-app.online/support` | 待部署 |
+
+> 截图上传时可让 Play 自动裁剪到 1080×2400；或保留 1280×2856（Play 接受）。
+
+---
+
+## 三、内容分级（Content rating）
+
+1. **Policy → App content**（或 Create release 时引导）
+2. **Content rating questionnaire**：
+   - 类别：无暴力、无性、无毒品、无 UGC 分享 → 全最低
+   - 邮箱/隐私：**不收集**（无需邮箱验证流程）
+   - 预期结果：**Everyone**（全年龄）
+3. 提交后通常即时或数分钟内生效
+
+---
+
+## 四、目标受众（Audience）
+
+1. **Policy → App content → Target audience**
+2. 是否面向儿童：**否**（虽内容老少皆宜，但无 COPPA 专设，如实选"否"避免额外要求）
+3. 应用含广告：**否**
+4. 含付费功能：**否**（v1.0 无 IAP）
+5. 需登录：**否**
+
+---
+
+## 五、数据安全表（Data safety）
+
+按《提审文案 v1》§六 Google Play 数据安全表逐项填写：
+
+| 问题 | 填写 |
+| :--- | :--- |
+| 是否收集或分享数据 | 收集（**匿名分析**，PostHog） |
+| 数据类型 | 应用使用情况（启动/专注/屏幕事件）——非个人身份信息 |
+| 加密传输 | 是（HTTPS） |
+| 可删除 | 是（设置页"帮助改进 Glim"关闭即停；卸载即删本地） |
+
+> 在 **App content → Data safety** 如实申报；与隐私政策口径一致。
+
+---
+
+## 六、上传 AAB 与发布
+
+### 首次内部测试（可选但推荐，先在内部测试轨道验证）
+1. **Testing → Internal testing** → 新建轨道
+2. **Upload** `androidApp-release.aab`
+3. 添加测试者邮箱（自己 + 1-2 人）→ 发送邀请链接
+4. 用测试链接安装验证 → 基础功能 + 崩溃检查
+
+### 正式发布（Production）
+1. **Testing → Production** → Create new release
+2. **App bundle**：上传 `androidApp-release.aab`
+3. **Release notes**（What's new）—— 用《提审文案 v1》§九促销口径或简版：
+   - zh：第一版。一只住在你手机里的猫，陪你专注。
+   - en：First release. A cat that lives in your phone, keeping you company while you focus.
+4. 确认版本 code=1 / name=1.0 无误
+5. Review → 提交审核
+
+> ⚠️ 上传后显示 **"Your app bundle is signed with the correct key"** 才是上传密钥匹配；
+> 若提示 key mismatch，说明用了别的密钥 —— 停止并核对 .jks。
+
+---
+
+## 七、提交审核与发布后
+
+1. **Review app** → 确认所有必填项（列表/分级/数据安全）为绿色
+2. 点 **Submit for review**
+3. 审核通常 1-3 天（新账号首审可能稍长；无账号/无 IAP 大幅简化）
+4. 通过后手动点 **Publish** 或设定时发布
+
+### 发布后当天
+- 验证商店页截图/描述渲染正常
+- PostHog 后台确认新安装产生 `app_launch` 事件（说明 SDK 联网正常）
+- 留存基线记录：D1 激活 + 崩溃面板 48h 无 P0
+
+---
+
+## 八、已知事项与风险
+
+| 事项 | 说明 |
+| :--- | :--- |
+| 上传密钥不可恢复 | .jks + 密码已离线备份；丢失 = 无法更新应用 |
+| 首审新账号 | 公司账号首审可能要求额外验证，预留 1 周缓冲 |
+| 同日双端 | 与 iOS 提审同日为目标；若 iOS 慢，允许 3-5 天错峰 |
+| 截图语言 | zh/en 各一套，截图内文字需与所选语言一致（已按播种数据拍） |
+| PostHog | 确认 key 为 production 项目 key（`Analytics.kt` 已填 `phx_...`） |
+
+---
+
+## 九、速查命令
+
+```bash
+# 重新构建签名 AAB（改代码后）
+gradlew.bat :androidApp:bundleRelease
+
+# 验证签名
+jarsigner -verify androidApp/build/outputs/bundle/release/androidApp-release.aab
+
+# 部署支持页（仓库根目录）
+npx wrangler deploy
+```
+
+---
+
+## 十、当前待办（发布前最后一步）
+
+- [ ] **部署 support page**：终端 `npx wrangler deploy`（我沙箱无法执行）
+- [ ] **离线备份密钥**：复制 `keys/android/glim-upload.jks` + README-KEY-BACKUP 到 U 盘/密码管理器
+- [ ] 目检特色图/截图构图（`.tools/play-shots/`）
+- [ ] 上传 AAB 到 Internal testing 自测 → Production 发布

@@ -2,6 +2,13 @@
 -- Glim Focus · Supabase Schema v1
 -- 账号体系 + 跨端数据同步地基（M1）
 -- 约定：UUID 幂等主键 + updated_at LWW + tombstone 软删除
+--
+-- ⚠️ 例外：cat_profile 的 exp / completed_minutes / form_level 不能走 LWW。
+--    它们是结算时增量累加出来的派生量。两台设备各自离线做了几次专注时，
+--    focus_sessions 靠 UUID 追加能正确合并，但 cat_profile 单行谁后写谁赢 ——
+--    另一台的分钟数直接丢失，用户看到的是「猫莫名其妙变小了」。
+--    同步落地时必须改为：合并完 focus_sessions 后，从会话重算这三个值。
+--    详见《未来开发计划》§二·C。
 -- ============================================================
 
 -- ---------- 用户扩展表（auth.users 由 Supabase Auth 托管） ----------

@@ -41,9 +41,15 @@ def rounded(im, r):
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, im.size[0]-1, im.size[1]-1], r, fill=255)
     out = im.convert("RGBA"); out.putalpha(mask); return out
 
-def build(path, lang, key, out_path):
+def build(path, lang, key, out_path, canvas_size=None):
+    """canvas_size=None 时用截图自身尺寸；给定则按目标尺寸原生渲染。
+
+    App Store 的 6.5" 槽位要 1284x2778 或 1242x2688，与 6.9" 的 1320x2868
+    宽高比差约 0.4%。把成品图缩放过去会轻微变形，所以这里改成
+    「换一块画布重画一遍」——标题按新宽度重新排版，截图只是被放进卡片里。
+    """
     shot = Image.open(path).convert("RGB")
-    W, H = shot.size
+    W, H = canvas_size if canvas_size else shot.size
     canvas = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(canvas)
 
@@ -84,8 +90,10 @@ def build(path, lang, key, out_path):
     # 设备卡片：等比缩放后圆角 + 投影
     card_top = y + int(H * 0.030)
     avail_h = H - card_top - int(H * 0.035)
-    scale = min((W - int(W * 0.155)) / W, avail_h / H)
-    cw, ch = int(W * scale), int(H * scale)
+    sw, sh = shot.size
+    # 卡片保持截图自身的宽高比，宽高各自受限，取较紧的那个
+    scale = min((W - int(W * 0.155)) / sw, avail_h / sh)
+    cw, ch = int(sw * scale), int(sh * scale)
     card = rounded(shot.resize((cw, ch), Image.LANCZOS), int(cw * 0.075))
 
     shadow = Image.new("RGBA", (cw + 80, ch + 80), (0, 0, 0, 0))
@@ -98,15 +106,28 @@ def build(path, lang, key, out_path):
     canvas.save(out_path, "PNG")
     return out_path
 
+# App Store 的 iPhone 槽位。键是文件名里的标签，值是 (宽, 高)。
+# 6.5" 两个尺寸后台都收，任选其一即可。
+IPHONE_SLOTS = {
+    "iPhone69": (1320, 2868),   # 6.9"
+    "iPhone65": (1284, 2778),   # 6.5"（另一可选：1242x2688）
+    "iPhone65alt": (1242, 2688),
+}
+
 if __name__ == "__main__":
     import glob, re
     os.makedirs(OUT, exist_ok=True)
+    slots = sys.argv[3].split(",") if len(sys.argv) > 3 else ["iPhone69"]
     n = 0
-    for f in sorted(glob.glob(os.path.join(SRC, "iphone_*.png"))):
-        m = re.match(r"iphone_(zh|en)_(\d_\w+)\.png", os.path.basename(f))
-        if not m: continue
-        lang, key = m.group(1), m.group(2)
-        if key not in CAPTIONS[lang]: continue
-        build(f, lang, key, os.path.join(OUT, f"AppStore_iPhone69_{lang}_{key}.png"))
-        n += 1
-    print(f"合成 {n} 张")
+    for slot in slots:
+        size = IPHONE_SLOTS[slot]
+        for f in sorted(glob.glob(os.path.join(SRC, "iphone_*.png"))):
+            m = re.match(r"iphone_(zh|en)_(\d_\w+)\.png", os.path.basename(f))
+            if not m: continue
+            lang, key = m.group(1), m.group(2)
+            if key not in CAPTIONS[lang]: continue
+            build(f, lang, key,
+                  os.path.join(OUT, f"AppStore_{slot}_{lang}_{key}.png"),
+                  canvas_size=size)
+            n += 1
+    print(f"合成 {n} 张：{', '.join(slots)}")

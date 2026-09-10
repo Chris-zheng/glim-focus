@@ -115,11 +115,75 @@
 > v1.0 图鉴现显示全部 **14 款**（商店文案同步"十四款"）。当前构建产物若早于该改动需重新
 > `gradlew :androidApp:bundleRelease`——本指南生成的 AAB（`7801cc3` 之后）已含此改动。
 
-### 首次内部测试（可选但推荐，先在内部测试轨道验证）
-1. **Testing → Internal testing** → 新建轨道
-2. **Upload** `androidApp-release.aab`
-3. 添加测试者邮箱（自己 + 1-2 人）→ 发送邀请链接
-4. 用测试链接安装验证 → 基础功能 + 崩溃检查
+### 首次内部测试（Internal testing 完整流程）
+
+> **最常见的卡点**：上传了 AAB、也加了测试者邮箱，但测试者就是装不上。
+> 原因几乎总是**没点 Start rollout**——只上传 AAB 只是草稿（Draft），
+> 草稿对测试者完全不可见。必须走完 §A.3 的发布动作。
+
+#### A.0 先决条件（Dashboard 全绿才允许发布）
+Play Console → **Dashboard**，把 "Set up your app" 下的任务全部完成，
+否则 Release 页的 **Start rollout** 会是灰的：
+- App access（选"所有功能无需特殊访问权限"）
+- Ads（否）· Content rating（问卷）· Target audience（否儿童）
+- Data safety（匿名分析）· Government apps（否）· Financial features（否）
+- Privacy policy（填 `https://glim-app.online/privacy`）
+- Store listing（描述/截图/图标/特色图）
+- **Countries/regions（至少选 1 个国家/地区，否则测试者看不到）**
+
+#### A.1 建测试者名单（Testers）
+1. **Test and release → Testing → Internal testing → Testers 标签页**
+2. Create email list → 粘贴测试者 Google 账号邮箱（逗号/换行分隔）
+3. Save changes
+> 邮箱必须与测试者**手机登录的 Google 账号完全一致**，否则对方看到"应用不可用"。
+
+#### A.2 上传 AAB 到内部测试轨道
+1. **Internal testing → Releases 标签页 → Create new release**
+2. **App bundle** → Upload → 选 `androidApp-release.aab`
+3. 确认提示 **"Your app bundle is signed with the correct key"**（密钥匹配）
+4. **Release name**：`1.0.0`（Play 会自动填 versionName）
+5. **Release notes**（可中英各一条）：
+   - zh：第一版。一只住在你手机里的猫，陪你专注。
+   - en：First release. A cat that lives in your phone, keeping you company while you focus.
+6. 若上传后显示 "This release is not available to testers yet"，属正常——继续 A.3
+
+#### A.3 ★ 发布（Start rollout）—— 最关键的一步
+1. 点 **Next** → **Save**（此时仍是 Draft）
+2. 回到 **Releases** 标签页，Draft 那一行右侧点 **Review release**
+3. 检查无误 → 点 **Start rollout to Internal testing** → 确认
+4. 状态从 **Draft** 变为 **Available**（或 "Active"）才算真正分发出去
+> 只上传不 rollout = 测试者点链接只会看到"我们找不到你要找的内容"。
+
+#### A.4 把 opt-in 链接发给测试者
+1. **Internal testing → Testers 标签页** → 找到 **Join on the web / Copy link**
+2. 复制形如 `https://play.google.com/apps/internaltest/xxxxxxxxxxxx` 的链接
+3. 发给测试者（邮件/微信/群都行）。**Play 不会自动发邀请邮件**，需要你手动分享。
+> 也可以让对方直接用 Play 商店链接，但**必须先通过 opt-in 链接加入测试**，
+> 否则商店页显示"未找到"或只能看到正式版（当前还没有）。
+
+#### A.5 测试者侧操作（把这 4 步发给对方）
+1. 在**手机浏览器**打开你给的 opt-in 链接
+2. 确认页面右上角登录的 Google 账号 = 你登记的邮箱 → 点 **Become a tester**
+3. 看到 "You're a tester" 后，点 **Download it on Google Play**（或 Play 商店搜索 Glim Focus）
+4. 安装后打开 → 开始测试
+
+#### A.6 生效时间与更新
+- 首次 rollout 后通常 **几分钟到几小时**生效（新账号首次可能更久）
+- 之后每次改代码：重新 `gradlew :androidApp:bundleRelease` → 上传新 AAB →
+  **Create new release → 同样要 Start rollout**（版本号需递增 versionCode）
+- 测试者会自动收到更新（Play 商店后台更新即可）
+
+#### A.7 排查表（测试者装不上时）
+| 现象 | 原因 | 处理 |
+| :--- | :--- | :--- |
+| "我们找不到你要找的内容" | Release 仍是 **Draft** | 回到 A.3 点 Start rollout |
+| 链接打开后无 Become a tester | 登录的 Google 账号 ≠ 名单邮箱 | 换账号登录，或把该邮箱加进名单 |
+| "此应用与您的设备不兼容" | 设备 Android 版本 < minSdk 24 或 ABI 不匹配 | 换 Android 7.0+ 设备 |
+| 安装失败/签名冲突 | 旧 debug 版（不同签名）占用 | 卸载旧版再装 |
+| 搜不到应用 | 未通过 opt-in 加入测试 | 先走 opt-in 链接 |
+| 测试者点链接无反应 | 国家/地区不在分发范围 | A.0 的 Countries/regions 加上对方地区 |
+
+> Internal testing 上限 **100 人**；更大范围测试用 Closed testing（Alpha）。
 
 ### 正式发布（Production）
 1. **Testing → Production** → Create new release

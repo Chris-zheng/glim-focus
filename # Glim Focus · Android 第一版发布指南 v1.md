@@ -109,6 +109,38 @@
 
 ## 六、上传 AAB 与发布
 
+### 六·前置：测试要求与账号类型（2026-09 核实）
+
+> **结论：本项目用公司（Organization）账号发布，不需要"12 人 × 14 天"封闭测试。**
+
+官方原文（[App testing requirements for new personal developer accounts](https://support.google.com/googleplay/android-developer/answer/14151465)）：
+
+> "Developers with **personal accounts** created after November 13, 2023, must run a **closed test**
+> for their app with a minimum of **12 testers** who have been **opted in continuously for at least 14 days**."
+
+要点澄清：
+
+| 问题 | 答案 |
+| :--- | :--- |
+| 谁受这条规则约束 | **仅 2023-11-13 之后注册的个人账号**（Personal） |
+| 公司/组织账号（Organization，需 D-U-N-S） | **豁免** —— 组织账号是唯一跳过该要求的类型 |
+| 要求的是哪种测试 | **Closed testing（封闭测试）**，不是 Internal testing |
+| Internal testing 算不算数 | **不算**（internal 是可选的自测通道，不计入 14 天） |
+| 我们的情况 | 公司账号 + D-U-N-S ✅ → 直接可申请 Production，无 12/14 门槛 |
+
+在 Play Console 自查账号类型：**Account details / Developer account** 页应显示
+**Organization**（企业）+ 已验证的 D-U-N-S。若误注册为 Personal，才会看到
+Dashboard 上的 "Apply for production access" 门槛提示。
+
+**组织账号仍需完成（与 12/14 无关）：**
+1. 账号验证（D-U-N-S / 公司信息 / 可能要求上传营业执照）
+2. App content 全部必填项 + Store listing + Countries/regions（见 A.0）
+3. 首次发布仍要过 Google 审核（1-3 天，新账号可能更久）
+4. 建议仍先跑 Internal testing 自测（**可选**，不是强制）
+
+> 扩展背景：该规则 2023-11 首发时是 20 人，后降为 12 人；组织账号始终豁免。
+> 若未来改用个人账号发布，则必须先完成 12 人 × 连续 14 天的 closed test 才能申请生产访问。
+
 ### 上传 AAB 与发布
 
 > **⚠️ 2026-09-09 皮肤订正后需重建 AAB**：天使/凤凰已从 Pro 改为可赚取（200h / 集齐全部），

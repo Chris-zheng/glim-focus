@@ -80,6 +80,7 @@ import com.chaozheng.glim.util.startOfTodayMillis
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val DAY_MS = 86_400_000L
@@ -146,7 +147,7 @@ fun AchievementScreen(
     )
     val weekCardText = stringResource(Res.string.week_card_title) + "\n" +
         stringResource(Res.string.week_card_minutes, weekTotal / 60) + " · " +
-        stringResource(Res.string.week_card_sessions, weekCount) + " · " +
+        pluralStringResource(Res.plurals.week_card_sessions, weekCount, weekCount) + " · " +
         stringResource(Res.string.week_card_streak, streak) + "\n🐾"
 
     Column(
@@ -226,7 +227,7 @@ fun AchievementScreen(
 
         // —— 会话 / 连续 / 主意图（周维度明细；总分钟数已在页面顶部三段式展示）——
         Text(
-            text = stringResource(Res.string.stats_sessions, weekCount),
+            text = pluralStringResource(Res.plurals.stats_sessions, weekCount, weekCount),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
         )
@@ -278,8 +279,9 @@ fun AchievementScreen(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = stringResource(
-                        Res.string.skins_adult_progress,
+                    text = pluralStringResource(
+                        Res.plurals.skins_adult_progress,
+                        (SkinCatalog.ADULT_COMPLETED_MINUTES - completedMinutes).coerceAtLeast(0L).toInt(),
                         (SkinCatalog.ADULT_COMPLETED_MINUTES - completedMinutes).coerceAtLeast(0L).toInt(),
                     ),
                     style = MaterialTheme.typography.labelSmall,

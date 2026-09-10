@@ -39,11 +39,14 @@ object LetterGenerator {
     )
 
     private const val zhFactCount = "这周你来了{次数}次。"
+    // 英文单复数分写：中文无复数变化，直译会写出 "You came by 1 times"
+    private const val enFactCountOne = "You came by once this week."
     private const val enFactCount = "You came by {count} times this week."
     private const val zhFactLong = "这周最久的一次专注，你坐了{时长}。我一直趴在旁边。"
     private const val enFactLong = "Your longest session this week — {duration}. I stayed right beside you."
     private const val zhAbsent = "这周有{缺席}天你没来。没关系的。"
-    private const val enAbsent = "You didn't come on {absent} day(s) this week. It's okay."
+    private const val enAbsentOne = "There was one day you didn't come. It's okay."
+    private const val enAbsent = "You didn't come on {absent} days this week. It's okay."
 
     // 闲笔：与专注数据无关的日常。判据是「删掉它，信里的信息量一点不少」——
     // 能被概括成数据的就还不是闲笔。正是这一句把周报变回信。
@@ -63,7 +66,7 @@ object LetterGenerator {
     )
     private val enIdle = listOf(
         "I flattened one side of the cardboard box. It's comfortable now.",
-        "A bird landed outside yesterday. I watched a long time. Then it left.",
+        "A bird landed outside yesterday. I watched for a long time. Then it left.",
         "It rained once this week. Loud.",
         "That thing on the corner of your desk — I knocked it off once, then pushed it back.",
         "I've been lying on your chair lately. It smells like you.",
@@ -85,6 +88,13 @@ object LetterGenerator {
     /** 记录破纪录/长会话的门槛，与日记一致 */
     private const val LONG_MIN_SECONDS = 30L * 60
 
+    /** 次数行。英文 n=1 时换单数句，避免 "1 times" 这种一眼机翻的错。 */
+    private fun countLine(zh: Boolean, count: Int): String = when {
+        zh -> zhFactCount.replace("{次数}", count.toString())
+        count == 1 -> enFactCountOne
+        else -> enFactCount.replace("{count}", count.toString())
+    }
+
     fun generate(
         count: Int,
         maxSeconds: Long,
@@ -103,9 +113,7 @@ object LetterGenerator {
 
         val facts = mutableListOf<String>()
         if (random.nextFloat() < P_COUNT) {
-            facts += (if (zh) zhFactCount else enFactCount)
-                .replace("{次数}", count.toString())
-                .replace("{count}", count.toString())
+            facts += countLine(zh, count)
         }
         if (maxSeconds >= LONG_MIN_SECONDS && random.nextFloat() < P_LONG) {
             val dur = if (zh) "${maxSeconds / 60} 分钟" else "${maxSeconds / 60} minutes"
@@ -114,17 +122,19 @@ object LetterGenerator {
                 .replace("{duration}", dur)
         }
         if (absentDays > 0 && random.nextFloat() < P_ABSENT) {
-            facts += (if (zh) zhAbsent else enAbsent)
-                .replace("{缺席}", absentDays.toString())
-                .replace("{absent}", absentDays.toString())
+            facts += if (zh) {
+                zhAbsent.replace("{缺席}", absentDays.toString())
+            } else if (absentDays == 1) {
+                enAbsentOne
+            } else {
+                enAbsent.replace("{absent}", absentDays.toString())
+            }
         }
         facts.shuffle(random)
 
         // 兜底：全都没掷中就写次数，否则会出现一封只有招呼和落款的空信
         if (facts.isEmpty()) {
-            facts += (if (zh) zhFactCount else enFactCount)
-                .replace("{次数}", count.toString())
-                .replace("{count}", count.toString())
+            facts += countLine(zh, count)
         }
 
         val idlePool = if (zh) zhIdle else enIdle

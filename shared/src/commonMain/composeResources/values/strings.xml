@@ -109,7 +109,6 @@
     <string name="stats_total">本周专注 %1$d 分钟</string>
 <string name="stats_today">今日专注 %1$d 分钟</string>
 <string name="stats_all_time">累计专注 %1$d 分钟</string>
-    <string name="stats_sessions">会话 %1$d 次</string>
     <string name="stats_streak">连续 %1$d 天</string>
     <string name="stats_intent">主意图：%1$s</string>
     <string name="stats_back">‹ 返回</string>
@@ -185,7 +184,6 @@
     <string name="reminder_notification_text">回来坐 15 分钟吧 🐾</string>
 
     <!-- Pro 试用（v1.0） -->
-    <string name="pro_trial_left">Pro 试用剩余 %1$d 天</string>
     <string name="pro_trial_active">Pro 试用中</string>
     <string name="pro_trial_ended">试用已结束 · 它还是你的</string>
 
@@ -195,7 +193,6 @@
     <string name="share_caption">它陪我，把时间变成温柔的陪伴 🐾</string>
     <string name="week_card_title">本周，它陪你</string>
     <string name="week_card_minutes">专注 %1$d 分钟</string>
-    <string name="week_card_sessions">会话 %1$d 次</string>
     <string name="week_card_streak">连续 %1$d 天</string>
 
     <!-- 图鉴进度（v0.3） -->
@@ -206,7 +203,6 @@
 
     <!-- 呼吸同步（E-02）与猜你（E-03） -->
     <string name="breathe_guide_first">跟着它呼吸就好</string>
-    <string name="guess_line">这个点你通常专注 %1$d 分钟，%2$s。要开始吗？</string>
 
     <!-- 首次引导（v1.0）：睡猫设定 + 点明"专注=陪伴它长大" -->
     <string name="guide_first_hint">它睡着了，正在等你来。你放下手机，安安静静陪它一会儿——你给的每分每秒，它都会记得。</string>
@@ -257,7 +253,6 @@
     <string name="analytics_desc">发送匿名使用数据（不含任何内容），帮助我们做得更好。可随时关闭。</string>
     <string name="analytics_on">匿名数据已开启</string>
     <string name="analytics_off">已关闭</string>
-    <string name="fingerprint_pending">再专注 %1$d 次，你的指纹就会浮现</string>
 
     <!-- 皮肤解锁条件与解锁弹窗 -->
     <string name="unlock_cond_default">本体</string>
@@ -275,10 +270,29 @@
     <string name="unlock_cond_200h">累计专注 200 小时</string>
     <string name="unlock_cond_collection">集齐其余全部皮肤</string>
     <string name="skins_locked_until_adult">等它长成成猫，就可以开始收集皮肤了</string>
-    <string name="skins_adult_progress">还差 %1$d 分钟专注</string>
     <string name="skin_default_badge">本体</string>
     <string name="unlock_dialog_title">解锁新皮肤</string>
     <string name="unlock_dialog_where">在「成就 · 皮肤图鉴」里点它就能换上</string>
     <string name="unlock_dialog_ok">知道了</string>
     <string name="unlock_dialog_go">去换上</string>
+
+    <!-- 复数：英文 one/other 必须分写，否则会出现 "1 sessions" 这种机翻感最强的错 -->
+    <plurals name="stats_sessions">
+        <item quantity="other">%1$d 次会话</item>
+    </plurals>
+    <plurals name="week_card_sessions">
+        <item quantity="other">%1$d 次会话</item>
+    </plurals>
+    <plurals name="fingerprint_pending">
+        <item quantity="other">再专注 %1$d 次，指纹就会显现</item>
+    </plurals>
+    <plurals name="skins_adult_progress">
+        <item quantity="other">还差 %1$d 分钟专注</item>
+    </plurals>
+    <plurals name="guess_line">
+        <item quantity="other">这个时候你常专注 %1$d 分钟 · %2$s，现在开始？</item>
+    </plurals>
+    <plurals name="pro_trial_left">
+        <item quantity="other">Pro 试用还剩 %1$d 天</item>
+    </plurals>
 </resources>

@@ -63,7 +63,7 @@
 
 You start a session; it quietly stays with you. You finish one; it grows a little.
 
-No nagging, no scores, no red streak-broken alarms. If you walk away mid-session, nothing scolds you — it knows, but it never blames you.
+No nagging, no scores, no red alarm when a streak breaks. If you walk away mid-session, nothing scolds you — it knows, but it never blames you.
 
 **A small idea about time**
 
@@ -81,11 +81,11 @@ Some unlock with accumulated hours. Others come from how you focus — the perso
 
 **What we don't do**
 
-- Your data stays yours. Focus records live only on your own phone, no account required, diary content is never uploaded. The app only reports fully anonymous usage analytics (PostHog, disable anytime in Settings) to help us improve.
+- Your data stays yours. Focus records live only on your phone. No account required. Your diary is never uploaded. The app sends nothing but anonymous usage analytics (PostHog — you can switch it off in Settings), which help us improve it.
 - No guilt loops. No broken-streak alarms, no "you let it down."
-- No paid shortcuts. Growth and collection are earned with real focused time. This release has no in-app purchases at all.
+- No paid shortcuts. Growing it and collecting coats take real time spent focusing — nothing else. This release has no in-app purchases at all.
 
-Available in English and Chinese, following your system language.
+Available in English and Chinese; it follows your system language.
 
 ---
 
@@ -189,9 +189,9 @@ first launch.
 
 > 初次见面。它还没长大，也还不认识你——陪它安静地坐几次，它会睁开眼睛，会慢慢长大，会开始在日记里记下你来过的那些下午。
 
-**English（155/170）**
+**English（156/170）**
 
-> First time meeting. It hasn't grown up and doesn't know you yet — sit with it a few times: it opens its eyes, grows, and remembers the afternoons you came.
+> You two haven't met yet. It hasn't grown up and doesn't know you — sit with it a few times: it opens its eyes, grows, and remembers the afternoons you came.
 
 ---
 
@@ -211,12 +211,12 @@ first launch.
 没有账号，没有广告，数据只留在你自己的设备上。
 ```
 
-**English（220/500）**
+**English（241/500）**
 
 ```
 First release.
 
-A watercolour cat that lives in your phone and sits with you while you focus. Every session you finish helps it grow. Fourteen coats to collect, slowly.
+A watercolour cat that lives in your phone and sits with you while you focus. Every session you finish helps it grow, and there are fourteen coats to collect along the way.
 
 No account, no ads. Your data stays on your device.
 ```

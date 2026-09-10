@@ -117,6 +117,7 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val KEY_TRACE_INTENT = "last_trace_intent"
@@ -278,8 +279,9 @@ fun HomeScreen(
         catLine != null -> catLine
         topIntentId != null -> stringResource(Res.string.echo_prefix) + stringResource(echoKey(topIntentId))
         traceIntent != null -> stringResource(Res.string.trace_line, stringResource(traceNameKey(traceIntent)))
-        guess != null -> stringResource(
-            Res.string.guess_line,
+        guess != null -> pluralStringResource(
+            Res.plurals.guess_line,
+            (guess!!.plannedSeconds / 60).toInt(),
             (guess!!.plannedSeconds / 60).toInt(),
             stringResource(intentNameRes(guess!!.intentId)),
         )

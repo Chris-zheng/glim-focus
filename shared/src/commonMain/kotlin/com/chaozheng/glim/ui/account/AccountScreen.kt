@@ -108,6 +108,7 @@ import com.chaozheng.glim.util.scheduleCompanionReminder
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -190,8 +191,8 @@ fun AccountScreen(
                 Spacer(Modifier.height(24.dp))
                 Text(
                     text = when {
-                        ProService.trialDaysLeft() > 0 -> stringResource(
-                            Res.string.pro_trial_left, ProService.trialDaysLeft()
+                        ProService.trialDaysLeft() > 0 -> pluralStringResource(
+                            Res.plurals.pro_trial_left, ProService.trialDaysLeft(), ProService.trialDaysLeft()
                         )
                         ProService.isPro() -> stringResource(Res.string.pro_trial_active)
                         else -> stringResource(Res.string.pro_trial_ended)

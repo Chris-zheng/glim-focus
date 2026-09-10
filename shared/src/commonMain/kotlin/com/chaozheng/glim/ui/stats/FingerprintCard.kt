@@ -35,6 +35,7 @@ import com.chaozheng.glim.util.shareImage
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.cos
 import kotlin.math.min
@@ -85,8 +86,11 @@ fun FingerprintCard(sessions: List<FocusSessionEntity>) {
                 }
             } else {
                 Text(
-                    text = stringResource(
-                        Res.string.fingerprint_pending,
+                    text = pluralStringResource(
+                        Res.plurals.fingerprint_pending,
+                        // 第二个参数是 quantity（选 one/other），第三个才是格式参数，
+                        // 少写一个 %1$d 就不会被替换
+                        MIN_SESSIONS_FOR_FINGERPRINT - sessions.size,
                         MIN_SESSIONS_FOR_FINGERPRINT - sessions.size,
                     ),
                     style = MaterialTheme.typography.bodyMedium,

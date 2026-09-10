@@ -218,6 +218,9 @@ Play Console → **Dashboard**，把 "Set up your app" 下的任务全部完成�
 > Internal testing 上限 **100 人**；更大范围测试用 Closed testing（Alpha）。
 
 ### 正式发布（Production）
+
+> **完整可复用 SOP 见《Google Play 发布操作手册 v1》**——含发版前检查清单、versionCode 策略、
+> Promote 免重传路径、分阶段发布、热修流程、发版记录表与排错速查。以下为要点。
 1. **Testing → Production** → Create new release
 2. **App bundle**：上传 `androidApp-release.aab`
 3. **Release notes**（What's new）—— 用《提审文案 v1》§九促销口径或简版：

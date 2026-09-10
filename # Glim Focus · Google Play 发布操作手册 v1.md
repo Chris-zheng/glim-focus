@@ -1,0 +1,297 @@
+# Glim Focus · Google Play 发布操作手册 v1
+
+> **用途**：**每次发版**（v1.0.0 及之后所有版本）照此执行的操作手册。
+> **首次发布**的账号要件、商店信息、分级/受众/数据安全表单填写见《Android 第一版发布指南 v1》。
+> **本文档聚焦**：从代码冻结到生产发布的完整 SOP、可复用模板、排错与记录表。
+> **包名**：`com.chaozheng.glim` ｜ **账号类型**：公司（Organization，豁免 12 人/14 天测试要求）
+
+---
+
+## 〇、一页速查（熟手直接看这里）
+
+```bash
+# 1. 冻结代码、确认测试通过
+# 2. 递增版本号（androidApp/build.gradle.kts）
+# 3. 构建签名 AAB
+gradlew.bat :androidApp:bundleRelease
+# 4. 验证签名
+jarsigner -verify androidApp/build/outputs/bundle/release/androidApp-release.aab
+# 5. 上传: Play Console → Test and release → Production → Create new release
+#    （若同一 AAB 已在 Internal 跑过 → 改用 Promote release，免重传）
+# 6. 填 release notes（中/英，各 ≤500 字符）→ Next → Save
+# 7. 分阶段发布百分比 → Review release → **Start rollout to Production** ★
+# 8. 审核通过 → Publish（或 Managed publishing 手动放行）
+# 9. 48h 内盯崩溃/ANR + PostHog 事件
+```
+
+> ★ **最容易漏的一步**：上传后必须 **Start rollout**。只上传 = Draft，用户看不到。
+
+---
+
+## 一、发版前检查清单（Pre-flight）
+
+逐项打勾，任何一项不过就别发：
+
+### 代码与质量
+- [ ] 目标功能完成，相关测试通过（Mac 侧跑 iOS，Windows 侧编译验证）
+- [ ] **Release 构建通过**（R8 minify + shrink 已开启）：`gradlew :androidApp:bundleRelease`
+- [ ] 真机/模拟器冒烟：主链路（启动→专注→结算→日记/成就）+ 无崩溃
+- [ ] `CHANGELOG.md` 更新本次变更
+
+### 版本与数据（★ 最危险的两项）
+- [ ] **versionCode 已递增**（Play 拒绝重复 code；见 §二）
+- [ ] **versionName 已更新**（用户可见）
+- [ ] **DB schema 若变更，迁移链已就绪**：
+      `GlimDatabase.kt` 有对应 `MIGRATION_x_y`，且已在真机验证升级不丢数据
+      （Release 构建**没有** destructive fallback —— 缺迁移会直接抛异常）
+- [ ] 若改过 `cat_profile`/`focus_sessions` 等表，确认升级路径：装旧版→装新版→数据仍在
+
+### 承诺一致性（合规，别自己打脸）
+- [ ] 商店描述承诺仍成立（当前承诺：**不卖进度**、成长与收集只靠专注时间；v1.0 无内购）
+- [ ] 若新增联网/收集行为 → 同步更新**隐私政策 + 数据安全表**（否则审核被拒）
+- [ ] 新增皮肤/功能是否与描述数量一致（曾出现"十五款"vs 实际 14 款的错）
+
+### 素材
+- [ ] 截图反映当前真实界面（改版后需重拍）
+- [ ] 特色图/图标在本次无变化（有变化才需换）
+
+---
+
+## 二、版本号策略
+
+| 位置 | 字段 | 规则 |
+| :--- | :--- | :--- |
+| `androidApp/build.gradle.kts` | `versionCode` | **整数，每次上传必须比上次大**。永不复用、永不回退 |
+| 同上 | `versionName` | 语义化，用户可见：`1.0.0` / `1.0.1` / `1.1.0` |
+
+**命名约定**（建议）：
+- `1.0.x` → 修 bug（hotfix / 维护版）
+- `1.1.0` → 加功能（如 v1.1 的账号同步 / 声景）
+- `2.0.0` → 大改版
+
+**versionCode 分配表**（每次发版后补一行，避免冲突）：
+
+| versionCode | versionName | 日期 | 轨道 | 内容 |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | 1.0 | 2026-09 | Internal → Production | 首个正式版 |
+
+> **⚠️ versionCode 在整个应用内唯一**：任何**已上传过**的 code 都不能再次上传——**跨轨道也一样**。
+> 所以「internal 传了 code 1，production 再传 code 1」会被拒（Version code 1 has already been used）。
+>
+> **两条正确路径**：
+> 1. **Promote（推荐，测试过的包直接转正）**：
+>    `Internal testing → Releases` → 找到已 rollout 的 release → **Promote release → Production**
+>    —— 同一个 AAB（code 不变），无需重新上传，且是"测过的那一份"。
+> 2. **重新构建**：把 `versionCode` 加到 2 → 重建 → 上传到 Production。
+>
+> 结论：**内部测试的产物可以直接 promote 到正式轨道**，这是官方推荐做法；
+> 只有当你改动过代码才需要新 code。
+
+---
+
+## 三、构建与签名
+
+### 3.1 构建
+```bash
+cd /d D:\MyProject\Glim
+gradlew.bat :androidApp:bundleRelease
+```
+产物：
+- AAB：`androidApp/build/outputs/bundle/release/androidApp-release.aab`
+- APK（自测用）：`androidApp/build/outputs/apk/release/androidApp-release.apk`
+
+### 3.2 验证签名（每次上传前做，30 秒）
+```bash
+jarsigner -verify androidApp/build/outputs/bundle/release/androidApp-release.aab
+# 期望输出: jar verified.
+```
+或用 apksigner 看证书指纹核对（应与 .jks 一致）：
+```bash
+apksigner verify --print-certs androidApp/build/outputs/apk/release/androidApp-release.apk
+```
+
+### 3.3 密钥安全（红线）
+- 上传密钥：`keys/android/glim-upload.jks`（**已离线备份**，丢失=无法更新应用）
+- 签名配置：`keystore.properties`（已 gitignore，**绝不入库**）
+- 备份内容：.jks + 密码 + alias + 指纹（`keys/android/README-KEY-BACKUP.txt`）
+- 若在 CI/他人机器构建：需自行放入 keystore.properties（未配置时产物为未签名）
+
+### 3.4 Play App Signing（推荐保持开启）
+Google 保管签名密钥，你只保管上传密钥。首次上传时已选 "Let Google manage..." 即生效。
+> 好处：上传密钥万一泄露/丢失，可申请 Play 重置，不必换应用。
+
+---
+
+## 四、上传到 Production（详细步骤）
+
+### 4.0 先判断：重新上传，还是 Promote？
+
+| 你的情况 | 做法 |
+| :--- | :--- |
+| 该 AAB **已在 Internal/Closed testing 跑过**且代码未变 | **Promote release**（§4.0a）——官方推荐，免重传 |
+| 代码有改动 / 从未上传过 | 递增 versionCode → 重新构建上传（§4.1 起） |
+
+#### 4.0a Promote（把测过的包转正）
+**Internal testing → Releases 标签** → 在已 rollout 的 release 行点 **Promote release** →
+选 **Production** → 确认 versionCode/versionName → 填 release notes →
+**Review release → Start rollout to Production**
+
+> 好处：发出去的正是测试者验证过的同一份二进制，不存在"测的和发的不是一个包"的风险。
+
+### 4.1 进入（重新上传路径）
+**Play Console → Test and release → Production → Releases 标签 → Create new release**
+
+> 首次发布前需 `Dashboard` 所有 "Set up your app" 任务为绿（App content / Store listing /
+> Countries & regions）。组织账号**不需要** production access 申请。
+
+### 4.2 上传 AAB
+1. **App bundle** → Upload → 选 `androidApp-release.aab`
+2. 确认出现 **"Your app bundle is signed with the correct key"**
+   - 若提示 key mismatch → **立刻停止**，核对 `keystore.properties` 指向的 .jks 是否正确
+3. Play 自动带出 versionCode/versionName —— **核对是否为目标值**
+
+### 4.3 Release name 与 notes
+- **Release name**：与 versionName 一致（如 `1.0.1`）
+- **Release notes**（按语言分别填，Play 会依用户语言显示）：
+
+**中文（zh-CN）模板**
+```
+· 修复了 xxx
+· 优化了 xxx
+```
+**English（en-US）模板**
+```
+- Fixed xxx
+- Improved xxx
+```
+> 语气沿用产品基线：陈述、不评价、不催促。首版示例：
+> zh「第一版。一只住在你手机里的猫，陪你专注。」/ en「First release. A cat that lives in your phone, keeping you company while you focus.」
+
+### 4.4 分阶段发布（Staged rollout）
+Production 支持按比例放量，建议：
+
+| 阶段 | 比例 | 观察时长 | 通过条件 |
+| :--- | :--- | :--- | :--- |
+| 1 | **20%** | 24h | 崩溃率 < 1%、无 P0、评分无异常 |
+| 2 | **50%** | 24h | 同上 |
+| 3 | **100%** | — | 全量 |
+
+- 遇问题：**Halt rollout**（暂停放量，已装用户不受影响）→ 修复 → 传新版本
+- ⚠️ 不能"回滚到旧版本"——只能暂停 + 发新版本修复
+
+### 4.5 ★ 发布（Rollout）
+1. **Next** → **Save**（此时是 Draft）
+2. 回 Releases 页 → Draft 行 → **Review release** → 检查警告
+3. **Start rollout to Production** → 确认
+4. 状态变 **Available**（Managed publishing 开启时需再手动 Publish）
+
+### 4.6 Managed publishing（可选）
+开启后审核通过不会自动上线，由你在合适时机点 Publish（便于配合 iOS 同日上架）。
+
+---
+
+## 五、审核
+
+| 项 | 说明 |
+| :--- | :--- |
+| 首次审核 | 1-3 天（新组织账号可能更久，预留 1 周） |
+| 后续版本 | 通常数小时 - 1 天 |
+| 审核中改动 | 不可修改本次上传的 AAB；要改需上传新 versionCode |
+
+**本应用常见风险点与预防**：
+| 风险 | 预防 |
+| :--- | :--- |
+| 数据安全表与隐私政策不一致 | 任何新增联网/收集都同步两处 |
+| 描述夸大（数量/功能对不上） | 发版前核对描述里的数字与真实一致 |
+| 截图与真实界面不符 | 界面改动后重拍截图 |
+| 无登录凭据被问 | 审核备注已说明"无需账号，全部功能首启可用" |
+| 权限说明 | 当前仅 INTERNET + POST_NOTIFICATIONS（提醒），用途清晰 |
+
+**被拒后流程**：按拒信修 → 递增 versionCode → 重新上传 → Start rollout（同一轨道）。
+
+---
+
+## 六、发布后 48 小时
+
+- [ ] **崩溃监控**：Play Console → Quality → **Crashes & ANRs**（首日必看）
+- [ ] **ANR**：同上标签页；本应用无重后台任务，正常应接近 0
+- [ ] **PostHog**：确认 `app_launch` / `focus_complete` 有新版本事件（SDK 联网正常）
+- [ ] **商店页**：截图/描述/图标在真实商店页渲染正常
+- [ ] **评分与评论**：及时回复（尤其 Bug 反馈）
+- [ ] **留存基线**：记录 D1 激活数（长期对比用）
+
+**分级响应**：
+| 级别 | 现象 | 动作 |
+| :--- | :--- | :--- |
+| P0 | 崩溃率 > 2% / 主链路不可用 | Halt rollout + 立即热修 |
+| P1 | 局部功能异常 | 暂停放量，评估是否热修 |
+| P2 | 文案/UI 小问题 | 记录，下次版本修 |
+
+---
+
+## 七、热修（Hotfix）流程
+
+用于线上 P0/P1：
+
+1. 从 `main` 拉修分支 → 只改必要代码（**不夹带新功能**）
+2. 本地冒烟 + Release 构建验证
+3. 递增 `versionCode`（如 2 → 3），`versionName` 加补丁号（1.0.0 → 1.0.1）
+4. `gradlew :androidApp:bundleRelease` → 上传 → **Start rollout**（可先从 20% 起）
+5. 审核通常数小时；通过后立即放量
+6. 合并回 `main` + 更新 CHANGELOG
+
+> 热修原则：小、快、可验证。别在热修里顺手重构。
+
+---
+
+## 八、每次发版 SOP（照着走）
+
+```
+□ 1  功能完成 + 测试通过
+□ 2  更新 CHANGELOG.md
+□ 3  递增 versionCode / versionName（记录到 §二 分配表）
+□ 4  若有 DB 变更 → 确认迁移链 + 真机升级验证
+□ 5  核对商店描述承诺与真实一致（数字/功能/隐私）
+□ 6  gradlew :androidApp:bundleRelease
+□ 7  jarsigner -verify 验证签名
+□ 8  上传 AAB → 核对 versionCode + 密钥匹配
+□ 9  填 release notes（中/英）
+□ 10 分阶段 20% → Review → **Start rollout**
+□ 11 审核通过 → Publish（如需配合 iOS 同日则用 Managed publishing）
+□ 12 48h 崩溃/ANR/PostHog 观察
+□ 13 放量 50% → 100%
+□ 14 补记 §二 分配表 + §九 发版记录
+```
+
+---
+
+## 九、发版记录表（每次填写）
+
+| # | 日期 | versionName | versionCode | 轨道 | rollout | 审核结果 | 发布后问题 | 备注 |
+| :-- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | | 1.0 | 1 | Production | 20→100% | | | 首版 |
+
+---
+
+## 十、排错速查
+
+| 现象 | 原因 | 处理 |
+| :--- | :--- | :--- |
+| Play 报 "Version code X has already been used" | versionCode 未递增 | 改大后重建重建包上传 |
+| 上传提示 key mismatch | 用了别的 .jks 签名 | 核对 keystore.properties，用同一密钥重建 |
+| Start rollout 灰掉 | Dashboard 必填项未完成 | 补齐 App content / Store listing / Countries |
+| 用户看不到新版本 | rollout 是 Draft / 未 Publish | 检查状态是否 Available |
+| 审核被拒"数据安全不一致" | 申报与实际不符 | 按实际更新 Data safety + 隐私政策后重传 |
+| 升级后用户数据丢失 | DB 迁移缺失 | 立即热修补 MIGRATION；Release 无 fallback 会崩而非静默清库 |
+| 崩溃栈不可读 | R8 混淆 | Play 自动用 mapping 反混淆；本地用 `mapping.txt` |
+| Play 提示未上传 native symbols | 无自有 NDK 代码 | **可忽略**（详见发布指南） |
+
+---
+
+## 十一、参考
+
+- 首次发布要件（账号/商店信息/分级/受众/数据安全）：《Android 第一版发布指南 v1》
+- 内部测试分发（opt-in 链接/测试者侧步骤）：同上 §六
+- 密钥备份：`keys/android/README-KEY-BACKUP.txt`
+- 商店文案终稿：《提审文案（App Store 与 Google Play）v1》
+- 测试要求与账号类型（12/14 规则仅限个人账号）：上述指南"六·前置"

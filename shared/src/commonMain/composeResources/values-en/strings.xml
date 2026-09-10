@@ -122,7 +122,7 @@
     <string name="settings_lang_en">English</string>
 
     <!-- Launch moment (v0.3) -->
-    <string name="splash_first_day">It's just arrived</string>
+    <string name="splash_first_day">It's new here</string>
     <string name="splash_day_x">Day %1$d — it's waiting for you again</string>
     <string name="splash_tap_skip">Tap to skip</string>
 
@@ -205,9 +205,9 @@
     <string name="breathe_guide_first">Just breathe with it</string>
 
     <!-- First-run onboarding (v1.0): sleeping cat + "focus = time it grows & remembers" -->
-    <string name="guide_first_hint">It's asleep, waiting for you. Put your phone down and stay quietly with it — it remembers every minute you give it.</string>
+    <string name="guide_first_hint">It's asleep, and it isn't going anywhere. Put your phone down and sit with it a while — it keeps whatever time you give it.</string>
     <string name="guide_continue">Okay</string>
-    <string name="guide_second_hint">Just five minutes. While you focus, it grows a little — and that's how it comes to know you.</string>
+    <string name="guide_second_hint">Five minutes is enough. It grows a little each time you stay — nothing else grows it.</string>
     <string name="guide_start">Let's start</string>
     <string name="guide_skip">Maybe later</string>
     <string name="first_run_hint">Your first session — just five minutes.</string>

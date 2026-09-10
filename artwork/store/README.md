@@ -90,8 +90,25 @@ xcrun simctl status_bar <UDID> override --time "9:41" \
   --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
 ```
 
-语言切换（界面语言走 app 域 AppleLanguages，`app_lang` 只管生成内容）：
+### 语言切换（这里有坑，2026-09-11 踩过）
+
+界面语言走 app 域 `AppleLanguages`，`app_lang` 只管日记/灯下信这类生成内容。
+
 ```bash
 xcrun simctl spawn <UDID> defaults write com.chaozheng.glim AppleLanguages -array "zh-Hans"
 xcrun simctl spawn <UDID> defaults write com.chaozheng.glim app_lang -string "zh"
+xcrun simctl shutdown <UDID> && xcrun simctl boot <UDID>   # ← 这一步不能省
 ```
+
+**必须重启模拟器**，原因有两层：
+
+1. `simctl spawn defaults write <bundleid>` 写的是模拟器**全局**偏好位置，
+   而 app 读的是自己数据容器里的 `Library/Preferences/<bundleid>.plist`。
+   容器还是空的时候（刚装完、没在 app 里改过语言）两者恰好一致，所以看着能用；
+   一旦用户在设置页切过语言，app 自己写过容器 plist，simctl 那条命令就再也不生效。
+2. 直接用 PlistBuddy 改容器 plist 也没用 —— cfprefsd 在内存里缓存着旧值，
+   而且会把缓存写回去覆盖你的修改。
+
+重启模拟器会清掉 cfprefsd 的缓存，这是唯一稳定的做法。
+判断是否生效：`xcrun simctl spawn <UDID> defaults read com.chaozheng.glim AppleLanguages`
+返回对了不代表 app 会读到，**以界面实际显示为准**。

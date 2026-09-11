@@ -22,7 +22,10 @@ android {
         applicationId = "com.chaozheng.glim"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
+        // versionCode：每次上传必须递增（Play 拒绝复用已用过的 code）。
+        // versionName：内测阶段保持 "1.0"（尚未发布正式版），用 code 区分 build；
+        //             正式对外发补丁时才升成 1.0.1。
+        versionCode = 2
         versionName = "1.0"
     }
     packaging {

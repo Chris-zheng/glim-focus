@@ -73,7 +73,8 @@ jarsigner -verify androidApp/build/outputs/bundle/release/androidApp-release.aab
 
 | versionCode | versionName | 日期 | 轨道 | 内容 |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | 1.0 | 2026-09 | Internal → Production | 首个正式版 |
+| 1 | 1.0 | 2026-09-09 | Internal testing | 首个内测包（含皮肤成年门禁 + 天使/凤凰可赚取） |
+| 2 | 1.0 | 2026-09-11 | Internal testing | 中英文案订正：英文全量审校（拼写/单复数/翻译腔）+ 中文 15 处（echo 拼接、指代统一、三处越线措辞） |
 
 > **⚠️ versionCode 在整个应用内唯一**：任何**已上传过**的 code 都不能再次上传——**跨轨道也一样**。
 > 所以「internal 传了 code 1，production 再传 code 1」会被拒（Version code 1 has already been used）。
@@ -269,7 +270,8 @@ Production 支持按比例放量，建议：
 
 | # | 日期 | versionName | versionCode | 轨道 | rollout | 审核结果 | 发布后问题 | 备注 |
 | :-- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | | 1.0 | 1 | Production | 20→100% | | | 首版 |
+| 1 | 2026-09-09 | 1.0 | 1 | Internal testing | 1 人测试组 | 免审 | — | 首个内测包 |
+| 2 | 2026-09-11 | 1.0 | 2 | Internal testing | 待上传 | 待上传 | — | 文案订正版 |
 
 ---
 

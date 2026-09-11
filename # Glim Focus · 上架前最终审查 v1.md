@@ -24,12 +24,12 @@
 
 | 项 | 状态 | 证据 |
 | :--- | :--- | :--- |
-| Android versionCode / versionName | ✅ `3` / `1.0` | `androidApp/build.gradle.kts`，工具核对 AAB 内实值一致 |
+| Android versionCode / versionName | ✅ `3` / `1.0.0` | `androidApp/build.gradle.kts`；merged manifest 实测 `versionName="1.0.0"` |
 | Android Release 构建 | ✅ AAB 24.9 MB，`jar verified.` | `:androidApp:bundleRelease`（R8 minify + shrinkResources + lintVital 全过） |
 | R8 映射与堆栈可读性 | ✅ | `mapping.txt` 随 AAB 上传，Kotlin 崩溃可还原 |
 | 未打包 native 符号提示 | ✅ 可忽略 | AAB 内唯一 `.so` 是 Google 预编译的 `androidx.graphics.path` |
-| iOS 版本 | ⚠️ `CURRENT_PROJECT_VERSION = 2` / `MARKETING_VERSION = 1.0.0` | 与 Android 的 `1.0` **字符串不一致**，见 §六-3 |
-| iOS 编译验证 | ⚠️ 无法在 Windows 验证 | Windows 不能编 Kotlin/Native iOS；**必须由 Mac 构建确认** |
+| iOS 版本 | ✅ 构建产物实测 `1.0.0` / build `2` | Info.plist 曾写死版本号使 pbxproj 失效，已修，见 §六-3 |
+| iOS 编译验证 | ✅ Mac 于 2026-09-12 验证 | `:shared:iosSimulatorArm64Test` 66 项全过；Xcode 构建产物版本号已核 |
 | 权限 | ✅ 仅 `INTERNET` + `POST_NOTIFICATIONS` + FileProvider | `AndroidManifest.xml`，与商店声明一致 |
 | DB 迁移 | ✅ 到 v8，Release 无 destructive fallback | v5→v6→v7→v8 链路完整；Debug 才允许重建 |
 | v1.0 范围开关 | ✅ `ACCOUNTS_ENABLED=false`、`PRO_ENABLED=false` | 账号/Pro 表面不出现，与描述「无需注册、首版无内购」一致 |
@@ -71,15 +71,23 @@
 
 ## 四、网站（glim-app.online）
 
-| 页面 | 状态 |
-| :--- | :--- |
-| `/`（中英双语落地页） | ✅ 已上线（此前验证过）。footer 已加 `/words` 链接 |
-| `/privacy` | ✅ 已上线（提审必填 URL） |
-| `/support` | ✅ 已上线，含 6 条 FAQ |
-| `/words`（它写过的话，98 句） | ⚠️ **已生成未部署** —— 需 `npx wrangler deploy` |
-| `www` → 根域 301 | ❌ 未生效（DNS 未绑定） |
+**Mac 于 2026-09-12 实测线上状态（`curl -o /dev/null -w %{http_code} -L`）：**
 
-> 我的沙箱没有外网，**线上状态无法由我验证**；提审前与上架当天各点一次三个 URL。
+| 页面 | HTTP | 状态 |
+| :--- | :--- | :--- |
+| `/`（中英双语落地页） | **200** | ✅ 已上线。footer 已加 `/words` 链接 |
+| `/privacy` | **200** | ✅ 已上线（提审必填 URL） |
+| `/support` | **200** | ✅ 已上线，含 6 条 FAQ |
+| `/words`（它写过的话，98 句） | **404** | ⚠️ 确认未部署。本地 `web/public/words.html` 已生成（21KB），只差 `npx wrangler deploy` |
+| `www` → 根域 301 | **000**（DNS 不解析） | ❌ 未绑定 |
+
+> ⚠️ **线上站点整体落后于仓库**，不只是少一个 `/words`。
+> 实测线上 `/` 的 HTML 里**没有** `href="/words"` 这个 footer 链接，
+> 而本地 `web/public/index.html:490` 已经有了 —— 说明 9-11 那批改动（index 与 words 一起）从未部署。
+>
+> 好消息是 `wrangler deploy` 是整目录发布，一次同时补齐两者，不会出现「有链接没页面」的死链中间态。
+> 坏消息是**在部署之前，不要把 `/words` 写进任何宣发文案或商店描述**（宣发包 §4.2 第 2 条要用它的截图）。
+> 因此 A-1 的优先级高于其他所有 A 项。
 
 ## 五、测试与质量
 
@@ -176,7 +184,7 @@
 | A-5 | App Store：账号迁移完成后改 `TEAM_ID` → Archive → TestFlight | B-1 |
 | A-6 | App Store「App 隐私」：**用于追踪 = 否**；Play 数据安全表复核（匿名分析、无账号） | 与隐私页一致 |
 | A-7 | 审核备注：无需账号、全部功能首启可用、《提审文案》§七 | 已备好 |
-| A-8 | 决定 §六-1（iOS 分析接不接）与 §六-3（版本号字符串统一） | 各 5 分钟决策 |
+| A-8 | 决定 §六-1（iOS 分析接不接）—— **这是全表唯一还悬着的决策**；§六-2 / §六-3 已闭环，无需再议 | 5 分钟决策 |
 | A-9 | **确认大陆区能否上架**（ICP 备案 / App 备案） | 决定小红书是「下载引导」还是「只做内容」，见《首发宣发执行包》§二 |
 
 ### B. 首发日（详见《首发宣发执行包 v1》）
@@ -205,7 +213,7 @@
 | # | 事项 | 理由 |
 | :-- | :--- | :--- |
 | D-1 | **Widget / Live Activity** | 桌面可见性 = 旁人免费曝光，v1.1 最高优先 |
-| D-2 | 字体子集化 | §六-2，下载体积 25MB → 6MB |
+| ~~D-2~~ | ~~字体子集化~~ | **已于 2026-08-28 完成（3.22MB），此条作废** —— 见 §六-2 |
 | D-3 | iOS 接 posthog-ios（若首发走 B 方案） | 补上数据盲区 |
 | D-4 | 日记单条分享 | 独一无二那句才是传播物 |
 | D-5 | 绑定 `www.glim-app.online` | 301 才会生效 |

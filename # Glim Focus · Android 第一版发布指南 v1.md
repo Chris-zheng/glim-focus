@@ -278,7 +278,10 @@ npx wrangler deploy
 
 ## 十、当前待办（发布前最后一步）
 
-- [ ] **部署 support page**：终端 `npx wrangler deploy`（我沙箱无法执行）
+- [ ] **部署 support page + /words 页**：终端 `npx wrangler deploy`（我沙箱无法执行）
 - [ ] **离线备份密钥**：复制 `keys/android/glim-upload.jks` + README-KEY-BACKUP 到 U 盘/密码管理器
-- [ ] 目检特色图/截图构图（`.tools/play-shots/`）
-- [ ] 上传 AAB 到 Internal testing 自测 → Production 发布
+- [ ] 目检特色图/截图构图（`.tools/play-shots/`），**按文件名数字顺序上传**（`1_remember` 是首图）
+- [ ] **上传前核对 versionCode**：`python tools/check_aab_version.py androidApp/build/outputs/bundle/release/androidApp-release.aab`
+      —— 确认这个号在《Google Play 发布操作手册》§二 分配表里**没出现过**（已用过的号永久失效，跨轨道也一样）
+- [ ] 上传 AAB 到 Internal testing 自测 → 内容有改动就**递增 versionCode 重建**，轨道间转移用 **Promote release**（不要重传）
+- [ ] 上传成功后立刻在手册 §二 分配表与 §九 发版记录表补行

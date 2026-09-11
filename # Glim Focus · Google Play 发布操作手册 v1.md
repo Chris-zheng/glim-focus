@@ -75,6 +75,48 @@ jarsigner -verify androidApp/build/outputs/bundle/release/androidApp-release.aab
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | 1.0 | 2026-09-09 | Internal testing | 首个内测包（含皮肤成年门禁 + 天使/凤凰可赚取） |
 | 2 | 1.0 | 2026-09-11 | Internal testing | 中英文案订正（英文全量审校 + 中文 15 处）+ 分享出图（1080×1350 卡片）+ 评分引导（首封灯下信时请求一次） |
+| 3 | 1.0 | 2026-09-11 | Internal testing | 分享埋点（share_opened/share_failed）+ 评分时机提前（≥3 次完成且跨 2 天）+ 商店名称/副标题/关键词换定位 + Play 首图改为「它记得」 |
+
+#### 版本号纪律（避免 “Version code N has already been used”）
+
+**规则一句话**：versionCode 在这个应用内**永久唯一** —— 不分轨道、不分测试/正式，
+**上传过一次就再也没有了**。删除 release、停掉 rollout、下架、被拒，都不会把号还给你。
+
+所以同一个 code 只有两条合法路径：
+
+| 你的目的 | 做法 | 为什么 |
+| :--- | :--- | :--- |
+| 把**已经传过**的包换到别的轨道（Internal → Production） | **Promote release** | 同一个 AAB、同一个 code，官方推荐路径，不需要重传 |
+| 内容有任何改动（哪怕只改一行代码） | **递增 versionCode → 重新构建 → 上传** | 一个 code 不能对应两份不同的二进制，Play 会直接拒 |
+
+**三个最容易踩的坑**：
+
+1. **改了 `versionCode` 却没重新构建**，拖进去的还是上一次那个 .aab —— 报错依旧是「code 2 已用过」，
+   看起来像 Play 在刁难，其实传的是旧文件。
+2. **把同一份 AAB 再传一次**想换轨道 → 必然报错，正确做法是 Promote。
+3. **表没跟上**：上传成功后忘了在本页补行，过几天就分不清哪些号已经用掉了
+   （2026-09-11 就是这么撞上的：文档写着 code 2「待上传」，实际已经传上去了）。
+
+**上传前 30 秒核对（三步，缺一不可）**：
+
+```powershell
+# 1. 源里的号
+Select-String -Path androidApp/build.gradle.kts -Pattern "versionCode"
+# 2. 手上这个 AAB 里真实的号（aapt2 读不了 AAB，只能用这个脚本）
+python tools/check_aab_version.py androidApp/build/outputs/bundle/release/androidApp-release.aab
+# 3. 这个号在上面的《分配表》里出现过没有 —— 出现过就是不能用
+Select-String -Path "# Glim Focus · Google Play 发布操作手册 v1.md" -Pattern "^\| 3 \|"
+```
+
+三处自洽 → 上传；任何一处对不上 → **不要传**，先改号重建。
+
+**已经用掉的号去哪查**（Play 后台才是唯一权威）：
+`Play Console → Test and release → App bundle explorer` 列出全部已上传过的 code，
+`Internal testing / Production → Releases` 里是各轨道的 rollout 历史。
+本页的两张表只是**备忘录**，和后台不一致时以后台为准，并回来把表改对。
+
+> 测试用的旁路：Play 的**内部应用分享（Internal app sharing）**允许上传已经用过的 versionCode，
+> 不占正式号。它适合「只想让测试者装一下最新包」，但**不能当发布路径**（不走审核、不下发到任何轨道）。
 
 > **⚠️ versionCode 在整个应用内唯一**：任何**已上传过**的 code 都不能再次上传——**跨轨道也一样**。
 > 所以「internal 传了 code 1，production 再传 code 1」会被拒（Version code 1 has already been used）。
@@ -283,7 +325,8 @@ Production 支持按比例放量，建议：
 | # | 日期 | versionName | versionCode | 轨道 | rollout | 审核结果 | 发布后问题 | 备注 |
 | :-- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 1 | 2026-09-09 | 1.0 | 1 | Internal testing | 1 人测试组 | 免审 | — | 首个内测包 |
-| 2 | 2026-09-11 | 1.0 | 2 | Internal testing | 待上传 | 待上传 | — | 文案订正 + 分享出图 + 评分引导 |
+| 2 | 2026-09-11 | 1.0 | 2 | Internal testing | 已上传 | 免审 | — | 文案订正 + 分享出图 + 评分引导（号已用掉，**不可再传**） |
+| 3 | 2026-09-11 | 1.0 | 3 | Internal testing | 待上传 | 待上传 | — | 分享埋点 + 评分时机提前 + 商店文案换定位 + 首图换「它记得」 |
 
 ---
 

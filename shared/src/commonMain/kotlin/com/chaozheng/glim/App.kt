@@ -154,6 +154,7 @@ fun App() {
                     showDiary -> DiaryScreen(
                         diaryRepository = diaryRepository,
                         letterRepository = letterRepository,
+                        focusRepository = focusRepository,
                         onBack = { showDiary = false },
                     )
 

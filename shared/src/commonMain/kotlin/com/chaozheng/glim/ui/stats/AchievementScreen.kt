@@ -75,6 +75,7 @@ import com.chaozheng.glim.shared.generated.resources.week_card_title
 import com.chaozheng.glim.ui.focus.intentNameRes
 import com.chaozheng.glim.ui.skins.skinImageRes
 import com.chaozheng.glim.ui.skins.skinNameRes
+import com.chaozheng.glim.util.shareLogged
 import com.chaozheng.glim.util.shareText
 import com.chaozheng.glim.util.startOfTodayMillis
 import kotlinx.coroutines.launch
@@ -245,7 +246,7 @@ fun AchievementScreen(
         }
         // 成长日记周卡雏形（v1.0）：一键分享本周陪伴
         Spacer(Modifier.height(14.dp))
-        TextButton(onClick = { shareText(weekCardText) }) {
+        TextButton(onClick = { shareLogged("week_card") { shareText(weekCardText) } }) {
             Text(
                 text = stringResource(Res.string.share_week),
                 style = MaterialTheme.typography.bodyMedium,

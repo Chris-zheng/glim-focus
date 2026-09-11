@@ -55,12 +55,12 @@
 ### 商店列表信息（Store listing）
 | 字段 | 值 | 来源 |
 | :--- | :--- | :--- |
-| 应用名称 | Glim Focus | 定稿 |
-| **短描述**（80 字符内） | zh：一只陪你专注的猫；en：A cat that stays with you while you focus | 《商店素材清单》 |
+| 应用名称 | `Glim Focus 猫会写日记`（en: `Glim Focus: A Cat Who Writes`） | 《提审文案》§一，2026-09-11 改 |
+| **短描述**（80 字符内） | zh：极简专注计时。每次专注结束后，这只猫会写下一句关于你的话。 | 《提审文案》§二 |
 | **完整描述** | 用《提审文案 v1》§三/§四全文 | 《提审文案》 |
 | 应用图标 | 512×512（从 mipmap-xxxhdpi 导出 PNG） | Android res |
 | **特色图** | `feature_zh.png` / `feature_en.png` | 本轮生成 |
-| **截图** | 手机 7 张 zh + 7 张 en | `.tools/play-shots/` |
+| **截图** | 手机 7 张 zh + 7 张 en，**按文件名数字顺序上传**（`Play_zh_1_remember` = 它记得那一屏，是首图） | `.tools/play-shots/` |
 | 分类 | 效率（Productivity） | 计划 |
 | 标签 | Focus, Timer, Cat, Mindfulness | ASO |
 | 联系方式 | 邮箱 `hello@glim-app.online` | 定稿 |

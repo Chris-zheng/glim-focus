@@ -22,16 +22,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.chaozheng.glim.data.DiaryRepository
+import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.data.LetterRepository
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.design.readableWidth
+import com.chaozheng.glim.domain.review.reviewEligible
 import com.chaozheng.glim.util.maybeRequestAppReview
+import com.chaozheng.glim.util.nowMillis
 import com.chaozheng.glim.model.CatDiaryEntity
 import com.chaozheng.glim.model.CatLetterEntity
 import com.chaozheng.glim.shared.generated.resources.Res
@@ -41,6 +47,10 @@ import com.chaozheng.glim.shared.generated.resources.diary_title
 import com.chaozheng.glim.shared.generated.resources.letter_title
 import org.jetbrains.compose.resources.stringResource
 
+/** 统计「用过几天」的回看窗口。与 FocusSessionManager 里同口径（一年多），
+ *  目的是把「跨了几天」数准，不是历史统计。 */
+private const val ACTIVE_DAYS_WINDOW_MS = 400L * 24 * 3600 * 1000
+
 /**
  * 猫咪日记页（E-01 + E-04）：顶部显示最新"灯下信"，下方为按日期倒序的日记。
  */
@@ -48,18 +58,32 @@ import org.jetbrains.compose.resources.stringResource
 fun DiaryScreen(
     diaryRepository: DiaryRepository,
     letterRepository: LetterRepository,
+    focusRepository: FocusRepository,
     onBack: () -> Unit,
 ) {
     val entries by diaryRepository.observeAll().collectAsState(initial = emptyList())
     val letters by letterRepository.observeAll().collectAsState(initial = emptyList())
     val latestLetter = letters.firstOrNull()
 
-    // 评分引导：等用户真的读到第一封灯下信再问。
-    // 不放在专注结束时——那是仪式的收尾，弹窗会把它打断，
+    // 评分引导：时机判断在 domain/review/ReviewTrigger.kt，
+    // 这里只负责把「用户真的用到过」的证据取出来。
+    // 放在日记页而不是专注结算页：结算是仪式的收尾，弹窗会把它打断，
     // 而「不打扰」正是这个 app 卖的东西。
     // 一生只问一次，平台自己还有频次限制，见 maybeRequestAppReview。
-    LaunchedEffect(latestLetter?.id) {
-        maybeRequestAppReview(eligible = latestLetter != null)
+    var completedCount by remember { mutableStateOf(0) }
+    var activeDays by remember { mutableStateOf(0) }
+    LaunchedEffect(Unit) {
+        completedCount = focusRepository.countCompleted()
+        activeDays = focusRepository.dailySecondsSince(nowMillis() - ACTIVE_DAYS_WINDOW_MS).size
+    }
+    LaunchedEffect(latestLetter?.id, completedCount, activeDays) {
+        maybeRequestAppReview(
+            eligible = reviewEligible(
+                completedCount = completedCount,
+                activeDays = activeDays,
+                hasLetter = latestLetter != null,
+            ),
+        )
     }
 
     Column(

@@ -34,6 +34,23 @@ object AnalyticsEvents {
     const val ONBOARDING_DONE = "onboarding_done"
     const val DIARY_VIEW = "diary_view"
     const val SETTINGS_OPEN = "settings_open"
+
+    /**
+     * 分享是这个 app 唯一的零成本获客回路，此前完全没有埋点 ——
+     * 卡片有没有被发出去、哪个屏在发，都无从知道。
+     *
+     * 只记「打开了分享面板」这一个事实：系统分享面板在两个平台上都没有可靠的
+     * 「用户真的发出去了」回调（iOS 的 UIActivityViewController 有 completion，
+     * Android 的 chooser 没有）。所以不设 share_completed —— 一个会骗人的指标
+     * 比没有指标更糟。
+     */
+    const val SHARE_OPENED = "share_opened"
+
+    /** 分享失败（出图异常 / 面板打不开）。这个必须是 0，否则说明回路是断的 */
+    const val SHARE_FAILED = "share_failed"
+
+    /** 请求过评分弹窗（含平台自己决定不弹的情况） */
+    const val REVIEW_REQUESTED = "review_requested"
 }
 
 /** 初始化分析（App 启动时调用；API_KEY 为空则跳过） */

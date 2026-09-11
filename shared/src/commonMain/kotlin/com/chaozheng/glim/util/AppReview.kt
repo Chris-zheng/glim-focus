@@ -1,5 +1,8 @@
 package com.chaozheng.glim.util
 
+import com.chaozheng.glim.analytics.AnalyticsEvents
+import com.chaozheng.glim.analytics.analyticsTrack
+
 /**
  * 应用内评分引导。
  *
@@ -36,10 +39,15 @@ fun reviewNotAskedYet(): Boolean = prefsGetString(KEY_REVIEW_ASKED) != "1"
 
 /**
  * 在合适的时机请求一次评分。已请求过、或这次安装根本弹不出时，什么都不做。
- * @param eligible 调用方给出的时机判断（例如「刚收到第一封信」）
+ *
+ * 时机怎么算由调用方给出（见 `domain/review/ReviewTrigger.kt`）：
+ * 那里管「配不配问」，这里只管「问过没有」。
  */
 fun maybeRequestAppReview(eligible: Boolean) {
     if (!eligible || !reviewNotAskedYet() || !appReviewPossible()) return
     prefsSetString(KEY_REVIEW_ASKED, "1")
+    // 埋点记在标记之后、请求之前：平台多半不会真的弹（配额 / 侧载 / 用户关掉了），
+    // 我们量的是「有多少人走到了这一步」，不是「弹出来几次」——后一个数字拿不到。
+    analyticsTrack(AnalyticsEvents.REVIEW_REQUESTED)
     requestAppReview()
 }

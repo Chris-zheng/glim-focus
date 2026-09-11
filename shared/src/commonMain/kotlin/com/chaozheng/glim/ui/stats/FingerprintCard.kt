@@ -32,6 +32,7 @@ import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.fingerprint_share
 import com.chaozheng.glim.shared.generated.resources.fingerprint_title
 import com.chaozheng.glim.util.shareImage
+import com.chaozheng.glim.util.shareLogged
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -104,10 +105,12 @@ fun FingerprintCard(sessions: List<FocusSessionEntity>) {
         if (ready) {
             Spacer(Modifier.height(16.dp))
             Button(onClick = {
-                shareImage(
-                    renderFingerprint(sessions, 1080, 1080),
-                    shareCaption,
-                )
+                shareLogged("fingerprint") {
+                    shareImage(
+                        renderFingerprint(sessions, 1080, 1080),
+                        shareCaption,
+                    )
+                }
             }) {
                 Text(shareCaption)
             }

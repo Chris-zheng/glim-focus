@@ -45,6 +45,19 @@ CAPTIONS = {
  },
 }
 
+# 展示顺序（关键）。
+#
+# 首图必须是「它记得」而不是首页：商店页第一张图的转化权重最大，
+# 而首页的水彩猫放在几十个猫番茄钟旁边看不出区别 ——
+# 唯一别人没有的是日记那一屏。依据《市场策略 v2》§五、《提审文案》§十三 A-8。
+#
+# 输出文件名按这个顺序编号，上传时**照文件名顺序传**即可，不用再想。
+ORDER = ["4_diary", "1_home", "6_focus", "3_skins", "2_stats", "7_settle", "5_setup"]
+SLUG = {
+    "4_diary": "remember", "1_home": "home", "6_focus": "focus", "3_skins": "skins",
+    "2_stats": "stats", "7_settle": "settle", "5_setup": "setup",
+}
+
 def rounded(im, r):
     mask = Image.new("L", im.size, 0)
     ImageDraw.Draw(mask).rounded_rectangle([0, 0, im.size[0]-1, im.size[1]-1], r, fill=255)
@@ -113,6 +126,8 @@ if __name__ == "__main__":
         if not m: continue
         lang, key = m.group(1), m.group(2)
         if key not in CAPTIONS[lang]: continue
-        build(f, lang, key, os.path.join(OUT, f"Play_{lang}_{key}.png"))
+        idx = ORDER.index(key) + 1
+        out = os.path.join(OUT, f"Play_{lang}_{idx}_{SLUG[key]}.png")
+        build(f, lang, key, out)
         n += 1
     print(f"composed {n}")

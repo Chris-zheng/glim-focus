@@ -71,6 +71,7 @@ import com.chaozheng.glim.ui.skins.SkinUnlockDialog
 import com.chaozheng.glim.ui.skins.skinNameRes
 import com.chaozheng.glim.ui.share.rememberShareCardRenderer
 import com.chaozheng.glim.util.shareImage
+import com.chaozheng.glim.util.shareLogged
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.imageResource
@@ -265,10 +266,12 @@ fun SettlementScreen(
             }
             // 分享这一刻：出图而非纯文本，见 ShareCard 的说明
             TextButton(onClick = {
-                shareImage(
-                    shareRenderer.render(shareCaption, minutesLine),
-                    shareCaption,
-                )
+                shareLogged("settlement") {
+                    shareImage(
+                        shareRenderer.render(shareCaption, minutesLine),
+                        shareCaption,
+                    )
+                }
             }) {
                 Text(
                     text = stringResource(Res.string.share_moment),

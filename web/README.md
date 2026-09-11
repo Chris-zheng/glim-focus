@@ -12,11 +12,29 @@ wrangler.jsonc            部署配置（仓库根目录）
 web/
 ├─ public/                ← 静态资源目录（assets 绑定指向这里）
 │  ├─ index.html          中英双语单页
+│  ├─ privacy.html        隐私政策（提审必填 URL）
+│  ├─ support.html        支持页（提审必填 URL）
+│  ├─ words.html          「它写过的话」—— 由脚本生成，**不要手改**
 │  ├─ _headers            安全响应头 + 缓存策略
 │  └─ assets/             图片 1.2MB（含两张真机截图）
+├─ tools/gen_words_page.py  文案池 → words.html 的生成脚本
 ├─ worker/index.js        只处理 /api/*，其余交回静态资源
 └─ README.md              本文件（在 public/ 之外，不会被公开访问）
 ```
+
+### /words（「它写过的话」）
+
+把 app 里那只猫会写的句子全部摊开放在网页上：可被搜索引擎索引，
+也是小红书/媒体可以直接引用的一页 —— 别人没有的东西值得有一个可链接的地址。
+
+**内容由脚本从 app 的文案池生成，不要手改 HTML**：
+
+```bash
+python web/tools/gen_words_page.py      # 读 DiaryTemplates.kt + LetterGenerator.kt → public/words.html
+```
+
+改了日记/灯下信文案之后重跑一次，页面就跟着更新（只收录不含 `{槽位}` 的整句，
+带 `{时长}{意图}` 的模板不会出现在页面上）。
 
 ## 部署
 

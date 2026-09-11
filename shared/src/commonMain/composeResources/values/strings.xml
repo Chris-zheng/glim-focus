@@ -39,14 +39,14 @@
     <string name="settlement_witness">它知道，但从不怪你 🐾</string>
     <string name="settlement_rub">今天，它蹭了蹭你的手</string>
     <string name="settlement_unlocked">解锁新皮肤：%1$s ✨</string>
-    <string name="settlement_evolved">它长大了 · 进入%1$s ✨</string>
+    <string name="settlement_evolved">它长大了 · 现在是%1$s ✨</string>
     <string name="settlement_done">完成</string>
-    <string name="settlement_login_prompt">登录，让猫咪跟着你的账号走 🐾</string>
+    <string name="settlement_login_prompt">登录，让它跟着你的账号走 🐾</string>
 
     <!-- 睁眼时刻 -->
     <string name="eyeopening_caption">它睁开了眼</string>
     <string name="naming_title">它等你起名</string>
-    <string name="naming_hint">给猫咪起个名字</string>
+    <string name="naming_hint">给它起个名字</string>
     <string name="naming_confirm">好的</string>
     <string name="naming_skip">暂不命名</string>
 
@@ -167,11 +167,11 @@
 
     <!-- 意图回声（v0.3） -->
     <string name="echo_prefix">它还记得，</string>
-    <string name="echo_study">上周你最喜欢学习的下午，今天也试试？</string>
-    <string name="echo_deep_work">上周你沉浸工作的时候，它都看在眼里</string>
+    <string name="echo_study">上周你最喜欢学习的下午。今天也试试？</string>
+    <string name="echo_deep_work">上周你沉进去的样子</string>
     <string name="echo_reading">那本你上周在读的书，还等着你</string>
-    <string name="echo_coding">上周的代码，它帮你看着</string>
-    <string name="echo_creative">你的灵感小猫，还在等下一笔</string>
+    <string name="echo_coding">上周你敲到很晚的那些代码</string>
+    <string name="echo_creative">你上周没画完的那一笔</string>
     <string name="echo_meditation">你静下来的样子</string>
 
     <!-- 陪伴提醒（v0.3） -->
@@ -191,7 +191,7 @@
     <string name="share_moment">分享这一刻</string>
     <string name="share_week">分享本周</string>
     <string name="share_caption">它陪我，把时间变成温柔的陪伴 🐾</string>
-    <string name="week_card_title">本周，它陪你</string>
+    <string name="week_card_title">这一周，它都陪着你</string>
     <string name="week_card_minutes">专注 %1$d 分钟</string>
     <string name="week_card_streak">连续 %1$d 天</string>
 
@@ -212,18 +212,18 @@
     <string name="guide_skip">以后再说</string>
     <string name="first_run_hint">第一轮，就五分钟。</string>
     <string name="first_duration_title">你想专注多久呢？</string>
-    <string name="eyeopening_praise">你太棒了，看小猫睁眼了</string>
+    <string name="eyeopening_praise">它第一次睁开了眼</string>
     <string name="naming_ask">要给它起个名字吗？</string>
 
     <!-- 主页 Tips（引导完成后轮换） -->
-    <string name="tip_skin">完成特定目标，就可以为你的猫咪解锁专属皮肤</string>
+    <string name="tip_skin">达成一些小目标，它会有新的模样</string>
     <string name="tip_offline">你可以读书、学习、画画，暂时远离手机</string>
-    <string name="tip_stay">多久不重要，重要的是从开始坚持到结束</string>
+    <string name="tip_stay">多久不重要，重要的是有没有从头待到尾</string>
     <string name="tip_never_blame">中断也没关系，它从不怪你</string>
-    <string name="tip_every_second">每一秒都算数，都会被它记住</string>
+    <string name="tip_every_second">每一秒都算数，它记着</string>
 
     <!-- 给小猫改名（v1.0） -->
-    <string name="rename_title">它叫什么名字</string>
+    <string name="rename_title">它叫什么名字？</string>
     <string name="rename_current">现在叫：%1$s</string>
     <string name="rename_unnamed">它还没有名字</string>
     <string name="rename_btn">给它改名</string>
@@ -272,7 +272,7 @@
     <string name="skins_locked_until_adult">等它长成成猫，就可以开始收集皮肤了</string>
     <string name="skin_default_badge">本体</string>
     <string name="unlock_dialog_title">解锁新皮肤</string>
-    <string name="unlock_dialog_where">在「成就 · 皮肤图鉴」里点它就能换上</string>
+    <string name="unlock_dialog_where">在「成就」页点它，就能换上</string>
     <string name="unlock_dialog_ok">知道了</string>
     <string name="unlock_dialog_go">去换上</string>
 
@@ -290,7 +290,7 @@
         <item quantity="other">还差 %1$d 分钟专注</item>
     </plurals>
     <plurals name="guess_line">
-        <item quantity="other">这个时候你常专注 %1$d 分钟 · %2$s，现在开始？</item>
+        <item quantity="other">这个时候你常做 %2$s，专注 %1$d 分钟。现在开始？</item>
     </plurals>
     <plurals name="pro_trial_left">
         <item quantity="other">Pro 试用还剩 %1$d 天</item>

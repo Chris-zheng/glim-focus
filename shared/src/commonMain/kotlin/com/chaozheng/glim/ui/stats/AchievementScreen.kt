@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.domain.ProService
 import com.chaozheng.glim.model.SkinCatalog
+import com.chaozheng.glim.ui.share.rememberShareCardRenderer
 import com.chaozheng.glim.ui.skins.catDisplayImageRes
 import com.chaozheng.glim.ui.skins.unlockConditionRes
 import com.chaozheng.glim.model.SkinIds
@@ -75,11 +76,13 @@ import com.chaozheng.glim.shared.generated.resources.week_card_title
 import com.chaozheng.glim.ui.focus.intentNameRes
 import com.chaozheng.glim.ui.skins.skinImageRes
 import com.chaozheng.glim.ui.skins.skinNameRes
+import com.chaozheng.glim.util.shareImage
 import com.chaozheng.glim.util.shareLogged
 import com.chaozheng.glim.util.shareText
 import com.chaozheng.glim.util.startOfTodayMillis
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.imageResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -146,10 +149,24 @@ fun AchievementScreen(
         morningDays = morningDays,
         weekSeconds = weekTotal,
     )
-    val weekCardText = stringResource(Res.string.week_card_title) + "\n" +
-        stringResource(Res.string.week_card_minutes, weekTotal / 60) + " · " +
+    // 周卡：标题一行，数据一行。拆成两段是为了能分别进分享卡的主句与小字。
+    val weekCardTitle = stringResource(Res.string.week_card_title)
+    val weekCardStats = stringResource(Res.string.week_card_minutes, weekTotal / 60) + " · " +
         pluralStringResource(Res.plurals.week_card_sessions, weekCount, weekCount) + " · " +
-        stringResource(Res.string.week_card_streak, streak) + "\n🐾"
+        stringResource(Res.string.week_card_streak, streak)
+    val weekCardText = "$weekCardTitle\n$weekCardStats\n🐾"
+
+    // 周卡分享改为出图。结算页早已出图，这里却还是一行纯文本 ——
+    // 而周卡（分钟数 + 会话数 + 连续天数）恰恰是最值得晒出去的那个。
+    // 复用结算页那套渲染器，版式一致，不另造一种卡片。
+    val weekShareCat = imageResource(
+        catDisplayImageRes(cat?.formLevel ?: 1, cat?.awakened ?: false, currentSkinId),
+    )
+    val weekShareRenderer = rememberShareCardRenderer(
+        catImage = weekShareCat,
+        headlineStyle = MaterialTheme.typography.titleLarge,
+        markStyle = MaterialTheme.typography.bodyMedium,
+    )
 
     Column(
         modifier = Modifier
@@ -246,7 +263,11 @@ fun AchievementScreen(
         }
         // 成长日记周卡雏形（v1.0）：一键分享本周陪伴
         Spacer(Modifier.height(14.dp))
-        TextButton(onClick = { shareLogged("week_card") { shareText(weekCardText) } }) {
+        TextButton(onClick = {
+            shareLogged("week_card") {
+                shareImage(weekShareRenderer.render(weekCardTitle, weekCardStats), weekCardText)
+            }
+        }) {
             Text(
                 text = stringResource(Res.string.share_week),
                 style = MaterialTheme.typography.bodyMedium,

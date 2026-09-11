@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -30,6 +31,7 @@ import com.chaozheng.glim.data.DiaryRepository
 import com.chaozheng.glim.data.LetterRepository
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.design.readableWidth
+import com.chaozheng.glim.util.maybeRequestAppReview
 import com.chaozheng.glim.model.CatDiaryEntity
 import com.chaozheng.glim.model.CatLetterEntity
 import com.chaozheng.glim.shared.generated.resources.Res
@@ -51,6 +53,14 @@ fun DiaryScreen(
     val entries by diaryRepository.observeAll().collectAsState(initial = emptyList())
     val letters by letterRepository.observeAll().collectAsState(initial = emptyList())
     val latestLetter = letters.firstOrNull()
+
+    // 评分引导：等用户真的读到第一封灯下信再问。
+    // 不放在专注结束时——那是仪式的收尾，弹窗会把它打断，
+    // 而「不打扰」正是这个 app 卖的东西。
+    // 一生只问一次，平台自己还有频次限制，见 maybeRequestAppReview。
+    LaunchedEffect(latestLetter?.id) {
+        maybeRequestAppReview(eligible = latestLetter != null)
+    }
 
     Column(
         modifier = Modifier

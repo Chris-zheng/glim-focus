@@ -39,6 +39,7 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.ktor.client.okhttp) // Supabase 网络引擎（Android）
             implementation(libs.posthog.android) // 匿名行为分析（PostHog）
+            implementation(libs.play.review) // Play In-App Review（评分引导）
         }
         iosMain.dependencies {
             // iOS 需要 bundled SQLite 驱动（Room KMP）

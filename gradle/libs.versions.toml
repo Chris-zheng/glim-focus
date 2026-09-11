@@ -17,6 +17,7 @@ kotlinx-datetime = "0.8.0-0.6.x-compat"
 ksp = "2.3.11"
 ktor = "3.5.1"
 posthog = "3.34.1"
+play-review = "2.0.2"
 room = "2.8.4"
 sqlite = "2.7.0"
 supabase = "3.8.0"
@@ -52,6 +53,8 @@ sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sql
 supabase-core = { module = "io.github.jan-tennert.supabase:supabase-kt", version.ref = "supabase" }
 supabase-auth = { module = "io.github.jan-tennert.supabase:auth-kt", version.ref = "supabase" }
 supabase-postgrest = { module = "io.github.jan-tennert.supabase:postgrest-kt", version.ref = "supabase" }
+
+play-review = { module = "com.google.android.play:review-ktx", version.ref = "play-review" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

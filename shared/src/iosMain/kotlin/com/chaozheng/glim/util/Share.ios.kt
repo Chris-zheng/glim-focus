@@ -1,6 +1,17 @@
 package com.chaozheng.glim.util
 
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asSkiaBitmap
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.usePinned
+import org.jetbrains.skia.EncodedImageFormat
+import org.jetbrains.skia.Image
+import platform.Foundation.NSData
+import platform.Foundation.NSTemporaryDirectory
+import platform.Foundation.NSURL
+import platform.Foundation.create
+import platform.Foundation.writeToURL
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import platform.UIKit.UIViewController
@@ -24,10 +35,34 @@ actual fun shareText(text: String) {
 }
 
 /**
- * iOS 分享图片：ImageBitmap → PNG → 临时文件 → UIActivityViewController。
- * TODO(Mac 验证)：ImageBitmap 转 PNG 数据需 Skia 桥（toSkiaImage → UIImage）。
- * 首版指纹分享在 iOS 暂降级为文本分享；Mac 构建时补图。
+ * iOS 分享图片：ImageBitmap → Skia 编码 PNG → 临时文件 → UIActivityViewController。
+ *
+ * 走临时文件而不是直接塞 UIImage：分享到「文件」「隔空投送」这类目标时，
+ * 文件 URL 会带上文件名，UIImage 则是匿名的。
+ *
+ * 编码失败时降级为纯文本分享 —— 分享不出图也不该让用户点了没反应。
  */
+@OptIn(ExperimentalForeignApi::class)
 actual fun shareImage(bitmap: ImageBitmap, caption: String) {
-    shareText(caption) // 占位：iOS 图片分享待 Mac 验证后替换
+    val png = bitmap.asSkiaBitmap().let(Image::makeFromBitmap)
+        .encodeToData(EncodedImageFormat.PNG)
+        ?.bytes
+    if (png == null || png.isEmpty()) {
+        shareText(caption)
+        return
+    }
+    val data = png.usePinned { pinned ->
+        NSData.create(bytes = pinned.addressOf(0), length = png.size.toULong())
+    }
+    val dir = NSTemporaryDirectory()
+    val url = NSURL.fileURLWithPath(dir + "glim-share.png")
+    if (!data.writeToURL(url, atomically = true)) {
+        shareText(caption)
+        return
+    }
+    val controller = UIActivityViewController(
+        activityItems = listOf(url, caption),
+        applicationActivities = null,
+    )
+    topViewController()?.presentViewController(controller, animated = true, completion = null)
 }

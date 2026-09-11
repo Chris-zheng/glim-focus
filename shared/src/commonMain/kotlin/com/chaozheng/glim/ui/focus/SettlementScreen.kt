@@ -61,6 +61,7 @@ import com.chaozheng.glim.shared.generated.resources.settlement_unlocked
 import com.chaozheng.glim.shared.generated.resources.settlement_partial
 import com.chaozheng.glim.shared.generated.resources.settlement_witness
 import com.chaozheng.glim.shared.generated.resources.settlement_words
+import com.chaozheng.glim.shared.generated.resources.week_card_minutes
 import com.chaozheng.glim.shared.generated.resources.share_caption
 import com.chaozheng.glim.shared.generated.resources.share_moment
 import com.chaozheng.glim.ui.skins.catDisplayImageRes
@@ -68,9 +69,11 @@ import com.chaozheng.glim.ui.skins.formNameRes
 import com.chaozheng.glim.ui.skins.formTransitionImageRes
 import com.chaozheng.glim.ui.skins.SkinUnlockDialog
 import com.chaozheng.glim.ui.skins.skinNameRes
-import com.chaozheng.glim.util.shareText
+import com.chaozheng.glim.ui.share.rememberShareCardRenderer
+import com.chaozheng.glim.util.shareImage
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.imageResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -97,6 +100,17 @@ fun SettlementScreen(
 ) {
     val darkTheme = isSystemInDarkTheme()
     val shareCaption = stringResource(Res.string.share_caption)
+
+    // 分享卡渲染器。必须在 composition 里建 —— 字体度量与图片资源都只在这里拿得到。
+    // 此前这里分享的是一行纯文本，传播价值约等于零。
+    // 卡片下方的小字：本次专注多少分钟，复用周卡那条已有文案
+    val minutesLine = stringResource(Res.string.week_card_minutes, result.actualSeconds / 60)
+    val shareCat = imageResource(catDisplayImageRes(form, awakened, skinId))
+    val shareRenderer = rememberShareCardRenderer(
+        catImage = shareCat,
+        headlineStyle = MaterialTheme.typography.titleLarge,
+        markStyle = MaterialTheme.typography.bodyMedium,
+    )
 
     // 皮肤解锁 / 进化揭晓：金色弹入动画
     var revealed by remember { mutableStateOf(false) }
@@ -249,9 +263,12 @@ fun SettlementScreen(
                 }
                 Spacer(Modifier.height(8.dp))
             }
-            // 分享这一刻（v1.0）：生成分享卡
+            // 分享这一刻：出图而非纯文本，见 ShareCard 的说明
             TextButton(onClick = {
-                shareText("Glim Focus 🐾 $shareCaption")
+                shareImage(
+                    shareRenderer.render(shareCaption, minutesLine),
+                    shareCaption,
+                )
             }) {
                 Text(
                     text = stringResource(Res.string.share_moment),

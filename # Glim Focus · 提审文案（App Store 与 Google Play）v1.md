@@ -174,8 +174,9 @@ first launch.
       iPhone 6.9" 中英各 7 张 + iPad 13" 中英各 4 张，裸图与合成图各一套）；
       Android 侧在 Android 端出
 - [x] ~~隐私政策公开 URL~~ `https://glim-app.online/privacy` 已上线
-- [x] ~~支持 URL~~ `https://glim-app.online/support`（本轮新增，待部署）
-- [ ] Google Play 特色图 1024×500（Android 端）
+- [x] ~~支持 URL~~ `https://glim-app.online/support`（✅ 2026-09 上线，验证 200）
+- [x] ~~Google Play 特色图 1024×500~~ 已出（`artwork/store/compose_play_feature.py`，
+      中英各一张，1024×500 完整猫版）
 - [ ] App Store 预览视频（可选）
 
 ---

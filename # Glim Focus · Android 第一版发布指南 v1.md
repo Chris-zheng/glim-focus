@@ -18,7 +18,7 @@
 | 截图 en | `.tools/play-shots/Play_en_*.png` ×7 | ✅ |
 | 特色图 | `.tools/play-shots/feature_zh.png` / `feature_en.png`（1024×500） | ✅ |
 | 隐私政策 URL | `https://glim-app.online/privacy` | ✅ 线上 |
-| 支持 URL | `https://glim-app.online/support` | ⏳ 待部署 |
+| 支持 URL | `https://glim-app.online/support` | ✅ 已上线（2026-09 验证 200） |
 | 商店文案（描述/短描述/关键词） | 《提审文案 v1》§三~四 | ✅ |
 | 数据安全表答案 | 《提审文案 v1》§六 | ✅ |
 | 图标 | androidApp res mipmap（Mac 新图标） | ✅ |
@@ -65,7 +65,7 @@
 | 标签 | Focus, Timer, Cat, Mindfulness | ASO |
 | 联系方式 | 邮箱 `hello@glim-app.online` | 定稿 |
 | **隐私政策 URL** | `https://glim-app.online/privacy` | ✅ |
-| **支持 URL** | `https://glim-app.online/support` | 待部署 |
+| **支持 URL** | `https://glim-app.online/support` | ✅ 已上线 |
 
 > 截图上传时可让 Play 自动裁剪到 1080×2400；或保留 1280×2856（Play 接受）。
 

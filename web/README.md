@@ -38,6 +38,19 @@ npx wrangler deploy
 在 Worker → Settings → Domains & Routes 添加 `glim-app.online` 与
 `www.glim-app.online`，DNS 记录会自动创建。
 
+> **当前状态（2026-09 实测）**：
+> - `glim-app.online` ✅ 已绑定（A 记录指向 Cloudflare：172.67.211.59 / 104.21.45.78）
+> - `www.glim-app.online` ❌ **尚未绑定**（无 DNS 记录，访问报 ConnectException）
+>
+> worker/index.js 里的 `www → 根域 301` 重定向逻辑**只在 www 也绑定到本 Worker 后才生效** ——
+> 请求得先能到达 Worker 才会命中 `REDIRECT_HOSTS`。
+> 补齐方式：Worker → Settings → Domains & Routes → **Add → Custom Domain** →
+> 填 `www.glim-app.online`（Cloudflare 自动建 DNS 与证书，几秒生效）。
+> 补齐后验证：`curl -I https://www.glim-app.online/` 应返回 `301` 且 Location 指向根域。
+>
+> 不绑定的影响：用户访问 `www.` 前缀会 DNS 失败（而不是被跳到根域）。
+> 只要对外只宣传 `glim-app.online`，不影响上架与提审。
+
 ## 启用邮箱订阅（可选，部署后再做）
 
 ```bash

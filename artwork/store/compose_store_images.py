@@ -118,6 +118,16 @@ def build(path, lang, key, out_path, canvas_size=None):
 
 # App Store 的 iPhone 槽位。键是文件名里的标签，值是 (宽, 高)。
 # 6.5" 两个尺寸后台都收，任选其一即可。
+# 槽位表。键是文件名标签，值是 (画布尺寸, 裸图前缀)。
+# iPad 之前只能绕过 CLI 手工生成——而 iPad 截图是必交项（设备族 1,2），
+# 少了它 App Store Connect 直接不让保存。
+SLOTS = {
+    "iPhone69":    ((1320, 2868), "iphone"),
+    "iPhone65":    ((1284, 2778), "iphone"),
+    "iPhone65alt": ((1242, 2688), "iphone"),
+    "iPad13":      ((2064, 2752), "ipad"),
+}
+
 IPHONE_SLOTS = {
     "iPhone69": (1320, 2868),   # 6.9"
     "iPhone65": (1284, 2778),   # 6.5"（另一可选：1242x2688）
@@ -130,12 +140,15 @@ if __name__ == "__main__":
     slots = sys.argv[3].split(",") if len(sys.argv) > 3 else ["iPhone69"]
     n = 0
     for slot in slots:
-        size = IPHONE_SLOTS[slot]
-        for f in sorted(glob.glob(os.path.join(SRC, "iphone_*.png"))):
-            m = re.match(r"iphone_(zh|en)_(\d_\w+)\.png", os.path.basename(f))
+        if slot not in SLOTS:
+            raise SystemExit(f"未知槽位 {slot}；可用：{', '.join(SLOTS)}")
+        size, prefix = SLOTS[slot]
+        for f in sorted(glob.glob(os.path.join(SRC, f"{prefix}_*.png"))):
+            m = re.match(rf"{prefix}_(zh|en)_(\d_\w+)\.png", os.path.basename(f))
             if not m: continue
             lang, key = m.group(1), m.group(2)
             if key not in CAPTIONS[lang]: continue
+            if key not in ORDER: continue
             idx = ORDER.index(key) + 1
             build(f, lang, key,
                   os.path.join(OUT, f"AppStore_{slot}_{lang}_{idx}_{SLUG[key]}.png"),

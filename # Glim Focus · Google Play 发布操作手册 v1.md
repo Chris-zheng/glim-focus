@@ -74,7 +74,7 @@ jarsigner -verify androidApp/build/outputs/bundle/release/androidApp-release.aab
 | versionCode | versionName | 日期 | 轨道 | 内容 |
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | 1.0 | 2026-09-09 | Internal testing | 首个内测包（含皮肤成年门禁 + 天使/凤凰可赚取） |
-| 2 | 1.0 | 2026-09-11 | Internal testing | 中英文案订正：英文全量审校（拼写/单复数/翻译腔）+ 中文 15 处（echo 拼接、指代统一、三处越线措辞） |
+| 2 | 1.0 | 2026-09-11 | Internal testing | 中英文案订正（英文全量审校 + 中文 15 处）+ 分享出图（1080×1350 卡片）+ 评分引导（首封灯下信时请求一次） |
 
 > **⚠️ versionCode 在整个应用内唯一**：任何**已上传过**的 code 都不能再次上传——**跨轨道也一样**。
 > 所以「internal 传了 code 1，production 再传 code 1」会被拒（Version code 1 has already been used）。
@@ -207,6 +207,18 @@ Production 支持按比例放量，建议：
 | 截图与真实界面不符 | 界面改动后重拍截图 |
 | 无登录凭据被问 | 审核备注已说明"无需账号，全部功能首启可用" |
 | 权限说明 | 当前仅 INTERNET + POST_NOTIFICATIONS（提醒），用途清晰 |
+| 评分弹窗「看不到」误判为 bug | 正常路径：只有 Play 安装才弹 + Play 自带配额；侧载包不消耗那次机会（说明见下方） |
+
+**评分引导（Android）** —— 三条要知道的事实：
+
+1. **只有从 Play 装的应用才会弹**。`adb install` 的包调用 `requestReviewFlow` 一定静默无操作，
+   和「功能坏了」的现象完全一样。
+2. **app 侧加了「安装来源必须是 Play」的判断**（`AppReview.android.kt` 的 `appReviewPossible()`）：
+   侧载包**不会**消耗「一生一次」的机会，等真的从 Play 装上正式版仍能弹。
+   没有这道闸，我们自己的测试机就会把机会烧掉且毫无提示。
+3. **触发时机是「打开猫咪日记且已有灯下信」**。第一封信在**次周**才生成（当周有专注记录即可），
+   所以最快也要第 7 天左右才可能看到 —— 这是刻意的（好感最高的一刻，且一周只有一次）。
+   测试时不要用 `pm clear` 之外的方式反复试，机会只有一次。
 
 **被拒后流程**：按拒信修 → 递增 versionCode → 重新上传 → Start rollout（同一轨道）。
 
@@ -271,7 +283,7 @@ Production 支持按比例放量，建议：
 | # | 日期 | versionName | versionCode | 轨道 | rollout | 审核结果 | 发布后问题 | 备注 |
 | :-- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 1 | 2026-09-09 | 1.0 | 1 | Internal testing | 1 人测试组 | 免审 | — | 首个内测包 |
-| 2 | 2026-09-11 | 1.0 | 2 | Internal testing | 待上传 | 待上传 | — | 文案订正版 |
+| 2 | 2026-09-11 | 1.0 | 2 | Internal testing | 待上传 | 待上传 | — | 文案订正 + 分享出图 + 评分引导 |
 
 ---
 

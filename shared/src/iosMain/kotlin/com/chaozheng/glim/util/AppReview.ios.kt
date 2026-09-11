@@ -11,3 +11,12 @@ import platform.StoreKit.SKStoreReviewController
 actual fun requestAppReview() {
     SKStoreReviewController.requestReview()
 }
+
+/**
+ * iOS 没有可查询的等价状态：弹不弹、弹过几次、用户是否在设置里关掉，
+ * 全在系统手里，app 侧既查不到也影响不了。所以这里恒为 true，
+ * 由上面的「一生一次」开关负责别烦到人。
+ *
+ * （Android 需要这个判断是因为侧载包一定弹不出来，见 AppReview.android.kt。）
+ */
+actual fun appReviewPossible(): Boolean = true

@@ -15,17 +15,31 @@ package com.chaozheng.glim.util
  */
 expect fun requestAppReview()
 
+/**
+ * 这次安装有没有可能真的弹出评分弹窗。
+ *
+ * Android 的坑：只有从 Play 装的应用才会弹，侧载（adb install / 本地打包）
+ * 恒为静默无操作。而「一生一次」的开关是在**调用前**就打上的 ——
+ * 于是侧载测试一次就把它烧掉了，等真的从 Play 装上正式版反而再也看不到，
+ * 现象和「功能坏了」一模一样（实测确认，见 AppReview.android.kt 的说明）。
+ * 所以先问一句「有可能弹吗」，不可能就不消耗这次机会。
+ *
+ * iOS 恒为 true：SKStoreReviewController 的频次与开关都由系统掌握，
+ * app 侧没有可查询的等价状态。
+ */
+expect fun appReviewPossible(): Boolean
+
 private const val KEY_REVIEW_ASKED = "review_asked"
 
 /** 是否还没请求过 */
 fun reviewNotAskedYet(): Boolean = prefsGetString(KEY_REVIEW_ASKED) != "1"
 
 /**
- * 在合适的时机请求一次评分。已请求过则什么都不做。
+ * 在合适的时机请求一次评分。已请求过、或这次安装根本弹不出时，什么都不做。
  * @param eligible 调用方给出的时机判断（例如「刚收到第一封信」）
  */
 fun maybeRequestAppReview(eligible: Boolean) {
-    if (!eligible || !reviewNotAskedYet()) return
+    if (!eligible || !reviewNotAskedYet() || !appReviewPossible()) return
     prefsSetString(KEY_REVIEW_ASKED, "1")
     requestAppReview()
 }

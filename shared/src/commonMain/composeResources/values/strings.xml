@@ -39,7 +39,7 @@
     <string name="settlement_witness">它知道，但从不怪你 🐾</string>
     <string name="settlement_rub">今天，它蹭了蹭你的手</string>
     <string name="settlement_unlocked">解锁新皮肤：%1$s ✨</string>
-    <string name="settlement_evolved">它长大了 · 进入%1$s ✨</string>
+    <string name="settlement_evolved">它长大了 · 现在是%1$s ✨</string>
     <string name="settlement_done">完成</string>
     <string name="settlement_login_prompt">登录，让它跟着你的账号走 🐾</string>
 
@@ -191,7 +191,7 @@
     <string name="share_moment">分享这一刻</string>
     <string name="share_week">分享本周</string>
     <string name="share_caption">它陪我，把时间变成温柔的陪伴 🐾</string>
-    <string name="week_card_title">本周，它陪你</string>
+    <string name="week_card_title">这一周，它都陪着你</string>
     <string name="week_card_minutes">专注 %1$d 分钟</string>
     <string name="week_card_streak">连续 %1$d 天</string>
 

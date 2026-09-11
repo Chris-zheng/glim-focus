@@ -172,7 +172,7 @@
     <string name="echo_reading">那本你上周在读的书，还等着你</string>
     <string name="echo_coding">上周的代码，它帮你看着</string>
     <string name="echo_creative">你的灵感小猫，还在等下一笔</string>
-    <string name="echo_meditation">它记得你静下来的样子</string>
+    <string name="echo_meditation">你静下来的样子</string>
 
     <!-- 陪伴提醒（v0.3） -->
     <string name="reminder_title">陪伴提醒</string>

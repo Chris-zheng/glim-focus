@@ -23,7 +23,7 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         // versionCode：每次上传必须递增（Play 拒绝复用已用过的 code）。
-        // versionName：内测阶段保持 "1.0"（尚未发布正式版），用 code 区分 build；
+        // versionName：与 iOS 的 MARKETING_VERSION 统一为 "1.0.0"，用 code 区分 build；
         //             正式对外发补丁时才升成 1.0.1。
         //
         // 改这里的**唯一**依据是《Google Play 发布操作手册》§二 的 versionCode 分配表；
@@ -31,7 +31,7 @@ android {
         // 上传前核对手上这个文件到底是 code 几：
         //     python tools/check_aab_version.py androidApp/build/outputs/bundle/release/androidApp-release.aab
         versionCode = 3
-        versionName = "1.0"
+        versionName = "1.0.0"
     }
     packaging {
         resources {

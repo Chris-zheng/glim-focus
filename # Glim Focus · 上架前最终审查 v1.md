@@ -104,20 +104,43 @@
 
 > 建议 A，但**不许为它推迟提审**：迁移完成时若还没接上，就直接走 B。
 
-### 2. 字体 24MB = 应用体积的 86%
+### 2. ~~字体 24MB~~ —— **此条不成立（Mac 于 2026-09-12 核实）**
 
-`lxgw_wenkai_regular.ttf` 24MB，插画压缩后只有 3.3MB。AAB 24.9MB 基本就是这一个文件。
-可做子集化（GB2312 常用字 6763 + 拉丁 + 标点）→ 预计 3~5MB，**视觉无损**。
+字体**早在 2026-08-28 就已子集化**：`lxgw_wenkai_regular.ttf` 现为 **3.22MB**
+（原 24.4MB，GB2312 全量 6763 字 + 拉丁 + 标点，之外走系统 fallback）。
+《正式发布检查清单》R-05 记录的就是已完成。
 
-**注意**：不能只保留代码里出现的字 —— 猫咪名字是用户输入的，必须保底常用字全集。
+误判来源：`design/Tokens.kt` 里的 `TODO(包体积)` 注释写于子集化**当天稍早**，
+事情做完后没人回来更新它，于是它以事实的身份存活了两周。该注释已改为记录实况。
 
-**建议：首发照发，v1.1 做子集化**（改动同时影响 iOS，需要 Mac 一起验证）。理由：首发前动字体是
-「高影响面 × 低收益」；下载体积从 25MB 降到 6MB 是 v1.1 一次很干净的收益。
+**无需任何动作。** v1.1 也不必再排这一项。
 
-### 3. 两端版本号字符串不一致
+> 教训：改动做完就更新注释。一条过期 TODO 的破坏力等同于一条错误的文档。
 
-Android `versionName = "1.0"`，iOS `MARKETING_VERSION = 1.0.0`。商店页显示的是这个字符串。
-建议统一为 **`1.0.0`**（Android 侧改一行重启构建；或 iOS 改成 `1.0`）。不影响功能，只影响观感与记录一致性。
+### 3. ~~两端版本号字符串不一致~~ —— **已修，但真正的问题比这严重（Mac 2026-09-12）**
+
+原判断只说了「Android 1.0 / iOS 1.0.0 不一致」。核实后发现更要命的一层：
+
+**`iosApp/Info.plist` 把版本号和构建号写死了**，`project.pbxproj` 里的
+`MARKETING_VERSION = 1.0.0` 与 `CURRENT_PROJECT_VERSION = 2` **完全不生效** ——
+构建产物实测是 `1.0 / build 1`。
+
+后果：按手册去改 `CURRENT_PROJECT_VERSION` 递增构建号，**改了等于没改**，
+上传时会撞上 "The bundle version must be higher than the previously uploaded version"。
+这正是 Play 那边刚踩过的「Version code 2 has already been used」的同一类错，
+只是 iOS 还没上传过所以没暴露。
+
+已修：`Info.plist` 改为引用构建设置
+
+```xml
+<key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
+<key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
+```
+
+重新构建实测：**1.0.0 / build 2** ✅
+
+同时把 Android `versionName` 统一为 `"1.0.0"`。
+今后递增构建号只改 `CURRENT_PROJECT_VERSION` 一处。
 
 ## 七、双端同步状态（本次已核对）
 

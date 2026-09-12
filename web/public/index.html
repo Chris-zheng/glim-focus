@@ -105,29 +105,21 @@
     @keyframes breathe{0%,100%{opacity:.45;transform:scale(.82)}50%{opacity:1;transform:scale(1.12)}}
   }
 
-  /* ---------- 订阅表单 ---------- */
-  .signup{width:100%;max-width:430px}
-  .closing .signup{margin:0 auto}
-  .field{display:flex;gap:9px;flex-wrap:wrap}
-  .field input{
-    flex:1 1 210px;min-width:0;
-    font-family:var(--f-body);font-size:16px;color:var(--ink);
-    background:var(--paper-2);border:1px solid var(--rule);border-radius:999px;
-    padding:14px 20px;transition:border-color .2s;
+  /* ---------- 下载按钮 ---------- */
+  .cta-row{display:flex;gap:11px;flex-wrap:wrap}
+  .closing .cta-row{justify-content:center}
+  .btn{
+    flex:0 0 auto;text-decoration:none;
+    font-family:var(--f-body);font-size:16px;font-weight:500;
+    color:var(--ink);background:var(--paper-2);
+    border:1px solid var(--rule);border-radius:999px;
+    padding:14px 30px;transition:border-color .2s,background .2s,transform .1s;
   }
-  .field input::placeholder{color:var(--ink-faint)}
-  .field input:hover{border-color:var(--ink-faint)}
-  .field button{
-    flex:0 0 auto;font-family:var(--f-body);font-size:16px;font-weight:500;
-    color:#FFF9F0;background:var(--cream-orange-deep);border:none;border-radius:999px;
-    padding:14px 30px;cursor:pointer;transition:background .2s,transform .1s;
-  }
-  .field button:hover{background:#B67B31}
-  .field button:active{transform:translateY(1px)}
-  .field button[disabled]{opacity:.55;cursor:default}
+  .btn:hover{border-color:var(--ink-faint)}
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{color:#FFF9F0;background:var(--cream-orange-deep);border-color:var(--cream-orange-deep)}
+  .btn-primary:hover{background:#B67B31;border-color:#B67B31}
   .formnote{font-size:13px;color:var(--ink-faint);margin-top:12px;line-height:1.7}
-  .formmsg{font-size:14.5px;margin-top:14px;min-height:1.6em;color:var(--cream-orange-deep)}
-  .formmsg.err{color:#A8443A}
 
   /* ---------- 通用区块 ---------- */
   section.band{padding:clamp(72px,11vw,132px) 0;border-top:1px solid var(--rule)}
@@ -243,7 +235,7 @@
     .hero{grid-template-columns:1fr;text-align:center;padding-top:clamp(84px,11vh,120px)}
     .hero-copy{margin:0 auto}
     .tagline{margin-left:auto;margin-right:auto}
-    .signup{margin:0 auto}
+    .cta-row{justify-content:center}
     .device{order:-1;width:min(230px,58vw)}
   }
   @media (max-width:760px){
@@ -274,20 +266,16 @@
       <span data-en>Not a streak. A diary. It stays beside you while you focus — and after each session it writes down one thing it noticed.</span>
     </p>
 
-    <form class="signup" id="signupForm" novalidate>
-      <div class="field">
-        <input type="email" name="email" required autocomplete="email"
-               placeholder="you@example.com" aria-label="Email">
-        <button type="submit">
-          <span data-zh>上线时通知我</span><span data-en>Email me at launch</span>
-        </button>
-      </div>
-      <p class="formnote">
-        <span data-zh>上线时通知你一次，之后不再打扰。不做追踪，不共享给第三方。</span>
-        <span data-en>One email when we launch. Nothing else. No tracking, never shared.</span>
-      </p>
-      <p class="formmsg" role="status" aria-live="polite"></p>
-    </form>
+    <!-- 上架前两个按钮都锚到下载区（那里有二维码与各端状态）；
+         上架后 applyPlatform() 会把 href 换成真实商店地址。 -->
+    <div class="cta-row">
+      <a class="btn btn-primary" id="hero-ios" href="#download">App Store</a>
+      <a class="btn" id="hero-android" href="#download">Google Play</a>
+    </div>
+    <p class="formnote">
+      <span data-zh>iPhone、iPad 与 Android。首发无内购。</span>
+      <span data-en>iPhone, iPad and Android. No in-app purchases at launch.</span>
+    </p>
   </div>
 
   <div class="device">
@@ -464,7 +452,7 @@
      页面加载后再读 /api/status：**已上架的平台直接换成真实商店地址**。
      这样上架当天只需要翻 Worker 里的 LIVE 两个开关，这一页一个字都不用改。
      扫码的路径不变。 -->
-<section class="band">
+<section class="band" id="download">
   <div class="wrap">
     <p class="eyebrow"><span data-zh>下载</span><span data-en>Download</span></p>
     <h2>
@@ -501,19 +489,12 @@
   <div class="wrap">
     <h2><span data-zh>它已经在等了</span><span data-en>It's already waiting</span></h2>
     <p class="lead">
-      <span class="state-soon"><span data-zh>留个邮箱，上线那天我们通知你一次。</span><span data-en>Leave your email. We'll write once, on launch day.</span></span>
-      <span class="state-live is-hidden"><span data-zh>你在的地区还没上架？留个邮箱，上了我们告诉你一次。</span><span data-en>Not available where you are yet? Leave your email and we'll write once when it is.</span></span>
+      <span class="state-soon"><span data-zh>很快就能在 App Store 与 Google Play 见到它。</span><span data-en>Coming to the App Store and Google Play very soon.</span></span>
+      <span class="state-live is-hidden"><span data-zh>现在就能在 App Store 与 Google Play 下载。</span><span data-en>Available now on the App Store and Google Play.</span></span>
     </p>
-    <form class="signup" id="signupForm2" novalidate>
-      <div class="field">
-        <input type="email" name="email" required autocomplete="email"
-               placeholder="you@example.com" aria-label="Email">
-        <button type="submit">
-          <span data-zh>上线时通知我</span><span data-en>Email me at launch</span>
-        </button>
-      </div>
-      <p class="formmsg" role="status" aria-live="polite"></p>
-    </form>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#download"><span data-zh>去下载</span><span data-en>Get the app</span></a>
+    </div>
   </div>
 </section>
 
@@ -591,66 +572,13 @@
     setLive(document, any);           // 首屏状态行、下载区标题与说明、结尾 CTA
     applyPlatform('store-ios', !!s.ios, s.iosUrl);
     applyPlatform('store-android', !!s.android, s.androidUrl);
+    // 首屏两个按钮：未上架时锚到下载区，上架后直接送进商店
+    applyPlatform('hero-ios', !!s.ios, s.iosUrl);
+    applyPlatform('hero-android', !!s.android, s.androidUrl);
   }).catch(function () {
     /* 保持默认（未上线） */
   });
 
-  // ---------- 订阅 ----------
-  var COPY = {
-    'zh-CN': {
-      bad:  '这个邮箱地址看起来不太对，再检查一下？',
-      wait: '正在提交…',
-      ok:   '收到了。上线那天见 🐾',
-      dup:  '你已经在名单里了 🐾',
-      err:  '提交失败了，稍后再试一次？'
-    },
-    'en': {
-      bad:  "That email doesn't look right — mind checking it?",
-      wait: 'Sending…',
-      ok:   'Got it. See you on launch day 🐾',
-      dup:  "You're already on the list 🐾",
-      err:  'Something went wrong. Try again in a moment?'
-    }
-  };
-  function t(k) { return (COPY[document.documentElement.lang] || COPY['en'])[k]; }
-
-  Array.prototype.forEach.call(document.querySelectorAll('form.signup'), function (form) {
-    var input = form.querySelector('input[type=email]');
-    var btn   = form.querySelector('button');
-    var msg   = form.querySelector('.formmsg');
-
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var value = (input.value || '').trim();
-      msg.className = 'formmsg';
-
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
-        msg.className = 'formmsg err';
-        msg.textContent = t('bad');
-        input.focus();
-        return;
-      }
-
-      btn.disabled = true;
-      msg.textContent = t('wait');
-
-      fetch('/api/subscribe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: value, lang: document.documentElement.lang })
-      }).then(function (r) {
-        if (r.status === 409) { msg.textContent = t('dup'); return; }
-        if (!r.ok) throw new Error(String(r.status));
-        msg.textContent = t('ok');
-        form.reset();
-      }).catch(function () {
-        msg.className = 'formmsg err';
-        msg.textContent = t('err');
-      }).then(function () {
-        btn.disabled = false;
-      });
-    });
-  });
 })();
 </script>
 </body>

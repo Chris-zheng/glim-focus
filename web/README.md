@@ -1,6 +1,6 @@
 # Glim Focus · 官网 (glim-app.online)
 
-静态落地页 + 一个 Worker（预注册邮箱收集）。无构建步骤。
+静态落地页 + 一个 Worker（域名规范化、/dl 下载分流、/api/status 上架开关）。无构建步骤。
 
 采用 **Workers Static Assets** 模式（`wrangler deploy`），不是 Pages。
 Cloudflare 现在的「Create application」流程走的就是这条路。
@@ -84,23 +84,22 @@ npx wrangler deploy
 > 不绑定的影响：用户访问 `www.` 前缀会 DNS 失败（而不是被跳到根域）。
 > 只要对外只宣传 `glim-app.online`，不影响上架与提审。
 
-## 启用邮箱订阅（可选，部署后再做）
+## 邮箱订阅（已下线）
 
-```bash
-npx wrangler kv namespace create glim-subscribers
-```
+页面在 2026-09 首发前移除了邮箱收集：两处表单、`/api/subscribe`、
+以及 `wrangler.jsonc` 里的 `SUBSCRIBERS` 绑定都已删掉。
 
-把返回的 id 填进 `wrangler.jsonc` 里被注释掉的 `kv_namespaces` 块并取消注释，
-重新 `npx wrangler deploy`。
-
-> 未绑定 KV 时 `/api/subscribe` 返回 503，页面其余部分完全正常，
-> 只是订阅按钮会提示「稍后再试」。
-> `wrangler.jsonc` 里默认把整块注释掉，是因为填占位字符串会让部署直接失败。
+**但 KV namespace 本身保留着**（id `817b9e70e05f485a861367fb4fcdc035`）。
+里面是上架前留过邮箱的人 —— 官网当时写的是「上线那天我们通知你一次」，
+那封信发出去之前，这份名单不能丢。
 
 ## 导出订阅名单
 
+绑定已经撤掉，所以按 namespace-id 读：
+
 ```bash
-npx wrangler kv key list --binding SUBSCRIBERS --prefix sub:
+python web/tools/export_subscribers.py            # 打印 BCC 用的一行
+python web/tools/export_subscribers.py --csv out.csv
 ```
 
 每条记录形如：

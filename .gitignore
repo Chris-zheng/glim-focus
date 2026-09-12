@@ -45,3 +45,6 @@ artwork/store/composed/
 
 # ??????(?????)
 artwork/store/preview_*.png
+
+# Claude Code 本机权限设置（不要同步到另一台开发机）
+.claude/settings.local.json

@@ -1,7 +1,10 @@
 # 迁移到新 Mac 主力机 · 执行手册 v1
 
 > 2026-09-12 · 覆盖 Glim Focus 与 Plume 两个项目，以及 MacBook Air (M3/16G/228G) 的后续定位。
-> 现状基线：Air 数据卷 **186G/228G 已用，仅剩 3.6G（99%）**。四个主仓库全部 clean 且已推送。
+> 四个主仓库全部 clean 且已推送。
+>
+> **磁盘现状：170G/228G 已用，空闲 20G（90%）。** 第一档清理已执行大部分，
+> 从 3.6G 回收到 20G；剩余项见第五节，需要 sudo 或你本人确认。
 
 ---
 
@@ -64,20 +67,20 @@ Glim 首发的唯一真阻塞是 **P-1「Apple 开发者账号公司迁移」**�
 - `~/.gitconfig`（`Chris-zheng` / `oahcchao@gmail.com`）
 - `gh` **当前未登录**，新机装完要 `gh auth login`
 
-### D. 孤儿项目：2.3G，只存在于这台 Air
+### D. 孤儿项目 —— 已确认过期，**不迁**
 
+`~/apps` 下五个项目（logic-living、quant-app、hanyu、Foxcub、spelling-game，共 2.3G）最后修改都停在 2026-01～02，已确认为过期项目，**已删除，不进入迁移范围**。
+
+`~/Developer/Concentrate-Cat` 项目已取消，同样不迁。
+
+剩一处需要你处理：`logic-living` 和 `quant-app` 里的 `node_modules` 属 **root**（2 月某次 `sudo npm install` 留下的），普通权限删不掉，残留 674M。
+
+```bash
+sudo rm -rf ~/apps/logic-living ~/apps/quant-app
 ```
-~/apps/logic-living    1.3G  git 仓库，无 remote
-~/apps/quant-app       540M  git 仓库，无 remote
-~/apps/hanyu           302M  非 git
-~/apps/Foxcub          171M  非 git
-~/apps/spelling-game   140K  非 git
-```
 
-**抹盘就没了。** 迁移前第一件事应该是给它们建私有仓库推上去，而不是最后想起来。
-
-> ⚠️ `~/Developer/Concentrate-Cat`（224M，git 但无 remote，含 69 个未跟踪文件如 `APP-STORE-METADATA.md`、`ART-BRIEF-PHASE-3.md`）**已从磁盘消失，废纸篓为空**。
-> 如果是为腾空间删的，**先确认它已经推到远程或在 Time Machine 里**，再继续往下做。
+> 顺带一提，这个 root 属主也是 `git status` 报 *dubious ownership* 的原因。
+> 以后别对 npm 用 sudo——留下的目录连自己都删不掉。
 
 ---
 
@@ -120,15 +123,15 @@ Xcode 从 App Store 重装（当前 26.6），Android SDK 让 Android Studio 自
 
 ### 第一阶段 · 在 Air 上（抹盘前）
 
-1. **确认 Concentrate-Cat 的下落**——已推远程？在 Time Machine 里？还是真丢了
-2. **给 `~/apps` 的五个项目建私有仓库并推送**（logic-living、quant-app、hanyu、Foxcub、spelling-game）
+1. ~~确认孤儿项目~~ **已了结**——Concentrate-Cat 项目已取消，`~/apps` 五个项目已确认过期并删除
+2. **用 sudo 清掉 root 属主的残留**（674M，见上方 D 类）
 3. **打包 B 类不可重建资产**到外接盘或云盘：
 
 ```bash
 mkdir -p ~/Desktop/migrate && tar -czf ~/Desktop/migrate/glim-store-assets.tgz -C ~/Developer/Glim artwork/store && tar -czf ~/Desktop/migrate/plume-audio-packs.tgz -C ~/Developer/Plume/plume-site public/audio-packs && tar -czf ~/Desktop/migrate/xcode-archives.tgz -C ~/Library/Developer/Xcode Archives && ls -lh ~/Desktop/migrate/
 ```
 
-> 盘只剩 3.6G，打包前先做第六节的「立即清理」腾出空间。
+> 空间已够（20G），可以直接打包。
 
 4. **把三个 `.env` 的实际内容抄进密码管理器**（`app-dev/.env`、`plume-site/.env`、以及 `app-dev/ios/.xcode.env.local` 的内容）
 5. 确认四个仓库 `git push` 干净（现在已经是）
@@ -178,37 +181,40 @@ echo "sdk.dir=$HOME/Library/Android/sdk" > ~/Developer/Glim/local.properties
 
 ## 五、Air 上要删什么
 
-当前只剩 3.6G，即使不换机也必须清。按安全度分三档。
+起始只剩 3.6G。第一档已执行大部分，现在空闲 20G。按安全度分三档。
 
-### 第一档 · 立即删，安全且可重建（约 31G）
+### 第一档 · 已执行（回收 ≈ 16G）
 
-| 项 | 回收 | 说明 |
+| 项 | 回收 | 状态 |
 | :--- | :--- | :--- |
-| `~/Library/Developer/Xcode/iOS DeviceSupport/iPad7,5 17.7.11` | **6.6G** | 旧 iPad 调试符号，重连设备自动重建 |
-| 两台模拟器的数据（erase，不删设备） | **8.4G** | Dev-iPhone17 5.6G + Dev-iPadPro13 2.8G |
-| `~/Library/Containers/com.parallels.desktop.appstore` | **3.7G** | Parallels 从未启动过 |
-| `~/Library/Caches/*workbuddy*BundleMigration` ×2 | **3.3G** | 纯更新缓存 |
-| iMovie.app + GarageBand.app | **4.7G** | 从未打开 |
-| `com.apple.wallpaper` 缓存 ×2 | **1.5G** | 壁纸缓存 |
-| `~/Library/Caches/com.anthropic.claudefordesktop.ShipIt` | **859M** | 更新包缓存 |
-| `/Library/Developer/CoreSimulator/Caches` | **3.0G** | dyld 缓存，自动重建 |
-| Glim `shared/build` + `.gradle` + `androidApp/build` | **~1.2G** | Gradle 重建 |
-| Plume `node_modules` ×2 + `ios/Pods` + `dist` + `.astro` | **~1.2G** | 重装重建 |
+| `Xcode/iOS DeviceSupport/iPad7,5 17.7.11` | 6.6G | ✅ 已删，重连设备自动重建 |
+| `Caches/*workbuddy*BundleMigration` ×2 + `claudefordesktop.ShipIt` | 4.2G | ✅ 已删，纯更新缓存 |
+| Glim 构建产物 + Plume 依赖 | 2.4G | ✅ 已删，Gradle / npm / pod 重建 |
+| `~/apps` 过期项目 | 1.6G | ✅ 已删（674M root 残留待 sudo） |
 
-安全起步的两条：
+> ⚠️ Plume 两个 `node_modules` 和 `ios/Pods` 已清空，下次开工要先 `npm ci` + `pod install`。
+
+### 第一档 · 待执行（还可回收 ≈ 22G）
+
+| 项 | 回收 | 为什么还没做 |
+| :--- | :--- | :--- |
+| 两台模拟器的数据（erase，不删设备） | **8.4G** | 会一并清掉 `seed_demo_data.py` 灌的演示数据——**如果还要补拍商店截图，先别做** |
+| iMovie.app + GarageBand.app | **4.7G** | 删 app 需要你确认，App Store 可重装 |
+| `Containers/com.parallels.desktop.appstore` | **3.7G** | Parallels 从未启动过，同上 |
+| `/Library/Developer/CoreSimulator/Caches` | **3.0G** | 在 `/Library`，需要 sudo |
+| `com.apple.wallpaper` 数据 ×2 | **1.5G** | 在 Application Support 而非 Caches，删了桌面壁纸会重下，收益不值这个风险 |
+| `~/apps` root 属主残留 | **674M** | 需要 sudo |
+
+需要 sudo 的两条（合成一条）：
 
 ```bash
-rm -rf ~/Library/Developer/Xcode/iOS\ DeviceSupport/* && rm -rf ~/Library/Caches/com.workbuddy.workbuddy.BundleMigration ~/Library/Caches/com.tencent.workbuddy.mac.BundleMigration ~/Library/Caches/com.anthropic.claudefordesktop.ShipIt
+sudo rm -rf ~/apps/logic-living ~/apps/quant-app /Library/Developer/CoreSimulator/Caches
 ```
+
+模拟器数据——**确认不需要补拍商店截图后**再执行：
 
 ```bash
 xcrun simctl shutdown all && xcrun simctl erase all
-```
-
-清项目产物（**别删 `artwork/store`**）：
-
-```bash
-rm -rf ~/Developer/Glim/shared/build ~/Developer/Glim/androidApp/build ~/Developer/Glim/build ~/Developer/Glim/.gradle ~/Developer/Plume/app-dev/node_modules ~/Developer/Plume/app-dev/ios/Pods ~/Developer/Plume/plume-site/node_modules ~/Developer/Plume/plume-site/dist ~/Developer/Plume/plume-site/.astro
 ```
 
 ### 第二档 · 迁移完成后再删（需确认）
@@ -256,4 +262,4 @@ Glim 根目录 30+ 份 md，Plume 有独立 docs 仓库。Air 无风扇续航长
 **不建议**：留作 Android 构建机——Android 已在另一台，再开一条链只会加剧构建漂移。
 
 > 若定位为 1 或 2：抹盘重装，只装 Xcode + git，200G 全新可用。
-> 若不抹盘：至少执行第五节第一档，否则 Xcode 一次大更新就会卡住（现在只剩 3.6G）。
+> 若不抹盘：把第五节第一档的待执行项做完（再回收 ~22G，空闲到 ~42G），否则 Xcode 一次大更新又会把盘吃满。

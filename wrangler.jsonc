@@ -19,17 +19,13 @@
     "run_worker_first": true
   },
 
-  // 邮箱订阅存储（可选，先部署后再加）。
+  // 邮箱订阅已下线（首发在即，页面不再收集邮箱），因此不再绑定 SUBSCRIBERS。
   //
-  //   npx wrangler kv namespace create glim-subscribers
-  //
-  // 把返回的 id 填进下面并取消注释，或直接在 Dashboard 绑定同名变量 SUBSCRIBERS。
-  // 未绑定时 /api/subscribe 返回 503，页面其余部分完全正常。
-  // 注意：填占位字符串会让 deploy 直接失败，所以默认整块注释掉。
-  //
-  "kv_namespaces": [
-     { "binding": "SUBSCRIBERS", "id": "817b9e70e05f485a861367fb4fcdc035" }
-  ],
+  // **KV namespace 本身没有删**（id 817b9e70e05f485a861367fb4fcdc035）——
+  // 里面是上架前留过邮箱的人，官网当时承诺过「上线那天通知你一次」，
+  // 这份名单在那封信发出去之前不能丢。
+  // 读取方式见 web/tools/export_subscribers.py，它直接用 namespace-id，
+  // 不依赖这里的绑定。
 
   // 自定义域。**根域必须一起声明**：它原本是在 Dashboard 手工加的，
   // 只写 www 会让 wrangler 面对一份「少了根域」的期望状态。

@@ -18,9 +18,24 @@ web/
 │  ├─ _headers            安全响应头 + 缓存策略
 │  └─ assets/             图片 1.2MB（含两张真机截图）
 ├─ tools/gen_words_page.py  文案池 → words.html 的生成脚本
-├─ worker/index.js        只处理 /api/*，其余交回静态资源
+├─ worker/index.js        只处理 /api/* 与 /dl/*，其余交回静态资源
 └─ README.md              本文件（在 public/ 之外，不会被公开访问）
 ```
+
+### 上架状态只有一个开关
+
+`worker/index.js` 顶部的 `const LIVE = { ios, android }` 是**全站唯一**的上架开关：
+
+| 谁读它 | 效果 |
+| :--- | :--- |
+| `/dl`、`/dl/ios`、`/dl/android` | 已上架 → 302 到商店；未上架 → 302 回官网 |
+| `/api/status` | 返回 `{"ios":bool,"android":bool}`，供首页脚本用 |
+
+首页（`index.html`）加载后读 `/api/status`，据此切换首屏状态行、下载区文案、
+结尾 CTA 与两张商店卡的措辞，并把已上架那一端的按钮 href 换成真实商店地址。
+**所以上架当天不需要改任何 HTML，只翻 `LIVE` 再 `npx wrangler deploy`**；
+单端先上线（`ios: true` / `android: false`）也是支持的。
+详见《Glim Focus · 首发日程表 v1》§五。
 
 ### /words（「它写过的话」）
 

@@ -230,15 +230,19 @@ If you try it, I'd genuinely like one honest line back — good or bad.
 
 ## 五、D0 的官网切换清单
 
-翻 `LIVE` 不是唯一要改的东西——下载区的标题文案还停在「即将上线」的语气。
+**2026-09-12 起，这一节只剩一步**：翻 `LIVE`，然后部署。
+页面文案不再需要手改 —— 首屏状态行、下载区标题与说明、结尾 CTA、两张商店卡的文案，
+都各放了「未上线 / 已上线」两套，由 `/api/status`（读同一个 `LIVE`）决定显示哪一套；
+已上架那一端的按钮还会自动从自家的 `/dl` 换成**真实商店地址**。
 
 | # | 改什么 | 文件 |
 | :-- | :--- | :--- |
-| 1 | `LIVE = { ios: false, android: false }` → 两项 `true` | `web/worker/index.js` |
-| 2 | 「很快就能把它带回家 / Almost ready to bring it home」→ 上线后的说法 | `web/public/index.html` |
-| 3 | 「扫码或点击即可下载。还没上线时，会先把你带回这一页。」→ 去掉后半句 | 同上 |
-| 4 | 结尾 CTA「留个邮箱，上线那天我们通知你一次」→ 改成下载引导 | 同上 |
-| 5 | `npx wrangler deploy` | — |
+| 1 | `LIVE = { ios: false, android: false }` → 该端的项改 `true` | `web/worker/index.js` |
+| 2 | `npx wrangler deploy` | — |
+
+> **支持只翻一端**：`LIVE.ios = true` 而 `LIVE.android` 仍为 `false` 是正常用法 ——
+> iOS 卡显示「立即下载」并直指 App Store，安卓卡仍写「即将上线」。
+> 首屏与下载区标题用的是**平台中立**措辞（「已经可以下载了」），所以单端上线也不会说错。
 
 **改完复测**（不要只测一条）：
 
@@ -246,9 +250,13 @@ If you try it, I'd genuinely like one honest line back — good or bad.
 curl -sI -A "iPhone" https://glim-app.online/dl        # → App Store
 curl -sI -A "Android" https://glim-app.online/dl       # → Play
 curl -sI https://glim-app.online/dl/ios                # → App Store
+curl -s  https://glim-app.online/api/status            # → {"ios":true,"android":true}
 curl -sI https://glim-app.online/words                 # → 200
 curl -sI https://www.glim-app.online/words             # → 301
 ```
+
+最后**在浏览器里扫一眼首页**：首屏状态行、下载区标题、两张商店卡应已变成上线后的说法。
+这一步 curl 替代不了 —— 状态是页面脚本读 `/api/status` 之后套用的。
 
 > 大陆安卓那条（`CF-IPCountry: CN`）在本机测不出来，它依赖 Cloudflare 注入的头。
 > 代码路径已在 PR #14 用 node 直接跑过 9 个组合验证，D0 不必重测。

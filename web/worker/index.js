@@ -56,6 +56,21 @@ export default {
       return handleDownload(url, request);
     }
 
+    if (url.pathname === '/api/status') {
+      // 官网页面的上线状态：下载区的文案、按钮文案与按钮落点都跟着它走。
+      // 这样「上架」这件事全站只有一个开关（下面的 LIVE），
+      // 上架当天不会出现「Worker 翻好了、页面还写着即将上线」这种半截状态。
+      //
+      // 商店地址也一并下发，而不是在 index.html 里再抄一份 ——
+      // 抄两份就会有一天只改了一处（App Store 的 ID 尤其没人记得住）。
+      return json({
+        ios: LIVE.ios,
+        android: LIVE.android,
+        iosUrl: APP_STORE_URL,
+        androidUrl: PLAY_URL,
+      });
+    }
+
     if (url.pathname === '/api/subscribe') {
       if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
       return handleSubscribe(request, env);

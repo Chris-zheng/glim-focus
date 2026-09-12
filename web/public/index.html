@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glim Focus · 一只陪你专注的猫</title>
-<meta name="description" content="Glim Focus 是一款极简专注计时应用。你每一次专注，都会喂养一只慢慢长大的水彩猫咪。iOS 与 Android 即将同步上线。">
+<title>Glim Focus · 没有连续打卡，只有一本日记</title>
+<meta name="description" content="Glim Focus 是一只住在手机里的猫。没有连续打卡，也没有惩罚 —— 每次专注结束后，它会写下一句它注意到的事。iOS 与 Android。">
 <link rel="icon" href="assets/logo.jpg">
 
 <meta property="og:type" content="website">
-<meta property="og:title" content="Glim Focus · 一只陪你专注的猫">
-<meta property="og:description" content="你每一次专注，都会喂养一只慢慢长大的水彩猫咪。">
+<meta property="og:title" content="Glim Focus · 没有连续打卡，只有一本日记">
+<meta property="og:description" content="每次专注结束后，这只猫会写下一句它注意到的事。不催促，不打分，也不会因为你没坚持而惩罚你。">
 <meta property="og:image" content="https://glim-app.online/assets/hero.jpg">
 <meta property="og:url" content="https://glim-app.online">
 <meta name="twitter:card" content="summary_large_image">
@@ -190,7 +190,22 @@
   .skin.mystery b{font-size:.92rem;font-weight:500}
   .skin-note{text-align:center;color:var(--ink-sub);margin:26px 0 0;font-size:.98rem}
 
-  /* ---------- 下载（QR 占位） ---------- */
+  /* ---------- 它写过的话（引句） ---------- */
+  .quotes{margin:30px 0 0;display:grid;gap:14px}
+  .quote{
+    margin:0;padding:16px 22px;background:var(--paper-2);
+    border-left:3px solid var(--cream-orange);border-radius:0 14px 14px 0;
+    font-size:clamp(1rem,2.1vw,1.1rem);color:var(--ink);
+  }
+  .more{text-align:center;margin:26px 0 0;font-size:.98rem}
+
+  /* 上线状态切换：同一份 HTML 里放「未上线 / 已上线」两套文案，
+     由 /api/status 决定显示哪一套（见文件末尾脚本）。
+     做成两套而不是运行时拼字符串，是因为中英双语靠 CSS 切显示，
+     拼字符串会把两套语言的判定逻辑写进 JS。 */
+  .is-hidden{display:none !important}
+
+  /* ---------- 下载 ---------- */
   .stores{
     display:flex;flex-wrap:wrap;gap:34px;justify-content:center;margin-top:44px;
   }
@@ -250,13 +265,13 @@
   <div class="hero-copy">
     <p class="status">
       <span class="dot" aria-hidden="true"></span>
-      <span data-zh>即将登陆 iOS 与 Android</span>
-      <span data-en>Coming to iOS &amp; Android</span>
+      <span class="state-soon"><span data-zh>即将登陆 iOS 与 Android</span><span data-en>Coming to iOS &amp; Android</span></span>
+      <span class="state-live is-hidden"><span data-zh>已经可以下载了</span><span data-en>Available now</span></span>
     </p>
     <h1 class="wordmark">Glim Focus</h1>
     <p class="tagline">
-      <span data-zh>你每一次专注，都在喂养一只慢慢长大的猫。不催促，不打分，只是安静地陪着。</span>
-      <span data-en>Every session you finish feeds a cat that slowly grows up. No streak shaming, no scores — it simply stays with you.</span>
+      <span data-zh>没有连续打卡，只有一本日记。你专注的时候它在旁边；做完一次，它会写下一句它注意到的事。</span>
+      <span data-en>Not a streak. A diary. It stays beside you while you focus — and after each session it writes down one thing it noticed.</span>
     </p>
 
     <form class="signup" id="signupForm" novalidate>
@@ -264,7 +279,7 @@
         <input type="email" name="email" required autocomplete="email"
                placeholder="you@example.com" aria-label="Email">
         <button type="submit">
-          <span data-zh>抢先体验</span><span data-en>Get early access</span>
+          <span data-zh>上线时通知我</span><span data-en>Email me at launch</span>
         </button>
       </div>
       <p class="formnote">
@@ -323,6 +338,26 @@
   </div>
 </section>
 
+<!-- ===================== 它记得（日记） ===================== -->
+<section class="band">
+  <div class="wrap">
+    <p class="eyebrow"><span data-zh>它记得</span><span data-en>It remembers</span></p>
+    <h2><span data-zh>它不催你，它只是记得你来过</span><span data-en>It never rushes you. It just remembers you came.</span></h2>
+    <p class="lead">
+      <span data-zh>每次专注结束后，猫会写下一句它注意到的事。不是数据摘要，是观察 —— 有时写你，有时写它自己。</span>
+      <span data-en>After every session, the cat writes down one thing it noticed. Not a summary of numbers — an observation. Sometimes about you, sometimes about itself.</span>
+    </p>
+    <div class="quotes">
+      <p class="quote"><span data-zh>「你起身时碰了一下杯子，我听见了。」</span><span data-en>"You knocked your cup when you stood up. I heard it."</span></p>
+      <p class="quote"><span data-zh>「昨天有只鸟停在窗外，我看了很久，它飞走了。」</span><span data-en>"A bird landed outside yesterday. I watched for a long time. Then it left."</span></p>
+      <p class="quote"><span data-zh>「今天很短，但我记得你来过。」</span><span data-en>"Today was short, but I remember you came."</span></p>
+    </div>
+    <p class="more">
+      <a href="/words"><span data-zh>它写过的 96 句话，都在这一页 →</span><span data-en>All 96 things it has written, on one page →</span></a>
+    </p>
+  </div>
+</section>
+
 <!-- ===================== 成长阶段 ===================== -->
 <section class="band">
   <div class="wrap">
@@ -363,8 +398,8 @@
     <p class="eyebrow"><span data-zh>皮肤收藏</span><span data-en>Skin collection</span></p>
     <h2><span data-zh>先给你看这几只，剩下的自己发现</span><span data-en>A few to show — the rest are yours to find</span></h2>
     <p class="lead">
-      <span data-zh>完成特定的专注目标，就能为它解锁新的外观。更多皮肤还藏在路上，等你慢慢解锁。</span>
-      <span data-en>Hit small milestones and it gains new looks. More skins are still on the way — unlock them at your own pace.</span>
+      <span data-zh>完成特定的专注目标，就能为它解锁新的外观。深夜工作的人和清晨早起的人，会遇见不同的猫。</span>
+      <span data-en>Hit small milestones and it gains new looks. The person who works at midnight and the person who rises at dawn will meet different cats.</span>
     </p>
     <div class="skins">
       <div class="skin">
@@ -384,8 +419,8 @@
       <div class="skin mystery"><span class="q">?</span><b><span data-zh>待发现</span><span data-en>?</span></b></div>
     </div>
     <p class="skin-note">
-      <span data-zh>更多皮肤，留给你慢慢发现 🐾</span>
-      <span data-en>The rest, you'll find yourself 🐾</span>
+      <span data-zh>一共十四款水彩皮肤。更多的还锁在图鉴里，等你慢慢解锁 🐾</span>
+      <span data-en>Fourteen watercolour coats in all. The rest are still locked in the gallery 🐾</span>
     </p>
   </div>
 </section>
@@ -416,33 +451,46 @@
         <span class="mark" aria-hidden="true"></span>
         <h3><span data-zh>不卖进度</span><span data-en>No paid shortcuts</span></h3>
         <p>
-          <span data-zh>猫咪的成长与图鉴的解锁，只能靠真实的专注时间换取。首个版本没有任何内购。</span>
-          <span data-en>Growing it and collecting coats take real time spent focusing — nothing else. The first release has no in-app purchases at all.</span>
+          <span data-zh>猫咪的成长与图鉴的解锁，只能靠真实的专注时间换取 —— 永远不能买。首个版本也没有任何内购。</span>
+          <span data-en>Growing it and collecting coats take real time spent focusing — nothing else, ever. The first release has no in-app purchases either.</span>
         </p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ===================== 下载（QR 占位） ===================== -->
+<!-- ===================== 下载 =====================
+     两个按钮的 href 先指向自家的 /dl/<平台>（由 Worker 按 LIVE 决定落点），
+     页面加载后再读 /api/status：**已上架的平台直接换成真实商店地址**。
+     这样上架当天只需要翻 Worker 里的 LIVE 两个开关，这一页一个字都不用改。
+     扫码的路径不变。 -->
 <section class="band">
   <div class="wrap">
     <p class="eyebrow"><span data-zh>下载</span><span data-en>Download</span></p>
-    <h2><span data-zh>很快就能把它带回家</span><span data-en>Almost ready to bring it home</span></h2>
+    <h2>
+      <span class="state-soon" style="display:contents"><span data-zh>很快就能把它带回家</span><span data-en>Almost ready to bring it home</span></span>
+      <span class="state-live is-hidden" style="display:contents"><span data-zh>现在就把它带回家</span><span data-en>Bring it home now</span></span>
+    </h2>
     <p class="lead" style="text-align:center;margin:0 auto">
-      <span data-zh>扫码或点击即可下载。还没上线时，会先把你带回这一页。</span>
-      <span data-en>Scan or tap to download. Before launch, it simply brings you back here.</span>
+      <span class="state-soon"><span data-zh>还没有上架。扫码或点击会先把你带回这一页。</span><span data-en>Not live yet. Scanning or tapping simply brings you back here.</span></span>
+      <span class="state-live is-hidden"><span data-zh>扫码或点击即可下载。下面两张卡片会写明各端当前的状态。</span><span data-en>Scan or tap to download. The two cards below show each platform's current status.</span></span>
     </p>
     <div class="stores">
-      <a class="store" href="/dl/ios">
+      <a class="store" id="store-ios" href="/dl/ios">
         <img class="qr" src="assets/qr-ios.svg" width="128" height="128" alt="App Store 下载二维码">
         <b>App Store</b>
-        <span class="soon"><span data-zh>iPhone · iPad</span><span data-en>iPhone &amp; iPad</span></span>
+        <span class="soon">
+          <span class="state-soon"><span data-zh>iPhone · iPad · 即将上线</span><span data-en>iPhone &amp; iPad · coming soon</span></span>
+          <span class="state-live is-hidden"><span data-zh>iPhone · iPad · 立即下载</span><span data-en>iPhone &amp; iPad · download</span></span>
+        </span>
       </a>
-      <a class="store" href="/dl/android">
+      <a class="store" id="store-android" href="/dl/android">
         <img class="qr" src="assets/qr-android.svg" width="128" height="128" alt="Google Play 下载二维码">
         <b>Google Play</b>
-        <span class="soon"><span data-zh>安卓（中国大陆暂不支持）</span><span data-en>Android</span></span>
+        <span class="soon">
+          <span class="state-soon"><span data-zh>Android · 即将上线（中国大陆暂未上架）</span><span data-en>Android · coming soon (not in mainland China yet)</span></span>
+          <span class="state-live is-hidden"><span data-zh>Android · 立即下载（中国大陆暂未上架）</span><span data-en>Android · download (not in mainland China yet)</span></span>
+        </span>
       </a>
     </div>
   </div>
@@ -453,15 +501,15 @@
   <div class="wrap">
     <h2><span data-zh>它已经在等了</span><span data-en>It's already waiting</span></h2>
     <p class="lead">
-      <span data-zh>留个邮箱，上线那天我们通知你一次。</span>
-      <span data-en>Leave your email. We'll write once, on launch day.</span>
+      <span class="state-soon"><span data-zh>留个邮箱，上线那天我们通知你一次。</span><span data-en>Leave your email. We'll write once, on launch day.</span></span>
+      <span class="state-live is-hidden"><span data-zh>你在的地区还没上架？留个邮箱，上了我们告诉你一次。</span><span data-en>Not available where you are yet? Leave your email and we'll write once when it is.</span></span>
     </p>
     <form class="signup" id="signupForm2" novalidate>
       <div class="field">
         <input type="email" name="email" required autocomplete="email"
                placeholder="you@example.com" aria-label="Email">
         <button type="submit">
-          <span data-zh>抢先体验</span><span data-en>Get early access</span>
+          <span data-zh>上线时通知我</span><span data-en>Email me at launch</span>
         </button>
       </div>
       <p class="formmsg" role="status" aria-live="polite"></p>
@@ -507,6 +555,44 @@
 
   document.getElementById('langToggle').addEventListener('click', function () {
     setLang(document.documentElement.lang === 'en' ? 'zh-CN' : 'en');
+  });
+
+  // ---------- 上线状态 ----------
+  //
+  // 唯一的上架开关在 Worker 里（web/worker/index.js 的 LIVE）。
+  // 这里只负责把「未上线 / 已上线」两套文案切过来，并在已上架时
+  // 把商店按钮从自家的 /dl 换成真实商店地址（桌面用户点了就能直接到商店）。
+  //
+  // 任何一步失败都保持页面默认的「未上线」文案 —— 这是安全的一侧：
+  // 说「即将上线」而其实已上架，只是少一次点击；反过来会让用户点进 404。
+  function setLive(root, on) {
+    Array.prototype.forEach.call(root.querySelectorAll('.state-soon'), function (el) {
+      el.classList.toggle('is-hidden', on);
+    });
+    Array.prototype.forEach.call(root.querySelectorAll('.state-live'), function (el) {
+      el.classList.toggle('is-hidden', !on);
+    });
+  }
+
+  function applyPlatform(id, live, storeUrl) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    setLive(el, live);
+    var label = el.querySelector('.soon');
+    if (label) label.classList.toggle('on', live);
+    if (live && storeUrl) el.setAttribute('href', storeUrl);
+  }
+
+  fetch('/api/status').then(function (r) {
+    return r.ok ? r.json() : null;
+  }).then(function (s) {
+    if (!s) return;
+    var any = !!(s.ios || s.android);
+    setLive(document, any);           // 首屏状态行、下载区标题与说明、结尾 CTA
+    applyPlatform('store-ios', !!s.ios, s.iosUrl);
+    applyPlatform('store-android', !!s.android, s.androidUrl);
+  }).catch(function () {
+    /* 保持默认（未上线） */
   });
 
   // ---------- 订阅 ----------

@@ -10,7 +10,13 @@
     "directory": "./web/public",
     "binding": "ASSETS",
     // 单页站点：未匹配到的路径回 404.html（暂无，则回 index.html 之外的默认 404）
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+
+    // Worker 必须跑在静态资源匹配**之前**，否则 www 的 301 只对「不存在的路径」生效。
+    // 实测（2026-09-12）：不加这行时 www/ 、www/words 直接由 assets 命中返回 200，
+    // 只有 www/nonexistent 才落到 Worker 拿到 301 —— 等于两个域名各自提供全站内容，
+    // 既没有规范化，也让「绑定 www」这件事看起来做完了其实没有。
+    "run_worker_first": true
   },
 
   // 邮箱订阅存储（可选，先部署后再加）。

@@ -68,12 +68,25 @@ def block_end(src, open_paren_idx):
     raise ValueError("unbalanced parentheses")
 
 
+def has_slot(s):
+    return "{" in s or "}" in s
+
+
 def strings_in(body):
+    """取出池子里的**全部**句子，含带槽位的模板。
+
+    曾经在这里就把带槽位的句子丢掉，结果是一个隐蔽的错误：
+    中英两个池子按下标一一对应，但**同一个下标两边不一定都有槽位**
+    （morning[5] 中文是「你{意图}的时候打了两个哈欠」，英文是无槽位的整句），
+    于是过滤后 zh 剩 5 条、en 剩 6 条，再 zip 就整体错位 ——
+    中文句子被配上了别人的英文，多出来的那条英文还被塞进中文栏显示。
+
+    所以过滤必须推迟到**配对之后**（见 [pair]）：下标是两种语言唯一的对齐依据，
+    一旦在配对前改变列表长度，这个依据就没了。
+    """
     out = []
     for m in re.finditer(r'"((?:[^"\\]|\\.)*)"', body):
         s = m.group(1).replace('\\"', '"')
-        if "{" in s or "}" in s:   # 带槽位的模板不在页面上出现
-            continue
         if s.strip():
             out.append(s)
     return out
@@ -112,16 +125,30 @@ DM = parse_maps(DIARY_SRC)          # zh / en / zhCoda / enCoda
 LL = parse_lists(LETTER_SRC)        # zhGreeting / enGreeting / zhClose / enClose / zhIdle / enIdle
 
 
+WARNINGS = []
+
+
+def zip_by_index(z, e, label):
+    """按下标配对，**两边都是整句**才收录。
+
+    只要有一侧带槽位就整行丢掉：页面上一行是中英同一句话的两种写法，
+    缺了一侧就只能拿另一侧顶替 —— 那正是之前中文栏里出现英文的原因。
+
+    长度不等说明中英池子脱节了（漏翻或多加），这是要修的代码问题，
+    不是页面该去兜的事，所以只报警不静默兜底。
+    """
+    if len(z) != len(e):
+        WARNINGS.append("%s: 中英池长度不等（zh=%d en=%d），多出的部分未收录" % (label, len(z), len(e)))
+    return [(a, b) for a, b in zip(z, e) if not has_slot(a) and not has_slot(b)]
+
+
 def pair(zh_map, en_map, key):
-    """按 key 取中英两组，长度不等时各自保留（宁可单语也不要丢句）"""
-    return list(zip(zh_map.get(key, []), en_map.get(key, [])))
+    return zip_by_index(zh_map.get(key, []), en_map.get(key, []), key)
 
 
 def untaken(zh_map, en_map, key):
-    """某一侧多出来的句子，补在末尾"""
-    z, e = zh_map.get(key, []), en_map.get(key, [])
-    n = min(len(z), len(e))
-    return [(s, "") for s in z[n:]] + [("", s) for s in e[n:]]
+    """保留旧签名以免调用点散落改动；对齐已由 [zip_by_index] 保证，这里恒为空。"""
+    return []
 
 
 def period_lines(cat):
@@ -138,10 +165,7 @@ def merged_lines(keys, zh_map, en_map):
 
 
 def letter_pairs(zh_list, en_list):
-    n = min(len(LL[zh_list]), len(LL[en_list]))
-    rows = list(zip(LL[zh_list][:n], LL[en_list][:n]))
-    rows += [(s, "") for s in LL[zh_list][n:]] + [("", s) for s in LL[en_list][n:]]
-    return rows
+    return zip_by_index(LL[zh_list], LL[en_list], zh_list)
 
 
 def section(title, lines):
@@ -149,10 +173,9 @@ def section(title, lines):
         return ""
     items = []
     for zh, en in lines:
-        if not zh:
-            zh, en = en, en          # 只有一侧时两边都显示，不出现空行
-        elif not en:
-            en = zh
+        # 到这里两侧必然都有内容（见 zip_by_index）。若不然是解析出了问题，
+        # 宁可让脚本炸掉，也不要像从前那样拿英文顶替中文再发到线上。
+        assert zh and en, "未配对的句子不应进入页面: %r / %r" % (zh, en)
         items.append(
             '      <p class="q"><span data-zh>%s</span><span data-en>%s</span></p>'
             % (html.escape(zh), html.escape(en))
@@ -209,6 +232,8 @@ def main():
 
     io.open(OUT, "w", encoding="utf-8").write(PAGE % (total, total, total, "".join(parts)))
     print("wrote %s · %d 句 · 分组 %d" % (OUT, total, len([p for p in parts if p])))
+    for w in WARNINGS:
+        print("  ⚠ %s" % w)
     for name, d in (("DiaryTemplates", DM), ("LetterGenerator", LL)):
         for k, v in d.items():
             print("  %-16s %-12s %d" % (name, k, len(v)))

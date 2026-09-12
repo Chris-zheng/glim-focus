@@ -48,3 +48,6 @@ artwork/store/preview_*.png
 
 # Claude Code 本机权限设置（不要同步到另一台开发机）
 .claude/settings.local.json
+
+# 邮件订阅名单导出（用户数据，绝不入库）
+glim-subs*.csv

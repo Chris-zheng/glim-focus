@@ -10,12 +10,12 @@
 
 **代码与素材已经具备提审条件；卡住提审的不是代码，是外部事项。**
 
-> **2026-09-12 更新**：原三件阻塞已清掉两件，并确认了大陆区可上架。剩下的只有账号迁移。
+> **2026-09-12 更新**：原三件阻塞**已清掉两件**（`/words` 与 `www`），并确认了大陆区可上架。剩下的只有账号迁移。
 
 | # | 阻塞项 | 归属 | 状态 |
 | :-- | :--- | :--- | :--- |
 | **B-1** | **iOS 开发者账号公司迁移** | 你 / Mac | 🔄 **进行中**。迁移完成前不要上传构建（可能签在错的主体上）。见《App Store Connect 填写清单》§〇 |
-| ~~B-2~~ | ~~`www.glim-app.online` 未绑定~~ | 你 | ⏸ 仍未绑定，但**不阻塞提审**（只宣传根域即可）。降级为 D-5 |
+| ~~B-2~~ | ~~`www.glim-app.online` 未绑定~~ | — | 🔄 **2026-09-12 已配置**：`wrangler.jsonc` 声明 Custom Domain，deploy 已挂上，DNS 记录已建；**证书签发中**，签完即生效 |
 | ~~B-3~~ | ~~`/words` 页面尚未部署~~ | — | ✅ **2026-09-12 已部署**，四个页面实测全部 200。部署前发现并修掉了页面中英错位的 bug，见下 |
 
 **除此之外：Android 现在就能传，iOS 只等账号。**
@@ -38,11 +38,11 @@
 
 | 项 | 状态 | 证据 |
 | :--- | :--- | :--- |
-| Android versionCode / versionName | ✅ `3` / `1.0.0` | `androidApp/build.gradle.kts`；merged manifest 实测 `versionName="1.0.0"` |
+| Android versionCode / versionName | ✅ `3` / `1.0` | `androidApp/build.gradle.kts`；merged manifest 实测 `versionName="1.0"` |
 | Android Release 构建 | ✅ AAB 24.9 MB，`jar verified.` | `:androidApp:bundleRelease`（R8 minify + shrinkResources + lintVital 全过） |
 | R8 映射与堆栈可读性 | ✅ | `mapping.txt` 随 AAB 上传，Kotlin 崩溃可还原 |
 | 未打包 native 符号提示 | ✅ 可忽略 | AAB 内唯一 `.so` 是 Google 预编译的 `androidx.graphics.path` |
-| iOS 版本 | ✅ 构建产物实测 `1.0.0` / build `2` | Info.plist 曾写死版本号使 pbxproj 失效，已修，见 §六-3 |
+| iOS 版本 | ✅ 构建产物实测 `1.0` / build `2` | Info.plist 曾写死版本号使 pbxproj 失效，已修，见 §六-3 |
 | iOS 编译验证 | ✅ Mac 于 2026-09-12 验证 | `:shared:iosSimulatorArm64Test` 66 项全过；Xcode 构建产物版本号已核 |
 | 权限 | ✅ 仅 `INTERNET` + `POST_NOTIFICATIONS` + FileProvider | `AndroidManifest.xml`，与商店声明一致 |
 | DB 迁移 | ✅ 到 v8，Release 无 destructive fallback | v5→v6→v7→v8 链路完整；Debug 才允许重建 |
@@ -93,7 +93,7 @@
 | `/privacy` | **200** | ✅ 已上线（提审必填 URL） |
 | `/support` | **200** | ✅ 已上线，含 6 条 FAQ |
 | `/words`（它写过的话，96 句） | **200** | ✅ **已部署**（原 404）。句数从 98 降为 96：那 2 条是错位产物，不是真句子 |
-| `www` → 根域 301 | **000**（DNS 不解析） | ❌ 未绑定，不阻塞提审 → D-5 |
+| `www` → 根域 301 | 🔄 证书签发中 | 已挂 Custom Domain，`dig` 已能解析到 Cloudflare。重定向代码一直都在，缺的只是解析记录与证书 |
 
 **部署过程（2026-09-12，Mac）**：`npx wrangler deploy` 上传 4 个文件，
 `/`、`/privacy`、`/support`、`/words` 复测**全部 200**，线上 `/` 已含 `href="/words"`。
@@ -175,9 +175,13 @@
 <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
 ```
 
-重新构建实测：**1.0.0 / build 2** ✅
+重新构建实测：**1.0 / build 2** ✅
 
-同时把 Android `versionName` 统一为 `"1.0.0"`。
+**版本号定为两位的 `1.0`（2026-09-12 决定），两端一致。**
+先统一成 `1.0.0`，随后改回 `1.0`：首发之前没发过任何补丁，
+第三位是个恒为 0 的占位，却要在 pbxproj 和 build.gradle.kts 两处各维护一次。
+真发补丁时直接升 `1.0.1`，商店和用户都认这个写法，不会因为「跳过了 1.0.0」而困惑。
+
 今后递增构建号只改 `CURRENT_PROJECT_VERSION` 一处。
 
 ## 七、双端同步状态（本次已核对）
@@ -196,7 +200,7 @@
 1. `git pull` 最新 main，跑一次 iOS 构建 + 66 个单测；
 2. 按新顺序重跑截图合成（`compose_store_images.py ... iPhone69,iPhone65,iPad13`）；
 3. 账号迁移完成后改 `TEAM_ID`、Archive 上传 TestFlight；
-4. 决定 §六-1（是否首发前接 posthog-ios）。
+4. ~~决定 §六-1~~ ✅ 已决：首发走 B，v1.1 走 C（ktor 直发）。
 
 ## 八、上架前 To-Do（本人，按顺序）
 
@@ -219,7 +223,7 @@
 | **A-5** | App Store：账号迁移完成后改 `TEAM_ID` → Archive → TestFlight | 🔄 **迁移进行中**，唯一真阻塞项 |
 | **A-7** | 审核备注：无需账号、全部功能首启可用、《提审文案》§七 | ⏳ 文案已备好，随提审一起填 |
 | ~~A-10~~ | ~~大陆 Android 怎么办~~ | ✅ **已决：首发聚焦「大陆 iOS + 海外双端」，国内安卓渠道不做**。见下，带三条执行要求 |
-| **A-11** | ⚠️ **新增：官网下载区还是「即将上线」占位** | 上线当天要换 —— `web/public/index.html` 的两个二维码是 `data-qr` 占位符，商店链接尚未填入 |
+| **A-11** | ⚠️ **新增：官网下载区还是「即将上线」占位** | `web/public/index.html` 的两个二维码是 `data-qr` 占位符。**不必等上架才能做**，见下 |
 
 #### ~~A-10~~ —— **已决（2026-09-12）：首发聚焦「大陆 iOS + 海外双端」，国内安卓渠道不做**
 
@@ -246,6 +250,32 @@
 > 记一笔：这条原文档完全没有。原 §二 假设「大陆区不可上」时两端都不引导，
 > 答案变成「可以」之后，**iOS 与 Android 的结论分叉了**，而分叉本身没人去看。
 > 一个决策项的答案变了，要回头检查它的前提还覆不覆盖新情况。
+
+#### A-11：二维码不必等上架，但直接指商店就必须等
+
+常见的误解是「要等 App 正式上架才能拿到链接」。实际上：
+
+| 商店 | 链接 | 什么时候能知道 |
+| :--- | :--- | :--- |
+| App Store | `https://apps.apple.com/app/id<APP_ID>` | **建了 App 记录就有**（Apple ID 数字在 App Store Connect 里），但**上架前访问是 404** |
+| Google Play | `https://play.google.com/store/apps/details?id=com.chaozheng.glim` | **现在就能推出来**（包名即链接），同样**发布前 404** |
+
+所以链接本身早就可知，卡住的不是「知不知道」，是**指过去会不会 404**。
+
+**建议不要把商店链接直接编进二维码，改成指向自家的 `glim-app.online/dl`。** 三个好处：
+
+1. **二维码在 D-3 就能定稿，之后永不变** —— 印进小红书配图、海报、名片都不怕，
+   商店链接变了（换区、改 App ID）也不用重做图
+2. **上架当天只改 Worker 的一行跳转目标**，不用重新生成图片再部署
+3. **可以按平台分流**，这一条直接解决 A-10 的纪律 ②：
+   - iOS → App Store
+   - 海外 Android → Google Play
+   - **大陆 Android → 官网邮件订阅**，而不是把人丢到一个装不了的 Play 页面
+
+第 3 条是关键：扫码的人不会读平台说明，`/dl` 是唯一能在「人已经扫了」之后还纠正落点的地方。
+
+> 未做。实现量约 20 行（`web/worker/index.js` 加一个 `/dl` 分支，
+> 按 `User-Agent` 与 `CF-IPCountry` 分流）。
 
 ### B. 首发日（详见《首发宣发执行包 v1》）
 
@@ -276,7 +306,7 @@
 | ~~D-2~~ | ~~字体子集化~~ | **已于 2026-08-28 完成（3.22MB），此条作废** —— 见 §六-2 |
 | **D-3** | **iOS 接分析：ktor 直发 capture（不是 posthog-ios）** | 首发已定走 B，这是补盲区的既定方案。方案细节与理由见 §六-1，代码里的 TODO 同步指向它 |
 | D-4 | 日记单条分享 | 独一无二那句才是传播物 |
-| D-5 | 绑定 `www.glim-app.online` | **纯 DNS 问题**：301 重定向的代码 `web/worker/index.js` 早就写好了（`REDIRECT_HOSTS`），只差在 Cloudflare 加自定义域。原 B-2 降级而来，不阻塞提审 |
+| ~~D-5~~ | ~~绑定 `www.glim-app.online`~~ | ✅ **2026-09-12 已完成**。做法：`wrangler.jsonc` 里加 `routes` 两条 `custom_domain`（**根域必须一起声明**，否则 wrangler 面对的是一份少了根域的期望状态），`wrangler deploy` 自动建解析并签证书。顺带把 `workers_dev` 显式设为 `true` —— 加了 `routes` 之后它会默认关掉，而它原本是开着的 |
 | D-6 | 清理远程旧分支 | 3 个已核实可删：`chore/quota-and-privacy`、`fix/ios-blockers-v0.3`、`fix/kmp-migration-compile`。另有 6 个已完全并入 main（`0 ahead`）也可删 |
 | D-7 | 爪印起跑点与顶部文字重叠（`TODO(起跑点)`） | 观感问题，需两端一起改+重跑几何测试 |
 

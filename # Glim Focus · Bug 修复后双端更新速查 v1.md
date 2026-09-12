@@ -49,7 +49,7 @@ jarsigner -verify androidApp/build/outputs/bundle/release/androidApp-release.aab
 1. 递增 **Build**（不是 Marketing version）：
    - Xcode → target → General → **Build** 从 `1` 改成 `2`
    - 或 `iosApp.xcodeproj/project.pbxproj` 的 `CURRENT_PROJECT_VERSION = 2`
-   - `MARKETING_VERSION`（1.0.0）**可保持不变** —— 只有对外版本号变化时才改
+   - `MARKETING_VERSION`（1.0）**可保持不变** —— 只有对外版本号变化时才改
 2. **Product → Archive** → Distribute App → **App Store Connect** → Upload
 3. 等待处理（几分钟-1 小时，App Store Connect → TestFlight 出现新 build）
 
@@ -133,7 +133,7 @@ jarsigner -verify androidApp/build/outputs/bundle/release/androidApp-release.aab
 | 平台 | 字段 | 当前值 | 下次 |
 | :--- | :--- | :--- | :--- |
 | Android | versionCode / versionName | 1 / "1.0" | 2 / "1.0"（或 1.0.1） |
-| iOS | CURRENT_PROJECT_VERSION / MARKETING_VERSION | 1 / 1.0.0 | 2 / 1.0.0（或 1.0.1） |
+| iOS | CURRENT_PROJECT_VERSION / MARKETING_VERSION | 1 / 1.0 | 2 / 1.0（或 1.0.1） |
 
 ---
 

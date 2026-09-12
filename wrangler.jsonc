@@ -25,5 +25,21 @@
      { "binding": "SUBSCRIBERS", "id": "817b9e70e05f485a861367fb4fcdc035" }
   ],
 
+  // 自定义域。**根域必须一起声明**：它原本是在 Dashboard 手工加的，
+  // 只写 www 会让 wrangler 面对一份「少了根域」的期望状态。
+  // 两条都写，deploy 对已存在的那条是幂等的。
+  //
+  // www 的 301 逻辑在 web/worker/index.js 的 REDIRECT_HOSTS 里，早就写好了 ——
+  // 一直不生效纯粹是因为 www 没有解析记录，请求根本到不了 Worker。
+  // 加了 routes 之后 workers.dev 默认会被关掉，而它在此之前是开着的
+  // （glim-app.oahcchao.workers.dev，用来不碰正式域名就能预览）。
+  // 显式保留，避免这次改动顺手拿走一个原本存在的东西。
+  "workers_dev": true,
+
+  "routes": [
+    { "pattern": "glim-app.online", "custom_domain": true },
+    { "pattern": "www.glim-app.online", "custom_domain": true }
+  ],
+
   "observability": { "enabled": true }
 }

@@ -199,12 +199,11 @@
     background:var(--paper-2);border:1px solid var(--rule);border-radius:22px;
     padding:26px 20px 22px;box-shadow:var(--shadow);
   }
-  .qrph{
-    width:128px;height:128px;margin:0 auto 16px;
-    display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);
-    gap:3px;padding:10px;background:#fff;border-radius:10px;
-  }
-  .qrph span{background:var(--ink);border-radius:2px}
+  /* 真实二维码：沿用占位块的白底与圆角，尺寸保持 128 以免影响这一段的排版 */
+  .qr{width:128px;height:128px;margin:0 auto 16px;display:block;
+      background:#fff;border-radius:10px;padding:10px;box-sizing:border-box}
+  a.store{text-decoration:none;color:inherit}
+  a.store:hover .qr{box-shadow:0 2px 10px rgba(0,0,0,.10)}
   .store b{font-family:var(--f-display);font-weight:600;font-size:1.12rem;display:block;margin-bottom:4px}
   .store .soon{font-size:13px;color:var(--ink-faint);letter-spacing:.04em}
   .store .soon.on{color:var(--cream-orange-deep)}
@@ -431,20 +430,20 @@
     <p class="eyebrow"><span data-zh>下载</span><span data-en>Download</span></p>
     <h2><span data-zh>很快就能把它带回家</span><span data-en>Almost ready to bring it home</span></h2>
     <p class="lead" style="text-align:center;margin:0 auto">
-      <span data-zh>上线后，扫码即可下载。两个商店的二维码很快就会亮起来。</span>
-      <span data-en>Scan to download once we launch. Both QR codes will light up soon.</span>
+      <span data-zh>扫码或点击即可下载。还没上线时，会先把你带回这一页。</span>
+      <span data-en>Scan or tap to download. Before launch, it simply brings you back here.</span>
     </p>
     <div class="stores">
-      <div class="store">
-        <div class="qrph" data-qr="0" role="img" aria-label="App Store 下载二维码（即将上线）"></div>
+      <a class="store" href="/dl/ios">
+        <img class="qr" src="assets/qr-ios.svg" width="128" height="128" alt="App Store 下载二维码">
         <b>App Store</b>
-        <span class="soon"><span data-zh>即将上线</span><span data-en>Coming soon</span></span>
-      </div>
-      <div class="store">
-        <div class="qrph" data-qr="1" role="img" aria-label="Google Play 下载二维码（即将上线）"></div>
+        <span class="soon"><span data-zh>iPhone · iPad</span><span data-en>iPhone &amp; iPad</span></span>
+      </a>
+      <a class="store" href="/dl/android">
+        <img class="qr" src="assets/qr-android.svg" width="128" height="128" alt="Google Play 下载二维码">
         <b>Google Play</b>
-        <span class="soon"><span data-zh>即将上线</span><span data-en>Coming soon</span></span>
-      </div>
+        <span class="soon"><span data-zh>安卓（中国大陆暂不支持）</span><span data-en>Android</span></span>
+      </a>
     </div>
   </div>
 </section>
@@ -508,26 +507,6 @@
 
   document.getElementById('langToggle').addEventListener('click', function () {
     setLang(document.documentElement.lang === 'en' ? 'zh-CN' : 'en');
-  });
-
-  // ---------- 下载二维码占位（上线后替换为真实链接/图片） ----------
-  // 固定伪随机内部块，做出"即将点亮"的 QR 质感；边框三边实心模拟定位角。
-  var QR_FILLS = [
-    [14, 16, 20, 22, 27, 30, 33, 35, 40, 43, 46, 24],
-    [13, 18, 21, 25, 28, 31, 36, 38, 42, 45, 47, 23]
-  ];
-  document.querySelectorAll('[data-qr]').forEach(function (el, idx) {
-    var fills = QR_FILLS[idx % QR_FILLS.length];
-    var cells = '';
-    for (var i = 0; i < 49; i++) {
-      var row = Math.floor(i / 7), col = i % 7;
-      // 外框 + 左上/右下定位角（QR 视觉）
-      var onFrame = (row === 0 || row === 6 || col === 0 || col === 6);
-      var corner = (row < 3 && col < 3) || (row > 3 && col > 3);
-      var filled = onFrame || corner || fills.indexOf(i) > -1;
-      cells += '<span' + (filled ? '' : ' style="background:transparent"') + '></span>';
-    }
-    el.innerHTML = cells;
   });
 
   // ---------- 订阅 ----------

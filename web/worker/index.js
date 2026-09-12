@@ -12,6 +12,31 @@
 const CANONICAL_HOST = 'glim-app.online';
 const REDIRECT_HOSTS = new Set(['www.glim-app.online']);
 
+/**
+ * 商店地址。
+ *
+ * 这两个链接**在上架之前就已经确定**（App Store 建了 App 记录就有数字 ID，
+ * Play 的地址直接由包名推出），只是在发布前访问会 404。
+ * 所以二维码不必等上架才能印 —— 让它指向 /dl，由这里决定落点即可。
+ */
+const APP_STORE_URL = 'https://apps.apple.com/app/id6803034794';
+const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.chaozheng.glim';
+
+/**
+ * 各端是否已经上架。**这是全站唯一需要在发布当天改的开关。**
+ *
+ * 置 false 时 /dl 把人送回官网下载区，而不是送进一个 404 的商店页。
+ * 二维码因此可以现在就印、现在就发，图永远不用重做。
+ */
+const LIVE = { ios: false, android: false };
+
+/**
+ * 大陆安卓装不了 Google Play（A-10：首发不做国内应用市场）。
+ * 把这些人送到官网留邮箱，而不是送进一个打不开的 Play 页面 ——
+ * 扫码的人不会读文案里的平台说明，这里是唯一还能纠正落点的地方。
+ */
+const CN = 'CN';
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -26,6 +51,11 @@ export default {
       });
     }
 
+    // /dl → 按平台分流到商店；/dl/ios、/dl/android 强制指定（用于文案里点名平台的场合）
+    if (url.pathname === '/dl' || url.pathname.startsWith('/dl/')) {
+      return handleDownload(url, request);
+    }
+
     if (url.pathname === '/api/subscribe') {
       if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
       return handleSubscribe(request, env);
@@ -35,6 +65,46 @@ export default {
     return env.ASSETS.fetch(request);
   },
 };
+
+/**
+ * 下载分流。
+ *
+ * 落点只有三种：商店、官网下载区（未上架）、官网留邮箱（大陆安卓）。
+ * 一律 302 而不是 301：301 会被浏览器长期缓存，
+ * 上架当天把 LIVE 翻成 true 之后，扫过码的人会一直停在旧落点上。
+ */
+function handleDownload(url, request) {
+  const forced = url.pathname.slice(4); // '' | 'ios' | 'android'
+  const ua = (request.headers.get('User-Agent') || '').toLowerCase();
+  const country = request.headers.get('CF-IPCountry') || '';
+
+  const platform =
+    forced === 'ios' || forced === 'android'
+      ? forced
+      : /iphone|ipad|ipod/.test(ua) ? 'ios'
+      : /android/.test(ua) ? 'android'
+      : 'other';
+
+  const home = `https://${CANONICAL_HOST}/`;
+
+  if (platform === 'ios') {
+    return redirect(LIVE.ios ? APP_STORE_URL : home);
+  }
+  if (platform === 'android') {
+    // 大陆安卓即使已上架 Play 也装不了，始终导向官网（留邮箱）
+    if (country === CN) return redirect(home);
+    return redirect(LIVE.android ? PLAY_URL : home);
+  }
+  // 桌面与识别不出的 UA：回官网，让人自己选
+  return redirect(home);
+}
+
+function redirect(location) {
+  return new Response(null, {
+    status: 302,
+    headers: { Location: location, 'Cache-Control': 'no-store' },
+  });
+}
 
 function json(body, status) {
   return new Response(JSON.stringify(body), {

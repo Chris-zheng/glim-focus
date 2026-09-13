@@ -2,13 +2,18 @@ package com.chaozheng.glim
 
 import com.chaozheng.glim.domain.focus.FocusTimer
 import com.chaozheng.glim.domain.focus.ReturnDecision
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /**
- * 计时器的离开规则。
+ * 计时器的离开规则与结算权。
  *
  * 时间分支由纯函数 [FocusTimer.decideReturn] 承载，这里用固定时刻覆盖：
  * 熄屏不算离开、切走 20 秒宽容、到点按计划时长完成、自由计时熄屏封顶。
@@ -46,6 +51,45 @@ class FocusTimerTest {
         val timer = FocusTimer(CoroutineScope(Dispatchers.Default))
         timer.onForegrounded()
         assertEquals(ReturnDecision.Continue, timer.onForegrounded())
+    }
+
+    // ——— 结算权：只发放一次 ———
+
+    @Test
+    fun settlement_can_be_claimed_only_once() {
+        val timer = FocusTimer(CoroutineScope(Dispatchers.Default))
+        timer.start(planned25)
+        assertTrue(timer.claimSettlement(), "第一次应取得结算权")
+        assertFalse(timer.isRunning, "取得结算权即停表")
+        assertFalse(timer.claimSettlement(), "同一轮不能结算两次")
+    }
+
+    @Test
+    fun settlement_cannot_be_claimed_before_start() {
+        val timer = FocusTimer(CoroutineScope(Dispatchers.Default))
+        assertFalse(timer.claimSettlement())
+    }
+
+    @Test
+    fun countdown_end_callback_can_still_settle() = runBlocking {
+        // 回归（2026-09-13）：到点时计时器先 stop() 再回调，结算侧以 isRunning 作守卫，
+        // 结果倒计时走完却不结算。这里真实跑一个 1 秒的倒计时，确认回调里仍能取得结算权。
+        val timer = FocusTimer(CoroutineScope(Dispatchers.Default))
+        val claimed = CompletableDeferred<Boolean>()
+        timer.onCountdownFinished = { claimed.complete(timer.claimSettlement()) }
+        timer.start(1)
+        assertTrue(withTimeout(5_000) { claimed.await() }, "倒计时到点后必须能结算")
+        assertFalse(timer.isRunning)
+    }
+
+    @Test
+    fun restarting_grants_a_fresh_settlement() {
+        // 首轮 5 分钟中途结束后，下一轮是全新的一轮，必须能再次结算
+        val timer = FocusTimer(CoroutineScope(Dispatchers.Default))
+        timer.start(5 * 60)
+        assertTrue(timer.claimSettlement())
+        timer.start(5 * 60)
+        assertTrue(timer.claimSettlement())
     }
 
     // ——— 熄屏 / 锁屏：不算离开 ———

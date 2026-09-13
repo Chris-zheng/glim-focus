@@ -29,21 +29,24 @@
 | :--- | :--- | :--- |
 | Bundle ID | `com.chaozheng.glim` | 双端一致；App Store Connect 建 App 时必须逐字符相同 |
 | App 名称 | `Glim Focus` | |
-| **Team ID** | **`7APT78R6A9`** | ⚠️ **个人账号，公司账号下来后必须改** |
-| 版本号 | `1.0`（`CFBundleShortVersionString`） | |
-| 构建号 | `1`（`CFBundleVersion`） | 每次上传必须递增，见 §四 |
+| **Team ID** | **`7APT78R6A9`** | ✅ 公司账号迁移已完成（2026-09-13），**Team ID 不变**，无需改 |
+| 版本号 | `1.0`（`CFBundleShortVersionString` ← `MARKETING_VERSION`） | |
+| 构建号 | `5`（`CFBundleVersion` ← `CURRENT_PROJECT_VERSION`） | 每次上传必须递增；分配记录见 §四 |
 | 部署目标 | iOS **15.3** | |
 | 设备族 | `1,2` = iPhone + iPad | 决定了 iPad 截图是必交项 |
 | 出口合规 | `ITSAppUsesNonExemptEncryption = false` | 已写入，免去每次上传手答 |
 | 隐私清单 | `iosApp/iosApp/PrivacyInfo.xcprivacy` | 已验证会打进 `.app` bundle |
 | 脚本沙箱 | `ENABLE_USER_SCRIPT_SANDBOXING = NO` | KMP 构建脚本需要，**不要改成 YES** |
 
-### 公司账号到位后要改的两处
+### 公司账号到位后要改的两处 —— ✅ 已完成（2026-09-13）
 
-1. `iosApp/Configuration/Config.xcconfig` → `TEAM_ID=<公司 Team ID>`
-2. Xcode → Signing & Capabilities → Team 选公司实体
+1. ~~`iosApp/Configuration/Config.xcconfig` → `TEAM_ID=<公司 Team ID>`~~ —— 个人转公司，**Team ID 不变**，无需改
+2. ~~Xcode → Signing & Capabilities → Team 选公司实体~~ —— **不要在这里切 Team**：
+   工程里 `DEVELOPMENT_TEAM` 必须保持 `"${TEAM_ID}"`。在界面上改过会被 Xcode 写成空字符串、覆盖 xcconfig，
+   归档时报「Signing for "iosApp" requires a development team」（2026-09-13 新 Mac 上实际踩过）
 
-改完先在真机跑一次，确认自动签名能出证书，再谈归档。
+新 Mac 上初始没有任何签名证书：先在 Xcode → Settings → Accounts 登录能管理该团队的 Apple ID，
+真机跑一次确认自动签名能出证书，再谈归档。
 
 ---
 
@@ -92,8 +95,24 @@ Xcode → 目标设备选 "Any iOS Device (arm64)" → Product → Archive
 归档成功后 Organizer → Distribute App → App Store Connect → Upload。
 
 **构建号规则**：`CFBundleVersion` 每次上传必须比上一次大。
-被拒后重传也算一次 —— 改 `Info.plist` 里的 `CFBundleVersion`（1 → 2 → 3…），
-`CFBundleShortVersionString` 保持 `1.0` 不动。
+被拒后重传也算一次 —— 改 `iosApp/iosApp.xcodeproj/project.pbxproj` 里的
+`CURRENT_PROJECT_VERSION`（**Debug 与 Release 两处一起改**），`MARKETING_VERSION` 保持 `1.0` 不动。
+
+> `Info.plist` 已改为引用 `$(CURRENT_PROJECT_VERSION)` / `$(MARKETING_VERSION)`（见《上架前最终审查》§六-3），
+> **不要再直接改 `Info.plist`** —— 那样会重新写死，pbxproj 里的改动又变成无效。
+
+### 构建号分配表
+
+> 改构建号的**唯一**依据是这张表：改之前先在这里占号，上传后立刻补「状态」。
+> 表与 App Store Connect 对不上，就会撞上 "The bundle version must be higher than the previously uploaded version"。
+> 同 Android《Google Play 发布操作手册》§二 的 versionCode 分配表是同一套纪律，两端号码**不要求一致**。
+
+| Build | 版本 | 日期 | 状态 | 内容 |
+| :-- | :-- | :-- | :-- | :-- |
+| 1 | 1.0 | 2026-09-09 | 未上传 | Info.plist 写死版本号时期的本地构建 |
+| 2 | 1.0 | 2026-09-12 | 未上传 | Info.plist 改为引用构建设置后的本地验证构建（截至 2026-09-12 iOS 从未上传过） |
+| 3–4 | — | — | **未使用**（2026-09-13 确认） | iOS 从未用过，直接跳到 5。注意：Play 上用掉的 versionCode 3、4 是 Android 的号，与这里无关 |
+| **5** | 1.0 | 2026-09-13 | **待归档上传** | 熄屏不算离开（#21）+ 倒计时到点结算修复（#23）。⚠️ **必须在 #23 合并后归档**：只含 #21 的构建倒计时走完不会自动结算 |
 
 上传后等 10–30 分钟处理完毕，构建才会出现在版本页的「构建」栏里。
 

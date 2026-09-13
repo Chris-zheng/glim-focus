@@ -100,10 +100,10 @@
 
 | # | 动作 | 完成 |
 | :--- | :--- | :--- |
-| B-01 | `iosApp/Configuration/Config.xcconfig` 里 `TEAM_ID` 换成公司 Team ID（现为个人 `7APT78R6A9`） | ⬜ |
-| B-02 | Xcode → Settings → Accounts 登录公司账号 | ⬜ |
-| B-03 | Xcode → Signing & Capabilities → Team 选公司实体，保持 **Automatic signing** | ⬜ |
-| B-04 | 真机跑一次 Debug，确认自动签名能出证书 | ⬜ |
+| B-01 | ~~`Config.xcconfig` 里 `TEAM_ID` 换成公司 Team ID~~ —— 迁移后 Team ID 不变（`7APT78R6A9`），无需改 | ✅ 2026-09-13 |
+| B-02 | Xcode → Settings → Accounts 登录能管理该团队的 Apple ID（Admin / Account Holder） | ⬜ |
+| B-03 | 保持 **Automatic signing**；**不要在 Signing & Capabilities 里切 Team** —— 会把 `DEVELOPMENT_TEAM` 写成空值、覆盖 xcconfig，归档报「requires a development team」。确认工程里仍是 `"${TEAM_ID}"` | ⬜ |
+| B-04 | 真机跑一次 Debug，确认自动签名能出证书（新 Mac 初始无任何签名证书） | ⬜ |
 
 ### B-1 · 构建前验证（每次提审都跑）
 

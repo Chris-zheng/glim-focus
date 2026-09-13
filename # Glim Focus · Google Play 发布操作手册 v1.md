@@ -76,6 +76,7 @@ jarsigner -verify androidApp/build/outputs/bundle/release/androidApp-release.aab
 | 1 | 1.0 | 2026-09-09 | Internal testing | 首个内测包（含皮肤成年门禁 + 天使/凤凰可赚取） |
 | 2 | 1.0 | 2026-09-11 | Internal testing | 中英文案订正（英文全量审校 + 中文 15 处）+ 分享出图（1080×1350 卡片）+ 评分引导（首封灯下信时请求一次） |
 | 3 | 1.0 | 2026-09-11 | Internal testing | 分享埋点（share_opened/share_failed）+ 评分时机提前（≥3 次完成且跨 2 天）+ 商店名称/副标题/关键词换定位 + Play 首图改为「它记得」 |
+| 4 | 1.0 | 2026-09-13 | Internal testing | 熄屏不算离开——去掉了专注期间的常亮，熄屏 / 锁屏不再判为离开（倒计时继续，到点按计划时长结算）；切走应用仍走 20 秒宽容 |
 
 #### 版本号纪律（避免 “Version code N has already been used”）
 
@@ -327,6 +328,7 @@ Production 支持按比例放量，建议：
 | 1 | 2026-09-09 | 1.0 | 1 | Internal testing | 1 人测试组 | 免审 | — | 首个内测包 |
 | 2 | 2026-09-11 | 1.0 | 2 | Internal testing | 已上传 | 免审 | — | 文案订正 + 分享出图 + 评分引导（号已用掉，**不可再传**） |
 | 3 | 2026-09-11 | 1.0 | 3 | Internal testing | 待上传 | 待上传 | — | 分享埋点 + 评分时机提前 + 商店文案换定位 + 首图换「它记得」 |
+| 4 | 2026-09-13 | 1.0 | 4 | Internal testing | 待上传 | 待上传 | — | 熄屏不算离开（焦点：不再常亮，锁屏不判离开） |
 
 ---
 

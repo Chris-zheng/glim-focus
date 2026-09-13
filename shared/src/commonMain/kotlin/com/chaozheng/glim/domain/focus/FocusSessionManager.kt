@@ -58,8 +58,10 @@ class FocusSessionManager(
         plannedSeconds: Long,
         intentId: String?,
         settleReason: String = "completed",
+        endedAtMillis: Long = nowMillis(),
     ): FocusResult {
-        val endedAt = nowMillis()
+        // 倒计时最多计到计划终点：25 分钟的会话熄屏 40 分钟才回来，仍记 25 分钟
+        val endedAt = FocusTimer.cappedEndedAt(startedAtMillis, plannedSeconds, endedAtMillis)
         val actualSeconds = ((endedAt - startedAtMillis) / 1000).coerceAtLeast(1)
 
         // 完成制：跑满计划时长才算"完成"；提前结束未达标不算。

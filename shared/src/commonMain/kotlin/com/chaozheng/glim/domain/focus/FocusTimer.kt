@@ -9,11 +9,24 @@ import kotlinx.coroutines.launch
 
 enum class TimerMode { COUNTDOWN, COUNTUP }
 
+/** 回到前台时的判定结果 */
+sealed interface ReturnDecision {
+    /** 继续专注 */
+    data object Continue : ReturnDecision
+
+    /** 按完成结算；[endedAtMillis] 是应计入的结束时刻（倒计时即计划终点） */
+    data class Complete(val endedAtMillis: Long) : ReturnDecision
+
+    /** 按中断结算；时长只计到离开的那一刻 */
+    data class Interrupt(val endedAtMillis: Long) : ReturnDecision
+}
+
 /**
  * 专注计时器（KMP 共享，无 UI 依赖）
  * - 倒计时 / 正计时双模式
  * - 基于墙钟时间计算，后台恢复后依然准确
- * - 20 秒宽容保护：onBackgrounded/onForegrounded 配合
+ * - 离开规则（2026-09-13）：**只有切到别的 app 才算离开**，走 20 秒宽容；
+ *   熄屏 / 锁屏不算离开，倒计时照走，到点即按完成结算（最多计到计划时长）
  */
 class FocusTimer(
     private val scope: CoroutineScope,
@@ -66,14 +79,19 @@ class FocusTimer(
         if (isRunning) backgroundedAtMillis = nowMillis()
     }
 
-    /** @return true 表示离开超过 20 秒宽容期，需要温馨结算 */
-    fun onForegrounded(): Boolean {
-        val bg = backgroundedAtMillis ?: return false
+    /**
+     * 回到前台。消费一次后台标记，同一次离开不会被判定两次。
+     *
+     * @param lockedWhileAway 离开期间是否熄屏 / 锁屏（由平台层判断，见 `ScreenLock`）
+     */
+    fun onForegrounded(lockedWhileAway: Boolean = false): ReturnDecision {
+        val bg = backgroundedAtMillis
         backgroundedAtMillis = null
-        return nowMillis() - bg > GRACE_PERIOD_MS
+        if (!isRunning) return ReturnDecision.Continue
+        return decideReturn(nowMillis(), startedAtMillis, plannedSeconds, bg, lockedWhileAway)
     }
 
-    /** 停止计时（结算前调用；5 秒长按 / 完成 / 宽容超时） */
+    /** 停止计时（结算前调用；5 秒长按 / 完成 / 离开超时） */
     fun stop() {
         isRunning = false
         tickJob?.cancel()
@@ -85,7 +103,12 @@ class FocusTimer(
         tickJob = scope.launch {
             while (isActive) {
                 onTick?.invoke()
-                if (isRunning && plannedSeconds > 0 && elapsedMillis() >= plannedSeconds * 1000L) {
+                // 在后台时不自行结算：Android 进程未被冻结时这个循环仍在跑，
+                // 若此刻按「完成」结算，切走 app 超过宽容期的会话也会被记为完成。
+                // 是否完成交给回前台时的 decideReturn 统一判定（熄屏到点 → 完成；切走超时 → 中断）。
+                if (isRunning && backgroundedAtMillis == null &&
+                    plannedSeconds > 0 && elapsedMillis() >= plannedSeconds * 1000L
+                ) {
                     stop()
                     onCountdownFinished?.invoke()
                     break
@@ -98,5 +121,66 @@ class FocusTimer(
     companion object {
         const val TICK_MS = 500L // 省电节拍（UI 隐藏后调用侧降频到 HIDDEN_TICK_MS，但不停）
         const val GRACE_PERIOD_MS = 20_000L
+
+        /**
+         * 自由正计时在熄屏期间最多计入的时长。
+         * 自由计时没有终点，不设上限的话锁屏一夜会记成十几个小时。
+         */
+        const val FREE_MODE_LOCKED_MAX_MS = 90 * 60_000L
+
+        /**
+         * 回到前台时怎么处理。纯函数，所有时间分支都由单测覆盖。
+         *
+         * - 倒计时已到点（无论熄屏还是宽容期内）→ 完成，计到计划终点
+         * - 熄屏 / 锁屏期间 → 倒计时未到点就继续；自由计时超过上限按上限完成
+         * - 切到别的 app ≤ 20 秒 → 继续
+         * - 切到别的 app > 20 秒 → 中断，时长计到离开那一刻
+         */
+        fun decideReturn(
+            nowMillis: Long,
+            startedAtMillis: Long,
+            plannedSeconds: Long,
+            backgroundedAtMillis: Long?,
+            lockedWhileAway: Boolean,
+        ): ReturnDecision {
+            val countdown = plannedSeconds > 0
+            val plannedEnd = startedAtMillis + plannedSeconds * 1000L
+
+            if (backgroundedAtMillis == null || lockedWhileAway) {
+                if (countdown) {
+                    return if (nowMillis >= plannedEnd) {
+                        ReturnDecision.Complete(plannedEnd)
+                    } else {
+                        ReturnDecision.Continue
+                    }
+                }
+                if (backgroundedAtMillis != null &&
+                    nowMillis - backgroundedAtMillis > FREE_MODE_LOCKED_MAX_MS
+                ) {
+                    return ReturnDecision.Complete(backgroundedAtMillis + FREE_MODE_LOCKED_MAX_MS)
+                }
+                return ReturnDecision.Continue
+            }
+
+            // 切到了别的 app
+            val graceEnd = backgroundedAtMillis + GRACE_PERIOD_MS
+            if (countdown && plannedEnd <= minOf(nowMillis, graceEnd)) {
+                // 到点发生在离开前或宽容期内：这一轮已经陪完了
+                return ReturnDecision.Complete(plannedEnd)
+            }
+            return if (nowMillis > graceEnd) {
+                ReturnDecision.Interrupt(backgroundedAtMillis)
+            } else {
+                ReturnDecision.Continue
+            }
+        }
+
+        /** 倒计时的结束时刻不超过计划终点；自由计时不封顶 */
+        fun cappedEndedAt(startedAtMillis: Long, plannedSeconds: Long, endedAtMillis: Long): Long =
+            if (plannedSeconds > 0) {
+                minOf(endedAtMillis, startedAtMillis + plannedSeconds * 1000L)
+            } else {
+                endedAtMillis
+            }
     }
 }

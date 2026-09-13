@@ -13,17 +13,10 @@ actual fun setFocusDisplayMode(active: Boolean) {
     val activity = ActivityHolder.current ?: return
     activity.runOnUiThread {
         val window = activity.window
-        if (active) {
-            // 常亮 + 微光省电（Eco Dim：亮度降到 60%，AMOLED 省电显著）
-            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            val lp = window.attributes
-            lp.screenBrightness = 0.6f
-            window.attributes = lp
-        } else {
-            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            val lp = window.attributes
-            lp.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
-            window.attributes = lp
-        }
+        val lp = window.attributes
+        // 不再加 FLAG_KEEP_SCREEN_ON：系统按用户设置自动熄屏，熄屏不算离开（见 ScreenLock）。
+        // 微光省电（Eco Dim：亮度降到 60%，AMOLED 省电显著）
+        lp.screenBrightness = if (active) 0.6f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+        window.attributes = lp
     }
 }

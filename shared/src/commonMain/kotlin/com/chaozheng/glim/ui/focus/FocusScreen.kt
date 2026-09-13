@@ -82,6 +82,7 @@ import com.chaozheng.glim.design.PawPrintIcon
 import com.chaozheng.glim.domain.focus.FocusResult
 import com.chaozheng.glim.domain.focus.FocusSessionManager
 import com.chaozheng.glim.domain.focus.FocusTimer
+import com.chaozheng.glim.domain.focus.ReturnDecision
 import com.chaozheng.glim.domain.focus.TimerMode
 import com.chaozheng.glim.model.FocusIntent
 import com.chaozheng.glim.model.FocusIntents
@@ -192,13 +193,16 @@ fun FocusScreen(
         }
     }
 
-    val settleWith: (String) -> Unit = { reason ->
+    // endedAt：回前台判定给出的应计结束时刻（锁屏期间到点 = 计划终点；切走超时 = 离开时刻）
+    val settleAt: (String, Long) -> Unit = settle@{ reason, endedAt ->
+        // 倒计时回调与回前台判定可能先后到达，只结算一次
+        if (!timer.isRunning) return@settle
         val started = timer.startedAtMillis
         val planned = timer.plannedSeconds
         val intent = intentId
         timer.stop()
         scope.launch {
-            val r = manager.settleAndRecord(started, planned, intent, reason)
+            val r = manager.settleAndRecord(started, planned, intent, reason, endedAt)
             // 匿名分析：完成/中断事件（仅秒数与完成态，不含内容）
             analyticsTrack(
                 if (r.interrupted) AnalyticsEvents.FOCUS_INTERRUPTED else AnalyticsEvents.FOCUS_COMPLETE,
@@ -218,18 +222,33 @@ fun FocusScreen(
         }
     }
 
+    val settleWith: (String) -> Unit = { reason -> settleAt(reason, nowMillis()) }
+
     // 倒计时自然结束 → 自动结算（完成）
     LaunchedEffect(Unit) {
         timer.onCountdownFinished = { settleWith("completed") }
     }
 
-    // 20 秒宽容保护：切出应用超时返回 → 被见证结算（中断）；宽容期内返回 → 继续专注
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { timer.onBackgrounded() }
+    // 离开规则：熄屏 / 锁屏不算离开，倒计时照走、到点回来直接进结算（按计划时长）；
+    // 切到别的 app 才走 20 秒宽容 —— 超时返回按中断结算，时长计到离开那一刻
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        if (timer.isRunning) {
+            timer.onBackgrounded()
+            com.chaozheng.glim.util.beginLockWatch()
+        }
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
-        if (timer.isRunning && timer.onForegrounded()) settleWith("interrupted")
+        val locked = com.chaozheng.glim.util.consumeLockedWhileAway()
+        if (timer.isRunning) {
+            when (val d = timer.onForegrounded(locked)) {
+                is ReturnDecision.Continue -> Unit
+                is ReturnDecision.Complete -> settleAt("completed", d.endedAtMillis)
+                is ReturnDecision.Interrupt -> settleAt("interrupted", d.endedAtMillis)
+            }
+        }
     }
 
-    // 专注期间：屏幕常亮 + 微光省电（Eco Dim）
+    // 专注期间：允许自动熄屏 + 微光省电（Eco Dim）；识别不了锁屏的设备保持常亮，见 DisplayMode
     DisposableEffect(phase) {
         setFocusDisplayMode(phase == FocusPhase.ACTIVE)
         onDispose { setFocusDisplayMode(false) }

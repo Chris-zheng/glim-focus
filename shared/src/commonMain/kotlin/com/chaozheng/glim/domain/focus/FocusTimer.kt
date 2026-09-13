@@ -27,6 +27,7 @@ sealed interface ReturnDecision {
  * - 基于墙钟时间计算，后台恢复后依然准确
  * - 离开规则（2026-09-13）：**只有切到别的 app 才算离开**，走 20 秒宽容；
  *   熄屏 / 锁屏不算离开，倒计时照走，到点即按完成结算（最多计到计划时长）
+ * - 结算权只发放一次：到点回调、5 秒长按、回前台判定可能先后到达，由 [claimSettlement] 收口
  */
 class FocusTimer(
     private val scope: CoroutineScope,
@@ -43,12 +44,16 @@ class FocusTimer(
         private set
 
     private var backgroundedAtMillis: Long? = null
+    private var settlementClaimed = false
     private var tickJob: Job? = null
 
     /** 每次 tick 回调（UI 刷新用，约 200ms 一次） */
     var onTick: (() -> Unit)? = null
 
-    /** 倒计时自然结束回调 */
+    /**
+     * 倒计时自然结束回调。
+     * 回调时计时器**仍处于运行态**，由回调方调用 [claimSettlement] 取得结算权并停表。
+     */
     var onCountdownFinished: (() -> Unit)? = null
 
     fun start(plannedSeconds: Long) {
@@ -58,6 +63,7 @@ class FocusTimer(
         isRunning = true
         isHidden = false
         backgroundedAtMillis = null
+        settlementClaimed = false
         startTicking()
     }
 
@@ -91,7 +97,20 @@ class FocusTimer(
         return decideReturn(nowMillis(), startedAtMillis, plannedSeconds, bg, lockedWhileAway)
     }
 
-    /** 停止计时（结算前调用；5 秒长按 / 完成 / 离开超时） */
+    /**
+     * 取得本轮的结算权并停表。只有第一次调用返回 true。
+     *
+     * 为什么不用 isRunning 当守卫：到点时若先 stop() 再回调，结算侧看到的已是停止态，
+     * 会把这次到点当成「已结算」直接跳过 —— 倒计时走完却不结算（2026-09-13 回归）。
+     */
+    fun claimSettlement(): Boolean {
+        if (!isRunning || settlementClaimed) return false
+        settlementClaimed = true
+        stop()
+        return true
+    }
+
+    /** 停止计时（由 [claimSettlement] 调用；也可用于放弃本轮） */
     fun stop() {
         isRunning = false
         tickJob?.cancel()
@@ -109,8 +128,9 @@ class FocusTimer(
                 if (isRunning && backgroundedAtMillis == null &&
                     plannedSeconds > 0 && elapsedMillis() >= plannedSeconds * 1000L
                 ) {
-                    stop()
-                    onCountdownFinished?.invoke()
+                    // 先回调、不先停表：结算权交给回调方的 claimSettlement()
+                    val finished = onCountdownFinished
+                    if (finished != null) finished() else stop()
                     break
                 }
                 delay(TICK_MS)

@@ -195,12 +195,11 @@ fun FocusScreen(
 
     // endedAt：回前台判定给出的应计结束时刻（锁屏期间到点 = 计划终点；切走超时 = 离开时刻）
     val settleAt: (String, Long) -> Unit = settle@{ reason, endedAt ->
-        // 倒计时回调与回前台判定可能先后到达，只结算一次
-        if (!timer.isRunning) return@settle
+        // 到点回调、5 秒长按、回前台判定可能先后到达：只有第一个拿到结算权（同时停表）
+        if (!timer.claimSettlement()) return@settle
         val started = timer.startedAtMillis
         val planned = timer.plannedSeconds
         val intent = intentId
-        timer.stop()
         scope.launch {
             val r = manager.settleAndRecord(started, planned, intent, reason, endedAt)
             // 匿名分析：完成/中断事件（仅秒数与完成态，不含内容）

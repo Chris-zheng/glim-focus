@@ -67,3 +67,54 @@
 ## 六、发布节奏建议
 
 v1.0 上架稳定后 3–5 周发 v1.1；核心四件（日记/呼吸/猜你/节气）先上，灯下信/指纹/纪念日随素材就绪跟进。
+
+---
+
+## 七、下一版本需要考虑的问题（2026-09-13 追加，来自《最终宣发文案 v1》审查）
+
+### Q-01 · 「没有连续打卡」与产品内的连续计数冲突（原 F-1）
+
+**v1.0 决定：暂不改产品。** 宣发文案已改为「断一天不会失去任何东西」的说法规避，不再对外写绝对的「没有连续记录」。
+下一版本需要在下面两个方案里选一个。
+
+**冲突点**
+
+| 位置 | 内容 |
+| :--- | :--- |
+| 商店副标题 | 「没有连续打卡，只有一本日记」/ *Not a streak. A diary.* |
+| 成就页 | `stats_streak`：「连续 %1$d 天」/ *%1$d-day streak* |
+| 周卡分享图 | `week_card_streak`：同上 |
+| 皮肤解锁 | `SkinCatalog.kt:43` RHYTHM = 连续专注 7 天；`SkinCatalog.kt:46` TIME_KEEPER = 连续专注 30 天 |
+
+**风险**：PH / Reddit / 小红书评论区有人截图「那这个连续 15 天是什么」，与定位正面冲突。
+首发期应答口径见《最终宣发文案 v1》§一-1。
+
+| 方案 | 做法 | 工作量 | 取舍 |
+| :--- | :--- | :--- | :--- |
+| **A. 改产品** | 成就页与周卡「连续 N 天」→「本月来了 N 天」；RHYTHM / TIME_KEEPER 改为「累计到访 7 天 / 30 天」（不要求连续） | 约半天：2 个串（中英）+ 2 个解锁条件 + `SkinCatalogTest`；已解锁用户不回收 | 定位与产品完全一致，副标题保留 |
+| **B. 改副标题** | 副标题换成《市场策略 v2》§3.3 候选 2：「它不催你，它只是记得 / It never nags. It just remembers.」 | 商店后台改字 + 随版本提审；截图与宣发文案同步 | 产品不动，放弃最锋利的那句定位 |
+
+> 判断依据建议看首发后两件事：① 评论区是否真的出现连续计数的质疑；② 连续皮肤（RHYTHM / TIME_KEEPER）的解锁率与解锁前流失。
+> 若 ① 出现，优先 A。
+
+---
+
+## 八、下一版本优化清单（2026-09-13 追加，来自《最终宣发文案 v1》§一-5）
+
+> 首发期宣发文案已经按正确口径写（引用 app 原句、「不会上传给我们」），
+> 下列位置暂未同步，**在此之前商店页与社媒文案会有细小不一致**。
+
+| # | 编号 | 位置 | 现状 | 改成 |
+| :-- | :--- | :--- | :--- | :--- |
+| 1 | OPT-01（F-4） | 《提审文案》§四 英文描述第二行 + App Store Connect / Play 后台 | *"You touched your cup when you got up. I heard it."*（app 里没有这句） | *"You knocked your cup when you stood up. I heard it."* |
+| 2 | OPT-02（F-6） | 《提审文案》§三/§四「有时它写的是与你无关的东西：昨天有只鸟…」 | 把灯下信的句子写成了专注后的日记 | 「每周它还会写一封信，有时写的是与你无关的事：昨天有只鸟停在窗外…」/ *Once a week it also writes you a letter — sometimes about nothing to do with you: a bird landed outside yesterday…* |
+| 3 | OPT-03（F-7） | 《提审文案》§三/§四「专注记录只存在你自己的手机里…日记内容永远不上传」 | 系统备份（iCloud / Google）会带走本地库 | 「专注记录保存在你的设备上，不需要注册，日记内容不会上传给我们」/ *Your records stay on your device. No account. Your diary is never sent to us.* |
+| 4 | OPT-04（F-7） | 《提审文案》§十 更新说明「数据只留在你自己的设备上」 | 同上 | 「数据不会上传给我们」/ *Your data is never sent to us.* |
+| 5 | OPT-05（F-7） | `PRIVACY-POLICY.md` 与 `/privacy`「仅保存在你的设备本地…卸载即删除」 | Android `allowBackup=true`；iOS 库在 `Documents` | 补一句：「若你开启了系统备份（iCloud / Google），这些数据会随系统备份保存在你自己的备份里；我们无法访问。」 |
+| 6 | OPT-06（F-7） | `/support` FAQ「卸载重装，猫还在吗？——不在了」 | 开启系统备份时实际会恢复 | 「开启了系统备份时，通常会随备份恢复；否则会删除。重装前建议先导出。」 |
+| 7 | OPT-07（F-9） | `artwork/store/compose_play_images.py` / `compose_store_images.py` 的 `2_stats` 标题 | 「热力图、连续天数」/ *streaks*，与副标题同屏矛盾 | 中「热力图，和只属于你的形状」/ 英 *A heatmap, and a shape that's yours*，重出两端截图 |
+| 8 | OPT-08（F-10） | App 设置页 | 霞鹜文楷 OFL 声明只在代码注释里 | 加一行「字体：霞鹜文楷（LXGW WenKai），SIL Open Font License 1.1」 |
+| 9 | OPT-09（F-2） | 《素材版权登记 v1》#1–#3 来源栏 | 记为「AI 生成」 | 按 2026-09-13 口径改为「手绘 + AI 优化」，并留存手绘原稿作为来源证据 |
+
+> 1–4 是商店后台字段：App Store 过审后改描述需随新版本提交；Play 可随时改。
+> 若 Q-01 选方案 B，第 7 项与副标题一起改。

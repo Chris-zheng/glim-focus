@@ -8,16 +8,19 @@
 
 ## 〇、先确认账号状态
 
-公司账号 migration 进行中。**迁移完成前不要上传构建** —— 中途两个账号状态不确定，
-归档出来的包可能签在错的主体上。
+✅ **公司账号迁移已于 2026-09-13 完成**，Team ID 不变（`7APT78R6A9`），可以归档上传。
 
-后台能看到公司名下的证书之后，先做这一步：
+| # | 动作 | 状态 |
+| :--- | :--- | :--- |
+| 0-1 | 确认 Team ID。个人账号转公司账号，Team ID 不变 | ✅ 不变，仍为 `7APT78R6A9` |
+| 0-2 | ~~改 `Config.xcconfig` → `TEAM_ID=<新 Team ID>`~~ | ✅ 无需改 |
+| 0-3 | Xcode → Settings → Accounts 登录能管理该团队的 Apple ID（Admin 或 Account Holder），真机跑一次 Debug 确认自动签名能出证书 | ⬜ 新 Mac 上尚无任何签名证书，首次归档时由自动签名创建 |
 
-| # | 动作 |
-| :--- | :--- |
-| 0-1 | 确认新的 Team ID。**如果是把个人账号转成公司账号，Team ID 不变**，跳过 0-2 |
-| 0-2 | 改 `iosApp/Configuration/Config.xcconfig` → `TEAM_ID=<新 Team ID>`（现为个人 `7APT78R6A9`） |
-| 0-3 | Xcode → Signing & Capabilities → Team 选公司实体，真机跑一次 Debug 确认能出证书 |
+> ⚠️ **不要在 Signing & Capabilities 里切换 Team**（尤其不要切到 None）。
+> 工程里的 `DEVELOPMENT_TEAM` 必须保持 `"${TEAM_ID}"`，由 `Config.xcconfig` 统一提供。
+> 一旦在界面上改过，Xcode 会把它写成空字符串，覆盖掉 xcconfig 的值，归档时报
+> **「Signing for "iosApp" requires a development team」**（2026-09-13 在新 Mac 上实际踩过）。
+> 下拉框里看不到团队时，去 Accounts 处理账号，不要在 Signing 页面里改。
 
 ---
 

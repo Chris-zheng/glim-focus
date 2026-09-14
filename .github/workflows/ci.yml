@@ -75,6 +75,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - uses: android-actions/setup-android@v3
 
+      # 共享层单测（Android 宿主 JVM）：与 ios-build 的 iosSimulatorArm64Test 是同一批 commonTest。
+      # 两端都跑，是因为有的缺陷只在一端暴露（CopyVarietyTest 曾只在 Android 宿主上失败）；
+      # 也让逻辑回归在 ubuntu runner 上就被拦下，不必等按 10 倍计费的 macOS job。
+      - name: Unit tests (shared, Android host)
+        run: ./gradlew :shared:testAndroidHostTest --stacktrace
+
       - name: Build debug APK
         run: ./gradlew :androidApp:assembleDebug --stacktrace
 

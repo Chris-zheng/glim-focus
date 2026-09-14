@@ -42,6 +42,7 @@ data class SessionFact(
     val plannedSeconds: Long,
     val actualSeconds: Long,
     val intentId: String?,
+    /** 是否"完成"。与结算同一口径（isCompletedSession）：长按提前结束不算完成 */
     val completed: Boolean,
 )
 
@@ -65,18 +66,24 @@ data class MilestoneTarget(
 /** D6：猫的一天里的一条 */
 data class TimelineEntry(val startedAt: Long, val minutes: Long, val intentId: String?)
 
-/** D2：可以一键复刻的上一次专注 */
+/** D2：上一次专注 */
 data class ResumeLast(
     val intentId: String?,
     val plannedSeconds: Long,
+    /** 实际坐了多久 —— 回声只说这个（被中断的会话、自由计时都按实际时长） */
     val actualSeconds: Long,
+    /**
+     * 能否一键复刻：计划时长必须是设置页里选得到的一档（isSelectableDuration）。
+     * 首轮的 5 分钟、自由计时都选不到 —— 这时只显示回声，不给「和上次一样」。
+     */
+    val canResume: Boolean,
 )
 
 /** 节拍引擎的输出。sealed + 每个分支带 id，保证"一天只有一个"可被断言。 */
 sealed interface Beat {
     val id: String
 
-    /** D2：打开时的记忆回声 + 一键「和上次一样」 */
+    /** D2：打开时的记忆回声 + 一键「和上次一样」（仅当 [ResumeLast.canResume]） */
     data class ResumeLastBeat(val last: ResumeLast) : Beat {
         override val id: String get() = BeatIds.D2_RESUME
     }
@@ -104,7 +111,10 @@ sealed interface Beat {
         val totalMinutes: Long get() = entries.sumOf { it.minutes }
     }
 
-    /** D7：第一封灯下信 —— 一件被预告过的约会 */
+    /**
+     * D7：第一封灯下信 —— 一件被预告过的约会。
+     * 引擎只在至少有一次专注时给出它；真正显示前还要由协调器确认信确实写出来了。
+     */
     data object FirstLetterBeat : Beat {
         override val id: String get() = BeatIds.D7_LETTER
     }
@@ -136,6 +146,11 @@ data class BeatInput(
     val ownedSkinIds: Set<String>,
     /** 累计专注秒数（皮肤时长门槛用的是这个口径，与成就页一致） */
     val totalSeconds: Long,
+    /**
+     * 猫咪档案里的完成分钟（CatProfileEntity.completedMinutes）——
+     * 形态与"养大"的唯一口径。不从会话记录重新推算：那样容易和结算时的累计口径分叉。
+     */
+    val completedMinutes: Long,
     /** 今天的起止（本地日历），D6 用 */
     val dayStart: Long,
     val dayEndExclusive: Long,

@@ -108,6 +108,9 @@ class LetterRepository(private val dao: CatLetterDao) {
 
     /** 某周的信是否已生成（weekStart 为该周周一的 yyyy-MM-dd） */
     suspend fun exists(weekStart: String): Boolean = dao.byWeekStart(weekStart) != null
+
+    /** 是否已经有过任何一封信（D7「第一封信」的兑现判定） */
+    suspend fun hasAny(): Boolean = dao.observeAll().first().isNotEmpty()
 }
 
 /** DEV 工具：清空全部本地进度（仅 Debug 构建暴露，Release 移除） */

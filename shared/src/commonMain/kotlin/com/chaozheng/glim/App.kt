@@ -108,7 +108,9 @@ fun App() {
                     skinRepository = skinRepository,
                     diaryRepository = diaryRepository,
                     letterRepository = letterRepository,
-                ).ensureLastWeekLetter(lang)
+                    // 信的语言必须是应用内容语言：这里原来传的是语言设置的原值，
+                    // 默认的 "system" 不等于 "zh"，中文用户补生成的信成了英文
+                ).ensureLastWeekLetter(com.chaozheng.glim.util.contentLanguage())
             }
             val cat by catRepository.observeCat().collectAsState(initial = null)
 
@@ -188,6 +190,16 @@ fun App() {
                         catRepository = catRepository,
                         skinRepository = skinRepository,
                         isLoggedIn = loggedIn,
+                        // D7「第一封信」：第七天打开时保证真的有一封信可看
+                        ensureFirstLetter = {
+                            FocusSessionManager(
+                                focusRepository = focusRepository,
+                                catRepository = catRepository,
+                                skinRepository = skinRepository,
+                                diaryRepository = diaryRepository,
+                                letterRepository = letterRepository,
+                            ).ensureFirstLetter(com.chaozheng.glim.util.contentLanguage())
+                        },
                         onStartFocus = {
                             focusPrefill = null
                             showFocus = true

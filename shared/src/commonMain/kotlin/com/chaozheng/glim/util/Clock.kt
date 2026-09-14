@@ -1,6 +1,7 @@
 package com.chaozheng.glim.util
 
 import kotlinx.datetime.Clock
+import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
@@ -19,6 +20,28 @@ fun startOfTodayMillis(): Long {
 fun todayDateString(): String {
     val zone = TimeZone.currentSystemDefault()
     return Clock.System.now().toLocalDateTime(zone).date.toString()
+}
+
+/**
+ * 本地日历的 epochDay（按天分档 / 每日节拍的天数都用它）。
+ * 与 [startOfTodayMillis] 同一口径：先取本地日期再取当天零点，
+ * 所以跨时区、跨夏令时都不会和"今天"错开一天。
+ */
+fun todayEpochDay(): Long = startOfTodayMillis() / 86_400_000L
+
+/**
+ * 某个时刻在本地时区的小时（0–23）。
+ *
+ * 每日节拍的纯逻辑需要"这次专注发生在几点"，但纯函数不能读系统时钟 ——
+ * 于是钟点统一在这里换算好、以参数注入引擎（见 domain/beat）。
+ */
+fun localHourOf(millis: Long): Int =
+    Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.currentSystemDefault()).hour
+
+/** 本地时区的 "HH:mm"。每日节拍的"猫的一天"时间线用它显示每条的开始时刻。 */
+fun localTimeLabel(millis: Long): String {
+    val dt = Instant.fromEpochMilliseconds(millis).toLocalDateTime(TimeZone.currentSystemDefault())
+    return dt.hour.toString().padStart(2, '0') + ":" + dt.minute.toString().padStart(2, '0')
 }
 
 /**

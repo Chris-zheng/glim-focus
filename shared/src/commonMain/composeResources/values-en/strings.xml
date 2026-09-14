@@ -301,4 +301,41 @@
         <item quantity="one">Pro trial: 1 day left</item>
         <item quantity="other">Pro trial: %1$d days left</item>
     </plurals>
+
+    <!-- D1-D7 daily beats (domain/beat): one thing that happens only once per day. -->
+    <string name="beat_d2_echo">It remembers — last time you stayed %2$d minutes with “%1$s”</string>
+    <string name="beat_d2_echo_no_intent">It remembers — last time you stayed %1$d minutes right here</string>
+    <string name="beat_d2_resume">Same as last time</string>
+    <string name="beat_d3_learned_1">It learned something small today: it stops staring at the screen while you type</string>
+    <string name="beat_d3_learned_2">It learned something small today: how to curl into a rounder circle</string>
+    <string name="beat_d3_learned_3">It learned something small today: to blink once when you turn a page</string>
+    <string name="beat_d3_learned_4">It learned something small today: to find a patch of light before sleeping</string>
+    <string name="beat_d3_hour_reached">You two have spent a first hour together</string>
+    <string name="beat_d4_insight">You focus more easily in the %1$s</string>
+    <string name="beat_d4_morning">morning</string>
+    <string name="beat_d4_afternoon">afternoon</string>
+    <string name="beat_d4_evening">evening</string>
+    <string name="beat_d4_night">late night</string>
+    <string name="beat_d5_reached">You have enough — go see how it looks now</string>
+    <string name="beat_d6_entry">%1$s · %2$d min</string>
+    <string name="beat_d6_share">Share its day</string>
+    <string name="beat_d6_share_caption">This is how it kept me company today</string>
+    <string name="beat_d7_letter">Day %1$d. It wrote you its first letter</string>
+    <string name="beat_d7_open">Go read it</string>
+    <plurals name="beat_d3_hour_left">
+        <item quantity="one">1 more minute and you reach the first hour</item>
+        <item quantity="other">%1$d more minutes and you reach the first hour</item>
+    </plurals>
+    <plurals name="beat_d5_target">
+        <item quantity="one">Next up: %1$s (1 minute to go)</item>
+        <item quantity="other">Next up: %1$s (%2$d minutes to go)</item>
+    </plurals>
+    <plurals name="beat_d5_adult">
+        <item quantity="one">Let it grow up first: 1 minute to go</item>
+        <item quantity="other">Let it grow up first: %1$d minutes to go</item>
+    </plurals>
+    <plurals name="beat_d6_summary">
+        <item quantity="one">It stayed with you a minute today</item>
+        <item quantity="other">It stayed with you %1$d min today</item>
+    </plurals>
 </resources>

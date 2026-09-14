@@ -145,6 +145,11 @@ fun FocusScreen(
     diaryRepository: com.chaozheng.glim.data.DiaryRepository,
     letterRepository: com.chaozheng.glim.data.LetterRepository,
     firstRun: Boolean = false,
+    /**
+     * 预填（D2 一键「和上次一样」）：只决定进页时选中的意图与时长。
+     * 与计时/结算无关 —— 开始仍然要点 Start，走的是同一条路径。
+     */
+    prefill: com.chaozheng.glim.domain.beat.FocusPrefill? = null,
     isLoggedIn: Boolean,
     onRequestLogin: () -> Unit,
     /** 解锁弹窗的「去换上」直达成就页；为 null 时该按钮不出现 */
@@ -159,15 +164,20 @@ fun FocusScreen(
     val cat by catRepository.observeCat().collectAsState(initial = null)
 
     var phase by remember { mutableStateOf(FocusPhase.SETUP) }
-    var intentId by remember { mutableStateOf<String?>(null) }
+    // 预填优先于"上次的意图记忆"：D2 的整条价值就是不用再选一遍
+    var intentId by remember { mutableStateOf<String?>(prefill?.intentId) }
     // 默认时长必须落在当前展示的选项集内。
     // 首轮只给 5/10/15 并主打"不必很长"，若默认仍是 25 分钟，
     // 新用户直接点 Start 会拿到一个屏幕上根本没出现过、且比最短项长 5 倍的时长 ——
     // 引导降低门槛的意图被完全抵消。（实测：首轮点 Start 得到 24:55）
+    //
+    // 预填的时长来自真实发生过的会话（15/25/45/60/90），必定在完整选项集里；
+    // 自由计时（plannedSeconds = 0）没有可复刻的固定时长，退回默认值。
+    val prefillMinutes = if (firstRun) null else prefill?.plannedSeconds?.takeIf { it > 0L }?.div(60L)
     var plannedSeconds by remember {
         mutableStateOf(
             plannedSecondsOf(
-                if (firstRun) 5L else 25L   // 首轮固定 5 分钟（"陪它坐五分钟"）；之后默认 25
+                prefillMinutes ?: if (firstRun) 5L else 25L   // 首轮固定 5 分钟（"陪它坐五分钟"）；之后默认 25
             )
         )
     }

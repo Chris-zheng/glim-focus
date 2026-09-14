@@ -24,6 +24,7 @@ import com.chaozheng.glim.data.createGlimDatabase
 import com.chaozheng.glim.data.remote.SupabaseAuthRepository
 import com.chaozheng.glim.design.GlimTheme
 import com.chaozheng.glim.domain.focus.FocusSessionManager
+import com.chaozheng.glim.domain.beat.FocusPrefill
 import com.chaozheng.glim.domain.ProService
 import com.chaozheng.glim.ui.account.AccountScreen
 import com.chaozheng.glim.ui.diary.DiaryScreen
@@ -69,6 +70,8 @@ fun App() {
             val loggedIn by authRepository.sessionStatus.collectAsState(initial = false)
 
             var showFocus by remember { mutableStateOf(false) }
+    // D2 一键「和上次一样」的预填：只影响进专注页时选中的意图与时长
+    var focusPrefill by remember { mutableStateOf<FocusPrefill?>(null) }
             var showAccount by remember { mutableStateOf(false) }
             var showStats by remember { mutableStateOf(false) }
             var showDiary by remember { mutableStateOf(false) }
@@ -139,6 +142,7 @@ fun App() {
                         diaryRepository = diaryRepository,
                         letterRepository = letterRepository,
                         firstRun = !isOnboardingDone(),
+                        prefill = focusPrefill,
                         isLoggedIn = loggedIn,
                         onRequestLogin = {
                             showFocus = false
@@ -148,7 +152,10 @@ fun App() {
                             showFocus = false
                             showStats = true
                         },
-                        onFinish = { showFocus = false },
+                        onFinish = {
+                            showFocus = false
+                            focusPrefill = null
+                        },
                     )
 
                     showDiary -> DiaryScreen(
@@ -179,8 +186,17 @@ fun App() {
                     else -> HomeScreen(
                         focusRepository = focusRepository,
                         catRepository = catRepository,
+                        skinRepository = skinRepository,
                         isLoggedIn = loggedIn,
-                        onStartFocus = { showFocus = true },
+                        onStartFocus = {
+                            focusPrefill = null
+                            showFocus = true
+                        },
+                        // D2 一键「和上次一样」：预填意图与时长后仍走同一条开始专注路径
+                        onStartFocusLikeLast = { prefill ->
+                            focusPrefill = prefill
+                            showFocus = true
+                        },
                         onOpenStats = { showStats = true },
                         onOpenAccount = { showAccount = true },
                         onOpenDiary = { showDiary = true },

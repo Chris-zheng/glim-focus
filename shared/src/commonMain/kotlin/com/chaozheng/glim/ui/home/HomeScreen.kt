@@ -57,6 +57,29 @@ import com.chaozheng.glim.shared.generated.resources.echo_coding
 import com.chaozheng.glim.shared.generated.resources.echo_creative
 import com.chaozheng.glim.shared.generated.resources.echo_deep_work
 import com.chaozheng.glim.shared.generated.resources.echo_meditation
+import com.chaozheng.glim.shared.generated.resources.beat_d2_echo
+import com.chaozheng.glim.shared.generated.resources.beat_d2_echo_no_intent
+import com.chaozheng.glim.shared.generated.resources.beat_d2_resume
+import com.chaozheng.glim.shared.generated.resources.beat_d3_hour_left
+import com.chaozheng.glim.shared.generated.resources.beat_d3_hour_reached
+import com.chaozheng.glim.shared.generated.resources.beat_d3_learned_1
+import com.chaozheng.glim.shared.generated.resources.beat_d3_learned_2
+import com.chaozheng.glim.shared.generated.resources.beat_d3_learned_3
+import com.chaozheng.glim.shared.generated.resources.beat_d3_learned_4
+import com.chaozheng.glim.shared.generated.resources.beat_d4_afternoon
+import com.chaozheng.glim.shared.generated.resources.beat_d4_evening
+import com.chaozheng.glim.shared.generated.resources.beat_d4_insight
+import com.chaozheng.glim.shared.generated.resources.beat_d4_morning
+import com.chaozheng.glim.shared.generated.resources.beat_d4_night
+import com.chaozheng.glim.shared.generated.resources.beat_d5_adult
+import com.chaozheng.glim.shared.generated.resources.beat_d5_reached
+import com.chaozheng.glim.shared.generated.resources.beat_d5_target
+import com.chaozheng.glim.shared.generated.resources.beat_d6_entry
+import com.chaozheng.glim.shared.generated.resources.beat_d6_share
+import com.chaozheng.glim.shared.generated.resources.beat_d6_share_caption
+import com.chaozheng.glim.shared.generated.resources.beat_d6_summary
+import com.chaozheng.glim.shared.generated.resources.beat_d7_letter
+import com.chaozheng.glim.shared.generated.resources.beat_d7_open
 import com.chaozheng.glim.shared.generated.resources.echo_prefix
 import com.chaozheng.glim.shared.generated.resources.echo_reading
 import com.chaozheng.glim.shared.generated.resources.echo_study
@@ -110,6 +133,22 @@ import com.chaozheng.glim.domain.diary.RecentPicker
 import com.chaozheng.glim.util.prefsGetString
 import com.chaozheng.glim.util.prefsSetString
 import com.chaozheng.glim.util.startOfTodayMillis
+// —— D1–D7 每日节拍（domain/beat）——
+import com.chaozheng.glim.analytics.AnalyticsEvents
+import com.chaozheng.glim.analytics.analyticsTrack
+import com.chaozheng.glim.data.SkinRepository
+import com.chaozheng.glim.domain.beat.BEAT_LAST_DAY
+import com.chaozheng.glim.domain.beat.Beat
+import com.chaozheng.glim.domain.beat.BeatCoordinator
+import com.chaozheng.glim.domain.beat.BeatEngine
+import com.chaozheng.glim.domain.beat.BeatIds
+import com.chaozheng.glim.domain.beat.DayPart
+import com.chaozheng.glim.domain.beat.FocusPrefill
+import com.chaozheng.glim.model.SkinCatalog
+import com.chaozheng.glim.ui.skins.unlockConditionRes
+import com.chaozheng.glim.util.localTimeLabel
+import com.chaozheng.glim.util.shareLogged
+import com.chaozheng.glim.util.shareText
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.toLocalDateTime
@@ -159,8 +198,11 @@ private fun echoKey(intentId: String?): StringResource = when (intentId) {
 fun HomeScreen(
     focusRepository: FocusRepository,
     catRepository: CatRepository,
+    skinRepository: SkinRepository,
     isLoggedIn: Boolean,
     onStartFocus: () -> Unit,
+    /** D2 一键「和上次一样」：把上次的意图与时长预填进专注页（仍走既有的开始专注路径） */
+    onStartFocusLikeLast: ((FocusPrefill) -> Unit)? = null,
     onOpenStats: () -> Unit,
     onOpenAccount: () -> Unit,
     onOpenDiary: () -> Unit,
@@ -261,7 +303,28 @@ fun HomeScreen(
         }
     }
 
-    // 猫言优先级：欢迎 > 触碰提示 > 回声 > 留痕 > 猜你 > tips 轮换
+    // —— D1–D7 每日节拍：每天一件只发生一次的事 ——
+    //
+    // 与上面的猫言互不干扰：节拍只是**优先**出现一次，显示即消费，下一天照旧。
+    // 开关全关、已消费、数据不够、或过了第 7 天，一律返回 null，
+    // 主页回退到原有的 tips 轮换 —— 节拍是叠加，不是替换。
+    val beatCoordinator = remember { BeatCoordinator(focusRepository, skinRepository) }
+    var beat by remember { mutableStateOf<Beat?>(null) }
+    LaunchedEffect(Unit) {
+        val today = beatCoordinator.currentBeat()
+        if (today != null) {
+            beat = today
+            // 显示即消费：一次性内容，明天不该再出现
+            beatCoordinator.markConsumed(today.id)
+            analyticsTrack(beatShownEvent(today.id))
+        }
+    }
+
+    // 猫言优先级：触碰提示 > **每日节拍** > 欢迎 > 回声 > 留痕 > 猜你 > tips 轮换
+    //
+    // 节拍排在"欢迎"之前是刻意的：D2–D7 的每一次回归都会命中欢迎档（gap>=1），
+    // 排在它之后节拍就几乎永远不会显示。代价是这 6 天各少看到一次欢迎语，
+    // 换来的是"每天都有件只发生一次的事"。
     val tips = listOf(
         Res.string.tip_skin,
         Res.string.tip_offline,
@@ -274,8 +337,67 @@ fun HomeScreen(
     } else {
         null
     }
+    // 节拍文案：引擎只出"哪天、哪个、带什么数据"，i18n 在这一层解析 ——
+    // 领域层因此不需要依赖 Compose resources，纯逻辑也就还能在宿主测试里跑。
+    val beatLine: String? = when (val b = beat) {
+        null -> null
+
+        is Beat.ResumeLastBeat -> {
+            val minutes = (b.last.plannedSeconds / 60L).toInt()
+            val intentId = b.last.intentId
+            if (intentId != null) {
+                stringResource(Res.string.beat_d2_echo, stringResource(intentNameRes(intentId)), minutes)
+            } else {
+                stringResource(Res.string.beat_d2_echo_no_intent, minutes)
+            }
+        }
+
+        is Beat.FirstSmallThing -> {
+            val learned = stringResource(beatLearnedKey(todayEpochDay()))
+            val tail = if (b.reachedFirstHour) {
+                stringResource(Res.string.beat_d3_hour_reached)
+            } else {
+                pluralStringResource(
+                    Res.plurals.beat_d3_hour_left,
+                    b.minutesToFirstHour.toInt(),
+                    b.minutesToFirstHour.toInt(),
+                )
+            }
+            "$learned · $tail"
+        }
+
+        is Beat.InsightBeat ->
+            stringResource(Res.string.beat_d4_insight, stringResource(dayPartKey(b.insight.part)))
+
+        is Beat.MilestoneBeat -> {
+            val target = b.target
+            val remaining = (target.remainingSeconds / 60L).toInt()
+            when {
+                target.unlockKey == BeatEngine.UNLOCK_ADULT ->
+                    pluralStringResource(Res.plurals.beat_d5_adult, remaining, remaining)
+
+                target.reached -> stringResource(Res.string.beat_d5_reached)
+
+                else -> {
+                    val condition = SkinCatalog.byId(target.skinId)
+                        ?.let { unlockConditionRes(it) }
+                        ?.let { stringResource(it) }
+                        .orEmpty()
+                    pluralStringResource(Res.plurals.beat_d5_target, remaining, condition, remaining)
+                }
+            }
+        }
+
+        is Beat.CatDayBeat ->
+            pluralStringResource(Res.plurals.beat_d6_summary, b.totalMinutes.toInt(), b.totalMinutes.toInt())
+
+        Beat.FirstLetterBeat ->
+            stringResource(Res.string.beat_d7_letter, BEAT_LAST_DAY.toInt())
+    }
+
     val displayLine: String? = when {
         catLineTap > 0 -> stringResource(Res.string.tap_cat_hint)
+        beatLine != null -> beatLine
         catLine != null -> catLine
         topIntentId != null -> stringResource(Res.string.echo_prefix) + stringResource(echoKey(topIntentId))
         traceIntent != null -> stringResource(Res.string.trace_line, stringResource(traceNameKey(traceIntent)))
@@ -343,6 +465,34 @@ fun HomeScreen(
                     .align(Alignment.TopCenter)
                     .padding(top = 120.dp, start = 32.dp, end = 32.dp)
                     .clickable(onClick = if (isGuessShown) onStartFocus else onCatTap),
+            )
+        }
+
+        // 节拍的"动手"部分：D2 一键复刻 / D6 时间线与分享 / D7 进日记。
+        // 只在这一天有节拍时出现，其余时候界面与现在完全一致。
+        if (beatLine != null) {
+            BeatActionArea(
+                beat = beat,
+                onResume = {
+                    val b = beat
+                    if (b is Beat.ResumeLastBeat) {
+                        analyticsTrack(AnalyticsEvents.BEAT_D2_RESUME_USED)
+                        onStartFocusLikeLast?.invoke(
+                            FocusPrefill(intentId = b.last.intentId, plannedSeconds = b.last.plannedSeconds)
+                        )
+                    }
+                },
+                onShareDay = { text ->
+                    analyticsTrack(AnalyticsEvents.BEAT_D6_SHARED)
+                    shareLogged("beat_d6") { shareText(text) }
+                },
+                onOpenLetter = {
+                    analyticsTrack(AnalyticsEvents.BEAT_D7_DIARY_OPENED)
+                    onOpenDiary()
+                },
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 176.dp, start = 32.dp, end = 32.dp),
             )
         }
         if (catLineTap == 0 && displayLine == null) {
@@ -457,4 +607,98 @@ fun HomeScreen(
 fun recordTrace(intentId: String?) {
     prefsSetString(KEY_TRACE_INTENT, intentId ?: "")
     prefsSetString(KEY_TRACE_DAY, todayEpochDay().toString())
+}
+
+// ---------------- D1–D7 每日节拍（domain/beat）的 UI 辅助 ----------------
+
+/** 节拍 id → 展示埋点事件名。动作类事件在点击处记，这里只记"真的显示了" */
+private fun beatShownEvent(beatId: String): String = when (beatId) {
+    BeatIds.D2_RESUME -> AnalyticsEvents.BEAT_D2_SHOWN
+    BeatIds.D3_FIRST -> AnalyticsEvents.BEAT_D3_SHOWN
+    BeatIds.D4_INSIGHT -> AnalyticsEvents.BEAT_D4_SHOWN
+    BeatIds.D5_MILESTONE -> AnalyticsEvents.BEAT_D5_SHOWN
+    BeatIds.D6_DAY -> AnalyticsEvents.BEAT_D6_SHOWN
+    else -> AnalyticsEvents.BEAT_D7_SHOWN
+}
+
+/** 时段 → 文案 key */
+private fun dayPartKey(part: DayPart): StringResource = when (part) {
+    DayPart.MORNING -> Res.string.beat_d4_morning
+    DayPart.AFTERNOON -> Res.string.beat_d4_afternoon
+    DayPart.EVENING -> Res.string.beat_d4_evening
+    DayPart.NIGHT -> Res.string.beat_d4_night
+}
+
+/**
+ * 「今天它学会了一件小事」的池子：按天取一条，同一天看到的是同一件。
+ *
+ * 刻意不用 RecentPicker：那条路径要读 prefs（宿主测试里需要 Android Context），
+ * 而这里按日期取就够了 —— 一天只说一次，不存在"最近说过"的问题。
+ */
+private fun beatLearnedKey(day: Long): StringResource = when ((day % 4L).toInt()) {
+    0 -> Res.string.beat_d3_learned_1
+    1 -> Res.string.beat_d3_learned_2
+    2 -> Res.string.beat_d3_learned_3
+    else -> Res.string.beat_d3_learned_4
+}
+
+/**
+ * 节拍的动手区。
+ *
+ * 六个节拍里三个只需要"看到"（D3/D4/D5 的文案本身就是内容），
+ * 另外三个需要动手：
+ * - D2 → 一键「和上次一样」
+ * - D6 → 今天的时间线 + 分享
+ * - D7 → 进日记看那封信
+ */
+@Composable
+private fun BeatActionArea(
+    beat: Beat?,
+    onResume: () -> Unit,
+    onShareDay: (String) -> Unit,
+    onOpenLetter: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        when (beat) {
+            is Beat.ResumeLastBeat -> {
+                TextButton(onClick = onResume) {
+                    Text(stringResource(Res.string.beat_d2_resume))
+                }
+            }
+
+            is Beat.CatDayBeat -> {
+                val caption = stringResource(Res.string.beat_d6_share_caption)
+                val lines = ArrayList<String>(beat.entries.size)
+                beat.entries.forEach { entry ->
+                    val line = stringResource(
+                        Res.string.beat_d6_entry,
+                        localTimeLabel(entry.startedAt),
+                        entry.minutes.toInt(),
+                    )
+                    lines += line
+                    // 屏幕上最多列 6 条；分享出去的文本仍是全量
+                    if (lines.size <= 6) {
+                        Text(
+                            text = line,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = GlimColors.InkSub,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+                TextButton(onClick = { onShareDay((listOf(caption) + lines).joinToString("\n")) }) {
+                    Text(stringResource(Res.string.beat_d6_share))
+                }
+            }
+
+            Beat.FirstLetterBeat -> {
+                TextButton(onClick = onOpenLetter) {
+                    Text(stringResource(Res.string.beat_d7_open))
+                }
+            }
+
+            else -> Unit
+        }
+    }
 }

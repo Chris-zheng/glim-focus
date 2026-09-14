@@ -19,6 +19,31 @@ VERSION_CODE_ID = 0x0101021B   # android:versionCode
 VERSION_NAME_ID = 0x0101021C   # android:versionName
 
 
+def force_utf8_output():
+    """把输出编码与控制台代码页都切到 UTF-8。
+
+    为什么必须有这一步：本工具的 stdout 在 Windows 上默认是本地代码页
+    （本机实测为 cp1252，中文机器上会是 cp936），一 print 中文就
+    UnicodeEncodeError 直接崩 —— 而它偏偏是被安排在「上传前 30 秒核对」
+    那一步运行的，崩溃点正好在最不能出错的地方。
+
+    两件事都要做，缺一不可：
+    - reconfigure 让 Python **写得出** UTF-8 字节；
+    - SetConsoleOutputCP 让控制台**显示得对**，否则字节对了屏幕上仍是乱码。
+    """
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass          # 非文本流（某些 IDE / 重定向）或老版本 Python
+    if os.name == "nt":
+        try:
+            import ctypes
+            ctypes.windll.kernel32.SetConsoleOutputCP(65001)
+        except Exception:
+            pass          # 没有真实控制台（被管道接管）时忽略
+
+
 def read_varint(buf, i):
     shift, val = 0, 0
     while True:
@@ -102,6 +127,7 @@ def attr_value(fields):
 
 
 def main():
+    force_utf8_output()
     path = sys.argv[1] if len(sys.argv) > 1 else \
         "androidApp/build/outputs/bundle/release/androidApp-release.aab"
     if not os.path.exists(path):

@@ -22,7 +22,8 @@ const val REVIEW_MIN_COMPLETED = 3
 const val REVIEW_MIN_ACTIVE_DAYS = 2
 
 /**
- * @param completedCount 历史完成制会话数（`settleReason == "completed"`）
+ * @param completedCount 历史完成制会话数（`countCompleted()`：`settleReason == "completed"`
+ *                       且实际时长达到计划时长；长按提前结束是 `ended_early`，不计入）
  * @param activeDays 有专注记录的天数
  * @param hasLetter 是否已经收到过灯下信（最强的那个时机）
  */

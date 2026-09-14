@@ -15,7 +15,9 @@ data class FocusSessionEntity(
     val expEarned: Int,
     val updatedAt: Long,
     val tombstone: Boolean = false,
-    val settleReason: String = "completed", // completed=自然结束/主动结束, interrupted=离开超时
+    // 取值见 domain/focus/SettleReasons：
+    // completed=跑满计划时长（到点 / 熄屏到点回来）, interrupted=离开超时, ended_early=长按主动告别
+    val settleReason: String = "completed",
 )
 
 /** 猫咪档案（单只默认猫；皮肤=外观层，形态=成长层） */

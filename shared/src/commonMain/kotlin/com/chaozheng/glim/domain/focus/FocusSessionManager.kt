@@ -57,23 +57,18 @@ class FocusSessionManager(
         startedAtMillis: Long,
         plannedSeconds: Long,
         intentId: String?,
-        settleReason: String = "completed",
+        settleReason: String = SettleReasons.COMPLETED,
         endedAtMillis: Long = nowMillis(),
     ): FocusResult {
         // 倒计时最多计到计划终点：25 分钟的会话熄屏 40 分钟才回来，仍记 25 分钟
         val endedAt = FocusTimer.cappedEndedAt(startedAtMillis, plannedSeconds, endedAtMillis)
         val actualSeconds = ((endedAt - startedAtMillis) / 1000).coerceAtLeast(1)
 
-        // 完成制：跑满计划时长才算"完成"；提前结束未达标不算。
-        // 自由正计时没有"跑满"的概念，改用最低时长门槛 —— 否则一次十几秒的会话
-        // 也会被判为完成，进而永久消耗掉「睁眼时刻」这个一次性仪式（实测：19 秒会话
-        // 即触发睁眼，而 completedMinutes 仍为 0，成长贡献为零）。
-        val completed = settleReason == "completed" && when {
-            plannedSeconds > 0L -> actualSeconds >= plannedSeconds
-            else -> actualSeconds >= FREE_MODE_MIN_COMPLETE_SECONDS
-        }
+        // 完成制判定抽到 SettleRules（纯函数，便于单测穷举各分支）。
+        // 注意：长按主动结束的 settleReason 是 ENDED_EARLY，因此 completed 必然为 false。
+        val completed = SettleRules.isCompleted(settleReason, actualSeconds, plannedSeconds)
 
-        val interrupted = settleReason == "interrupted"
+        val interrupted = SettleRules.isInterrupted(settleReason)
         val interruptedToday = if (interrupted) {
             focusRepository.countInterruptedSince(startOfTodayMillis())
         } else {

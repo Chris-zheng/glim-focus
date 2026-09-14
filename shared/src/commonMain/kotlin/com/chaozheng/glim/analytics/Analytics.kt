@@ -51,6 +51,30 @@ object AnalyticsEvents {
 
     /** 请求过评分弹窗（含平台自己决定不弹的情况） */
     const val REVIEW_REQUESTED = "review_requested"
+
+    // ---------------- D1–D7 每日节拍（domain/beat） ----------------
+    //
+    // 命名与上面一致：事件名 = 节拍发生了什么。
+    // 每个节拍两个事件：_shown（真的显示出来了）与动作类（用户用它做了什么）。
+    // 只看 _shown 会高估效果 —— 真正的信号是"显示了之后他有没有动手"。
+
+    const val BEAT_D2_SHOWN = "beat_d2_shown"
+    /** D2 的一键「和上次一样」被按下 */
+    const val BEAT_D2_RESUME_USED = "beat_d2_resume_used"
+
+    const val BEAT_D3_SHOWN = "beat_d3_shown"
+
+    const val BEAT_D4_SHOWN = "beat_d4_shown"
+
+    const val BEAT_D5_SHOWN = "beat_d5_shown"
+
+    const val BEAT_D6_SHOWN = "beat_d6_shown"
+    /** D6「猫的一天」被分享 */
+    const val BEAT_D6_SHARED = "beat_d6_shared"
+
+    const val BEAT_D7_SHOWN = "beat_d7_shown"
+    /** D7 从节拍直接进了日记（那封信） */
+    const val BEAT_D7_DIARY_OPENED = "beat_d7_diary_opened"
 }
 
 /** 初始化分析（App 启动时调用；API_KEY 为空则跳过） */

@@ -82,7 +82,7 @@ class CopyVarietyTest {
         repeat(200) { seed ->
             val letter = LetterGenerator.generate(
                 count = 3, maxSeconds = 40 * 60, absentDays = 2,
-                catName = "Pepper", lang = "zh", random = Random(seed),
+                catName = "Pepper", lang = "zh", random = Random(seed), store = store(),
             )
             assertTrue(letter.contains("你") || letter.contains("这周"), "第 $seed 封信没有正文：\n$letter")
             assertTrue(letter.trimEnd().endsWith("Pepper"), "第 $seed 封信落款丢了")
@@ -95,7 +95,7 @@ class CopyVarietyTest {
         val shapes = (0 until 200).map { seed ->
             LetterGenerator.generate(
                 count = 4, maxSeconds = 45 * 60, absentDays = 1,
-                catName = null, lang = "zh", random = Random(seed),
+                catName = null, lang = "zh", random = Random(seed), store = store(),
             ).lines().filter { it.isNotBlank() }.size
         }.toSet()
         assertTrue(shapes.size >= 3, "信的段数只有 ${shapes.size} 种：$shapes")

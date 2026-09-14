@@ -28,4 +28,33 @@ object FeatureFlags {
      * 打开条件：schema_v1.sql 已执行、六张表 RLS 均已启用、Auth 提供商配置完成。
      */
     const val ACCOUNTS_ENABLED = false
+
+    // ---------------- D1–D7 每日节拍（domain/beat） ----------------
+    //
+    // 每个节拍一个独立开关：这样可以不发新代码逐个放量，也能在某个节拍
+    // 文案/时机出问题时只关掉它，而不是回滚整条链路。
+    //
+    // 建议顺序：先开 D2 / D5 / D7 —— 分别对应"降低回归摩擦""目标梯度"
+    // "被预告过的约会"，是六个里最直接作用于 D2/D5/D7 留存的三个；
+    // 六个一起上就分不清是哪一个在起作用。
+    //
+    // 全部关闭时产品行为与现在完全一致（主页回退到 tips 轮换）。
+
+    /** D2：打开时的记忆回声 + 一键「和上次一样」 */
+    const val BEAT_D2_RESUME = false
+
+    /** D3：今天它学会了一件小事 + 第一小时进度 */
+    const val BEAT_D3_FIRST = false
+
+    /** D4：个性化洞察（时段分布） */
+    const val BEAT_D4_INSIGHT = false
+
+    /** D5：下一个目标 + 还差多少 */
+    const val BEAT_D5_MILESTONE = false
+
+    /** D6：猫的一天（今天的时间线） */
+    const val BEAT_D6_DAY = false
+
+    /** D7：第一封灯下信（预约） */
+    const val BEAT_D7_LETTER = false
 }

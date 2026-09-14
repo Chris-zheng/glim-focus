@@ -102,13 +102,18 @@ object LetterGenerator {
         catName: String?,
         lang: String,
         random: Random = Random.Default,
+        // 历史存储由调用方注入：默认走 prefs（真机行为不变），测试传 InMemory。
+        // 不开口子的话，测试只能落到默认的 Prefs 上，而它在 Android 上需要 Context ——
+        // 宿主 JVM 里拿不到，测试直接崩。iOS 走 NSUserDefaults 不需要 Context，
+        // 所以这个缺陷在 iOS 上一直不可见，直到启用 Android 宿主测试才暴露。
+        store: RecentPicker.HistoryStore = RecentPicker.Prefs,
     ): String {
         val zh = lang == "zh"
         val greeting = RecentPicker.pick(
-            if (zh) zhGreeting else enGreeting, "letter_greeting_$lang", random,
+            if (zh) zhGreeting else enGreeting, "letter_greeting_$lang", random, store,
         ) ?: ""
         val close = RecentPicker.pick(
-            if (zh) zhClose else enClose, "letter_close_$lang", random,
+            if (zh) zhClose else enClose, "letter_close_$lang", random, store,
         ) ?: ""
 
         val facts = mutableListOf<String>()
@@ -139,7 +144,7 @@ object LetterGenerator {
 
         val idlePool = if (zh) zhIdle else enIdle
         val idle = if (idlePool.isNotEmpty() && random.nextFloat() < P_IDLE) {
-            RecentPicker.pick(idlePool, "letter_idle_$lang", random)
+            RecentPicker.pick(idlePool, "letter_idle_$lang", random, store)
         } else null
 
         val body = facts.toMutableList()

@@ -25,6 +25,15 @@ kotlin {
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
 
+        // 启用 Android 宿主测试（JVM），让 commonTest 能在 Windows 上直接跑。
+        //
+        // 起因：commonTest 里一直有测试（计时器判定、日记选句等），但此前只有
+        // iOS 目标会执行它们 —— Gradle 会警告 "commonTest source directory exists,
+        // but android host tests are not enabled"。结果是逻辑回归只能等 iOS CI
+        // 或内测发现（code 4 的"倒计时到点不结算"就是这么漏出去的）。
+        // 打开之后 `gradlew :shared:testAndroidHostTest` 在本地就能拦住这类问题。
+        withHostTest {}
+
         compilerOptions {
             jvmTarget = JvmTarget.JVM_11
         }

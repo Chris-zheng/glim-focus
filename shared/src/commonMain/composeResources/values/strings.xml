@@ -204,10 +204,12 @@
     <!-- 呼吸同步（E-02）与猜你（E-03） -->
     <string name="breathe_guide_first">跟着它呼吸就好</string>
 
-    <!-- 首次引导（v1.0）：睡猫设定 + 点明"专注=陪伴它长大" -->
+    <!-- 首次引导（v1.0）：睡猫设定 + 点明"专注=陪伴它长大"。
+         末句是 D7 的预约式承诺：把第一封信变成一件被预告过的事，
+         而不是"希望用户第七天还在"。 -->
     <string name="guide_first_hint">它睡着了，正在等你来。你放下手机，安安静静陪它一会儿——你给的每分每秒，它都会记得。</string>
     <string name="guide_continue">好</string>
-    <string name="guide_second_hint">就五分钟。你专心的时候，它会悄悄长大一点——这段时光，会变成它记住你的模样。</string>
+    <string name="guide_second_hint">就五分钟。你专心的时候，它会悄悄长大一点——这段时光，会变成它记住你的模样。\n\n第七天，它会写给你第一封信。</string>
     <string name="guide_start">开始吧</string>
     <string name="guide_skip">以后再说</string>
     <string name="first_run_hint">第一轮，就五分钟。</string>

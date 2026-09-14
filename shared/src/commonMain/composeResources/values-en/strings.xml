@@ -204,10 +204,12 @@
     <!-- Breathing guide (E-02) & Guess you (E-03) -->
     <string name="breathe_guide_first">Just breathe with it</string>
 
-    <!-- First-run onboarding (v1.0): sleeping cat + "focus = time it grows & remembers" -->
+    <!-- First-run onboarding (v1.0): sleeping cat + "focus = time it grows & remembers".
+         The last line is the D7 appointment: make the first letter something
+         the user was told to expect, not something we merely hope they last long enough to see. -->
     <string name="guide_first_hint">It's asleep, and it isn't going anywhere. Put your phone down and sit with it a while — it keeps whatever time you give it.</string>
     <string name="guide_continue">Okay</string>
-    <string name="guide_second_hint">Five minutes is enough. It grows a little each time you stay — nothing else grows it.</string>
+    <string name="guide_second_hint">Five minutes is enough. It grows a little each time you stay — nothing else grows it.\n\nOn the seventh day, it writes you its first letter.</string>
     <string name="guide_start">Let's start</string>
     <string name="guide_skip">Maybe later</string>
     <string name="first_run_hint">Your first session — just five minutes.</string>

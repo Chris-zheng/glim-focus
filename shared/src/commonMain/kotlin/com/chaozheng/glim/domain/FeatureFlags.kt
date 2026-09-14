@@ -34,14 +34,15 @@ object FeatureFlags {
     // 每个节拍一个独立开关：这样可以不发新代码逐个放量，也能在某个节拍
     // 文案/时机出问题时只关掉它，而不是回滚整条链路。
     //
-    // 建议顺序：先开 D2 / D5 / D7 —— 分别对应"降低回归摩擦""目标梯度"
-    // "被预告过的约会"，是六个里最直接作用于 D2/D5/D7 留存的三个；
-    // 六个一起上就分不清是哪一个在起作用。
+    // 放量状态（2026-09-14）：**先开 D2 / D5 / D7** —— 分别对应
+    // "降低回归摩擦""目标梯度""被预告过的约会"，是最直接作用于
+    // D2 / D5 / D7 留存的三个。D3 / D4 / D6 暂缓：六个一起上就分不清
+    // 是哪一个在起作用，先让这三个跑一轮数据再决定下一个开哪个。
     //
     // 全部关闭时产品行为与现在完全一致（主页回退到 tips 轮换）。
 
     /** D2：打开时的记忆回声 + 一键「和上次一样」 */
-    const val BEAT_D2_RESUME = false
+    const val BEAT_D2_RESUME = true
 
     /** D3：今天它学会了一件小事 + 第一小时进度 */
     const val BEAT_D3_FIRST = false
@@ -50,11 +51,11 @@ object FeatureFlags {
     const val BEAT_D4_INSIGHT = false
 
     /** D5：下一个目标 + 还差多少 */
-    const val BEAT_D5_MILESTONE = false
+    const val BEAT_D5_MILESTONE = true
 
     /** D6：猫的一天（今天的时间线） */
     const val BEAT_D6_DAY = false
 
     /** D7：第一封灯下信（预约） */
-    const val BEAT_D7_LETTER = false
+    const val BEAT_D7_LETTER = true
 }

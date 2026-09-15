@@ -83,6 +83,7 @@ import com.chaozheng.glim.domain.focus.FocusResult
 import com.chaozheng.glim.domain.focus.FocusSessionManager
 import com.chaozheng.glim.domain.focus.FocusTimer
 import com.chaozheng.glim.domain.focus.ReturnDecision
+import com.chaozheng.glim.domain.focus.SettleReasons
 import com.chaozheng.glim.domain.focus.TimerMode
 import com.chaozheng.glim.model.FocusIntent
 import com.chaozheng.glim.model.FocusIntents
@@ -133,6 +134,64 @@ private const val HIDDEN_TICK_MS = 5_000L   // UI 隐藏后的降频节拍，只
 
 /** 双击判定窗口（两次点击间隔 < 300ms 视为双击） */
 private const val DOUBLE_TAP_MS = 300L
+
+/**
+ * 一次点击（抬手时短于 HOLD_MS）应该产生什么效果。
+ *
+ * 抽成纯函数是因为这段判定**在真机上才看得见效果**，而三条手势互相耦合在
+ * 「双击 = 先切一次模式再切回来」这个配对技巧上：改错任何一个分支都不会有编译错误，
+ * 只会在用户手里悄悄坏掉（长按结算、双击隐形、单击切模式）。
+ * 纯函数可以在这里把每种组合都穷举断言，见 `FocusTapGestureTest`。
+ */
+internal data class TapOutcome(
+    /** 是否切一次模式：单击 = 切；双击 = 撤销上一次的那次切换 */
+    val toggleMode: Boolean,
+    /** 是否切换隐形微光：只有双击 */
+    val toggleHidden: Boolean,
+    /** 本次点击是否计入配对窗口。false = 清空（下一次点击不会与它配成双击） */
+    val rememberAsLastTap: Boolean,
+    /** 需要记住的「上一次点击是否切过模式」 */
+    val lastTapToggledMode: Boolean,
+)
+
+/**
+ * @param wokeFromDim 手指按下时界面是否处于隐去/微光状态（静置自动淡出，或双击进入的隐形微光）
+ * @param pairedWithPreviousTap 与上一次点击的间隔是否落在 [DOUBLE_TAP_MS] 内
+ * @param previousTapToggledMode 上一次点击是否真的切过模式
+ */
+internal fun tapOutcome(
+    wokeFromDim: Boolean,
+    pairedWithPreviousTap: Boolean,
+    previousTapToggledMode: Boolean,
+): TapOutcome = when {
+    // 双击：撤销上一次的切换（仅当它真的切过），再切换隐形微光，并清空配对窗口
+    pairedWithPreviousTap -> TapOutcome(
+        toggleMode = previousTapToggledMode,
+        toggleHidden = true,
+        rememberAsLastTap = false,
+        lastTapToggledMode = false,
+    )
+
+    // 隐去/微光下的第一次点击：只唤回界面，不切模式。
+    // 否则用户只想看一眼还剩多久，就会把倒计时悄悄变成正计时 —— 而正计时没有终点，
+    // 那一次专注永远等不到「到点」。
+    // 仍然计入配对窗口：这样「隐去状态下双击」依旧能切换隐形微光
+    // （第一次点击不切模式，第二次点击因此也不需要撤销，净效果与改动前一致）。
+    wokeFromDim -> TapOutcome(
+        toggleMode = false,
+        toggleHidden = false,
+        rememberAsLastTap = true,
+        lastTapToggledMode = false,
+    )
+
+    // 正常单击：切换模式，并计入配对窗口
+    else -> TapOutcome(
+        toggleMode = true,
+        toggleHidden = false,
+        rememberAsLastTap = true,
+        lastTapToggledMode = true,
+    )
+}
 
 /** 可选时长（分钟）；"自由"= 0 → 正计时。唯一来源在 domain/focus/FocusDurations.kt */
 private val durationOptionsMinutes = com.chaozheng.glim.domain.focus.SELECTABLE_DURATION_MINUTES
@@ -242,7 +301,7 @@ fun FocusScreen(
 
     // 倒计时自然结束 → 自动结算（完成）
     LaunchedEffect(Unit) {
-        timer.onCountdownFinished = { settleWith("completed") }
+        timer.onCountdownFinished = { settleWith(SettleReasons.COMPLETED) }
     }
 
     // 离开规则：熄屏 / 锁屏不算离开，倒计时照走、到点回来直接进结算（按计划时长）；
@@ -258,8 +317,8 @@ fun FocusScreen(
         if (timer.isRunning) {
             when (val d = timer.onForegrounded(locked)) {
                 is ReturnDecision.Continue -> Unit
-                is ReturnDecision.Complete -> settleAt("completed", d.endedAtMillis)
-                is ReturnDecision.Interrupt -> settleAt("interrupted", d.endedAtMillis)
+                is ReturnDecision.Complete -> settleAt(SettleReasons.COMPLETED, d.endedAtMillis)
+                is ReturnDecision.Interrupt -> settleAt(SettleReasons.INTERRUPTED, d.endedAtMillis)
             }
         }
     }
@@ -299,7 +358,11 @@ fun FocusScreen(
             awakened = cat?.awakened ?: false,
             skinId = cat?.currentSkinId ?: SkinIds.MAINE_COON,
             firstRun = firstRun,
-            onSettle = { settleWith("completed") }, // 5 秒长按 = 主动结束
+            // 5 秒长按 = 主动告别。用独立的 ended_early 而不是 completed：
+            // 它没跑满计划时长，写成 completed 会让"只看 settleReason 字符串"的地方误判为完成
+            // （BeatEngine.completedSeconds 就踩过这个）。completed/interrupted 两个布尔仍为 false，
+            // 所以结算页文案、经验值、日记口径与改动前逐字一致。
+            onSettle = { settleWith(SettleReasons.ENDED_EARLY) },
         )
     }
 
@@ -709,6 +772,9 @@ private fun ActiveContent(
     val displayMs = if (showCountdown) remainingMs else elapsedMs
 
     var lastTapAt by remember { mutableStateOf(0L) }
+    // 上一次"计入双击配对"的点击是否真的切换过模式。隐去状态下的唤醒点击不切模式，
+    // 双击时也就不能去撤销它 —— 否则会凭空多切一次。
+    var lastTapToggledMode by remember { mutableStateOf(false) }
 
     // 自适应对比色：专注图顶部近白 → 用深墨色文字 + 柔和阴影（替代生硬色块）
     val bgLight = focusBackgroundIsLight(form)
@@ -723,6 +789,10 @@ private fun ActiveContent(
                 // 自定义手势：手指按下即显示 UI；区分 单击/双击/长按
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
+                    // 必须在下面把 uiVisible 置 true 之前取：本手势开始时界面是否处于隐去/微光。
+                    // 两处来源都要覆盖 —— 静置 HIDE_UI_MS 自动淡出（uiVisible=false），
+                    // 以及双击进入的隐形微光（timer.isHidden，它是粘性状态，uiVisible 仍是 true）。
+                    val wokeFromDim = !uiVisible || timer.isHidden
                     uiVisible = true // 任意触碰立即显示时间与 UI
                     pressing = true
                     val downAt = nowMillis()
@@ -732,15 +802,16 @@ private fun ActiveContent(
                         val heldMs = nowMillis() - downAt
                         if (heldMs < HOLD_MS) {
                             val nowT = nowMillis()
-                            if (nowT - lastTapAt < DOUBLE_TAP_MS) {
-                                // 双击：撤销单击的模式切换，改为切换隐形微光
-                                timer.toggleMode()
-                                timer.toggleHidden()
-                                lastTapAt = 0L
-                            } else {
-                                timer.toggleMode()
-                                lastTapAt = nowT
-                            }
+                            // 判定本身是纯函数（tapOutcome），这里只负责把它落到 timer 与配对窗口上
+                            val outcome = tapOutcome(
+                                wokeFromDim = wokeFromDim,
+                                pairedWithPreviousTap = nowT - lastTapAt < DOUBLE_TAP_MS,
+                                previousTapToggledMode = lastTapToggledMode,
+                            )
+                            if (outcome.toggleMode) timer.toggleMode()
+                            if (outcome.toggleHidden) timer.toggleHidden()
+                            lastTapAt = if (outcome.rememberAsLastTap) nowT else 0L
+                            lastTapToggledMode = outcome.lastTapToggledMode
                         }
                         // heldMs >= HOLD_MS：长按结算（由 pressing 计时 effect 处理）
                     }

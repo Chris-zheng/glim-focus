@@ -18,14 +18,13 @@ fun isSelectableDuration(plannedSeconds: Long): Boolean =
 /**
  * 一次会话是否算"完成" —— **结算与每日节拍共用的唯一口径**。
  *
- * - 倒计时：跑满计划时长才算。5 秒长按提前结束同样记为 `settleReason = "completed"`，
- *   但没跑满，不算完成。
+ * 规则本身在 [SettleRules.isCompleted]（结算直接调用它）；这里只是参数顺序不同的入口，
+ * 供每日节拍使用。两处不各写一份，避免漂移。
+ *
+ * - 倒计时：跑满计划时长才算。5 秒长按提前结束记为 [SettleReasons.ENDED_EARLY]，不算完成；
+ *   该取值出现之前的历史记录仍是 "completed"，靠时长条件排除。
  * - 自由正计时：没有"跑满"，以 [FREE_MODE_MIN_COMPLETE_SECONDS] 为门槛。
  * - 中断（离开超时）一律不算。
  */
 fun isCompletedSession(settleReason: String, plannedSeconds: Long, actualSeconds: Long): Boolean =
-    settleReason == "completed" && if (plannedSeconds > 0L) {
-        actualSeconds >= plannedSeconds
-    } else {
-        actualSeconds >= FREE_MODE_MIN_COMPLETE_SECONDS
-    }
+    SettleRules.isCompleted(settleReason, actualSeconds, plannedSeconds)

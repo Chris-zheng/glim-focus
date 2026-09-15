@@ -38,28 +38,38 @@ private var observer: NSObjectProtocol? = null
 private var backgroundTask: UIBackgroundTaskIdentifier = UIBackgroundTaskInvalid
 private var watchGeneration = 0
 
+/**
+ * 写系统日志。**不要给 NSLog 的可变参数传 Kotlin 值**：Kotlin/Native 不会把可变参数里的
+ * Kotlin String 桥接成 NSString，`%@` 会把字符串字节当对象指针解引用 —— 进专注页即崩溃
+ * （EXC_BAD_ACCESS，崩溃地址是 "false" 的 ASCII）。消息在 Kotlin 里拼好，`%` 转义后作格式串。
+ * 回归测试见 iosTest/ScreenLockIosTest。
+ */
+private fun lockLog(message: String) {
+    NSLog("[Glim] lock-watch: " + message.replace("%", "%%"))
+}
+
 actual fun beginLockWatch() {
     endLockWatch()
     lockedWhileAway = false
     val app = UIApplication.sharedApplication
     if (!app.protectedDataAvailable) {
         lockedWhileAway = true
-        NSLog("[Glim] lock-watch: protected data already unavailable at background -> locked")
+        lockLog("protected data already unavailable at background -> locked")
         return
     }
     val generation = ++watchGeneration
-    NSLog("[Glim] lock-watch: started (passcode=%@)", canDetectScreenLock().toString())
+    lockLog("started (passcode=${canDetectScreenLock()})")
     observer = NSNotificationCenter.defaultCenter.addObserverForName(
         name = UIApplicationProtectedDataWillBecomeUnavailable,
         `object` = null,
         queue = NSOperationQueue.mainQueue,
     ) { _ ->
         lockedWhileAway = true
-        NSLog("[Glim] lock-watch: ProtectedDataWillBecomeUnavailable -> locked")
+        lockLog("ProtectedDataWillBecomeUnavailable -> locked")
         endLockWatch()
     }
     backgroundTask = app.beginBackgroundTaskWithExpirationHandler {
-        NSLog("[Glim] lock-watch: background task expired")
+        lockLog("background task expired")
         endLockWatch()
     }
     dispatch_after(
@@ -69,7 +79,7 @@ actual fun beginLockWatch() {
         if (generation != watchGeneration) return@dispatch_after
         val available = UIApplication.sharedApplication.protectedDataAvailable
         if (!available) lockedWhileAway = true
-        NSLog("[Glim] lock-watch: %lds check, protectedDataAvailable=%@", LOCK_CHECK_DELAY_SECONDS, available.toString())
+        lockLog("${LOCK_CHECK_DELAY_SECONDS}s check, protectedDataAvailable=$available")
         endLockWatch()
     }
 }
@@ -79,7 +89,7 @@ actual fun consumeLockedWhileAway(): Boolean {
     endLockWatch()
     val locked = lockedWhileAway
     lockedWhileAway = false
-    NSLog("[Glim] lock-watch: foreground, lockedWhileAway=%@", locked.toString())
+    lockLog("foreground, lockedWhileAway=$locked")
     return locked
 }
 

@@ -275,6 +275,28 @@ class FocusSessionManager(
         writeLetterFor(lastWeekMs, lang)
     }
 
+    /**
+     * D7「第一封信」的兑现：第七天打开主页时调用，保证至少有一封信可看。
+     *
+     * 为什么需要：引导里预告了"第七天，它会写给你第一封信"，但信原本按自然周生成
+     * （周日结算时写本周、启动时补上一周）。周一开始用的人，第七天正是同一周的周日，
+     * 那一刻还没有任何一封信 —— 主页说"它给你写了第一封信"，日记里却是空的。
+     *
+     * 顺序：先走与启动相同的"补上一周"（同一入口；与启动时的调用竞速也只是同 id 覆盖）；
+     * 仍然没有信、而本周有专注记录，就把本周的信提前写出来。
+     * 周日结算时会按同一个 id 重写，内容随本周后续专注更新，不会出现两封。
+     *
+     * @return 调用后是否有信可看。本周与上周都没有专注时返回 false（无话可说时不硬凑）。
+     */
+    suspend fun ensureFirstLetter(lang: String): Boolean {
+        ensureLastWeekLetter(lang)
+        if (letterRepository.hasAny()) return true
+        val now = nowMillis()
+        if (focusRepository.countSince(weekStartMillis(now)) == 0) return false
+        writeLetterFor(now, lang)
+        return true
+    }
+
     private suspend fun currentStreakDays(): Int {
         val todayStart = startOfTodayMillis()
         val daily = focusRepository.dailySecondsSince(todayStart - 400L * DAY_MS)

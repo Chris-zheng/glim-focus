@@ -193,8 +193,8 @@ internal fun tapOutcome(
     )
 }
 
-/** 可选时长（分钟）；"自由"= 0 → 正计时 */
-private val durationOptionsMinutes = listOf(15L, 25L, 45L, 60L, 90L)
+/** 可选时长（分钟）；"自由"= 0 → 正计时。唯一来源在 domain/focus/FocusDurations.kt */
+private val durationOptionsMinutes = com.chaozheng.glim.domain.focus.SELECTABLE_DURATION_MINUTES
 
 @Composable
 fun FocusScreen(
@@ -230,9 +230,16 @@ fun FocusScreen(
     // 新用户直接点 Start 会拿到一个屏幕上根本没出现过、且比最短项长 5 倍的时长 ——
     // 引导降低门槛的意图被完全抵消。（实测：首轮点 Start 得到 24:55）
     //
-    // 预填的时长来自真实发生过的会话（15/25/45/60/90），必定在完整选项集里；
-    // 自由计时（plannedSeconds = 0）没有可复刻的固定时长，退回默认值。
-    val prefillMinutes = if (firstRun) null else prefill?.plannedSeconds?.takeIf { it > 0L }?.div(60L)
+    // 预填的时长只有落在选项集里才采用：首轮的 5 分钟、自由计时（0）都不在集合里 ——
+    // 采用了就会出现"屏幕上没有被选中、点开始却用它"的时长。不在集合里就退回默认值；
+    // D2 的「和上次一样」按钮本身也只在可复刻时出现（见 BeatEngine.resumeCandidate）。
+    val prefillMinutes = if (firstRun) {
+        null
+    } else {
+        prefill?.plannedSeconds
+            ?.takeIf { com.chaozheng.glim.domain.focus.isSelectableDuration(it) }
+            ?.div(60L)
+    }
     var plannedSeconds by remember {
         mutableStateOf(
             plannedSecondsOf(

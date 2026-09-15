@@ -301,8 +301,13 @@
     <!-- D1–D7 每日节拍（domain/beat）：每天一件只发生一次的事。
          语气沿用产品基线：陈述、不评价、不催促。
          会等于 1 的数值一律走 plurals（英文 one/other 必须分写，见上方注释）。 -->
-    <string name="beat_d2_echo">它还记得，上次你在这里用「%1$s」坐满了 %2$d 分钟</string>
-    <string name="beat_d2_echo_no_intent">它还记得，上次你在这里坐满了 %1$d 分钟</string>
+    <!-- D2 回声说的是**实际坐了多久**（被中断的会话、自由计时都按实际时长），所以不说"坐满"。 -->
+    <plurals name="beat_d2_echo">
+        <item quantity="other">它还记得，上次你在这里用「%1$s」坐了 %2$d 分钟</item>
+    </plurals>
+    <plurals name="beat_d2_echo_no_intent">
+        <item quantity="other">它还记得，上次你在这里坐了 %1$d 分钟</item>
+    </plurals>
     <string name="beat_d2_resume">和上次一样</string>
     <string name="beat_d3_learned_1">今天它学会了一件小事：你打字的时候，它不再盯着屏幕了</string>
     <string name="beat_d3_learned_2">今天它学会了一件小事：把自己团成一个更圆的圆</string>

@@ -203,6 +203,11 @@ fun HomeScreen(
     onStartFocus: () -> Unit,
     /** D2 一键「和上次一样」：把上次的意图与时长预填进专注页（仍走既有的开始专注路径） */
     onStartFocusLikeLast: ((FocusPrefill) -> Unit)? = null,
+    /**
+     * D7「第一封信」的兑现：返回调用后是否真的有信可看。
+     * 默认 false —— 不提供就不显示 D7：宁可不说，也不说一件没发生的事。
+     */
+    ensureFirstLetter: suspend () -> Boolean = { false },
     onOpenStats: () -> Unit,
     onOpenAccount: () -> Unit,
     onOpenDiary: () -> Unit,
@@ -308,7 +313,14 @@ fun HomeScreen(
     // 与上面的猫言互不干扰：节拍只是**优先**出现一次，显示即消费，下一天照旧。
     // 开关全关、已消费、数据不够、或过了第 7 天，一律返回 null，
     // 主页回退到原有的 tips 轮换 —— 节拍是叠加，不是替换。
-    val beatCoordinator = remember { BeatCoordinator(focusRepository, skinRepository) }
+    val beatCoordinator = remember {
+        BeatCoordinator(
+            focusRepository = focusRepository,
+            skinRepository = skinRepository,
+            catRepository = catRepository,
+            ensureFirstLetter = ensureFirstLetter,
+        )
+    }
     var beat by remember { mutableStateOf<Beat?>(null) }
     LaunchedEffect(Unit) {
         val today = beatCoordinator.currentBeat()
@@ -343,12 +355,14 @@ fun HomeScreen(
         null -> null
 
         is Beat.ResumeLastBeat -> {
-            val minutes = (b.last.plannedSeconds / 60L).toInt()
+            // 说的是**实际坐了多久**：被中断的 45 分钟会话不能说成"坐满了 45 分钟"，
+            // 自由计时的计划时长是 0，更不能说"坐了 0 分钟"。
+            val minutes = (b.last.actualSeconds / 60L).toInt()
             val intentId = b.last.intentId
             if (intentId != null) {
-                stringResource(Res.string.beat_d2_echo, stringResource(intentNameRes(intentId)), minutes)
+                pluralStringResource(Res.plurals.beat_d2_echo, minutes, stringResource(intentNameRes(intentId)), minutes)
             } else {
-                stringResource(Res.string.beat_d2_echo_no_intent, minutes)
+                pluralStringResource(Res.plurals.beat_d2_echo_no_intent, minutes, minutes)
             }
         }
 
@@ -662,8 +676,11 @@ private fun BeatActionArea(
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         when (beat) {
             is Beat.ResumeLastBeat -> {
-                TextButton(onClick = onResume) {
-                    Text(stringResource(Res.string.beat_d2_resume))
+                // 上次的时长在设置页里选不到（首轮 5 分钟、自由计时）就不给一键复刻，只保留回声
+                if (beat.last.canResume) {
+                    TextButton(onClick = onResume) {
+                        Text(stringResource(Res.string.beat_d2_resume))
+                    }
                 }
             }
 

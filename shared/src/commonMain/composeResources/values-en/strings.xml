@@ -305,8 +305,15 @@
     </plurals>
 
     <!-- D1-D7 daily beats (domain/beat): one thing that happens only once per day. -->
-    <string name="beat_d2_echo">It remembers — last time you stayed %2$d minutes with “%1$s”</string>
-    <string name="beat_d2_echo_no_intent">It remembers — last time you stayed %1$d minutes right here</string>
+    <!-- D2 echo uses the time actually spent (interrupted and free-timer sessions included), so it can be 1. -->
+    <plurals name="beat_d2_echo">
+        <item quantity="one">It remembers — last time you stayed a minute with “%1$s”</item>
+        <item quantity="other">It remembers — last time you stayed %2$d minutes with “%1$s”</item>
+    </plurals>
+    <plurals name="beat_d2_echo_no_intent">
+        <item quantity="one">It remembers — last time you stayed a minute right here</item>
+        <item quantity="other">It remembers — last time you stayed %1$d minutes right here</item>
+    </plurals>
     <string name="beat_d2_resume">Same as last time</string>
     <string name="beat_d3_learned_1">It learned something small today: it stops staring at the screen while you type</string>
     <string name="beat_d3_learned_2">It learned something small today: how to curl into a rounder circle</string>

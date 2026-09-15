@@ -1,5 +1,6 @@
 package com.chaozheng.glim.domain.beat
 
+import com.chaozheng.glim.domain.focus.isSelectableDuration
 import com.chaozheng.glim.model.SkinCatalog
 import com.chaozheng.glim.model.SkinIds
 
@@ -53,7 +54,7 @@ object BeatEngine {
             BeatIds.D5_MILESTONE ->
                 nextMilestone(
                     totalSeconds = input.totalSeconds,
-                    completedSeconds = completedSeconds(input.sessions),
+                    completedMinutes = input.completedMinutes,
                     ownedSkinIds = input.ownedSkinIds,
                 )?.let { Beat.MilestoneBeat(it) }
 
@@ -62,13 +63,21 @@ object BeatEngine {
                 if (entries.isEmpty()) null else Beat.CatDayBeat(entries)
             }
 
-            BeatIds.D7_LETTER -> Beat.FirstLetterBeat
+            // D7 说的是"它给你写了第一封信"。信要有话可写 —— 一次专注都没有就没有信，
+            // 这时不说。有专注时仍需协调器确认信真的写出来了（BeatCoordinator）。
+            BeatIds.D7_LETTER ->
+                if (input.sessions.isEmpty()) null else Beat.FirstLetterBeat
 
             else -> null
         }
     }
 
-    /** D2：可复刻的上一次专注。短于 [minActualSeconds] 的尝试不算"上次"。 */
+    /**
+     * D2：上一次专注。短于 [minActualSeconds] 的尝试不算"上次"。
+     *
+     * 回声用它的**实际时长**；只有计划时长是设置页里选得到的一档时才可一键复刻 ——
+     * 第 2 天的"上次"往往就是首轮的 5 分钟，而之后的设置页没有 5 分钟这一档。
+     */
     fun resumeCandidate(sessions: List<SessionFact>, minActualSeconds: Long = 60L): ResumeLast? {
         val last = sessions
             .filter { it.actualSeconds >= minActualSeconds }
@@ -78,12 +87,9 @@ object BeatEngine {
             intentId = last.intentId,
             plannedSeconds = last.plannedSeconds,
             actualSeconds = last.actualSeconds,
+            canResume = isSelectableDuration(last.plannedSeconds),
         )
     }
-
-    /** 完成制秒数（形态与"养大"用的是这个口径） */
-    fun completedSeconds(sessions: List<SessionFact>): Long =
-        sessions.filter { it.completed }.sumOf { it.actualSeconds }
 
     /** 本地小时 → 时段。边界写死在这里，UI 只负责把枚举翻成文案。 */
     fun partOf(hourOfDay: Int): DayPart = when (hourOfDay) {
@@ -154,19 +160,21 @@ object BeatEngine {
      * （成猫需要 90 完成分钟）。第 5 天的新用户累计专注往往还不到 1 小时，
      * 此时告诉他"再专注 175 分钟可解锁橘猫"是个到不了的目标 ——
      * 目标梯度的要点是"跳一跳够得着"，不是把最远的那面旗指给他。
+     *
+     * "养大"用猫咪档案里的 [completedMinutes]，与成长判定同源；
+     * 不从会话记录重算 —— 长按提前结束的会话也记为 "completed"，重算会少报还差的分钟。
      */
     fun nextMilestone(
         totalSeconds: Long,
-        completedSeconds: Long,
+        completedMinutes: Long,
         ownedSkinIds: Set<String>,
     ): MilestoneTarget? {
-        val completedMinutes = completedSeconds / 60L
         if (!SkinCatalog.canUnlockSkins(completedMinutes)) {
             return MilestoneTarget(
                 skinId = "",
                 unlockKey = UNLOCK_ADULT,
                 targetSeconds = SkinCatalog.ADULT_COMPLETED_MINUTES * 60L,
-                currentSeconds = completedSeconds,
+                currentSeconds = completedMinutes * 60L,
             )
         }
 

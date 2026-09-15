@@ -8,6 +8,9 @@ import com.chaozheng.glim.domain.beat.DAY_MS
 import com.chaozheng.glim.domain.beat.DayPart
 import com.chaozheng.glim.domain.beat.InMemoryBeatStore
 import com.chaozheng.glim.domain.beat.SessionFact
+import com.chaozheng.glim.domain.focus.SELECTABLE_DURATION_MINUTES
+import com.chaozheng.glim.domain.focus.isCompletedSession
+import com.chaozheng.glim.domain.focus.isSelectableDuration
 import com.chaozheng.glim.model.SkinIds
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -25,8 +28,9 @@ import kotlin.test.assertTrue
  * 覆盖重点（对应发布前最该确认的几件事）：
  * - 天数与"一天只有一个"
  * - 已消费 / 开关关闭 → 回退（返回 null，由主页交给 tips）
- * - D7 的预约不依赖任何历史数据
- * - D5 的三个边界：无历史、恰好达标、超出
+ * - D2 的回声按实际时长；只复刻设置页选得到的时长
+ * - D5 的"养大"只看猫咪档案的完成分钟
+ * - D7 一次专注都没有时不承诺那封信
  * - D4 的两道闸门：样本不足、分布过于平均
  */
 class BeatEngineTest {
@@ -66,6 +70,7 @@ class BeatEngineTest {
         sessions: List<SessionFact> = emptyList(),
         owned: Set<String> = emptySet(),
         totalSeconds: Long = 0L,
+        completedMinutes: Long = 0L,
         dayStart: Long = 0L,
     ) = BeatInput(
         firstDay = firstDay,
@@ -75,6 +80,7 @@ class BeatEngineTest {
         sessions = sessions,
         ownedSkinIds = owned,
         totalSeconds = totalSeconds,
+        completedMinutes = completedMinutes,
         dayStart = dayStart,
         dayEndExclusive = dayStart + DAY_MS,
     )
@@ -99,12 +105,10 @@ class BeatEngineTest {
 
     @Test
     fun oneBeatPerDay_theReturnedBeatBelongsToThatDay() {
-        assertEquals(
-            BeatIds.D2_RESUME,
-            BeatEngine.decide(input(day = 2, sessions = listOf(fact(20, 30))))?.id,
-        )
+        val someSession = listOf(fact(20, 30))
+        assertEquals(BeatIds.D2_RESUME, BeatEngine.decide(input(day = 2, sessions = someSession))?.id)
         assertEquals(BeatIds.D3_FIRST, BeatEngine.decide(input(day = 3))?.id)
-        assertEquals(BeatIds.D7_LETTER, BeatEngine.decide(input(day = 7))?.id)
+        assertEquals(BeatIds.D7_LETTER, BeatEngine.decide(input(day = 7, sessions = someSession))?.id)
         assertNull(BeatEngine.decide(input(day = 1)))
         assertNull(BeatEngine.decide(input(day = 8)))
     }
@@ -122,7 +126,7 @@ class BeatEngineTest {
     @Test
     fun disabledFlag_fallsBackToTips() {
         assertNull(BeatEngine.decide(input(day = 3, enabled = emptySet())))
-        assertNull(BeatEngine.decide(input(day = 7, enabled = setOf(BeatIds.D2_RESUME))))
+        assertNull(BeatEngine.decide(input(day = 7, enabled = setOf(BeatIds.D2_RESUME), sessions = listOf(fact(20, 30)))))
     }
 
     @Test
@@ -149,6 +153,7 @@ class BeatEngineTest {
         assertTrue(beat is Beat.ResumeLastBeat)
         assertEquals("deep_work", beat.last.intentId)
         assertEquals(45L * 60L, beat.last.plannedSeconds, "一键复刻要带上原来的时长")
+        assertTrue(beat.last.canResume, "45 分钟是设置页里的一档，可以复刻")
     }
 
     @Test
@@ -160,6 +165,63 @@ class BeatEngineTest {
         val last = BeatEngine.resumeCandidate(sessions)
         assertNotNull(last)
         assertEquals(30L * 60L, last.plannedSeconds, "应回退到那一次真正的专注")
+    }
+
+    @Test
+    fun d2_firstRunFiveMinutes_echoesButCannotResume() {
+        // 回归：第 2 天的"上次"通常是首轮 5 分钟，而之后的设置页没有 5 分钟 ——
+        // 预填它会出现"没有被选中、点开始却用它"的时长
+        val beat = BeatEngine.decide(input(day = 2, sessions = listOf(fact(20, 5))))
+        assertTrue(beat is Beat.ResumeLastBeat, "仍然显示回声")
+        assertEquals(5L * 60L, beat.last.actualSeconds)
+        assertFalse(beat.last.canResume, "5 分钟不在设置页选项里，不给一键复刻")
+    }
+
+    @Test
+    fun d2_freeModeSession_cannotResumeButEchoesActualMinutes() {
+        // 回归：自由计时的计划时长是 0，回声曾显示"坐满了 0 分钟"
+        val free = fact(20, 0).copy(plannedSeconds = 0L, actualSeconds = 40L * 60L)
+        val last = BeatEngine.resumeCandidate(listOf(free))
+        assertNotNull(last)
+        assertEquals(40L * 60L, last.actualSeconds, "回声说的是实际坐了 40 分钟")
+        assertFalse(last.canResume, "自由计时没有可复刻的固定时长")
+    }
+
+    @Test
+    fun d2_interruptedSession_keepsActualDurationForTheEcho() {
+        // 回归：45 分钟的会话第 10 分钟被中断，回声曾说"坐满了 45 分钟"
+        val interrupted = fact(20, 45, completed = false).copy(actualSeconds = 10L * 60L)
+        val last = BeatEngine.resumeCandidate(listOf(interrupted))
+        assertNotNull(last)
+        assertEquals(10L * 60L, last.actualSeconds)
+        assertTrue(last.canResume, "计划时长 45 分钟仍是可选的一档，复刻按原计划")
+    }
+
+    @Test
+    fun selectableDurations_matchTheSetupScreen() {
+        assertEquals(listOf(15L, 25L, 45L, 60L, 90L), SELECTABLE_DURATION_MINUTES)
+        SELECTABLE_DURATION_MINUTES.forEach { assertTrue(isSelectableDuration(it * 60L), "$it 分钟应可选") }
+        assertFalse(isSelectableDuration(5L * 60L), "首轮 5 分钟不在设置页里")
+        assertFalse(isSelectableDuration(0L), "自由计时")
+        assertFalse(isSelectableDuration(25L * 60L + 30L), "非整分钟")
+    }
+
+    // ---------------- 完成口径 ----------------
+
+    @Test
+    fun completedSession_requiresRunningTheFullPlan() {
+        assertTrue(isCompletedSession("completed", 25L * 60L, 25L * 60L))
+        assertFalse(
+            isCompletedSession("completed", 25L * 60L, 10L * 60L),
+            "5 秒长按提前结束也记为 completed，但没跑满不算完成",
+        )
+        assertFalse(isCompletedSession("interrupted", 25L * 60L, 25L * 60L))
+    }
+
+    @Test
+    fun completedSession_freeModeUsesTheMinimumThreshold() {
+        assertTrue(isCompletedSession("completed", 0L, 5L * 60L))
+        assertFalse(isCompletedSession("completed", 0L, 5L * 60L - 1L))
     }
 
     // ---------------- D3 ----------------
@@ -223,7 +285,7 @@ class BeatEngineTest {
 
     @Test
     fun d5_noHistory_pointsAtGrowingUpFirst() {
-        val target = BeatEngine.nextMilestone(totalSeconds = 0L, completedSeconds = 0L, ownedSkinIds = emptySet())
+        val target = BeatEngine.nextMilestone(totalSeconds = 0L, completedMinutes = 0L, ownedSkinIds = emptySet())
         assertNotNull(target)
         assertEquals(BeatEngine.UNLOCK_ADULT, target.unlockKey)
         assertEquals(90L * 60L, target.targetSeconds, "成猫门槛 90 完成分钟")
@@ -232,10 +294,23 @@ class BeatEngineTest {
     }
 
     @Test
+    fun d5_growingUp_usesCatProfileMinutesNotSessionReasons() {
+        // 回归：D5 曾按会话的 settleReason 累加"完成秒数"，把长按提前结束也算进去，少报还差的分钟。
+        // 现在只看猫咪档案里的 completedMinutes：会话记录里再多"completed"，档案说 60 就是 60。
+        val earlyEnded = List(6) { fact(20, 45, completed = true).copy(actualSeconds = 20L * 60L) }
+        val beat = BeatEngine.decide(
+            input(day = 5, sessions = earlyEnded, totalSeconds = 120L * 60L, completedMinutes = 60L),
+        )
+        assertTrue(beat is Beat.MilestoneBeat)
+        assertEquals(BeatEngine.UNLOCK_ADULT, beat.target.unlockKey)
+        assertEquals(30L * 60L, beat.target.remainingSeconds, "90 − 60 = 还差 30 分钟")
+    }
+
+    @Test
     fun d5_justBelowTheTarget_showsOneMinuteLeft() {
         val target = BeatEngine.nextMilestone(
             totalSeconds = 3L * 3600L - 60L,
-            completedSeconds = 90L * 60L,      // 已成年，皮肤线开启
+            completedMinutes = 90L,      // 已成年，皮肤线开启
             ownedSkinIds = emptySet(),
         )
         assertNotNull(target)
@@ -248,7 +323,7 @@ class BeatEngineTest {
     fun d5_exactlyAtTheTarget_isReachedAndMovesOn() {
         val target = BeatEngine.nextMilestone(
             totalSeconds = 3L * 3600L,
-            completedSeconds = 90L * 60L,
+            completedMinutes = 90L,
             ownedSkinIds = emptySet(),
         )
         assertNotNull(target)
@@ -261,7 +336,7 @@ class BeatEngineTest {
         assertNull(
             BeatEngine.nextMilestone(
                 totalSeconds = 500L * 3600L,
-                completedSeconds = 500L * 60L,
+                completedMinutes = 500L,
                 ownedSkinIds = setOf(
                     SkinIds.ORANGE, SkinIds.AMERICAN_SHORTHAIR, SkinIds.CHINCHILLA,
                     SkinIds.DEEP_SEA, SkinIds.ANGEL,
@@ -275,7 +350,7 @@ class BeatEngineTest {
     fun d5_ignoresAlreadyOwnedTargets() {
         val target = BeatEngine.nextMilestone(
             totalSeconds = 3L * 3600L,
-            completedSeconds = 90L * 60L,
+            completedMinutes = 90L,
             ownedSkinIds = setOf(SkinIds.ORANGE, SkinIds.AMERICAN_SHORTHAIR),
         )
         assertNotNull(target)
@@ -303,15 +378,24 @@ class BeatEngineTest {
     // ---------------- D7 ----------------
 
     @Test
-    fun d7_needsNoHistoryBecauseItIsAnAppointment() {
-        val beat = BeatEngine.decide(input(day = 7))
-        assertNotNull(beat, "D7 是预约：哪怕这一周什么都没做，它也照常出现")
+    fun d7_withAnySession_isShown() {
+        val beat = BeatEngine.decide(input(day = 7, sessions = listOf(fact(20, 25))))
+        assertNotNull(beat, "有专注就有信可写：第七天照常出现")
         assertEquals(BeatIds.D7_LETTER, beat.id)
     }
 
     @Test
+    fun d7_withoutAnySession_doesNotPromiseALetter() {
+        // 回归：D7 曾在一次专注都没有时也显示"它给你写了第一封信"，而信只在有记录时才会写 ——
+        // 点「去看看」进日记是空的
+        assertNull(BeatEngine.decide(input(day = 7)))
+    }
+
+    @Test
     fun d7_stillFallsBackWhenAlreadyConsumed() {
-        assertNull(BeatEngine.decide(input(day = 7, consumed = setOf(BeatIds.D7_LETTER))))
+        assertNull(
+            BeatEngine.decide(input(day = 7, consumed = setOf(BeatIds.D7_LETTER), sessions = listOf(fact(20, 25)))),
+        )
     }
 
     // ---------------- 状态存储 ----------------

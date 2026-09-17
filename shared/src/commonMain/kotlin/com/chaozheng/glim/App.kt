@@ -119,11 +119,18 @@ fun App() {
                 // 否则「起 90 分钟倒计时，然后切走让系统把进程杀掉」就成了白拿时长的漏洞。
                 val pendingActive = com.chaozheng.glim.domain.focus.ActiveSessionStore.shared.get()
                 if (pendingActive != null) {
-                    com.chaozheng.glim.domain.focus.ActiveSessionStore.shared.clear()
+                    // 顺序刻意是「先补录、后清除」：反过来的话，clear() 与落库之间进程若再次被杀
+                    // （冷启动正是内存压力最大的时刻），这段专注就永久丢了 —— 而它正是本保护要救的东西。
+                    // 重复落库不会发生：recoverActiveSession 内部用 countByStartedAt 查重（幂等）。
                     sessionManager.recoverActiveSession(
                         active = pendingActive,
                         nowMillis = com.chaozheng.glim.util.nowMillis(),
                     )
+                    // 无论是否真的补录（过短会话、已落库都会返回 null）都要清掉这条记录：
+                    // 它一旦残留，返回键拦截会一直把它当成「专注进行中」而失效。
+                    // 用 clearIfMatches 而不是 clear：补录期间用户可能已经开始了新的一段专注。
+                    com.chaozheng.glim.domain.focus.ActiveSessionStore.shared
+                        .clearIfMatches(pendingActive)
                 }
             }
             val cat by catRepository.observeCat().collectAsState(initial = null)

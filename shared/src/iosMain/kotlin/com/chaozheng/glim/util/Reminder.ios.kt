@@ -1,8 +1,10 @@
 package com.chaozheng.glim.util
 
+import platform.Foundation.NSDateComponents
 import platform.UserNotifications.UNAuthorizationOptionAlert
 import platform.UserNotifications.UNAuthorizationOptionBadge
 import platform.UserNotifications.UNAuthorizationOptionSound
+import platform.UserNotifications.UNCalendarNotificationTrigger
 import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNTimeIntervalNotificationTrigger
@@ -10,9 +12,6 @@ import platform.UserNotifications.UNUserNotificationCenter
 
 /** iOS 通知权限在 schedule 时统一请求，这里无需额外处理 */
 actual fun requestNotificationPermissionIfNeeded() {}
-
-import platform.Foundation.NSDateComponents
-import platform.UserNotifications.UNCalendarNotificationTrigger
 
 /**
  * iOS 陪伴提醒：申请通知权限 + 每日固定 20:00 触发（UNCalendarNotificationTrigger）。

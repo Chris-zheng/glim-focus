@@ -298,7 +298,7 @@ fun AccountScreen(
                         reminderOn = on
                         prefsSetString(reminderKey, if (on) "1" else "0")
                         if (on) requestNotificationPermissionIfNeeded()
-                        scheduleCompanionReminder(on)
+                        scheduleCompanionReminder(on, catName, com.chaozheng.glim.util.contentLanguage() == "en")
                     },
                 )
             }

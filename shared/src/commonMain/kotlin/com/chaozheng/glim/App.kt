@@ -111,6 +111,42 @@ fun App() {
                     // 信的语言必须是应用内容语言：这里原来传的是语言设置的原值，
                     // 默认的 "system" 不等于 "zh"，中文用户补生成的信成了英文
                 ).ensureLastWeekLetter(com.chaozheng.glim.util.contentLanguage())
+
+                // 未结算专注会话保护（P0-2）：处理锁屏省电杀进程等导致的未完成会话
+                val pendingActive = com.chaozheng.glim.domain.focus.ActiveSessionStore.get()
+                if (pendingActive != null) {
+                    com.chaozheng.glim.domain.focus.ActiveSessionStore.clear()
+                    val now = com.chaozheng.glim.util.nowMillis()
+                    val elapsedMs = now - pendingActive.startedAtMillis
+                    // 至少进行了 60 秒才补录入库，防止刚点开始就退出的碎片数据
+                    if (elapsedMs >= 60_000L) {
+                        val plannedMs = pendingActive.plannedSeconds * 1000L
+                        val isCompleted = pendingActive.plannedSeconds > 0 && elapsedMs >= plannedMs
+                        val endedAt = if (isCompleted) {
+                            pendingActive.startedAtMillis + plannedMs
+                        } else {
+                            minOf(now, pendingActive.startedAtMillis + (pendingActive.plannedSeconds.takeIf { it > 0 }?.times(1000L) ?: (90 * 60_000L)))
+                        }
+                        val reason = if (isCompleted) {
+                            com.chaozheng.glim.domain.focus.SettleReasons.COMPLETED
+                        } else {
+                            com.chaozheng.glim.domain.focus.SettleReasons.ENDED_EARLY
+                        }
+                        FocusSessionManager(
+                            focusRepository = focusRepository,
+                            catRepository = catRepository,
+                            skinRepository = skinRepository,
+                            diaryRepository = diaryRepository,
+                            letterRepository = letterRepository,
+                        ).settleAndRecord(
+                            startedAtMillis = pendingActive.startedAtMillis,
+                            plannedSeconds = pendingActive.plannedSeconds,
+                            intentId = pendingActive.intentId,
+                            settleReason = reason,
+                            endedAtMillis = endedAt,
+                        )
+                    }
+                }
             }
             val cat by catRepository.observeCat().collectAsState(initial = null)
 
@@ -121,6 +157,20 @@ fun App() {
                     prefsSetString(KEY_ONBOARDING_DONE, "1")
                 }
                 showGuide = false
+            }
+
+            // Android 物理与手势侧滑返回拦截（P1-1）：退回主页而非直接杀退出 App
+            val hasActiveSubScreen = showFocus || showStats || showDiary || showAccount
+            com.chaozheng.glim.util.AppBackHandler(enabled = hasActiveSubScreen) {
+                when {
+                    showFocus -> {
+                        showFocus = false
+                        focusPrefill = null
+                    }
+                    showStats -> showStats = false
+                    showDiary -> showDiary = false
+                    showAccount -> showAccount = false
+                }
             }
 
             Box {

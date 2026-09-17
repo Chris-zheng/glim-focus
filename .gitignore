@@ -24,15 +24,14 @@ captures
 
 keys/
 
-# 网站本地预览
+# Cloudflare Wrangler 本地临时缓存
+.wrangler/
 web/.wrangler/
 
 # Release 签名凭据（切勿提交）
 keystore.properties
 *.jks
 *.keystore
-
-# wrangler ????(????,???).wrangler/
 
 # 商店截图产物：每次发版重拍，且单次约 90MB —— 进仓库是永久负担。
 # 用 artwork/store/ 下的两个脚本可随时重新生成。

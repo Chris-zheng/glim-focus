@@ -109,7 +109,7 @@
     <string name="stats_total">本周专注 %1$d 分钟</string>
 <string name="stats_today">今日专注 %1$d 分钟</string>
 <string name="stats_all_time">累计专注 %1$d 分钟</string>
-    <string name="stats_streak">连续 %1$d 天</string>
+    <string name="stats_streak">相伴 %1$d 个晨昏</string>
     <string name="stats_intent">主意图：%1$s</string>
     <string name="stats_back">‹ 返回</string>
     <string name="stats_skins">已解锁皮肤</string>
@@ -193,7 +193,7 @@
     <string name="share_caption">它陪我，把时间变成温柔的陪伴 🐾</string>
     <string name="week_card_title">这一周，它都陪着你</string>
     <string name="week_card_minutes">专注 %1$d 分钟</string>
-    <string name="week_card_streak">连续 %1$d 天</string>
+    <string name="week_card_streak">相伴 %1$d 天</string>
 
     <!-- 图鉴进度（v0.3） -->
     <string name="skin_progress_inprogress">进行中…</string>
@@ -266,8 +266,8 @@
     <string name="unlock_cond_sessions_50">完成 50 次专注</string>
     <string name="unlock_cond_night_20h">夜间累计 20 小时</string>
     <string name="unlock_cond_morning_15d">晨间专注满 15 天</string>
-    <string name="unlock_cond_streak_7d">连续专注 7 天</string>
-    <string name="unlock_cond_streak_30d">连续专注 30 天</string>
+    <string name="unlock_cond_streak_7d">与它相伴 7 天</string>
+    <string name="unlock_cond_streak_30d">与它相伴 30 天</string>
     <string name="unlock_cond_35h_7d">7 天内专注 35 小时</string>
     <string name="unlock_cond_200h">累计专注 200 小时</string>
     <string name="unlock_cond_collection">集齐其余全部皮肤</string>

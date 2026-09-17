@@ -109,7 +109,7 @@
     <string name="stats_total">This week: %1$d min</string>
 <string name="stats_today">Today: %1$d min</string>
 <string name="stats_all_time">All time: %1$d min</string>
-    <string name="stats_streak">%1$d-day streak</string>
+    <string name="stats_streak">%1$d days together</string>
     <string name="stats_intent">Top intent: %1$s</string>
     <string name="stats_back">‹ Back</string>
     <string name="stats_skins">Unlocked skins</string>
@@ -193,7 +193,7 @@
     <string name="share_caption">It sat with me while the time passed 🐾</string>
     <string name="week_card_title">This week, it stayed with you</string>
     <string name="week_card_minutes">%1$d min focused</string>
-    <string name="week_card_streak">%1$d-day streak</string>
+    <string name="week_card_streak">%1$d days together</string>
 
     <!-- Gallery progress (v0.3) -->
     <string name="skin_progress_inprogress">In progress…</string>
@@ -266,8 +266,8 @@
     <string name="unlock_cond_sessions_50">50 sessions</string>
     <string name="unlock_cond_night_20h">20 hours at night</string>
     <string name="unlock_cond_morning_15d">15 mornings</string>
-    <string name="unlock_cond_streak_7d">7-day streak</string>
-    <string name="unlock_cond_streak_30d">30-day streak</string>
+    <string name="unlock_cond_streak_7d">7 days together</string>
+    <string name="unlock_cond_streak_30d">30 days together</string>
     <string name="unlock_cond_35h_7d">35 hours in 7 days</string>
     <string name="unlock_cond_200h">200 hours total</string>
     <string name="unlock_cond_collection">Collect every other skin</string>

@@ -17,12 +17,24 @@ import platform.UIKit.UIApplication
 import platform.UIKit.UIViewController
 
 private fun topViewController(): UIViewController? {
-    val root = UIApplication.sharedApplication.keyWindow?.rootViewController ?: return null
-    var top: UIViewController? = root
+    val app = UIApplication.sharedApplication
+    val window = app.keyWindow ?: (app.windows.firstOrNull() as? platform.UIKit.UIWindow)
+    var top: UIViewController? = window?.rootViewController ?: return null
     while (top?.presentedViewController != null) {
         top = top.presentedViewController
     }
     return top
+}
+
+private fun presentShareController(controller: UIActivityViewController) {
+    val top = topViewController() ?: return
+    // iPadOS 必须配置 popoverPresentationController，否则抛出致命异常导致崩溃
+    controller.popoverPresentationController?.let { popover ->
+        popover.sourceView = top.view
+        popover.sourceRect = top.view.bounds
+        popover.permittedArrowDirections = 0u
+    }
+    top.presentViewController(controller, animated = true, completion = null)
 }
 
 /** iOS 分享：UIActivityViewController（文本） */
@@ -31,7 +43,7 @@ actual fun shareText(text: String) {
         activityItems = listOf(text),
         applicationActivities = null,
     )
-    topViewController()?.presentViewController(controller, animated = true, completion = null)
+    presentShareController(controller)
 }
 
 /**
@@ -64,5 +76,5 @@ actual fun shareImage(bitmap: ImageBitmap, caption: String) {
         activityItems = listOf(url, caption),
         applicationActivities = null,
     )
-    topViewController()?.presentViewController(controller, animated = true, completion = null)
+    presentShareController(controller)
 }

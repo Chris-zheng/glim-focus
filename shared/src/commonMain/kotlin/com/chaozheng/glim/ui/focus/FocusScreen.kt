@@ -290,6 +290,7 @@ fun FocusScreen(
                 prefsSetString(KEY_ONBOARDING_DONE, "1")
             }
             showResult = true
+            com.chaozheng.glim.domain.focus.ActiveSessionStore.clear()
             // 首日留痕：记录本次意图与日期（首页"它还记得昨天"）
             if (r.actualSeconds >= 60) {
                 recordTrace(intent)
@@ -347,6 +348,11 @@ fun FocusScreen(
                 preForm = cat?.formLevel ?: 1
                 analyticsTrack(AnalyticsEvents.FOCUS_START, mapOf("planned" to plannedSeconds))
                 timer.start(plannedSeconds)
+                com.chaozheng.glim.domain.focus.ActiveSessionStore.save(
+                    startedAtMillis = timer.startedAtMillis,
+                    plannedSeconds = plannedSeconds,
+                    intentId = intentId,
+                )
                 phase = FocusPhase.ACTIVE
             },
         )

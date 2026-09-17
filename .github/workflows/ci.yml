@@ -108,7 +108,13 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
 
       - uses: gradle/actions/setup-gradle@v4
+      # 显式指定 packages：该 action 的默认值是 "tools platform-tools"，
+      # 而 Google 已下架旧的 `tools` 包 → sdkmanager 报
+      # "Failed to find package 'tools'" 并 exit 1（连续三次稳定复现，
+      # 且发生在任何 gradle 步骤之前）。只装 platform-tools。
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
 
       # 共享层单测（Android 宿主 JVM）：与 ios-build 的 iosSimulatorArm64Test 是同一批 commonTest。
       # 两端都跑，是因为有的缺陷只在一端暴露（CopyVarietyTest 曾只在 Android 宿主上失败）；

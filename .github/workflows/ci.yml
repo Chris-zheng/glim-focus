@@ -53,6 +53,28 @@ env:
 #   能重新在 PR 阶段被拦下，而不是等到合并后或提审时。
 # ─────────────────────────────────────────────────────────────
 
+# ─────────────────────────────────────────────────────────────
+# 自托管 runner（glim-mac）—— iOS job 跑在开发机上，macOS 额度消耗归零
+#
+# 为什么：GitHub 托管的 macOS 按 10 倍计费，实测一次 ios-build 3m54s ≈ 39 分钟额度，
+# 占单次 run 成本的 93%。免费额度 2000 分钟只够约 47 次 run。
+#
+# 机器：Apple Silicon Mac，已装 Xcode + iOS 模拟器运行时 + JDK 25。
+# 标签：self-hosted, macOS, ARM64, glim-mac
+#
+# 维护命令（在 ~/actions-runner 下）：
+#   ./svc.sh status | start | stop      # 服务由 launchd 管理，开机自启
+#   ./config.sh remove --token <token>  # 注销；token 取自
+#                                       # gh api -X POST repos/<owner>/<repo>/actions/runners/remove-token
+# 重新注册：
+#   TOKEN=$(gh api -X POST repos/<owner>/<repo>/actions/runners/registration-token --jq .token)
+#   ./config.sh --url <repo url> --token "$TOKEN" --name glim-mac --labels glim-mac --unattended --replace
+#
+# ⚠️ 安全边界：自托管 runner 会执行本仓库工作流里的任意代码。私有仓库且只有自己提 PR
+# 时风险可控；一旦仓库转公开或接受外部 PR，必须撤下自托管（GitHub 官方同样建议）。
+# ⚠️ 可用性：机器关机 / 断网时 job 会排队而非回落，见 ios job 的 runs-on 注释。
+# ─────────────────────────────────────────────────────────────
+
 jobs:
   # 轻量判定：只有"代码相关"路径变化时，才让 iOS 用 macOS runner（10 倍计费）。
   # 失败方向刻意保守 —— 拿不到 diff、或存在任何一个非文档文件，都算"有代码变化"。
@@ -68,10 +90,17 @@ jobs:
         id: detect
         run: |
           set -eu
-          if [ "${{ github.event_name }}" != "pull_request" ]; then
-            echo "code=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          BASE="${{ github.event.pull_request.base.sha }}"
+          case "${{ github.event_name }}" in
+            pull_request) BASE="${{ github.event.pull_request.base.sha }}" ;;
+            # push：与上一次推送的位置比。首次推送 / 强推后 before 是全 0，
+            # 拿不到基线就按"有代码变化"处理（保守方向）。
+            push)         BASE="${{ github.event.before }}" ;;
+            *)            echo "code=true" >> "$GITHUB_OUTPUT"; exit 0 ;;
+          esac
+          case "$BASE" in
+            ''|0000000000000000000000000000000000000000)
+              echo "code=true" >> "$GITHUB_OUTPUT"; exit 0 ;;
+          esac
           git fetch --no-tags --depth=1 origin "$BASE" >/dev/null 2>&1 || true
           CHANGED="$(git diff --name-only "$BASE" HEAD 2>/dev/null || true)"
           echo "changed:"; echo "$CHANGED"
@@ -137,11 +166,17 @@ jobs:
     name: ios-build
     needs: changes
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
-    # 纯文档/素材的 PR 不来 macOS 上烧 10 倍额度，改在 ubuntu 上跑完并如实报告成功。
+    # 有代码改动 → 走自托管 Mac（glim-mac，零额度消耗）；
+    # 纯文档/素材 → 在 ubuntu 上跑完并如实报告成功。
     # 这样 ios-build 这个必需检查**始终会出现**，不会像 workflow 级 paths 过滤那样
     # 留下"检查项永远 pending、PR 合不了"的坑。
-    runs-on: ${{ needs.changes.outputs.code == 'true' && 'macos-latest' || 'ubuntu-latest' }}
-    timeout-minutes: 30
+    #
+    # ⚠️ 自托管的代价：那台 Mac 关机或断网时，job 会一直排队（GitHub 24 小时后判失败），
+    # 而不是自动回落到 GitHub 托管的 macOS。需要临时回落时，把下面这行的
+    # fromJSON('["self-hosted","glim-mac"]') 换成 'macos-latest' 即可。
+    runs-on: ${{ needs.changes.outputs.code == 'true' && fromJSON('["self-hosted","glim-mac"]') || 'ubuntu-latest' }}
+    # 自托管上不再按 10 倍计费，超时只是护栏。保持 15 分钟：实测一次约 4 分钟。
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -159,10 +194,10 @@ jobs:
         if: needs.changes.outputs.code == 'true'
 
       # Kotlin/Native 工具链约 1.8GB，不缓存的话每次运行都要重新下载。
-      # macOS runner 按 10 倍计费，这一步是本 job 最大的额度消耗来源。
       # key 绑定 Kotlin 版本：升级 Kotlin 时自动失效重建。
+      # 自托管机器上 ~/.konan 本来就常驻，再走一遍 GitHub 缓存只是白占 10GB 缓存配额。
       - name: Cache Kotlin/Native toolchain
-        if: needs.changes.outputs.code == 'true'
+        if: needs.changes.outputs.code == 'true' && runner.environment == 'github-hosted'
         uses: actions/cache@v4
         with:
           path: ~/.konan
@@ -183,7 +218,11 @@ jobs:
         run: ./gradlew :shared:compileKotlinIosSimulatorArm64 --stacktrace
 
       # 单元测试：产品口径常量（形态阈值 / EXP / 解锁条件）改动会直接改变
-      # 用户体验却不产生任何编译错误，必须由测试钉住
+      # 用户体验却不产生任何编译错误，必须由测试钉住。
+      #
+      # 逐 PR 跑：iOS job 改走自托管 Mac 之后，macOS 时间不再计费，
+      # 没有理由再把「Kotlin/Native 与 JVM 的行为差异」推迟到 main 才发现。
+      # （本机 Xcode 27 + iOS 27 运行时实测：125 个用例约 4 秒。）
       - name: Unit tests (shared)
         if: needs.changes.outputs.code == 'true'
         run: ./gradlew :shared:iosSimulatorArm64Test --stacktrace

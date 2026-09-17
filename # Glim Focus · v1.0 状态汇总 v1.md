@@ -49,7 +49,7 @@
 - **iPad 分享崩溃防御 (P0-1)**：`Share.ios.kt` 为 `UIActivityViewController` 补齐 `popoverPresentationController.sourceView` 与 `sourceRect`，避免 iPadOS 崩溃拒审。
 - **进行中会话持久化与杀后台保护 (P0-2)**：新增 `ActiveSessionStore` 轻量状态落盘，冷启动自动侦测并补录 $\ge 60$s 有效专注，杜绝用户专注数据丢失差评。
 - **Android 返回键与侧滑手势拦截 (P1-1)**：统一封装 `AppBackHandler`，在设置、图鉴、日记、专注设置等子页优先退回主页，避免直接误退 App。
-- **Android 陪伴提醒点击唤起与图标 (P1-2/P1-3)**：补齐 `PendingIntent` 点击直接唤醒主页面，并替换系统默认感叹号为 App 矢量图标。
+- **Android 陪伴提醒点击唤起与图标 (P1-2/P1-3)**：补齐 `PendingIntent` 点击直接唤醒主页面；小图标替换为**单色矢量** `ic_notification`（通知小图标必须单色 alpha，直接传启动图标会被渲染成白块）。
 - **iOS 陪伴提醒时间校准 (P1-3)**：改用 `UNCalendarNotificationTrigger` 严格锁定每日 20:00 提醒，消除 24h 相对触发导致的半夜打扰问题。
 - **陪伴提醒双语与个性化猫名 (P1-4)**：解耦中文硬编码，英文环境动态展示英文提醒并拼接用户自定义的猫咪名字。
 - **文案去打卡化 (P1-5)**：落实 Q-01 方案 A，将成就页、周卡及皮肤解锁文案统一为「相伴 X 个晨昏 / %1$d days together」，与商店副标题「没有连续打卡」彻底对齐。

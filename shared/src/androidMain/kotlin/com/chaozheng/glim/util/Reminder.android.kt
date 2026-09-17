@@ -73,9 +73,15 @@ class CompanionReminderReceiver : BroadcastReceiver() {
             )
         } else null
 
-        val appIcon = context.applicationInfo.icon.takeIf { it != 0 } ?: android.R.drawable.ic_lock_idle_alarm
+        // 通知小图标必须是**单色 alpha** 的 drawable：系统只取它的 alpha 通道并统一着色，
+        // 直接传启动图标（自适应 mipmap，彩色带背景层）会被渲染成一个白块。
+        // 资源随 shared 库合并进应用，所以按名字取 —— 跨模块引用 R 类不可移植。
+        val smallIcon = context.resources
+            .getIdentifier("ic_notification", "drawable", context.packageName)
+            .takeIf { it != 0 }
+            ?: android.R.drawable.ic_lock_idle_alarm
         val builder = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(appIcon)
+            .setSmallIcon(smallIcon)
             .setContentTitle(title)
             .setContentText(contentText)
             .setAutoCancel(true)

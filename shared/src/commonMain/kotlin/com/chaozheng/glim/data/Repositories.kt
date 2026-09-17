@@ -66,6 +66,9 @@ class FocusRepository(private val dao: FocusSessionDao) {
 
     suspend fun recordSession(session: FocusSessionEntity) = dao.upsert(session)
 
+    /** 补录幂等用：这条 startedAt 是否已经有会话落库 */
+    suspend fun countByStartedAt(startedAtMillis: Long): Int = dao.countByStartedAt(startedAtMillis)
+
     suspend fun sessionsChangedSince(since: Long): List<FocusSessionEntity> = dao.changedSince(since)
 }
 

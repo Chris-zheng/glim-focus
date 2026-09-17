@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  通知小图标（NotificationCompat.setSmallIcon）。
+
+  为什么不能直接用启动图标：系统渲染通知小图标时**只取 alpha 通道**并统一着色。
+  启动图标是自适应 mipmap（彩色、带背景层），交给 setSmallIcon 会被涂成一个白块。
+  所以这里是一个极简的单色剪影 —— 一对猫耳 + 猫头。
+
+  放在 shared/androidMain/res 而不是 app 模块：用它的代码（Reminder.android.kt）
+  就在 shared 的 androidMain 里，资源跟着代码走。库资源会合并进应用，
+  运行时按名字取（见 Reminder.android.kt，跨模块的 R 类不可移植）。
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M5,10 L8,3 L11,8 L13,8 L16,3 L19,10 L19,15 C19,18.3 15.9,20.5 12,20.5 C8.1,20.5 5,18.3 5,15 Z" />
+</vector>

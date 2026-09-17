@@ -93,6 +93,16 @@ actual fun consumeLockedWhileAway(): Boolean {
     return locked
 }
 
+/**
+ * 非消费读取。
+ *
+ * **时序注意**：iOS 的判定是异步的（见 [beginLockWatch] 的 15 秒兜底），
+ * 所以刚进后台时这里通常还是 false。若进程在判定完成前被杀，补录会按「切走」处理 ——
+ * 保守方向（不白送时长），但会牺牲"熄屏到点算完成"这一点。
+ * 这一点无法在不改动判定逻辑的前提下消除（判定结果要到后台才落地）。
+ */
+actual fun peekLockedWhileAway(): Boolean = lockedWhileAway
+
 /** 设备是否设置了锁屏密码（不弹任何授权框） */
 actual fun canDetectScreenLock(): Boolean =
     LAContext().canEvaluatePolicy(LAPolicyDeviceOwnerAuthentication, error = null)

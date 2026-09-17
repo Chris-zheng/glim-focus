@@ -102,50 +102,28 @@ fun App() {
                 // 灯下信补生成：此前只在"周日完成一次专注"时生成，
                 // 而信的内容是写给那周很少来的人的 —— 他们最不可能周日专注。
                 // 这里在启动时补上一周缺失的信（那周确有记录才写）。
-                FocusSessionManager(
+                val sessionManager = FocusSessionManager(
                     focusRepository = focusRepository,
                     catRepository = catRepository,
                     skinRepository = skinRepository,
                     diaryRepository = diaryRepository,
                     letterRepository = letterRepository,
-                    // 信的语言必须是应用内容语言：这里原来传的是语言设置的原值，
-                    // 默认的 "system" 不等于 "zh"，中文用户补生成的信成了英文
-                ).ensureLastWeekLetter(com.chaozheng.glim.util.contentLanguage())
+                )
+                // 信的语言必须是应用内容语言：这里原来传的是语言设置的原值，
+                // 默认的 "system" 不等于 "zh"，中文用户补生成的信成了英文
+                sessionManager.ensureLastWeekLetter(com.chaozheng.glim.util.contentLanguage())
 
-                // 未结算专注会话保护（P0-2）：处理锁屏省电杀进程等导致的未完成会话
-                val pendingActive = com.chaozheng.glim.domain.focus.ActiveSessionStore.get()
+                // 未结算专注会话保护（P0-2）：处理熄屏省电杀进程等导致的未完成会话。
+                // 判定全部收在 SessionRecovery（纯函数，可穷举单测）：
+                // **只有「熄屏且已过计划终点」才可能记满时长**，切走一律按中断、只计到离开那一刻 ——
+                // 否则「起 90 分钟倒计时，然后切走让系统把进程杀掉」就成了白拿时长的漏洞。
+                val pendingActive = com.chaozheng.glim.domain.focus.ActiveSessionStore.shared.get()
                 if (pendingActive != null) {
-                    com.chaozheng.glim.domain.focus.ActiveSessionStore.clear()
-                    val now = com.chaozheng.glim.util.nowMillis()
-                    val elapsedMs = now - pendingActive.startedAtMillis
-                    // 至少进行了 60 秒才补录入库，防止刚点开始就退出的碎片数据
-                    if (elapsedMs >= 60_000L) {
-                        val plannedMs = pendingActive.plannedSeconds * 1000L
-                        val isCompleted = pendingActive.plannedSeconds > 0 && elapsedMs >= plannedMs
-                        val endedAt = if (isCompleted) {
-                            pendingActive.startedAtMillis + plannedMs
-                        } else {
-                            minOf(now, pendingActive.startedAtMillis + (pendingActive.plannedSeconds.takeIf { it > 0 }?.times(1000L) ?: (90 * 60_000L)))
-                        }
-                        val reason = if (isCompleted) {
-                            com.chaozheng.glim.domain.focus.SettleReasons.COMPLETED
-                        } else {
-                            com.chaozheng.glim.domain.focus.SettleReasons.ENDED_EARLY
-                        }
-                        FocusSessionManager(
-                            focusRepository = focusRepository,
-                            catRepository = catRepository,
-                            skinRepository = skinRepository,
-                            diaryRepository = diaryRepository,
-                            letterRepository = letterRepository,
-                        ).settleAndRecord(
-                            startedAtMillis = pendingActive.startedAtMillis,
-                            plannedSeconds = pendingActive.plannedSeconds,
-                            intentId = pendingActive.intentId,
-                            settleReason = reason,
-                            endedAtMillis = endedAt,
-                        )
-                    }
+                    com.chaozheng.glim.domain.focus.ActiveSessionStore.shared.clear()
+                    sessionManager.recoverActiveSession(
+                        active = pendingActive,
+                        nowMillis = com.chaozheng.glim.util.nowMillis(),
+                    )
                 }
             }
             val cat by catRepository.observeCat().collectAsState(initial = null)
@@ -164,8 +142,16 @@ fun App() {
             com.chaozheng.glim.util.AppBackHandler(enabled = hasActiveSubScreen) {
                 when {
                     showFocus -> {
-                        showFocus = false
-                        focusPrefill = null
+                        // 专注进行中时返回键 no-op（H1）：
+                        // 产品自己的"防误触"设计就是靠 5 秒长按结束专注，返回键不该成为
+                        // **绕过它、又不结算**的后门 —— 那会把这一段时长静默丢掉。
+                        // 这里刻意不弹窗打扰：长按结束的提示本来就在专注页上。
+                        val sessionInProgress =
+                            com.chaozheng.glim.domain.focus.ActiveSessionStore.shared.get() != null
+                        if (!sessionInProgress) {
+                            showFocus = false
+                            focusPrefill = null
+                        }
                     }
                     showStats -> showStats = false
                     showDiary -> showDiary = false

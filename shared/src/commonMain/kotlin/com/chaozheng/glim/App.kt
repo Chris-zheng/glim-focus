@@ -102,15 +102,36 @@ fun App() {
                 // 灯下信补生成：此前只在"周日完成一次专注"时生成，
                 // 而信的内容是写给那周很少来的人的 —— 他们最不可能周日专注。
                 // 这里在启动时补上一周缺失的信（那周确有记录才写）。
-                FocusSessionManager(
+                val sessionManager = FocusSessionManager(
                     focusRepository = focusRepository,
                     catRepository = catRepository,
                     skinRepository = skinRepository,
                     diaryRepository = diaryRepository,
                     letterRepository = letterRepository,
-                    // 信的语言必须是应用内容语言：这里原来传的是语言设置的原值，
-                    // 默认的 "system" 不等于 "zh"，中文用户补生成的信成了英文
-                ).ensureLastWeekLetter(com.chaozheng.glim.util.contentLanguage())
+                )
+                // 信的语言必须是应用内容语言：这里原来传的是语言设置的原值，
+                // 默认的 "system" 不等于 "zh"，中文用户补生成的信成了英文
+                sessionManager.ensureLastWeekLetter(com.chaozheng.glim.util.contentLanguage())
+
+                // 未结算专注会话保护（P0-2）：处理熄屏省电杀进程等导致的未完成会话。
+                // 判定全部收在 SessionRecovery（纯函数，可穷举单测）：
+                // **只有「熄屏且已过计划终点」才可能记满时长**，切走一律按中断、只计到离开那一刻 ——
+                // 否则「起 90 分钟倒计时，然后切走让系统把进程杀掉」就成了白拿时长的漏洞。
+                val pendingActive = com.chaozheng.glim.domain.focus.ActiveSessionStore.shared.get()
+                if (pendingActive != null) {
+                    // 顺序刻意是「先补录、后清除」：反过来的话，clear() 与落库之间进程若再次被杀
+                    // （冷启动正是内存压力最大的时刻），这段专注就永久丢了 —— 而它正是本保护要救的东西。
+                    // 重复落库不会发生：recoverActiveSession 内部用 countByStartedAt 查重（幂等）。
+                    sessionManager.recoverActiveSession(
+                        active = pendingActive,
+                        nowMillis = com.chaozheng.glim.util.nowMillis(),
+                    )
+                    // 无论是否真的补录（过短会话、已落库都会返回 null）都要清掉这条记录：
+                    // 它一旦残留，返回键拦截会一直把它当成「专注进行中」而失效。
+                    // 用 clearIfMatches 而不是 clear：补录期间用户可能已经开始了新的一段专注。
+                    com.chaozheng.glim.domain.focus.ActiveSessionStore.shared
+                        .clearIfMatches(pendingActive)
+                }
             }
             val cat by catRepository.observeCat().collectAsState(initial = null)
 
@@ -121,6 +142,28 @@ fun App() {
                     prefsSetString(KEY_ONBOARDING_DONE, "1")
                 }
                 showGuide = false
+            }
+
+            // Android 物理与手势侧滑返回拦截（P1-1）：退回主页而非直接杀退出 App
+            val hasActiveSubScreen = showFocus || showStats || showDiary || showAccount
+            com.chaozheng.glim.util.AppBackHandler(enabled = hasActiveSubScreen) {
+                when {
+                    showFocus -> {
+                        // 专注进行中时返回键 no-op（H1）：
+                        // 产品自己的"防误触"设计就是靠 5 秒长按结束专注，返回键不该成为
+                        // **绕过它、又不结算**的后门 —— 那会把这一段时长静默丢掉。
+                        // 这里刻意不弹窗打扰：长按结束的提示本来就在专注页上。
+                        val sessionInProgress =
+                            com.chaozheng.glim.domain.focus.ActiveSessionStore.shared.get() != null
+                        if (!sessionInProgress) {
+                            showFocus = false
+                            focusPrefill = null
+                        }
+                    }
+                    showStats -> showStats = false
+                    showDiary -> showDiary = false
+                    showAccount -> showAccount = false
+                }
             }
 
             Box {

@@ -23,4 +23,7 @@ actual fun consumeLockedWhileAway(): Boolean {
     return locked
 }
 
+/** 非消费读取：Android 的判定是同步算出来的，进后台那一刻就已经是最终值。 */
+actual fun peekLockedWhileAway(): Boolean = lockedWhileAway
+
 actual fun canDetectScreenLock(): Boolean = true

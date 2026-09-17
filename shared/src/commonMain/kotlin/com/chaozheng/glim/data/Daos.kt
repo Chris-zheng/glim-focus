@@ -60,6 +60,16 @@ interface FocusSessionDao {
     @Query("SELECT COUNT(*) FROM focus_sessions")
     suspend fun count(): Int
 
+    /**
+     * 以「开始时刻」为身份查重。
+     *
+     * 补录路径需要幂等：同一条活跃会话可能被启动补录与保存前兜底各碰到一次，
+     * 而 sessionId 是在结算时才生成的、没法用来查重，所以用 startedAt 当身份。
+     * 两次专注不可能有完全相同的 startedAt 毫秒值。
+     */
+    @Query("SELECT COUNT(*) FROM focus_sessions WHERE startedAt = :startedAtMillis")
+    suspend fun countByStartedAt(startedAtMillis: Long): Int
+
     /** 当日中断次数（被见证信号：当天第 3 次中断 → 蹭手） */
     @Query("SELECT COUNT(*) FROM focus_sessions WHERE tombstone = 0 AND endedAt >= :dayStart AND settleReason = 'interrupted'")
     suspend fun countInterruptedSince(dayStart: Long): Int

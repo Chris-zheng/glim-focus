@@ -1,8 +1,10 @@
 package com.chaozheng.glim.util
 
+import platform.Foundation.NSDateComponents
 import platform.UserNotifications.UNAuthorizationOptionAlert
 import platform.UserNotifications.UNAuthorizationOptionBadge
 import platform.UserNotifications.UNAuthorizationOptionSound
+import platform.UserNotifications.UNCalendarNotificationTrigger
 import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNTimeIntervalNotificationTrigger
@@ -12,10 +14,9 @@ import platform.UserNotifications.UNUserNotificationCenter
 actual fun requestNotificationPermissionIfNeeded() {}
 
 /**
- * iOS 陪伴提醒：申请通知权限 + 每 24 小时触发一次（首触发 1 秒后，简单方案；
- * 每日固定 20:00 需 Calendar trigger，Mac 构建时完善）。
+ * iOS 陪伴提醒：申请通知权限 + 每日固定 20:00 触发（UNCalendarNotificationTrigger）。
  */
-actual fun scheduleCompanionReminder(enabled: Boolean) {
+actual fun scheduleCompanionReminder(enabled: Boolean, catName: String?, isEn: Boolean) {
     val center = UNUserNotificationCenter.currentNotificationCenter()
     center.removePendingNotificationRequestsWithIdentifiers(listOf("companion_reminder"))
     if (!enabled) return
@@ -24,12 +25,30 @@ actual fun scheduleCompanionReminder(enabled: Boolean) {
         UNAuthorizationOptionAlert or UNAuthorizationOptionSound or UNAuthorizationOptionBadge,
     ) { granted, _ ->
         if (!granted) return@requestAuthorizationWithOptions
-        val content = UNMutableNotificationContent().apply {
-            setTitle("它想你了")
-            setBody("回来坐 15 分钟吧 🐾")
+        val title = if (isEn) {
+            catName?.let { "$it is waiting for you" } ?: "Your cat is waiting for you"
+        } else {
+            catName?.let { "${it}想你了" } ?: "它想你了"
         }
-        val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(
-            timeInterval = 24 * 60 * 60.0,
+        val body = if (isEn) {
+            "Come sit with me for 15 minutes 🐾"
+        } else {
+            "回来坐 15 分钟吧 🐾"
+        }
+
+        val content = UNMutableNotificationContent().apply {
+            setTitle(title)
+            setBody(body)
+        }
+        val dateComponents = NSDateComponents().apply {
+            setHour(20)
+            setMinute(0)
+        }
+        // 命名参数必须用 dateComponents：ObjC 选择器是
+        // triggerWithDateMatchingComponents:(NSDateComponents *)dateComponents repeats:
+        // —— Kotlin/Native 取的是参数名而不是选择器片段名。
+        val trigger = UNCalendarNotificationTrigger.triggerWithDateMatchingComponents(
+            dateComponents = dateComponents,
             repeats = true,
         )
         val request = UNNotificationRequest.requestWithIdentifier(

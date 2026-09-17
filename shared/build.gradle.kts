@@ -45,6 +45,7 @@ kotlin {
     sourceSets {
         androidMain.dependencies {
             implementation(libs.androidx.appcompat) // Per-app language（API<33 向后兼容）
+            implementation(libs.androidx.activity.compose) // 物理/侧滑返回键拦截
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.ktor.client.okhttp) // Supabase 网络引擎（Android）
             implementation(libs.posthog.android) // 匿名行为分析（PostHog）

@@ -1,3 +1,7 @@
+// UIView.bounds 是 CValue<CGRect>（cinterop 值类型），读它需要 ExperimentalForeignApi。
+// 只 import 注解类不等于启用，必须在这里真正 opt-in。
+@file:OptIn(ExperimentalForeignApi::class)
+
 package com.chaozheng.glim.util
 
 import androidx.compose.ui.graphics.ImageBitmap
@@ -15,14 +19,32 @@ import platform.Foundation.writeToURL
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import platform.UIKit.UIViewController
+// ObjC category 属性在 Kotlin/Native 里是扩展属性，必须显式 import ——
+// 少了这一行，popoverPresentationController 会 Unresolved reference，
+// 并连带 sourceView / sourceRect / permittedArrowDirections 一起报未解析。
+import platform.UIKit.popoverPresentationController
 
 private fun topViewController(): UIViewController? {
-    val root = UIApplication.sharedApplication.keyWindow?.rootViewController ?: return null
-    var top: UIViewController? = root
+    val app = UIApplication.sharedApplication
+    val window = app.keyWindow ?: (app.windows.firstOrNull() as? platform.UIKit.UIWindow)
+    var top: UIViewController? = window?.rootViewController ?: return null
     while (top?.presentedViewController != null) {
         top = top.presentedViewController
     }
     return top
+}
+
+private fun presentShareController(controller: UIActivityViewController) {
+    val top = topViewController() ?: return
+    // iPadOS 必须配置 popoverPresentationController，否则抛出致命异常导致崩溃。
+    // 真正会导致崩溃的是缺 sourceView / sourceRect；箭头方向保持默认（Any）即可，
+    // 刻意不设 permittedArrowDirections —— 它的类型是 NSUInteger(ULong)，
+    // 写 0u 会类型不匹配，而 0 并非任何已定义的方向常量。
+    controller.popoverPresentationController?.let { popover ->
+        popover.sourceView = top.view
+        popover.sourceRect = top.view.bounds
+    }
+    top.presentViewController(controller, animated = true, completion = null)
 }
 
 /** iOS 分享：UIActivityViewController（文本） */
@@ -31,7 +53,7 @@ actual fun shareText(text: String) {
         activityItems = listOf(text),
         applicationActivities = null,
     )
-    topViewController()?.presentViewController(controller, animated = true, completion = null)
+    presentShareController(controller)
 }
 
 /**
@@ -64,5 +86,5 @@ actual fun shareImage(bitmap: ImageBitmap, caption: String) {
         activityItems = listOf(url, caption),
         applicationActivities = null,
     )
-    topViewController()?.presentViewController(controller, animated = true, completion = null)
+    presentShareController(controller)
 }

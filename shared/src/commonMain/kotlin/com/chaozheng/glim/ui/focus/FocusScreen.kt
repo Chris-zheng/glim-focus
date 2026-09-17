@@ -290,6 +290,7 @@ fun FocusScreen(
                 prefsSetString(KEY_ONBOARDING_DONE, "1")
             }
             showResult = true
+            com.chaozheng.glim.domain.focus.ActiveSessionStore.shared.clear()
             // 首日留痕：记录本次意图与日期（首页"它还记得昨天"）
             if (r.actualSeconds >= 60) {
                 recordTrace(intent)
@@ -310,6 +311,15 @@ fun FocusScreen(
         if (timer.isRunning) {
             timer.onBackgrounded()
             com.chaozheng.glim.util.beginLockWatch()
+            // H2：把「怎么离开的」一并落进活跃会话记录。
+            // 进程一旦被杀，ScreenLock 内存里的判断就没了，补录时只能靠这条持久化信息
+            // 区分「熄屏到点（该记满）」与「切走让系统杀进程（不该记满）」。
+            // peek 不消费状态，所以 ON_START 那条判定路径的语义完全不受影响。
+            // 顺序要紧：beginLockWatch() 必须在 Activity 真正进入非交互之前调用，紧邻它读才准。
+            com.chaozheng.glim.domain.focus.ActiveSessionStore.shared.markLeft(
+                leftAtMillis = nowMillis(),
+                screenOff = com.chaozheng.glim.util.peekLockedWhileAway(),
+            )
         }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
@@ -347,6 +357,25 @@ fun FocusScreen(
                 preForm = cat?.formLevel ?: 1
                 analyticsTrack(AnalyticsEvents.FOCUS_START, mapOf("planned" to plannedSeconds))
                 timer.start(plannedSeconds)
+                // H1 兜底：save() 会把被顶掉的旧记录交还回来。
+                // 只要它非 null，就说明上一次还有一条未结算的会话 —— 先补录再继续，
+                // 否则那一段专注会被这次写入直接覆盖掉、永久丢失。
+                // （把"交还"做进 save() 而不是先 get() 再 save()：那两步之间有窗口，
+                //  而这里读与写是同一次调用。）
+                val displaced = com.chaozheng.glim.domain.focus.ActiveSessionStore.shared.save(
+                    startedAtMillis = timer.startedAtMillis,
+                    plannedSeconds = plannedSeconds,
+                    intentId = intentId,
+                )
+                if (displaced != null) {
+                    scope.launch {
+                        // 补录是静默的：用户正在开始新的一轮，不该被上一轮的结算页打断
+                        manager.recoverActiveSession(displaced, nowMillis())
+                        // 只清「被顶掉的那一条」。此刻 store 里已经是新会话，
+                        // 无条件 clear() 会把新会话的记录一起抹掉 —— 那样新会话再被杀就补不回来了。
+                        com.chaozheng.glim.domain.focus.ActiveSessionStore.shared.clearIfMatches(displaced)
+                    }
+                }
                 phase = FocusPhase.ACTIVE
             },
         )

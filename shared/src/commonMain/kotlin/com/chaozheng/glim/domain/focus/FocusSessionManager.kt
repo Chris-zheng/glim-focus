@@ -311,6 +311,27 @@ class FocusSessionManager(
         return streak
     }
 
+    /**
+     * 补录一条未结算的活跃会话（进程被系统杀掉后）。
+     *
+     * 判定本身在 [SessionRecovery.decide]（纯函数，可穷举单测）；这里只负责
+     * **幂等**与落库：同一条记录可能被启动补录与"保存前兜底"先后碰到，
+     * 而 `settleAndRecord` 每次都会生成新的 sessionId，所以用 startedAt 查重。
+     *
+     * @return 已落库的结算结果；未达补录门槛、或这条已经落过库时返回 null。
+     */
+    suspend fun recoverActiveSession(active: ActiveSession, nowMillis: Long): FocusResult? {
+        val decision = SessionRecovery.decide(active, nowMillis) ?: return null
+        if (focusRepository.countByStartedAt(active.startedAtMillis) > 0) return null
+        return settleAndRecord(
+            startedAtMillis = active.startedAtMillis,
+            plannedSeconds = active.plannedSeconds,
+            intentId = active.intentId,
+            settleReason = decision.settleReason,
+            endedAtMillis = decision.endedAtMillis,
+        )
+    }
+
     private companion object {
         const val DAY_MS = 86_400_000L
     }

@@ -68,10 +68,17 @@ jobs:
         id: detect
         run: |
           set -eu
-          if [ "${{ github.event_name }}" != "pull_request" ]; then
-            echo "code=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          BASE="${{ github.event.pull_request.base.sha }}"
+          case "${{ github.event_name }}" in
+            pull_request) BASE="${{ github.event.pull_request.base.sha }}" ;;
+            # push：与上一次推送的位置比。首次推送 / 强推后 before 是全 0，
+            # 拿不到基线就按"有代码变化"处理（保守方向）。
+            push)         BASE="${{ github.event.before }}" ;;
+            *)            echo "code=true" >> "$GITHUB_OUTPUT"; exit 0 ;;
+          esac
+          case "$BASE" in
+            ''|0000000000000000000000000000000000000000)
+              echo "code=true" >> "$GITHUB_OUTPUT"; exit 0 ;;
+          esac
           git fetch --no-tags --depth=1 origin "$BASE" >/dev/null 2>&1 || true
           CHANGED="$(git diff --name-only "$BASE" HEAD 2>/dev/null || true)"
           echo "changed:"; echo "$CHANGED"
@@ -141,7 +148,9 @@ jobs:
     # 这样 ios-build 这个必需检查**始终会出现**，不会像 workflow 级 paths 过滤那样
     # 留下"检查项永远 pending、PR 合不了"的坑。
     runs-on: ${{ needs.changes.outputs.code == 'true' && 'macos-latest' || 'ubuntu-latest' }}
-    timeout-minutes: 30
+    # 实测成功一次约 4 分钟。按 10 倍计费，卡死跑满超时的代价是 timeout × 10 分钟额度，
+    # 所以这里压到 15：够宽裕，又把最坏情况从 300 降到 150。
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -183,9 +192,15 @@ jobs:
         run: ./gradlew :shared:compileKotlinIosSimulatorArm64 --stacktrace
 
       # 单元测试：产品口径常量（形态阈值 / EXP / 解锁条件）改动会直接改变
-      # 用户体验却不产生任何编译错误，必须由测试钉住
+      # 用户体验却不产生任何编译错误，必须由测试钉住。
+      #
+      # 额度优化：**同一批 commonTest 每个 PR 都在 ubuntu 的 android-build 里跑过**
+      # （:shared:testAndroidHostTest，1 倍计费），在按 10 倍计费的 macOS 上再跑一遍，
+      # 逐 PR 的增量价值只剩"Kotlin/Native 与 JVM 行为差异"这一类 —— 留给 main 拦截即可。
+      # PR 阶段保留上面的编译步骤：本项目实际踩过的 iOS 坑（缺 import、缺 opt-in、
+      # ObjC 选择器参数名、Room KMP 签名）全部在编译期暴露，#33 的两处错误也是。
       - name: Unit tests (shared)
-        if: needs.changes.outputs.code == 'true'
+        if: needs.changes.outputs.code == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: ./gradlew :shared:iosSimulatorArm64Test --stacktrace
 
       # 完整 xcodebuild 只在 main 推送时跑。

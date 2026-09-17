@@ -1,44 +1,73 @@
 #!/bin/sh
-# ============================================================
-# 阻止直接推送到 main，强制走 Pull Request。
+# 推送前本地门禁。仓库已把 core.hooksPath 指向 .githooks，
+# 因此这个文件进版本库即生效（新机器只需执行一次：
+#   git config core.hooksPath .githooks）。
 #
-# 背景：2026-08-30 之前，两台机器都直接 push main，
-# 结果在一个 iOS 编译不过的 main 上连续推进了 8 个提交，
-# 期间 CI 每次都报错，但红灯不阻断任何东西。
+# 为什么要有它：CI 的 macOS runner 按 10 倍计费，一次 ios-build 约 4 分钟 ≈ 40 分钟额度。
+# 而本项目最常见的失败——iOS 编译错（缺 import / 缺 opt-in / ObjC 选择器参数名）——
+# 本地 15 秒就能发现。#33 曾因此连烧两次 CI，两次都是编译期就能拦下的错。
 #
-# 服务端分支保护需要 GitHub Pro（私有仓库），暂未启用，
-# 因此用客户端钩子兜底。它挡得住误操作，挡不住刻意绕过
-# （--no-verify 即可跳过）—— 这是已知且接受的局限。
-#
-# 安装（每台机器各执行一次）：
-#   git config core.hooksPath .githooks
-# ============================================================
+# 跳过（例如只改文档、或急着推）：GLIM_SKIP_PREPUSH=1 git push
+set -eu
 
-protected="main"
+if [ "${GLIM_SKIP_PREPUSH:-0}" = "1" ]; then
+  echo "[pre-push] 已按 GLIM_SKIP_PREPUSH=1 跳过本地检查"
+  exit 0
+fi
+
+# ---- 1. 禁止直推 main：改动一律走 PR ----
 while read -r _local_ref _local_sha remote_ref _remote_sha; do
-    case "$remote_ref" in
-        "refs/heads/$protected")
-            cat >&2 <<'MSG'
-
-  ✋ 已阻止直接推送到 main
-
-  请改走 Pull Request：
-
-      git checkout -b feat/你的改动名
-      git push -u origin feat/你的改动名
-      gh pr create --fill
-
-  CI 两个检查（android-build / ios-build）变绿后即可自行 Merge，
-  不需要他人批准。
-
-  详见仓库根目录《工作流变更通知（Windows 端）.md》。
-
-  确需绕过（仅限 CI 本身故障等紧急情况）：
-      git push --no-verify origin main
-
-MSG
-            exit 1
-            ;;
-    esac
+  case "$remote_ref" in
+    refs/heads/main)
+      echo "[pre-push] 拒绝直推 main —— 请开分支提 PR。" >&2
+      echo "           确有需要时：GLIM_SKIP_PREPUSH=1 git push" >&2
+      exit 1
+      ;;
+  esac
 done
-exit 0
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT"
+
+# ---- 2. 只改文档/素材就不必编译 ----
+UPSTREAM="$(git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}' 2>/dev/null || echo '')"
+if [ -n "$UPSTREAM" ]; then
+  CHANGED="$(git diff --name-only "$UPSTREAM"...HEAD 2>/dev/null || true)"
+else
+  CHANGED="$(git diff --name-only origin/main...HEAD 2>/dev/null || true)"
+fi
+if [ -n "$CHANGED" ] && ! printf '%s\n' "$CHANGED" |
+    grep -qEv '\.md$|^artwork/|^web/|^tools/|^originalconcepts/|^backup/'; then
+  echo "[pre-push] 只有文档/素材改动，跳过编译检查"
+  exit 0
+fi
+
+# ---- 3. 共享层 iOS 目标编译：CI 上最贵的那一步，本地十几秒 ----
+if [ -z "${JAVA_HOME:-}" ] && [ -x /usr/libexec/java_home ]; then
+  JAVA_HOME="$(/usr/libexec/java_home -v 25 2>/dev/null || true)"
+  [ -n "$JAVA_HOME" ] && export JAVA_HOME
+fi
+
+if [ "$(uname)" = "Darwin" ]; then
+  echo "[pre-push] 编译共享层（iOS 模拟器目标）…"
+  if ! ./gradlew --quiet :shared:compileKotlinIosSimulatorArm64; then
+    echo "[pre-push] iOS 编译失败 —— 推上去也会在 CI 的 ios-build 里失败（按 10 倍计费）。" >&2
+    exit 1
+  fi
+else
+  echo "[pre-push] 非 macOS，跳过 iOS 编译（由 CI 覆盖）"
+fi
+
+# ---- 4. 共享层单测：有 Android SDK 才跑（宿主 JVM，与 CI 同一批 commonTest） ----
+SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}"
+if [ -d "$SDK" ]; then
+  echo "[pre-push] 跑共享层单测（Android 宿主 JVM）…"
+  if ! ./gradlew --quiet :shared:testAndroidHostTest; then
+    echo "[pre-push] 单测失败。" >&2
+    exit 1
+  fi
+else
+  echo "[pre-push] 未找到 Android SDK，跳过单测（由 CI 的 android-build 覆盖）"
+fi
+
+echo "[pre-push] 本地检查通过"

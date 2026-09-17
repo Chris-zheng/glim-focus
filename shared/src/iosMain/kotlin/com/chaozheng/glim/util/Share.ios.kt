@@ -1,3 +1,7 @@
+// UIView.bounds 是 CValue<CGRect>（cinterop 值类型），读它需要 ExperimentalForeignApi。
+// 只 import 注解类不等于启用，必须在这里真正 opt-in。
+@file:OptIn(ExperimentalForeignApi::class)
+
 package com.chaozheng.glim.util
 
 import androidx.compose.ui.graphics.ImageBitmap

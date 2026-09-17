@@ -44,8 +44,11 @@ actual fun scheduleCompanionReminder(enabled: Boolean, catName: String?, isEn: B
             setHour(20)
             setMinute(0)
         }
+        // 命名参数必须用 dateComponents：ObjC 选择器是
+        // triggerWithDateMatchingComponents:(NSDateComponents *)dateComponents repeats:
+        // —— Kotlin/Native 取的是参数名而不是选择器片段名。
         val trigger = UNCalendarNotificationTrigger.triggerWithDateMatchingComponents(
-            dateMatchingComponents = dateComponents,
+            dateComponents = dateComponents,
             repeats = true,
         )
         val request = UNNotificationRequest.requestWithIdentifier(

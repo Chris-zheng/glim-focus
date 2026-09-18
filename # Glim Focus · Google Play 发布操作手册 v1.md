@@ -306,7 +306,8 @@ Production 支持按比例放量，建议：
 ```
 □ 1  功能完成 + 测试通过
 □ 2  更新 CHANGELOG.md
-□ 3  递增 versionCode / versionName（记录到 §二 分配表）
+□ 3  ★ 先在 §二 分配表「占号」——写下将要使用的 versionCode，状态标为
+     「已占用 · 待上传」；然后才改 androidApp/build.gradle.kts 的 versionCode / versionName
 □ 4  若有 DB 变更 → 确认迁移链 + 真机升级验证
 □ 5  核对商店描述承诺与真实一致（数字/功能/隐私）
 □ 6  gradlew :androidApp:bundleRelease
@@ -317,8 +318,20 @@ Production 支持按比例放量，建议：
 □ 11 审核通过 → Publish（如需配合 iOS 同日则用 Managed publishing）
 □ 12 48h 崩溃/ANR/PostHog 观察
 □ 13 放量 50% → 100%
-□ 14 补记 §二 分配表 + §九 发版记录
+□ 14 回填实际结果：§二 该行状态（已上传 / 被拒 / 撤销）+ §九 发版记录
 ```
+
+> **为什么步骤 3 必须在构建前占号**：versionCode 永久唯一、跨轨道同样是"用过就没"，
+> 而「Version code N has already been used」是**只能靠递增重建来补救**的社会性损失——
+> 每次撞号都要多构建一份、多传一次、多改一次表。
+>
+> 这份表**已经连续两次因为落后于 Play 而造成同一个问题（code 2、code 5）**。
+> 根因不是记不住，而是**写入时机**：原 SOP 把记录放在最后一步（步骤 14「补记」），
+> 一旦上传后紧接着忙别的事，表就永久落后一格，而下一版会照着它选中已被用掉的号。
+>
+> 所以顺序改为「**先占号 → 再构建 → 上传 → 回填结果**」：占号是发版的**前置动作**，
+> 不是收尾动作。表与 Play 不一致时**一律以 Play Console → App bundle explorer 为准**，
+> 并当场回来把表改对。
 
 ---
 

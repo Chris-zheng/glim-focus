@@ -1,0 +1,53 @@
+# Bug 台账
+
+> 从 git 历史与 PR 归纳。**记这份的目的不是记账，是不要再踩第二次** —— 每条都带「教训」。
+> 新 bug 修完后在此追加一行；重新发版的流程见《Bug 修复后双端更新速查》。
+
+## 教训汇总（按重复出现的次数排序）
+
+| # | 教训 | 代价 |
+| :-- | :--- | :--- |
+| 1 | **只在一端暴露的错误，必须靠双端 CI 拦**（缺 import、缺 opt-in、ObjC 选择器参数名、Room KMP 签名） | 2026-08-28 一次性发现 5 个；2026-09-17 又栽两次 |
+| 2 | **Kotlin/Native 的 ObjC 互操作不能凭印象写**：可变参数不桥接 Kotlin 对象、`CValue` 需 opt-in、命名参数取参数名而非选择器片段 | 进专注页即崩溃（用户实际遇到） |
+| 3 | **产品规则改了，依赖它的判定要一起改**，否则会出现「语义正确但口径错」的 bug | 结算/节拍口径修了两轮 |
+| 4 | **商店后台的问卷与元数据要逐项对照实际功能**，不能凭印象勾 | iOS 首次提审被拒（2.3.6） |
+| 5 | **版本号/构建号先占号再构建**，表与后台对不上必然撞号 | Android code 撞号、iOS build 5/6 错位 |
+| 6 | **状态落盘的顺序决定丢不丢数据**：先落库后清记录，永远不要反过来 | 冷启动补录险些丢整段专注 |
+
+## v1.0 提审前（2026-09-13 → 09-18）
+
+| 日期 | 症状 | 根因 | 修复 | 教训 |
+| :--- | :--- | :--- | :--- | :--- |
+| 09-18 | App Store 审核被拒（Guideline 2.3.6） | 年龄分级问卷勾了 In-App Controls / Parental Controls，而 app 并无此功能。代码里的 `adult` 指**猫咪成年**（`SkinCatalog.canUnlockSkins`），与年龄验证无关 | 纯元数据：问卷改 None，同一构建重新提交 | #4 |
+| 09-17 | 进专注页即崩溃 `EXC_BAD_ACCESS`（模拟器实测，崩溃地址 `0x65736c617e` = "false" 的 ASCII） | `NSLog("...%@", locked.toString())` —— Kotlin/Native 不把可变参数里的 Kotlin String 桥接成 NSString，字符串字节被当对象指针解引用 | 抽 `lockLog()`：消息在 Kotlin 拼好、`%` 转义后作格式串，不传可变参数；新增 `ScreenLockIosTest` 回归 | #2 |
+| 09-17 | CI 的 `compileKotlinIosSimulatorArm64` 失败 | ① `UNCalendarNotificationTrigger` 命名参数应为 `dateComponents`（ObjC 选择器取参数名）；② `top.view.bounds` 是 `CValue<CGRect>`，文件只 import 了 `ExperimentalForeignApi` 没真正 opt-in | 改参数名 + 补 `@file:OptIn` | #1 #2 |
+| 09-17 | 专注页静置淡出后单击，倒计时被切成正计时 → 那次专注永远到不了点 | 按下即唤醒 UI，但抬手无条件 `toggleMode()`，「唤醒」必然顺带切模式 | 抽纯函数 `tapOutcome()`：隐去/微光下单击只唤回；双击语义逐字不变。`FocusTapGestureTest` 断言 6 种组合 | 手势耦合逻辑改错不会有编译错误，必须用纯函数 + 穷举单测钉住 |
+| 09-17 | 长按提前结束被记为 `completed` | `settleReason` 字面语义与真实语义不符，只看字符串的地方全部误判（`BeatEngine.completedSeconds` 已踩） | 新增 `ended_early`，判定收进 `SettleRules` | #3 |
+| 09-17 | 杀后台丢失整段专注 | 会话只在结算时落库，进程被系统杀掉即全丢 | `ActiveSessionStore` 落盘 + `SessionRecovery` 纯函数判定补录；**切走一律按中断**，堵住「起 90 分钟然后切走让系统杀进程」白拿时长的漏洞 | #6 |
+| 09-17 | 冷启动补录顺序有丢数据窗口 | 先 `clear()` 再补录，两步之间再次被杀就永久丢失 | 改为先落库、成功后 `clearIfMatches()`；重复由 `countByStartedAt` 挡 | #6 |
+| 09-14 | 第七天说「它给你写了第一封信」，日记里却是空的 | 信按自然周生成，周一开始用的人第七天正好是同一周周日，那一刻还没有信 | `ensureFirstLetter()`：补上周 → 本周有记录则提前写本周 | #3 |
+| 09-14 | D2 回声用计划时长而非实际时长；一键复刻出现设置页没有的时长 | 口径与可选时长未收口 | 统一到 `FocusDurations`（`SELECTABLE_DURATION_MINUTES` / `isSelectableDuration` / `isCompletedSession`） | #3 |
+| 09-13 | **倒计时自然到点不结算**（#21 引入的回归） | 到点回调、长按、回前台判定竞争结算权 | `claimSettlement()`：结算权由计时器发放且仅一次 | 改「离开/结算」这类多路径汇聚的逻辑，必须显式定义谁有权结算 |
+
+## 更早（v0.3 → v1.0 首发准备）
+
+| 日期 | 症状 | 根因 / 修复 |
+| :--- | :--- | :--- |
+| 09-14 | `check_aab_version.py` 在 Windows 输出中文即崩溃 | 控制台编码；脚本改为显式 UTF-8 |
+| 09-12 | `www` 的 301 只对不存在的路径生效 | Worker 必须跑在静态资源之前 |
+| 09-12 | `/words` 页面中英错位（第 4 条起） | 中英配对索引错位，部署前发现并修 |
+| 09-11 | 评分引导在非 Play 渠道也弹 | 加「安装来源必须是 Play」闸门 |
+| 09-11 | 商店截图写「十五款皮肤」，实际 14 款 | 合成脚本 × 中英双语同步改 |
+| 09-08 | 天界神猫形态掉回幼猫图 | 形态与图资源映射错误 |
+| 09-08 | iPad 上整幅界面被拉伸 | 控件层限宽 |
+| 08-28 | 一次性暴露 5 类「只在一端出现」的问题 | gradlew 可执行位、AGP 要 JDK 25、Room KMP 缺 `@ConstructedBy`、K/N 缺 opt-in、ObjC 类属性未显式导入 → 促成双端 CI |
+
+## CI / 工程链路
+
+| 日期 | 症状 | 根因 / 修复 |
+| :--- | :--- | :--- |
+| 09-17 | android job 稳定失败，发生在任何 gradle 步骤之前 | `setup-android` 默认装的 `tools` 包已被 Google 下架 → 显式 `packages: 'platform-tools'` |
+| 09-15 | Xcode Cloud `PhaseScriptExecution failed` | 镜像无 JDK，`./gradlew` 起不来 → 新增 `iosApp/ci_scripts/ci_post_clone.sh` 装 Temurin 并校验 SHA-256 |
+| 09-15 | 归档报「Signing requires a development team」 | 在 Signing & Capabilities 里动过 Team，Xcode 把 `DEVELOPMENT_TEAM` 写成空串覆盖了 xcconfig → 恢复 `${TEAM_ID}`，**永远不要在该页面改 Team** |
+| 09-15 | 「No Account for Team」/ 无描述文件 | 开发者账号从个人迁到公司（Team ID 不变但主体变了），Xcode 登录里暂时看不到该团队 → 重新登录后自动创建证书与描述文件 |
+| 09-14~17 | CI 全部 job 秒失败、日志为空 | **不是代码问题**：Actions 付款失败 / 消费上限。注意账单 API 此时返回 $0.00，极易误判 |

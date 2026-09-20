@@ -109,3 +109,14 @@
 | `backend/SUPABASE-SETUP.md` | Supabase 配置（v1.2 同步用） |
 | `web/README.md` | 官网与 Workers 部署 |
 | `originalconcepts/` | 早期 PRD 与概念稿（历史参考） |
+
+## 日常开发工作流（必读）
+
+- **`main` 有分支保护**：不能直接 `git push`，必须开分支 → 提 PR → 合入。
+- 合并前 **CI 必须双绿**：`android-build` + `ios-build`（另有一个轻量 `changes` job 判定是否值得跑 iOS job）。
+- `ios-build` 跑在**自托管 Mac（`glim-mac`）**上，不消耗 GitHub 的 macOS 额度；纯文档 PR 会自动跳过 iOS 构建。
+- 直接推 `main` 会看到 `protected branch hook declined` —— **这不是权限问题，改走 PR 即可**。
+- 紧急情况（CI 本身故障）才可临时删分支保护推 `main`，**事后必须立刻恢复**；不要养成绕过的习惯。
+
+> 规则本体以上面为准；完整历史（含当初为什么启用保护：连续 8 个提交 CI 全红）见
+> `99-归档/工作流变更通知-Windows端.md`。

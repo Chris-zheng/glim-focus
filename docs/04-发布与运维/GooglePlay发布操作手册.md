@@ -77,7 +77,12 @@ jarsigner -verify androidApp/build/outputs/bundle/release/androidApp-release.aab
 | 2 | 1.0 | 2026-09-11 | Internal testing | 中英文案订正（英文全量审校 + 中文 15 处）+ 分享出图（1080×1350 卡片）+ 评分引导（首封灯下信时请求一次） |
 | 3 | 1.0 | 2026-09-11 | Internal testing | 分享埋点（share_opened/share_failed）+ 评分时机提前（≥3 次完成且跨 2 天）+ 商店名称/副标题/关键词换定位 + Play 首图改为「它记得」 |
 | 4 | 1.0 | 2026-09-13 | Internal testing | 熄屏不算离开——去掉了专注期间的常亮，熄屏 / 锁屏不再判为离开（倒计时继续，到点按计划时长结算）；切走应用仍走 20 秒宽容。⚠️ **含回归：倒计时自然到点不结算**（#23 修复），不要推到 Production |
-| 5 | 1.0 | 2026-09-14 | Internal testing | 自 code 4 起：倒计时到点结算修复（#23）+ D1–D7 每日节拍（开 D2 / D5 / D7，#27 / #28）+ 引导预告第一封信（#28）+ 节拍修复（D7 保证有信可看、D2 回声按实际时长且只复刻可选时长、D5 按猫咪档案的完成分钟、补生成的信跟随应用语言）。⚠️ **#28 那一轮构建的 code 5 AAB 含上述问题，不要上传；节拍修复合并后重新构建** |
+| 5 | 1.0 | 2026-09-14 | Internal testing | 自 code 4 起：倒计时到点结算修复（#23）+ D1–D7 每日节拍（开 D2 / D5 / D7，#27 / #28）+ 引导预告第一封信（#28）+ 节拍修复（D7 保证有信可看、D2 回声按实际时长且只复刻可选时长、D5 按猫咪档案的完成分钟、补生成的信跟随应用语言）。**code 5 已确认被 Play 用掉，不可再传** |
+| 6 | 1.0 | 2026-09-18 | Internal testing | 与 code 5 内容相同，仅递增版本号（code 5 已在 Play 用掉）。含 #23 倒计时到点结算、#27/#28/#29 节拍、#33 提审前加固与审查修复 |
+
+> ⚠️ **code 5 已确认被 Play 用掉** —— 2026-09 上传时报 `Version code 5 has already been used`。
+> 本表此前把它记为「待上传」并写着「从未上传，号仍可用」，那是**错的**（表落后于 Play 所致）。
+> 下一版从 **code 6** 起，code 5 永远不可再用。
 
 #### 版本号纪律（避免 “Version code N has already been used”）
 
@@ -107,7 +112,7 @@ Select-String -Path androidApp/build.gradle.kts -Pattern "versionCode"
 # 2. 手上这个 AAB 里真实的号（aapt2 读不了 AAB，只能用这个脚本）
 python tools/check_aab_version.py androidApp/build/outputs/bundle/release/androidApp-release.aab
 # 3. 这个号在上面的《分配表》里出现过没有 —— 出现过就是不能用
-Select-String -Path "# Glim Focus · Google Play 发布操作手册 v1.md" -Pattern "^\| 3 \|"
+Select-String -Path "docs/04-发布与运维/GooglePlay发布操作手册.md" -Pattern "^\| 3 \|"
 ```
 
 三处自洽 → 上传；任何一处对不上 → **不要传**，先改号重建。
@@ -343,7 +348,8 @@ Production 支持按比例放量，建议：
 | 2 | 2026-09-11 | 1.0 | 2 | Internal testing | 已上传 | 免审 | — | 文案订正 + 分享出图 + 评分引导（号已用掉，**不可再传**） |
 | 3 | 2026-09-11 | 1.0 | 3 | Internal testing | 已上传 | 免审 | — | 分享埋点 + 评分时机提前 + 商店文案换定位 + 首图换「它记得」（号已用掉，**不可再传**） |
 | 4 | 2026-09-13 | 1.0 | 4 | Internal testing | 已上传 | 免审 | ⚠️ 倒计时自然到点不结算（#21 回归） | 熄屏不算离开（焦点：不再常亮，锁屏不判离开）。**不要推到 Production**，由 code 5 取代（号已用掉，**不可再传**） |
-| 5 | 2026-09-14 | 1.0 | 5 | Internal testing | 待上传 | 待上传 | — | 倒计时到点结算（#23）+ D1–D7 节拍 D2 / D5 / D7（#27 / #28）+ 节拍修复。**须用节拍修复合并后的 main 重新构建**；#28 那一轮构建的 AAB 作废（从未上传，号仍可用） |
+| 5 | 2026-09-14 | 1.0 | 5 | Internal testing | **已上传** | 免审 | — | 倒计时到点结算（#23）+ D1–D7 节拍 D2 / D5 / D7（#27 / #28）+ 节拍修复。**code 5 已确认被 Play 用掉**（上传时报 `Version code 5 has already been used`），**不可再传** |
+| 6 | 2026-09-18 | 1.0 | 6 | Internal testing | 待上传 | 待上传 | — | 版本号递增（code 5 已用掉）；内容同 code 5 |
 
 ---
 

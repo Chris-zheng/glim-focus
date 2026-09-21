@@ -112,7 +112,11 @@ Select-String -Path androidApp/build.gradle.kts -Pattern "versionCode"
 # 2. 手上这个 AAB 里真实的号（aapt2 读不了 AAB，只能用这个脚本）
 python tools/check_aab_version.py androidApp/build/outputs/bundle/release/androidApp-release.aab
 # 3. 这个号在上面的《分配表》里出现过没有 —— 出现过就是不能用
-Select-String -Path "docs/04-发布与运维/GooglePlay发布操作手册.md" -Pattern "^\| 3 \|"
+#    号从源里现取，**不要写死**：这里曾经写死过 "^\| 3 \|"，
+#    等到 code 3 用掉之后，这条命令就开始误导人（照抄会去查一个早就用掉的号）。
+$n = (Select-String -Path androidApp/build.gradle.kts -Pattern 'versionCode = (\d+)' |
+      Select-Object -First 1).Matches[0].Groups[1].Value
+Select-String -Path "docs/04-发布与运维/GooglePlay发布操作手册.md" -Pattern "^\| $n \|"
 ```
 
 三处自洽 → 上传；任何一处对不上 → **不要传**，先改号重建。

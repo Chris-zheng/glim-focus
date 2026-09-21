@@ -255,7 +255,7 @@ xcrun simctl shutdown all && xcrun simctl erase all
 M3/16G 不弱，别当废机。按现有双机分工（本机管代码审核与 iOS，Android 在另一台），三个合理角色：
 
 **1. 干净环境的 iOS 验证机（首选）**
-v1.0 马上要发，需要一台"从没装过 Glim"的机器做正式包首次启动验证——开发机上的 App 永远带着历史数据，测不出真实的首次引导流程（有 `首次引导流程设计 v1.md` 专门设计过）。抹盘后只装 Xcode，保持干净，专测这个 + TestFlight 冒烟。
+v1.0 马上要发，需要一台"从没装过 Glim"的机器做正式包首次启动验证——开发机上的 App 永远带着历史数据，测不出真实的首次引导流程（有 `docs/01-产品与设计/首次引导流程设计.md` 专门设计过）。抹盘后只装 Xcode，保持干净，专测这个 + TestFlight 冒烟。
 
 **2. 常驻长跑机**
 Actions 配额已经在 `chore/quota-and-privacy` 削减过。Air 插电常开，跑本地构建验证、`/code-review`、批量文案检查这类不需要交互的长任务，省配额也不占 Pro 资源。

@@ -2,7 +2,6 @@ package com.chaozheng.glim.ui.account
 
 import com.chaozheng.glim.util.shareText
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -66,7 +64,6 @@ import com.chaozheng.glim.shared.generated.resources.account_sync_line
 import com.chaozheng.glim.shared.generated.resources.account_title
 import com.chaozheng.glim.shared.generated.resources.dev_reset
 import com.chaozheng.glim.shared.generated.resources.dev_reset_done
-import com.chaozheng.glim.shared.generated.resources.logo
 import com.chaozheng.glim.shared.generated.resources.login_apple
 import com.chaozheng.glim.shared.generated.resources.login_email
 import com.chaozheng.glim.shared.generated.resources.login_google
@@ -107,7 +104,6 @@ import com.chaozheng.glim.util.requestNotificationPermissionIfNeeded
 import com.chaozheng.glim.util.scheduleCompanionReminder
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.ExperimentalResourceApi
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -152,15 +148,10 @@ fun AccountScreen(
             }
             Spacer(Modifier.height(8.dp))
 
-            // Logo 区（正式 logo：artwork/logo-4.jpg）
-            Image(
-                painter = painterResource(Res.drawable.logo),
-                contentDescription = "Glim Focus",
-                modifier = Modifier
-                    .size(120.dp)
-                    .clip(RoundedCornerShape(24.dp)),
-            )
-            Spacer(Modifier.height(12.dp))
+            // 此前这里有一块 120dp 的 app 图标 —— 本页原本是登录页（副标题至今仍用
+            // login_subtitle），账号功能关闭后登录页的排版留了下来。
+            // 用户已经在 app 里，再看一次自家图标没有信息量，却把语言/导出等真正的设置项
+            // 推到了首屏之外（图标 + 名称 + 副标题 + 标题合计约 240dp，接近屏幕的四分之一）。
             Text("Glim Focus", style = MaterialTheme.typography.headlineMedium)
             Text(
                 text = stringResource(Res.string.login_subtitle),

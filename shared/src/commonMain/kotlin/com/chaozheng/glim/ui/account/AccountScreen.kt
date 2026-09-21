@@ -127,6 +127,8 @@ fun AccountScreen(
     val cat by catRepository.observeCat().collectAsState(initial = null)
     val scope = rememberCoroutineScope()
     var devMsg by remember { mutableStateOf<String?>(null) }
+    // 2.5D 视差预研 demo（仅 Debug）：见《未来版本展望》§九
+    var showParallaxDemo by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -409,6 +411,13 @@ fun AccountScreen(
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
+                TextButton(onClick = { showParallaxDemo = true }) {
+                    Text(
+                        text = "视差 Demo（2.5D 预研）",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+                    )
+                }
                 devMsg?.let {
                     Spacer(Modifier.height(4.dp))
                     Text(
@@ -419,6 +428,10 @@ fun AccountScreen(
                 }
             }
             Spacer(Modifier.height(16.dp))
+        }
+
+        if (showParallaxDemo) {
+            com.chaozheng.glim.ui.dev.ParallaxDemoScreen(onBack = { showParallaxDemo = false })
         }
     }
 }

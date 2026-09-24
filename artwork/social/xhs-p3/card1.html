@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8">
+<style>
+  @font-face{font-family:LXGW;src:url("file:///Users/chaoz/Developer/Glim/glim-focus/shared/src/commonMain/composeResources/font/lxgw_wenkai_regular.ttf") format("truetype");font-display:block}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1080px;height:1440px}
+  body{background:#FAF4EC;font-family:LXGW,"PingFang SC",serif;color:#3A322C;
+       display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  body::before{content:"";position:absolute;inset:0;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='220' height='220' filter='url(%23n)' opacity='0.05'/></svg>");
+    mix-blend-mode:multiply}
+  body::after{content:"";position:absolute;inset:0;
+    background:radial-gradient(ellipse at center, rgba(0,0,0,0) 58%, rgba(120,98,72,.10) 100%)}
+  .card{position:relative;z-index:2;text-align:center;padding:0 100px}
+  .rule{width:64px;height:2px;background:#C98B3F;opacity:.75;margin:0 auto 70px}
+  .rule.b{margin:70px auto 0}
+  .line{font-size:76px;line-height:1.95;letter-spacing:.04em;white-space:nowrap}
+  .sub{margin-top:58px;font-size:38px;line-height:1.9;color:#8A7B6B;letter-spacing:.04em;white-space:nowrap}
+</style>
+<div class="card">
+  <div class="rule"></div>
+  <div class="line">断一天，</div>
+  <div class="line">不会失去任何东西。</div>
+  
+  <div class="rule b"></div>
+</div>

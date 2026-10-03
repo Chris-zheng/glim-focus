@@ -100,8 +100,16 @@ Primary controls meet a 10.7:1 contrast ratio. Light and dark appearance are
 both supported and follow the system setting.
 ```
 
-> ⚠️ **不要写没有验证过的无障碍能力**（VoiceOver 朗读、动态字体缩放、减弱动态效果）。
-> 这三项目前**未经测试**，写了等于向编辑做无法兑现的承诺。要写就先在真机上逐项验证。
+> **2026-10-03：本人已在真机验过无障碍，但通过了哪几项尚未记录。**
+> 补进来之前这段保持现状（只写对比度与深浅色）—— 少写不扣分，写错会扣。
+>
+> 可补的三项，按编辑关注度排序：
+>
+> | 项 | 若通过，这样写 |
+> | :--- | :--- |
+> | VoiceOver | `All controls are labelled for VoiceOver.` |
+> | 动态字体 | `Text scales with the system Dynamic Type setting.` |
+> | 减弱动态效果 | `Animations respect the Reduce Motion setting.` |
 
 ### Assets / links【若表单有此项】
 
@@ -112,7 +120,9 @@ The sentences the cat can write: https://glim-app.online/words
 Privacy:   https://glim-app.online/privacy
 ```
 
-## 三、中文备注（若表单提供中国区字段，或用于中国区编辑沟通）
+## 三、中文备注（**本次提交不使用** —— 2026-10-03 定：先只交英文版）
+
+> 留着给两种场合：表单日后出现中国区字段，或与中国区编辑直接沟通时。
 
 ```
 Glim Focus 是一只住在手机里的猫。它不催促、不打分，断一天不会失去任何东西；
@@ -150,6 +160,6 @@ Glim Focus 是一只住在手机里的猫。它不催促、不打分，断一天
 
 ## 六、提交前要你确认的三件
 
-1. **截图是否已是线上版本**：设置页刚删掉了 app 图标，若商店截图还是旧版，编辑看到的和下载到的会不一样。
-2. **无障碍那段**：要不要先在真机上验一遍 VoiceOver 与动态字体？验过就能多写两句，没验就保持现状。
-3. **中文备注**：表单若只有英文字段，中文那段就留着给中国区编辑沟通时用。
+1. ~~截图是否已是线上版本~~ —— ✅ **已确认是线上版本**（2026-10-03）。
+2. **无障碍已在真机验过**（2026-10-03），但**验了哪几项要补进 §二 的 Accessibility 段**。确认前该段只写对比度与深浅色 —— 少写不扣分，写错会扣。
+3. ~~中文备注怎么用~~ —— ✅ **本次只交英文版**，中文段留后（见 §三）。

@@ -97,19 +97,28 @@ Store listing: English and Simplified Chinese.
 
 ```
 Primary controls meet a 10.7:1 contrast ratio. Light and dark appearance are
-both supported and follow the system setting.
+both supported and follow the system setting. Text scales with the system
+Dynamic Type setting.
 ```
 
-> **2026-10-03：本人已在真机验过无障碍，但通过了哪几项尚未记录。**
-> 补进来之前这段保持现状（只写对比度与深浅色）—— 少写不扣分，写错会扣。
+### 无障碍验证记录（2026-10-03 实测）
+
+在 iPhone 17 Pro 模拟器上用 **当前 main 构建**逐项验的，不是凭印象：
+
+| 项 | 结果 | 依据 |
+| :--- | :--- | :--- |
+| 对比度 | ✅ 可写 | 主按钮 10.7:1（既有记录） |
+| 深浅色 | ✅ 可写 | 跟随系统设置 |
+| **动态字体** | ✅ **可写**（见下方限制） | `simctl ui content_size` 实测：从 `large` 调到 `extra-extra-extra-large`，文字确实跟着放大、换行重排，版面完好 |
+| **VoiceOver** | ⚠️ **暂不写** | 仅代码核实：图标按钮（成就 / 设置 / 返回）有 `contentDescription`；图标 + 文字的控件由文字承载；猫插画按装饰处理（`null`）。**运行时没验** —— 模拟器工具的无障碍树功能当前不可用 |
+| **减弱动态效果** | ❌ **不能写** | 代码里**零处**读取该设置（`UIAccessibility` / `reduceMotion` 全无命中），而 `FocusScreen` 有 8 处动画 API。开了 Reduce Motion，呼吸与淡入淡出照常运行 |
+
+> **⚠️ 实测发现一个缺陷**：在**无障碍字号档位**（`accessibility-extra-extra-extra-large`）下，
+> 首页主按钮的文字从「Start Focus」被截成「Start」，「Kitten · Maine Coon」顶到屏幕右缘。
+> 常规最大档（`extra-extra-extra-large`）完全正常。
 >
-> 可补的三项，按编辑关注度排序：
->
-> | 项 | 若通过，这样写 |
-> | :--- | :--- |
-> | VoiceOver | `All controls are labelled for VoiceOver.` |
-> | 动态字体 | `Text scales with the system Dynamic Type setting.` |
-> | 减弱动态效果 | `Animations respect the Reduce Motion setting.` |
+> 这不影响「文字跟随系统字号」这句话的真实性，但**编辑真的会把字号拉到最大来看**。
+> 建议在 v1.1 修（按钮文字允许换行或缩放），修完再把无障碍这段写满。
 
 ### Assets / links【若表单有此项】
 
@@ -161,5 +170,5 @@ Glim Focus 是一只住在手机里的猫。它不催促、不打分，断一天
 ## 六、提交前要你确认的三件
 
 1. ~~截图是否已是线上版本~~ —— ✅ **已确认是线上版本**（2026-10-03）。
-2. **无障碍已在真机验过**（2026-10-03），但**验了哪几项要补进 §二 的 Accessibility 段**。确认前该段只写对比度与深浅色 —— 少写不扣分，写错会扣。
+2. ~~无障碍验了哪几项~~ —— ✅ **已逐项实测（2026-10-03）**，结果见 §二 的验证记录。提名里写对比度 + 深浅色 + 动态字体；VoiceOver 与减弱动态效果**不写**。
 3. ~~中文备注怎么用~~ —— ✅ **本次只交英文版**，中文段留后（见 §三）。

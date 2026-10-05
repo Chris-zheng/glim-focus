@@ -91,11 +91,15 @@ jobs:
         id: detect
         run: |
           set -eu
-          # 2026-10-05 修正：旧写法把取基线的 `git fetch` 与 `git diff` 失败都用 `|| true`
-          # 吞掉 → CHANGED 为空 → 落到"拿不到 diff 就保守算有代码变化"这一支 →
-          # **纯文档 PR 也被排到自托管 Mac**。三次实证：只改 1 个 .md 的 PR 在
-          # ios-build=queued 上干等那台离线的机器（#55 排队、post-checkout 卡死、#56 离线）。
-          # 现在先显式判断"有没有真的拿到基线"，拿不到才走保守分支。
+          # ★ 2026-10-05 真正的根因：git 默认 core.quotePath=true，会把**非 ASCII 路径**
+          #   输出成带引号的八进制转义，例如
+          #     "docs/00-\347\216\260\345\234\250\350\246\201\345\201\232\344\273\200\344\271\210.md"
+          #   这样每一行**都不以 `.md` 结尾**（结尾是 `md"`），`grep -Ev '\.md$|...'` 于是
+          #   认定"存在非文档文件" → code=true。
+          #   而本仓库的文档目录名与文件名几乎全是中文，所以**任何文档 PR 都会被判成代码改动**，
+          #   被排到自托管 Mac（#55 排队 / #55 post-checkout 卡死 / #56 Mac 离线三次实证）。
+          #   关掉 quotePath，路径就按原样（UTF-8）输出，`.md$` 才会匹配。
+          git config --global core.quotePath false
           event="${{ github.event_name }}"
           base_ref=""
           base_sha=""

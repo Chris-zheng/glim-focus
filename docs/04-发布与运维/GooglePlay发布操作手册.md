@@ -66,7 +66,7 @@ jarsigner -verify androidApp/build/outputs/bundle/release/androidApp-release.aab
 
 **命名约定**（建议）：
 - `1.0.x` → 修 bug（hotfix / 维护版）
-- `1.1.0` → 加功能（如 v1.1 的账号同步 / 声景）
+- `1.1.0` → 加功能（如 v1.1 的首个内购 / 氛围包；账号同步与声景在 v1.2）
 - `2.0.0` → 大改版
 
 **versionCode 分配表**（每次发版后补一行，避免冲突）：

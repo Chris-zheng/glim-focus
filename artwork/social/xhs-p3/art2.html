@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8">
+<style>
+  @font-face{font-family:LXGW;src:url("file:///Users/chaoz/Developer/Glim/glim-focus/shared/src/commonMain/composeResources/font/lxgw_wenkai_regular.ttf") format("truetype");font-display:block}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1080px;height:1440px}
+  body{background:#FAF4EC;font-family:LXGW,"PingFang SC",serif;color:#3A322C;position:relative;overflow:hidden}
+  /* 水彩浮在宣纸上：整只猫完整入画，边缘羽化，避免出现一个白色方块的接缝 */
+  .art{position:absolute;left:50%;top:-300px;width:900px;height:1612px;transform:translateX(-50%);
+       background-image:url("file:///Users/chaoz/Developer/Glim/glim-focus/artwork/01-baby-eyesclosed.jpg");background-size:900px 1612px;background-repeat:no-repeat;
+       -webkit-mask-image:radial-gradient(ellipse 78% 62% at 50% 44%, #000 58%, rgba(0,0,0,0) 100%);
+       mask-image:radial-gradient(ellipse 78% 62% at 50% 44%, #000 58%, rgba(0,0,0,0) 100%);
+       mix-blend-mode:multiply}
+  .grain{position:absolute;inset:0;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='220' height='220' filter='url(%23n)' opacity='0.045'/></svg>")}
+  .vig{position:absolute;inset:0;background:radial-gradient(ellipse at center, rgba(0,0,0,0) 60%, rgba(120,98,72,.09) 100%)}
+  .txt{position:absolute;left:0;right:0;bottom:126px;text-align:center;padding:0 96px}
+  .rule{width:58px;height:2px;background:#C98B3F;opacity:.75;margin:0 auto 44px}
+  .line{font-size:70px;line-height:1.9;letter-spacing:.04em;white-space:nowrap}
+  .sub{margin-top:30px;font-size:34px;color:#8A7B6B;letter-spacing:.04em;white-space:nowrap}
+</style>
+<div class="art"></div><div class="grain"></div><div class="vig"></div>
+<div class="txt">
+  <div class="rule"></div>
+  <div class="line">你回来，</div>
+  <div class="line">它还在原来的位置。</div>
+  <div class="sub">你走后它睡了三觉。</div>
+</div>

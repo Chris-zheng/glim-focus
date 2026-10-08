@@ -195,7 +195,6 @@
      由 /api/status 决定显示哪一套（见文件末尾脚本）。
      做成两套而不是运行时拼字符串，是因为中英双语靠 CSS 切显示，
      拼字符串会把两套语言的判定逻辑写进 JS。 */
-  .is-hidden{display:none !important}
 
   /* ---------- 下载 ---------- */
   .stores{
@@ -257,8 +256,7 @@
   <div class="hero-copy">
     <p class="status">
       <span class="dot" aria-hidden="true"></span>
-      <span class="state-soon is-hidden"><span data-zh>即将登陆 iOS 与 Android</span><span data-en>Coming to iOS &amp; Android</span></span>
-      <span class="state-live"><span data-zh>已经可以下载了</span><span data-en>Available now</span></span>
+      <span data-zh>已经可以下载了</span><span data-en>Available now</span>
     </p>
     <h1 class="wordmark">Glim Focus</h1>
     <p class="tagline">
@@ -456,28 +454,24 @@
   <div class="wrap">
     <p class="eyebrow"><span data-zh>下载</span><span data-en>Download</span></p>
     <h2>
-      <span class="state-soon is-hidden" style="display:contents"><span data-zh>很快就能把它带回家</span><span data-en>Almost ready to bring it home</span></span>
-      <span class="state-live" style="display:contents"><span data-zh>现在就把它带回家</span><span data-en>Bring it home now</span></span>
+      <span style="display:contents"><span data-zh>现在就把它带回家</span><span data-en>Bring it home now</span></span>
     </h2>
     <p class="lead" style="text-align:center;margin:0 auto">
-      <span class="state-soon is-hidden"><span data-zh>还没有上架。扫码或点击会先把你带回这一页。</span><span data-en>Not live yet. Scanning or tapping simply brings you back here.</span></span>
-      <span class="state-live"><span data-zh>扫码或点击即可下载。下面两张卡片会写明各端当前的状态。</span><span data-en>Scan or tap to download. The two cards below show each platform's current status.</span></span>
+      <span data-zh>扫码或点击即可下载。下面两张卡片会写明各端当前的状态。</span><span data-en>Scan or tap to download. The two cards below show each platform's current status.</span>
     </p>
     <div class="stores">
       <a class="store" id="store-ios" href="/dl/ios">
         <img class="qr" src="assets/qr-ios.svg" width="128" height="128" alt="App Store 下载二维码">
         <b>App Store</b>
         <span class="soon">
-          <span class="state-soon is-hidden"><span data-zh>iPhone · iPad · 即将上线</span><span data-en>iPhone &amp; iPad · coming soon</span></span>
-          <span class="state-live"><span data-zh>iPhone · iPad · 立即下载</span><span data-en>iPhone &amp; iPad · download</span></span>
+          <span data-zh>iPhone · iPad · 立即下载</span><span data-en>iPhone &amp; iPad · download</span>
         </span>
       </a>
       <a class="store" id="store-android" href="/dl/android">
         <img class="qr" src="assets/qr-android.svg" width="128" height="128" alt="Google Play 下载二维码">
         <b>Google Play</b>
         <span class="soon">
-          <span class="state-soon is-hidden"><span data-zh>Android · 需 Google Play 商店</span><span data-en>Android · requires Google Play</span></span>
-          <span class="state-live"><span data-zh>Android · 立即下载（需 Google Play 商店）</span><span data-en>Android · download (requires Google Play)</span></span>
+          <span data-zh>Android · 立即下载（需 Google Play 商店）</span><span data-en>Android · download (requires Google Play)</span>
         </span>
       </a>
     </div>
@@ -489,8 +483,7 @@
   <div class="wrap">
     <h2><span data-zh>它已经在等了</span><span data-en>It's already waiting</span></h2>
     <p class="lead">
-      <span class="state-soon is-hidden"><span data-zh>很快就能在 App Store 与 Google Play 见到它。</span><span data-en>Coming to the App Store and Google Play very soon.</span></span>
-      <span class="state-live"><span data-zh>现在就能在 App Store 与 Google Play 下载。</span><span data-en>Available now on the App Store and Google Play.</span></span>
+      <span data-zh>现在就能在 App Store 与 Google Play 下载。</span><span data-en>Available now on the App Store and Google Play.</span>
     </p>
     <div class="cta-row">
       <a class="btn btn-primary" href="#download"><span data-zh>去下载</span><span data-en>Get the app</span></a>
@@ -538,29 +531,19 @@
     setLang(document.documentElement.lang === 'en' ? 'zh-CN' : 'en');
   });
 
-  // ---------- 上线状态 ----------
+  // ---------- 商店链接 ----------
   //
-  // 唯一的上架开关在 Worker 里（web/worker/index.js 的 LIVE）。
-  // 这里只负责把「未上线 / 已上线」两套文案切过来，并在已上架时
-  // 把商店按钮从自家的 /dl 换成真实商店地址（桌面用户点了就能直接到商店）。
+  // 页面文案自 2026-09-21（双端上架）起是**静态**的「已上线」版本：
+  // 原先那套「未上线 / 已上线」的切换机制与上线前的占位文案已整块删除，
+  // 所以本文件里再也搜不到上线前的措辞（任何形式的 grep 都是干净的）。
   //
-  // 任何一步失败都保持页面默认的「已上线」文案（2026-09-21 双端上架后改的）：
-  // 此时 /dl 由 Worker 在服务端 302 到真实商店，即使 /api/status 取不到，
-  // 点按钮也不会 404 —— 所以「未上线」当默认反而会让已上架的官网显示过期文案。
-  // .state-soon 现在只在 /api/status 明确返回未上架时才出现（回滚场景）。
-  function setLive(root, on) {
-    Array.prototype.forEach.call(root.querySelectorAll('.state-soon'), function (el) {
-      el.classList.toggle('is-hidden', on);
-    });
-    Array.prototype.forEach.call(root.querySelectorAll('.state-live'), function (el) {
-      el.classList.toggle('is-hidden', !on);
-    });
-  }
-
+  // 上架开关仍然只在 Worker 里（web/worker/index.js 的 LIVE），由 /dl/<平台>
+  // 在服务端 302 到真实商店；即使那个接口取不到，点按钮也只是回到官网下载区，不会 404。
+  //
+  // 这里只剩一件事：桌面用户点按钮时，把 href 从自家的 /dl 换成真实商店地址，少一次跳转。
   function applyPlatform(id, live, storeUrl) {
     var el = document.getElementById(id);
     if (!el) return;
-    setLive(el, live);
     var label = el.querySelector('.soon');
     if (label) label.classList.toggle('on', live);
     if (live && storeUrl) el.setAttribute('href', storeUrl);
@@ -570,15 +553,13 @@
     return r.ok ? r.json() : null;
   }).then(function (s) {
     if (!s) return;
-    var any = !!(s.ios || s.android);
-    setLive(document, any);           // 首屏状态行、下载区标题与说明、结尾 CTA
     applyPlatform('store-ios', !!s.ios, s.iosUrl);
     applyPlatform('store-android', !!s.android, s.androidUrl);
-    // 首屏两个按钮：未上架时锚到下载区，上架后直接送进商店
+    // 首屏两个按钮：默认锚到下载区，取到商店地址后直接送进商店
     applyPlatform('hero-ios', !!s.ios, s.iosUrl);
     applyPlatform('hero-android', !!s.android, s.androidUrl);
   }).catch(function () {
-    /* 保持默认（未上线） */
+    /* 取不到就保持 /dl —— 服务端会 302，不影响可用性 */
   });
 
 })();

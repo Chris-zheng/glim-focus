@@ -124,6 +124,7 @@ python3 -m http.server 8788 --directory web/public
 
 ## 待办
 
-- [ ] 上线后把「即将登陆」改成真实商店徽章与链接
+- [x] 上线后把「即将登陆」改成真实商店徽章与链接（2026-09-21：6 对文案已翻为「已上线」；
+      桌面端按钮 href 由 JS 换成真实商店地址，其余场合经 `/dl/<平台>` 由 Worker 302 到商店）
 - [ ] 隐私政策与用户协议页（提审前必需，可复用本页样式）
 - [ ] `hello@glim-app.online` 邮箱转发（Cloudflare Email Routing，免费）

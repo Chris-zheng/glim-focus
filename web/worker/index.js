@@ -24,8 +24,10 @@ const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.chaozheng.gl
  *
  * 置 false 时 /dl 把人送回官网下载区，而不是送进一个 404 的商店页。
  * 二维码因此可以现在就印、现在就发，图永远不用重做。
+ *
+ * 2026-09-21：双端均已上架，置 true。
  */
-const LIVE = { ios: false, android: false };
+const LIVE = { ios: true, android: true };
 
 export default {
   async fetch(request, env) {

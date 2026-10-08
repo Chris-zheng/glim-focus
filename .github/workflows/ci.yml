@@ -77,7 +77,8 @@ env:
 
 jobs:
   # 轻量判定：只有"代码相关"路径变化时，才让 iOS 用 macOS runner（10 倍计费）。
-  # 失败方向刻意保守 —— 拿不到 diff、或存在任何一个非文档文件，都算"有代码变化"。
+  # 失败方向刻意保守 —— 真正拿不到基线、或存在任何一个非文档/非素材/非工作流文件，
+  # 都算"有代码变化"。（2026-10-05 修掉一个假保守：基线取不到时连纯文档 PR 也算代码。）
   changes:
     name: changes
     runs-on: ubuntu-latest
@@ -90,22 +91,65 @@ jobs:
         id: detect
         run: |
           set -eu
-          case "${{ github.event_name }}" in
-            pull_request) BASE="${{ github.event.pull_request.base.sha }}" ;;
-            # push：与上一次推送的位置比。首次推送 / 强推后 before 是全 0，
-            # 拿不到基线就按"有代码变化"处理（保守方向）。
-            push)         BASE="${{ github.event.before }}" ;;
-            *)            echo "code=true" >> "$GITHUB_OUTPUT"; exit 0 ;;
-          esac
-          case "$BASE" in
-            ''|0000000000000000000000000000000000000000)
+          # ★ 2026-10-05 真正的根因：git 默认 core.quotePath=true，会把**非 ASCII 路径**
+          #   输出成带引号的八进制转义，例如
+          #     "docs/00-\347\216\260\345\234\250\350\246\201\345\201\232\344\273\200\344\271\210.md"
+          #   这样每一行**都不以 `.md` 结尾**（结尾是 `md"`），`grep -Ev '\.md$|...'` 于是
+          #   认定"存在非文档文件" → code=true。
+          #   而本仓库的文档目录名与文件名几乎全是中文，所以**任何文档 PR 都会被判成代码改动**，
+          #   被排到自托管 Mac（#55 排队 / #55 post-checkout 卡死 / #56 Mac 离线三次实证）。
+          #   关掉 quotePath，路径就按原样（UTF-8）输出，`.md$` 才会匹配。
+          git config --global core.quotePath false
+          event="${{ github.event_name }}"
+          base_ref=""
+          base_sha=""
+          case "$event" in
+            pull_request)
+              base_ref="${{ github.event.pull_request.base.ref }}"
+              base_sha="${{ github.event.pull_request.base.sha }}" ;;
+            # push：与上一次推送的位置比。
+            push)
+              base_sha="${{ github.event.before }}" ;;
+            *)
+              echo "非 PR/push 事件 → 保守按有代码变化"
               echo "code=true" >> "$GITHUB_OUTPUT"; exit 0 ;;
           esac
-          git fetch --no-tags --depth=1 origin "$BASE" >/dev/null 2>&1 || true
-          CHANGED="$(git diff --name-only "$BASE" HEAD 2>/dev/null || true)"
-          echo "changed:"; echo "$CHANGED"
-          if [ -z "$CHANGED" ]; then echo "code=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          if echo "$CHANGED" | grep -qEv '\.md$|^artwork/|^web/|^tools/|^originalconcepts/|^backup/'; then
+
+          changed=""
+          got_baseline="no"
+
+          # 候选 1：base 分支的远端引用。分支引用一定可以 fetch；而按裸 SHA 取对象可能
+          # 被服务端以 "not our ref / unadvertised object" 拒绝 —— base.sha 常是 main 的
+          # 旧提交，这正是旧写法在 PR 上静默失败的原因。
+          if [ -n "$base_ref" ]; then
+            if git fetch --no-tags --depth=1 origin "refs/heads/$base_ref" >/dev/null 2>&1; then
+              if changed="$(git diff --name-only FETCH_HEAD HEAD 2>/dev/null)"; then got_baseline="yes"; fi
+            fi
+          fi
+
+          # 候选 2：事件自带的基线（push 用 before；PR 用 base.sha）。
+          # 全 0（首次推送 / 强推之后）视为拿不到，交给保守分支。
+          if [ "$got_baseline" = "no" ] && [ -n "$base_sha" ] \
+             && [ "$base_sha" != "0000000000000000000000000000000000000000" ]; then
+            if git fetch --no-tags --depth=1 origin "$base_sha" >/dev/null 2>&1; then
+              if changed="$(git diff --name-only "$base_sha" HEAD 2>/dev/null)"; then got_baseline="yes"; fi
+            fi
+          fi
+
+          echo "baseline=$got_baseline base_ref=$base_ref base_sha=$base_sha"
+          echo "changed:"; echo "$changed"
+
+          if [ "$got_baseline" != "yes" ] || [ -z "$changed" ]; then
+            echo "拿不到可用基线（或 diff 为空）→ 保守按有代码变化"
+            echo "code=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+
+          # 非代码路径：纯文档、美术素材、网页/工具目录，以及 CI 自身的配置。
+          # `.github/**` 也算非代码：工作流改动不可能影响 App 构建，而把它算作代码会
+          # 造成自指死锁 —— "修 CI 的 PR" 反过来被它要修的那台机器卡住。
+          # 代价：改工作流时不再跑双端编译。改坏 YAML 时 GitHub 不会产生检查项，
+          # 分支保护仍然挡得住；如需恢复"改 CI 必须跑双端"，删掉 `^\.github/` 即可。
+          if echo "$changed" | grep -qEv '\.md$|^docs/|^\.github/|^artwork/|^web/|^tools/|^originalconcepts/|^backup/'; then
             echo "code=true" >> "$GITHUB_OUTPUT"
           else
             echo "code=false" >> "$GITHUB_OUTPUT"

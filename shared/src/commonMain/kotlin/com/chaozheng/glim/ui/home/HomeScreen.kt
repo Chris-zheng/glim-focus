@@ -49,7 +49,6 @@ import com.chaozheng.glim.design.GlimIcons
 import com.chaozheng.glim.design.PawPrintOutlineIcon
 import com.chaozheng.glim.design.SparklesOverlay
 import com.chaozheng.glim.domain.FeatureFlags
-import com.chaozheng.glim.domain.ProService
 import com.chaozheng.glim.model.SkinIds
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.account_title
@@ -426,7 +425,10 @@ fun HomeScreen(
     }
 
     val skinId = cat?.currentSkinId
-    val proSkin = (skinId == SkinIds.ANGEL || skinId == SkinIds.PHOENIX) && ProService.isPro()
+    // 天使 / 凤凰的增强光效跟随**皮肤本身**，与是否购买无关。
+    // 这两款 2026-09-09 已改为可赚取（天使 200 小时 / 凤凰集齐其余全部），
+    // 把它们的视觉效果锁在 Pro 后面，等于让赚到的人还要再付一次钱 —— 违反「不卖进度」。
+    val radiantSkin = skinId == SkinIds.ANGEL || skinId == SkinIds.PHOENIX
 
     Box(modifier = Modifier.fillMaxSize()) {
         Image(
@@ -436,11 +438,11 @@ fun HomeScreen(
             contentScale = ContentScale.Crop,
         )
         BreathingGlow(
-            intensity = if (proSkin) 0.9f else if (form >= 4) 0.9f else 0.5f,
-            glowColor = if (proSkin) GlimColors.GlowDark else GlimAmbience.glow(darkTheme),
+            intensity = if (radiantSkin) 0.9f else if (form >= 4) 0.9f else 0.5f,
+            glowColor = if (radiantSkin) GlimColors.GlowDark else GlimAmbience.glow(darkTheme),
             modifier = Modifier.fillMaxSize(),
         )
-        if (proSkin) {
+        if (radiantSkin) {
             SparklesOverlay(color = GlimColors.SceneTextGold, modifier = Modifier.fillMaxSize())
         }
 

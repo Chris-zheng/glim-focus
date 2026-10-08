@@ -52,6 +52,7 @@ import com.chaozheng.glim.data.DevRepository
 import com.chaozheng.glim.data.remote.AuthRepository
 import com.chaozheng.glim.domain.FeatureFlags
 import com.chaozheng.glim.domain.ProService
+import com.chaozheng.glim.domain.pro.Entitlements
 import com.chaozheng.glim.shared.generated.resources.export_title
 import com.chaozheng.glim.shared.generated.resources.export_json
 import com.chaozheng.glim.shared.generated.resources.export_desc
@@ -73,9 +74,8 @@ import com.chaozheng.glim.shared.generated.resources.login_submit
 import com.chaozheng.glim.shared.generated.resources.login_subtitle
 import com.chaozheng.glim.shared.generated.resources.login_switch_register
 import com.chaozheng.glim.shared.generated.resources.login_switch_signin
-import com.chaozheng.glim.shared.generated.resources.pro_trial_active
-import com.chaozheng.glim.shared.generated.resources.pro_trial_ended
-import com.chaozheng.glim.shared.generated.resources.pro_trial_left
+import com.chaozheng.glim.shared.generated.resources.pro_locked
+import com.chaozheng.glim.shared.generated.resources.pro_owned
 import com.chaozheng.glim.shared.generated.resources.register_submit
 import com.chaozheng.glim.shared.generated.resources.reminder_desc
 import com.chaozheng.glim.shared.generated.resources.reminder_off
@@ -178,17 +178,16 @@ fun AccountScreen(
                 }
             }
 
-            // Pro 卡片：v1.0 不展示（ProService.PRO_ENABLED = false）。
-            // 文案资源 pro_trial_* 保留在 strings.xml，v1.1 接 IAP 时直接复用。
+            // Pro 卡片：开关关着时整块不存在（v1.0 如此）。
+            // v1.1 是买断：只有「已解锁 / 未解锁」两种状态，没有倒计时。
+            // 购买入口由 T3 的 Paywall 提供，这里只呈现状态。
             if (ProService.PRO_ENABLED) {
                 Spacer(Modifier.height(24.dp))
                 Text(
-                    text = when {
-                        ProService.trialDaysLeft() > 0 -> pluralStringResource(
-                            Res.plurals.pro_trial_left, ProService.trialDaysLeft(), ProService.trialDaysLeft()
-                        )
-                        ProService.isPro() -> stringResource(Res.string.pro_trial_active)
-                        else -> stringResource(Res.string.pro_trial_ended)
+                    text = if (Entitlements.isPro()) {
+                        stringResource(Res.string.pro_owned)
+                    } else {
+                        stringResource(Res.string.pro_locked)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,

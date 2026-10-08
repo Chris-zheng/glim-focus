@@ -184,8 +184,6 @@
     <string name="reminder_notification_text">Come sit for 15 minutes 🐾</string>
 
     <!-- Pro trial (v1.0) -->
-    <string name="pro_trial_active">Pro trial active</string>
-    <string name="pro_trial_ended">Trial ended — it's still yours</string>
 
     <!-- Share card (v1.0) -->
     <string name="share_moment">Share this moment</string>
@@ -299,10 +297,6 @@
         <item quantity="one">Around this time you usually focus for a minute — %2$s. Shall we start?</item>
         <item quantity="other">Around this time you usually focus for %1$d minutes — %2$s. Shall we start?</item>
     </plurals>
-    <plurals name="pro_trial_left">
-        <item quantity="one">Pro trial: 1 day left</item>
-        <item quantity="other">Pro trial: %1$d days left</item>
-    </plurals>
 
     <!-- D1-D7 daily beats (domain/beat): one thing that happens only once per day. -->
     <!-- D2 echo uses the time actually spent (interrupted and free-timer sessions included), so it can be 1. -->
@@ -347,4 +341,6 @@
         <item quantity="one">It stayed with you a minute today</item>
         <item quantity="other">It stayed with you %1$d min today</item>
     </plurals>
+    <string name="pro_owned">Glim+ is yours, for good</string>
+    <string name="pro_locked">Glim+ is not unlocked yet</string>
 </resources>

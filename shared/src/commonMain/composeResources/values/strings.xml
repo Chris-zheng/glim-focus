@@ -184,8 +184,6 @@
     <string name="reminder_notification_text">回来坐 15 分钟吧 🐾</string>
 
     <!-- Pro 试用（v1.0） -->
-    <string name="pro_trial_active">Pro 试用中</string>
-    <string name="pro_trial_ended">试用已结束 · 它还是你的</string>
 
     <!-- 分享卡（v1.0） -->
     <string name="share_moment">分享这一刻</string>
@@ -294,9 +292,6 @@
     <plurals name="guess_line">
         <item quantity="other">这个时候你常做 %2$s，专注 %1$d 分钟。现在开始？</item>
     </plurals>
-    <plurals name="pro_trial_left">
-        <item quantity="other">Pro 试用还剩 %1$d 天</item>
-    </plurals>
 
     <!-- D1–D7 每日节拍（domain/beat）：每天一件只发生一次的事。
          语气沿用产品基线：陈述、不评价、不催促。
@@ -337,4 +332,6 @@
     <plurals name="beat_d6_summary">
         <item quantity="other">今天它陪了你 %1$d 分钟</item>
     </plurals>
+    <string name="pro_owned">Glim+ 已解锁，永久有效</string>
+    <string name="pro_locked">Glim+ 尚未解锁</string>
 </resources>

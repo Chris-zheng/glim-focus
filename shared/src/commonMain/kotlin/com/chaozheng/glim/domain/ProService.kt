@@ -4,17 +4,16 @@ import com.chaozheng.glim.util.prefsGetString
 import com.chaozheng.glim.util.prefsSetString
 
 /**
- * Pro 订阅状态（v1.0：试用期真实化）。
- * - 安装起 7 天为 Pro 试用（本地计算，双端一致；跨端订阅后续经账号同步）
- * - 试用结束后 isPro = false（除非 IAP 接入后置为 true）
- * TODO(IAP)：接入 StoreKit2 / Play Billing + 服务端校验后，改为真实订阅状态并随账号同步。
+ * 安装天数与首次启动标记（「第 X 天，它又在等你」用）。
+ *
+ * **这里不再有 Pro 相关逻辑**：v1.1 的权益形态是买断（一次购买、永久有效），
+ * 与「安装第几天」无关。购买状态见 [com.chaozheng.glim.domain.pro.Entitlements]。
  */
 object ProService {
-    /** v1.0 是否展示 Pro 表面，见 [FeatureFlags.PRO_ENABLED] */
+    /** 是否展示 Pro 表面，见 [FeatureFlags.PRO_ENABLED] */
     val PRO_ENABLED: Boolean get() = FeatureFlags.PRO_ENABLED
 
     private const val KEY_FIRST_LAUNCH_DAY = "first_launch_day"
-    const val TRIAL_DAYS = 7
 
     /** 记录首次启动日（epoch 天数），返回是否首次 */
     fun ensureFirstLaunch(): Boolean {
@@ -31,13 +30,6 @@ object ProService {
         val days = (todayEpochDay() - first + 1).toInt()
         return days.coerceAtLeast(1)
     }
-
-    /** 试用剩余天数（0 = 已结束） */
-    fun trialDaysLeft(): Int = (TRIAL_DAYS - dayCount() + 1).coerceAtLeast(0)
-
-    /** Pro 是否生效。v1.0 恒为 false（见 PRO_ENABLED） */
-    var purchased: Boolean = false
-    fun isPro(): Boolean = PRO_ENABLED && (purchased || trialDaysLeft() > 0)
 
     private fun todayEpochDay(): Long = com.chaozheng.glim.util.startOfTodayMillis() / 86_400_000L
 }

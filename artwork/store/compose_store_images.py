@@ -19,7 +19,7 @@ CAPTIONS = {
  "zh": {
   "1_home":  ("它住在你手机里",      "专注的时候，它就在旁边"),
   "6_focus": ("时间会走，它不催你",  "双击藏起数字，边缘的爪印替你数着"),
-  "4_diary": ("它记得你来过",        "每次专注后，它会写下一句"),
+  "4_diary": ("专注结束后，它写下一句关于你的话", "它记得你来过"),
   "2_stats": ("你的专注指纹",        "热力图、连续天数，和只属于你的形状"),
   "3_skins": ("十四款水彩皮肤",      "养大它，再慢慢收集"),
   "5_setup": ("先说说，想做什么",    "六种意图，五档时长"),
@@ -28,7 +28,7 @@ CAPTIONS = {
  "en": {
   "1_home":  ("It lives in your phone",     "While you focus, it stays beside you"),
   "6_focus": ("Time passes. It won't rush you", "Hide the numbers — the paw prints keep count"),
-  "4_diary": ("It remembers you came",      "After every session, it writes a line"),
+  "4_diary": ("After each focus session, it writes a line about you", "It remembers you came"),
   "2_stats": ("Your focus fingerprint",     "Heatmap, streaks, and a shape that's yours"),
   "3_skins": ("Fourteen watercolour coats",  "Raise it first, then collect"),
   "5_setup": ("Tell it what you're up to",  "Six intents, five durations"),

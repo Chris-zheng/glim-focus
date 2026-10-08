@@ -31,7 +31,6 @@ object BeatIds {
 const val BEAT_FIRST_DAY = 2L
 const val BEAT_LAST_DAY = 7L
 
-const val DAY_MS = 86_400_000L
 
 /** 一次专注的只读快照。引擎不碰 Entity，也不碰系统时间。 */
 data class SessionFact(

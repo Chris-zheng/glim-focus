@@ -49,6 +49,7 @@ import com.chaozheng.glim.design.GlimIcons
 import com.chaozheng.glim.design.PawPrintOutlineIcon
 import com.chaozheng.glim.design.SparklesOverlay
 import com.chaozheng.glim.domain.FeatureFlags
+import com.chaozheng.glim.domain.LastSeenDay
 import com.chaozheng.glim.model.SkinIds
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.account_title
@@ -131,7 +132,9 @@ import com.chaozheng.glim.ui.skins.formNameRes
 import com.chaozheng.glim.domain.diary.RecentPicker
 import com.chaozheng.glim.util.prefsGetString
 import com.chaozheng.glim.util.prefsSetString
+import com.chaozheng.glim.util.DAY_MS
 import com.chaozheng.glim.util.startOfTodayMillis
+import com.chaozheng.glim.util.todayEpochDay
 // —— D1–D7 每日节拍（domain/beat）——
 import com.chaozheng.glim.analytics.AnalyticsEvents
 import com.chaozheng.glim.analytics.analyticsTrack
@@ -160,11 +163,6 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val KEY_TRACE_INTENT = "last_trace_intent"
 private const val KEY_TRACE_DAY = "last_trace_day"
-private const val KEY_LAST_SEEN_DAY = "last_seen_day"
-private const val DAY_MS = 86_400_000L
-
-/** 今日 epoch 天数 */
-private fun todayEpochDay(): Long = startOfTodayMillis() / DAY_MS
 
 /** 意图 → 留痕名称 key（结算时写入，首页展示） */
 fun traceNameKey(intentId: String?): StringResource = when (intentId) {
@@ -268,8 +266,7 @@ fun HomeScreen(
 
     LaunchedEffect(Unit) {
         // 上次访问 gap（天数差）：档 1 当天/昨天 → 档 2 间隔 2–5 天 → 档 3 间隔 6–12 → 档 4 间隔 14+
-        val lastSeen = prefsGetString(KEY_LAST_SEEN_DAY)?.toLongOrNull()
-        val gap = if (lastSeen == null) 0 else (todayEpochDay() - lastSeen).toInt()
+        val gap = LastSeenDay.gapDays()
         val gapTier = when {
             gap >= 13 -> 4
             gap >= 6 -> 3
@@ -277,7 +274,7 @@ fun HomeScreen(
             gap >= 1 -> 1
             else -> 0
         }
-        prefsSetString(KEY_LAST_SEEN_DAY, todayEpochDay().toString())
+        LastSeenDay.touch()
         // 每档 5 条，档内避开最近说过的 —— 每档只有一条时，
         // 隔一天回来看到的永远是同一句，「它记得你」会变成「它只会这一句」。
         val pool = when {

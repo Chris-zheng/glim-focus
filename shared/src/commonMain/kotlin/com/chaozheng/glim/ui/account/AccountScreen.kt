@@ -51,7 +51,6 @@ import com.chaozheng.glim.data.CatRepository
 import com.chaozheng.glim.data.DevRepository
 import com.chaozheng.glim.data.remote.AuthRepository
 import com.chaozheng.glim.domain.FeatureFlags
-import com.chaozheng.glim.domain.ProService
 import com.chaozheng.glim.domain.pro.Entitlements
 import com.chaozheng.glim.shared.generated.resources.export_title
 import com.chaozheng.glim.shared.generated.resources.export_json
@@ -181,7 +180,7 @@ fun AccountScreen(
             // Pro 卡片：开关关着时整块不存在（v1.0 如此）。
             // v1.1 是买断：只有「已解锁 / 未解锁」两种状态，没有倒计时。
             // 购买入口由 T3 的 Paywall 提供，这里只呈现状态。
-            if (ProService.PRO_ENABLED) {
+            if (FeatureFlags.PRO_ENABLED) {
                 Spacer(Modifier.height(24.dp))
                 Text(
                     text = if (Entitlements.isPro()) {

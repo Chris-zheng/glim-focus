@@ -73,8 +73,10 @@ import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.data.SkinRepository
 import com.chaozheng.glim.design.AmbientEdgeLight
 import com.chaozheng.glim.design.GlimMotion
+import com.chaozheng.glim.design.AmbiencePackLayer
 import com.chaozheng.glim.design.BreathingGlow
 import com.chaozheng.glim.design.GlimAmbience
+import com.chaozheng.glim.domain.ambience.AmbienceStore
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.design.readableWidth
 import com.chaozheng.glim.design.GlimIcons
@@ -464,6 +466,13 @@ private fun SetupContent(
             intensity = 0.45f,
             glowColor = GlimAmbience.glow(darkTheme),
             modifier = Modifier.fillMaxSize(),
+        )
+        // 氛围包（Glim+）：进专注前的房间就能看到今天的天气。
+        // 未购买时 activePack() 返回"跟随昼夜"，本层什么都不画。
+        AmbiencePackLayer(
+            pack = remember { AmbienceStore.activePack() },
+            modifier = Modifier.fillMaxSize(),
+            intensity = 0.8f,
         )
 
         // 顶部栏：返回（左上）+ 标题（居中）—— 场景之上，独立于底部面板。
@@ -866,6 +875,16 @@ private fun ActiveContent(
             glowColor = GlimAmbience.glow(darkTheme),
             modifier = Modifier.fillMaxSize(),
             periodMs = breathPeriod, // 与猫同一节奏，避免两套速率互相打拍
+        )
+
+        // 氛围包（Glim+）：天气层。画在猫与呼吸光之上、边缘光之下 ——
+        // 边缘光携带进度信息，不能被雨雪盖住。
+        // 本层不接任何手势：单击/双击/长按照原样穿过去，氛围包不动主流程。
+        AmbiencePackLayer(
+            pack = remember { AmbienceStore.activePack() },
+            modifier = Modifier.fillMaxSize(),
+            // UI 隐去（微光模式）时一起调低：省电，也更安静
+            intensity = if (uiVisible) 1f else 0.5f,
         )
 
         // 边缘氛围光：亮弧沿边框行进，走完一圈 = 一次会话。

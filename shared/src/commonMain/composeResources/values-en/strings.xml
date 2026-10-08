@@ -343,4 +343,19 @@
     </plurals>
     <string name="pro_owned">Glim+ is yours, for good</string>
     <string name="pro_locked">Glim+ is not unlocked yet</string>
+    <string name="ambience_title">Ambience</string>
+    <string name="ambience_sub">Change the weather in the room. The room changes; the cat is still the same cat.</string>
+    <string name="ambience_none">Follow the day</string>
+    <string name="ambience_none_sub">From dawn to candlelight, the light follows the hour</string>
+    <string name="ambience_rain">Rain</string>
+    <string name="ambience_rain_sub">It keeps raining outside, and it is quiet in here</string>
+    <string name="ambience_snow">Snow</string>
+    <string name="ambience_snow_sub">Slow, as if time were turned down a notch</string>
+    <string name="ambience_fireflies">Fireflies</string>
+    <string name="ambience_fireflies_sub">A blink, then dark again, all the way to the end</string>
+    <string name="ambience_fireplace">Fireplace</string>
+    <string name="ambience_fireplace_sub">The firelight moves, the embers drift up</string>
+    <string name="ambience_locked">Available with Glim+</string>
+    <string name="ambience_locked_hint">Ambience packs come with Glim+. Without it the room stays as it is, and focus works exactly the same.</string>
+    <string name="ambience_current">Now: %1$s</string>
 </resources>

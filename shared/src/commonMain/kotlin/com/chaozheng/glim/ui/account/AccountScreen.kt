@@ -57,6 +57,8 @@ import com.chaozheng.glim.shared.generated.resources.export_json
 import com.chaozheng.glim.shared.generated.resources.export_desc
 import com.chaozheng.glim.shared.generated.resources.export_csv
 import com.chaozheng.glim.shared.generated.resources.Res
+import com.chaozheng.glim.shared.generated.resources.ambience_sub
+import com.chaozheng.glim.shared.generated.resources.ambience_title
 import com.chaozheng.glim.shared.generated.resources.account_back
 import com.chaozheng.glim.shared.generated.resources.account_email_label
 import com.chaozheng.glim.shared.generated.resources.account_sign_out
@@ -128,6 +130,7 @@ fun AccountScreen(
     var devMsg by remember { mutableStateOf<String?>(null) }
     // 2.5D 视差预研 demo（仅 Debug）：见《未来版本展望》§九
     var showParallaxDemo by remember { mutableStateOf(false) }
+    var showAmbience by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -191,6 +194,31 @@ fun AccountScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
+            }
+
+            // 氛围包入口（Glim+）：与 Pro 卡片同一开关 ——
+            // 购买通道还没接通时不露出入口，否则就是一扇推不开的门（Guideline 2.1）。
+            // Debug 构建另有 DEV 区入口，开发期不受开关影响。
+            if (FeatureFlags.PRO_ENABLED) {
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    text = stringResource(Res.string.ambience_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(Res.string.ambience_sub),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                )
+                TextButton(onClick = { showAmbience = true }) {
+                    Text(
+                        text = stringResource(Res.string.ambience_title),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
             }
 
             // 给小猫改名（v1.0）：防止命名界面误退出无法再改；日常可随时改名
@@ -409,6 +437,13 @@ fun AccountScreen(
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
+                TextButton(onClick = { showAmbience = true }) {
+                    Text(
+                        text = "氛围包（Glim+ 内容）",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+                    )
+                }
                 TextButton(onClick = { showParallaxDemo = true }) {
                     Text(
                         text = "视差 Demo（2.5D 预研）",
@@ -426,6 +461,10 @@ fun AccountScreen(
                 }
             }
             Spacer(Modifier.height(16.dp))
+        }
+
+        if (showAmbience) {
+            com.chaozheng.glim.ui.ambience.AmbienceScreen(onBack = { showAmbience = false })
         }
 
         if (showParallaxDemo) {

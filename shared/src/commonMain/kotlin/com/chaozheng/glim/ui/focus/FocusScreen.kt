@@ -74,7 +74,10 @@ import com.chaozheng.glim.data.SkinRepository
 import com.chaozheng.glim.design.AmbientEdgeLight
 import com.chaozheng.glim.design.GlimMotion
 import com.chaozheng.glim.design.AmbiencePackLayer
+import com.chaozheng.glim.design.BreathScene
 import com.chaozheng.glim.design.BreathingGlow
+import com.chaozheng.glim.design.breathSpecFor
+import com.chaozheng.glim.design.catBreath
 import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.domain.ambience.AmbienceStore
 import com.chaozheng.glim.design.GlimColors
@@ -447,11 +450,12 @@ private fun SetupContent(
     val darkTheme = isSystemInDarkTheme()
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // 场景背景：当前形态/皮肤图（压暗）+ 呼吸光晕
+        // 场景背景：当前形态/皮肤图（压暗）+ 呼吸光晕。
+        // 房间里的猫也呼吸（T8），比首页略明显一点 —— 暗示"它准备好了"
         Image(
             painter = painterResource(catDisplayImageRes(backdropForm, awakened, skinId)),
             contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().catBreath(BreathScene.ROOM_SETUP),
             contentScale = ContentScale.Crop,
         )
         // 压暗层同时承载"点击面板外 = 返回"：底部面板声明在后（z 序更高）自行消费点击，
@@ -788,15 +792,21 @@ private fun ActiveContent(
     // 呼吸同步（E-02）：首次专注 5.5 次/分（≈10.9s 周期，生理平静）；冥想 4s/6s；其他 3s
     // 常规专注原为 3s（20 次/分），快于成人静息呼吸近一倍，潜意识里是催促感；
     // 放慢到 5.5s 后与"陪着你"的基调一致。首次与冥想沿用共振呼吸频率。
-    val breathPeriod = when {
-        firstRun -> GlimMotion.BreathCalmMs
-        intentId == "meditation" -> 10_000L
-        else -> GlimMotion.BreathRestMs
-    }
+    // 节奏统一收在 design/CatBreath.kt：此前这里和首页、结算页各写各的（首页干脆没有）。
+    // 数值与改之前完全一致，只是换了来源。
+    val breathSpec = breathSpecFor(
+        when {
+            firstRun -> BreathScene.FOCUS_FIRST
+            intentId == "meditation" -> BreathScene.FOCUS_MEDITATION
+            else -> BreathScene.FOCUS_REST
+        },
+    )
+    // 光晕与边缘光要和猫同一节奏，传的也是半程时长
+    val breathPeriod = breathSpec.halfCycleMs
     val breath = rememberInfiniteTransition(label = "catBreath")
     val breathScale by breath.animateFloat(
         initialValue = 1f,
-        targetValue = if (intentId == "meditation") 1.05f else 1.025f,
+        targetValue = 1f + breathSpec.amplitude,
         animationSpec = infiniteRepeatable(
             animation = tween(breathPeriod.toInt(), easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse,

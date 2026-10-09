@@ -69,8 +69,11 @@ object GlimMotion {
     // 专注页此前存在两套速率：猫缩放 3s、光晕 1.8s，相差近两倍，
     // 视觉上互相打拍，是"看久了觉得死板/烦躁"的来源之一。
     // 现统一由调用方传入同一周期，下列为可选档位。
-    const val BreathCalmMs = 10_900L       // 5.5 次/分 —— 共振呼吸频率，首次专注与冥想
-    const val BreathRestMs = 5_500L        // 11 次/分 —— 常规专注的静息节奏（原为 3s，偏快）
+    // 下列是**一次完整呼吸**（一吸一呼）的时长。动画要的半程时长由
+    // design/CatBreath.kt 的 BreathSpec.halfCycleMs 算出 ——
+    // 此前这两个值被直接喂给 tween() + Reverse，实际速率只有标称的一半。
+    const val BreathCalmMs = 10_900L       // 5.5 次/分 —— 共振呼吸频率，首次专注
+    const val BreathRestMs = 5_500L        // 11 次/分 —— 常规专注的静息节奏
     const val PurrMs = 600L                // 呼噜动画
     const val HoldToExitMs = 5000L         // 5 秒长按安全结算
     const val GracePeriodMs = 20_000L      // 20 秒宽容保护

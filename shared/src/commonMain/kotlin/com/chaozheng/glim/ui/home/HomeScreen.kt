@@ -42,7 +42,9 @@ import com.chaozheng.glim.data.CatRepository
 import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.data.GuessRow
 import com.chaozheng.glim.design.BreathingGlow
+import com.chaozheng.glim.design.BreathScene
 import com.chaozheng.glim.design.GlimAmbience
+import com.chaozheng.glim.design.catBreath
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.design.readableWidth
 import com.chaozheng.glim.design.GlimIcons
@@ -428,10 +430,12 @@ fun HomeScreen(
     val radiantSkin = skinId == SkinIds.ANGEL || skinId == SkinIds.PHOENIX
 
     Box(modifier = Modifier.fillMaxSize()) {
+        // 呼吸（T8）：首页的猫此前是完全静止的一张图 —— 一只"陪着你"的猫不应该一动不动。
+        // 最慢最轻的一档，余光里几乎察觉不到；缩放走 graphicsLayer，不触发重新布局。
         Image(
             painter = painterResource(displayArt),
             contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().catBreath(BreathScene.HOME_IDLE),
             contentScale = ContentScale.Crop,
         )
         BreathingGlow(

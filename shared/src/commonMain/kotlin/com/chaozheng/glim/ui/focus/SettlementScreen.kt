@@ -40,7 +40,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.chaozheng.glim.domain.FeatureFlags
+import com.chaozheng.glim.design.BreathScene
 import com.chaozheng.glim.design.BreathingGlow
+import com.chaozheng.glim.design.catBreath
 import com.chaozheng.glim.design.BadgeFirstIcon
 import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimColors
@@ -162,7 +164,8 @@ fun SettlementScreen(
         Image(
             painter = painterResource(catDisplayImageRes(form, awakened, skinId)),
             contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
+            // 结算页的主角是数字与揭晓，猫只是在旁边呼吸 —— 取最轻的一档（T8）
+            modifier = Modifier.fillMaxSize().catBreath(BreathScene.SETTLEMENT),
             contentScale = ContentScale.Crop,
         )
         Box(

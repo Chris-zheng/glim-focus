@@ -358,4 +358,17 @@
     <string name="ambience_locked">Available with Glim+</string>
     <string name="ambience_locked_hint">Ambience packs come with Glim+. Without it the room stays as it is, and focus works exactly the same.</string>
     <string name="ambience_current">Now: %1$s</string>
+    <string name="card_style_title">Diary card style</string>
+    <string name="card_style_sub">The polaroid you share after a session. The basic style is always free.</string>
+    <string name="card_style_classic">Classic</string>
+    <string name="card_style_classic_sub">Warm white paper, fresh out of the camera</string>
+    <string name="card_style_night">Night lamp</string>
+    <string name="card_style_night_sub">Dark paper, for the sessions that happen late</string>
+    <string name="card_style_kraft">Kraft</string>
+    <string name="card_style_kraft_sub">Journal paper, good for the longer lines</string>
+    <string name="card_style_film">Film</string>
+    <string name="card_style_film_sub">Sprocket holes, as if cut from a roll</string>
+    <string name="card_stamp_toggle">Sign it with the Glim mark</string>
+    <string name="card_stamp_locked">The mark can be removed with Glim+</string>
+    <string name="card_style_locked_hint">The other styles come with Glim+. Without it the classic style still works, and still shares.</string>
 </resources>

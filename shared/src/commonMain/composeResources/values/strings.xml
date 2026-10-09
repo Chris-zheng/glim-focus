@@ -349,4 +349,17 @@
     <string name="ambience_locked">解锁 Glim+ 后可用</string>
     <string name="ambience_locked_hint">氛围包属于 Glim+。未解锁时房间照旧，专注一切照常。</string>
     <string name="ambience_current">当前：%1$s</string>
+    <string name="card_style_title">日记卡版式</string>
+    <string name="card_style_sub">结算后分享的那张拍立得。基础版式永远免费。</string>
+    <string name="card_style_classic">经典</string>
+    <string name="card_style_classic_sub">暖白相纸，像刚从相机里吐出来</string>
+    <string name="card_style_night">夜灯</string>
+    <string name="card_style_night_sub">深色相纸，配夜里的那几次专注</string>
+    <string name="card_style_kraft">牛皮纸</string>
+    <string name="card_style_kraft_sub">手账风，适合写得长一点的那句</string>
+    <string name="card_style_film">胶片</string>
+    <string name="card_style_film_sub">两侧齿孔，像从一卷底片上剪下来</string>
+    <string name="card_stamp_toggle">盖上「Glim」落款</string>
+    <string name="card_stamp_locked">落款在解锁 Glim+ 后可以去掉</string>
+    <string name="card_style_locked_hint">其余版式属于 Glim+。未解锁时经典版式照常可用、照常可分享。</string>
 </resources>

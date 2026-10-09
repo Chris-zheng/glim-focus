@@ -69,7 +69,9 @@ import com.chaozheng.glim.ui.skins.formNameRes
 import com.chaozheng.glim.ui.skins.formTransitionImageRes
 import com.chaozheng.glim.ui.skins.SkinUnlockDialog
 import com.chaozheng.glim.ui.skins.skinNameRes
-import com.chaozheng.glim.ui.share.rememberShareCardRenderer
+import com.chaozheng.glim.domain.card.CardStyleStore
+import com.chaozheng.glim.util.todayDateString
+import com.chaozheng.glim.ui.share.rememberPolaroidCardRenderer
 import com.chaozheng.glim.util.shareImage
 import com.chaozheng.glim.util.shareLogged
 import kotlinx.coroutines.delay
@@ -101,14 +103,28 @@ fun SettlementScreen(
 ) {
     val darkTheme = isSystemInDarkTheme()
     val shareCaption = stringResource(Res.string.share_caption)
+    // 屏幕上显示的那句心得，同时也是卡片上写的那一句 ——
+    // 分享出去的图和用户刚看到的那一屏说的必须是同一句话。
+    val insightLine = when {
+        interrupted -> stringResource(Res.string.settlement_witness)
+        // 未达完成门槛：不能用"陪到底"的口径，否则与"没有成长"自相矛盾
+        !result.completed -> stringResource(Res.string.settlement_partial)
+        else -> stringResource(Res.string.settlement_words)
+    }
 
     // 分享卡渲染器。必须在 composition 里建 —— 字体度量与图片资源都只在这里拿得到。
     // 此前这里分享的是一行纯文本，传播价值约等于零。
     // 卡片下方的小字：本次专注多少分钟，复用周卡那条已有文案
     val minutesLine = stringResource(Res.string.week_card_minutes, result.actualSeconds / 60)
     val shareCat = imageResource(catDisplayImageRes(form, awakened, skinId))
-    val shareRenderer = rememberShareCardRenderer(
+    // 结算页分享的是 3:4 拍立得日记卡（T4）：形状本身就在说"这是一张被留下来的照片"。
+    // 版式与印章在 composition 里一次性读出 —— 出图函数保持纯粹，可预览、可测。
+    val cardStyle = remember { CardStyleStore.activeStyle() }
+    val cardStamp = remember { CardStyleStore.stampVisible() }
+    val polaroidRenderer = rememberPolaroidCardRenderer(
         catImage = shareCat,
+        style = cardStyle,
+        stamp = cardStamp,
         headlineStyle = MaterialTheme.typography.titleLarge,
         markStyle = MaterialTheme.typography.bodyMedium,
     )
@@ -206,12 +222,7 @@ fun SettlementScreen(
             Spacer(Modifier.height(28.dp))
             // 猫咪心得：正常"陪到底" / 被见证"它知道，但从不怪你"
             Text(
-                text = when {
-                    interrupted -> stringResource(Res.string.settlement_witness)
-                    // 未达完成门槛：不能用"陪到底"的口径，否则与"没有成长"自相矛盾
-                    !result.completed -> stringResource(Res.string.settlement_partial)
-                    else -> stringResource(Res.string.settlement_words)
-                },
+                text = insightLine,
                 style = MaterialTheme.typography.bodyMedium,
                 color = GlimColors.SceneTextSoft,
                 textAlign = TextAlign.Center,
@@ -264,11 +275,13 @@ fun SettlementScreen(
                 }
                 Spacer(Modifier.height(8.dp))
             }
-            // 分享这一刻：出图而非纯文本，见 ShareCard 的说明
+            // 分享这一刻：3:4 拍立得，写的是刚才那句猫咪心得（而不是一句通用标语）。
+            // 基础版式永远免费 —— 没买也能分享，这条回路不能锁。
             TextButton(onClick = {
-                shareLogged("settlement") {
+                shareLogged("settlement_polaroid") {
                     shareImage(
-                        shareRenderer.render(shareCaption, minutesLine),
+                        // 日期 + 时长：日记卡没有日期就只是一张图，有日期才是"那天"
+                        polaroidRenderer.render(insightLine, "${todayDateString()} · $minutesLine"),
                         shareCaption,
                     )
                 }

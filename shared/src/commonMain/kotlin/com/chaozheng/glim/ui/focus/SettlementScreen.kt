@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import com.chaozheng.glim.domain.FeatureFlags
 import com.chaozheng.glim.design.BreathScene
 import com.chaozheng.glim.design.BreathingGlow
+import com.chaozheng.glim.design.SparklesOverlay
 import com.chaozheng.glim.design.catBreath
 import com.chaozheng.glim.design.BadgeFirstIcon
 import com.chaozheng.glim.design.GlimAmbience
@@ -64,6 +65,8 @@ import com.chaozheng.glim.shared.generated.resources.settlement_partial
 import com.chaozheng.glim.shared.generated.resources.settlement_witness
 import com.chaozheng.glim.shared.generated.resources.settlement_words
 import com.chaozheng.glim.shared.generated.resources.week_card_minutes
+import com.chaozheng.glim.shared.generated.resources.encounter_dust_1
+import com.chaozheng.glim.shared.generated.resources.encounter_dust_2
 import com.chaozheng.glim.shared.generated.resources.share_caption
 import com.chaozheng.glim.shared.generated.resources.share_moment
 import com.chaozheng.glim.ui.skins.catDisplayImageRes
@@ -72,7 +75,14 @@ import com.chaozheng.glim.ui.skins.formTransitionImageRes
 import com.chaozheng.glim.ui.skins.SkinUnlockDialog
 import com.chaozheng.glim.ui.skins.skinNameRes
 import com.chaozheng.glim.domain.card.CardStyleStore
+import com.chaozheng.glim.domain.diary.RecentPicker
+import com.chaozheng.glim.domain.encounter.EncounterConfig
+import com.chaozheng.glim.domain.encounter.EncounterStore
+import com.chaozheng.glim.domain.encounter.EncounterTrigger
+import com.chaozheng.glim.domain.encounter.rollEncounter
+import kotlin.random.Random
 import com.chaozheng.glim.util.todayDateString
+import com.chaozheng.glim.util.todayEpochDay
 import com.chaozheng.glim.ui.share.rememberPolaroidCardRenderer
 import com.chaozheng.glim.util.shareImage
 import com.chaozheng.glim.util.shareLogged
@@ -131,6 +141,26 @@ fun SettlementScreen(
         markStyle = MaterialTheme.typography.bodyMedium,
     )
 
+    // 偶遇（T11）：结算后 2% 概率撞见光尘。不给任何东西、不发通知，一天至多一次。
+    // 结算页是整幅场景，换不了猫的姿态帧，所以这一处只会是光尘。
+    val encounterLines = listOf(
+        stringResource(Res.string.encounter_dust_1), stringResource(Res.string.encounter_dust_2),
+    )
+    var encounterLine by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        val today = todayEpochDay()
+        if (rollEncounter(
+                roll = Random.nextFloat(),
+                probability = EncounterConfig.probabilityOf(EncounterTrigger.SESSION_END),
+                lastDay = EncounterStore.lastDay(),
+                today = today,
+            )
+        ) {
+            encounterLine = RecentPicker.pick(encounterLines, "encounter_dust")
+            EncounterStore.markSeen(today)
+        }
+    }
+
     // 皮肤解锁 / 进化揭晓：金色弹入动画
     var revealed by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { revealed = true }
@@ -178,6 +208,11 @@ fun SettlementScreen(
             glowColor = GlimAmbience.glow(darkTheme),
             modifier = Modifier.fillMaxSize(),
         )
+
+        // 偶遇的光尘：复用既有 SparklesOverlay
+        if (encounterLine != null) {
+            SparklesOverlay(color = GlimColors.SceneTextGold, modifier = Modifier.fillMaxSize())
+        }
 
         // 被见证：台灯光闪一瞬（中断结算）
         if (interrupted) {
@@ -230,6 +265,15 @@ fun SettlementScreen(
                 color = GlimColors.SceneTextSoft,
                 textAlign = TextAlign.Center,
             )
+            encounterLine?.let { line ->
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = line,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = GlimColors.SceneTextGold,
+                    textAlign = TextAlign.Center,
+                )
+            }
             if (interruptedToday >= 3) {
                 Spacer(Modifier.height(8.dp))
                 Text(

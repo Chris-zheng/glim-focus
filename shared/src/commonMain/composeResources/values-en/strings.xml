@@ -371,4 +371,8 @@
     <string name="card_stamp_toggle">Sign it with the Glim mark</string>
     <string name="card_stamp_locked">The mark can be removed with Glim+</string>
     <string name="card_style_locked_hint">The other styles come with Glim+. Without it the classic style still works, and still shares.</string>
+    <string name="encounter_dust_1">Dust was drifting in the light. It watched for a long while.</string>
+    <string name="encounter_dust_2">Something moved in the light by the window, and it followed it for a moment.</string>
+    <string name="encounter_play_1">You came in just as it was batting a ball of yarn aside.</string>
+    <string name="encounter_play_2">It looked up mid-play, as if caught in the act.</string>
 </resources>

@@ -362,4 +362,8 @@
     <string name="card_stamp_toggle">盖上「Glim」落款</string>
     <string name="card_stamp_locked">落款在解锁 Glim+ 后可以去掉</string>
     <string name="card_style_locked_hint">其余版式属于 Glim+。未解锁时经典版式照常可用、照常可分享。</string>
+    <string name="encounter_dust_1">光里有灰在飘，它盯着看了很久。</string>
+    <string name="encounter_dust_2">窗边有光在动，它跟着看了一会儿。</string>
+    <string name="encounter_play_1">你进来的时候，它正把一颗线球拨到一边。</string>
+    <string name="encounter_play_2">它叼着球抬起头，像是被你撞见了。</string>
 </resources>

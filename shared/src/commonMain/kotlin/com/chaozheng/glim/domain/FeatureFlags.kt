@@ -65,4 +65,12 @@ object FeatureFlags {
 
     /** D7：第一封灯下信（预约） */
     const val BEAT_D7_LETTER = true
+
+    /**
+     * 偶遇 v1（domain/encounter）：极低概率的良性变量奖励。
+     *
+     * 关掉时产品行为与之前完全一致。开着也**不会发任何通知、不给任何资源** ——
+     * 偶遇只改变你这一次打开时看到的画面（见 Encounters.kt 的三条约束）。
+     */
+    const val ENCOUNTER_V1 = true
 }

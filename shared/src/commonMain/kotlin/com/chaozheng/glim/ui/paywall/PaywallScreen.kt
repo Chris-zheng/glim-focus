@@ -45,6 +45,8 @@ import com.chaozheng.glim.shared.generated.resources.paywall_benefit_card
 import com.chaozheng.glim.shared.generated.resources.paywall_benefit_card_sub
 import com.chaozheng.glim.shared.generated.resources.paywall_benefit_stamp
 import com.chaozheng.glim.shared.generated.resources.paywall_benefit_stamp_sub
+import com.chaozheng.glim.shared.generated.resources.paywall_benefit_widget
+import com.chaozheng.glim.shared.generated.resources.paywall_benefit_widget_sub
 import com.chaozheng.glim.shared.generated.resources.paywall_buy
 import com.chaozheng.glim.shared.generated.resources.paywall_close
 import com.chaozheng.glim.shared.generated.resources.paywall_floor
@@ -140,6 +142,12 @@ fun PaywallScreen(
                 BenefitRow(
                     title = stringResource(Res.string.paywall_benefit_stamp),
                     sub = stringResource(Res.string.paywall_benefit_stamp_sub),
+                )
+                // 小组件在 v1.1 就有了（远端那条线做的），并且已经加上权益门，
+                // 所以它现在是可以写进付费墙的真实权益，不再是"未发布功能"
+                BenefitRow(
+                    title = stringResource(Res.string.paywall_benefit_widget),
+                    sub = stringResource(Res.string.paywall_benefit_widget_sub),
                 )
 
                 Spacer(Modifier.height(20.dp))

@@ -391,4 +391,6 @@
     <string name="stats_card_all">累计</string>
     <string name="stats_minutes_unit">分钟</string>
     <string name="stats_stamp_hint">每天一枚爪印，颜色越深，陪得越久</string>
+    <string name="paywall_benefit_widget">桌面小组件</string>
+    <string name="paywall_benefit_widget_sub">它在桌面上陪着，今天陪了多久一眼就看见</string>
 </resources>

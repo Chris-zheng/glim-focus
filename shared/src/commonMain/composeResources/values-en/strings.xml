@@ -400,4 +400,6 @@
     <string name="stats_card_all">All time</string>
     <string name="stats_minutes_unit">min</string>
     <string name="stats_stamp_hint">One paw a day — the darker it is, the longer it stayed</string>
+    <string name="paywall_benefit_widget">Home screen widget</string>
+    <string name="paywall_benefit_widget_sub">It waits on your home screen, with today\'s minutes in plain sight</string>
 </resources>

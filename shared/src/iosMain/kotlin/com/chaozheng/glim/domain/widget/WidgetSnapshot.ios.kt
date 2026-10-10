@@ -12,6 +12,7 @@ actual fun syncWidgetSnapshot(snapshot: WidgetSnapshot) {
         groupDefaults.setObject(snapshot.todaySentence, forKey = "todaySentence")
         groupDefaults.setInteger(snapshot.currentStreakDays.toLong(), forKey = "currentStreakDays")
         groupDefaults.setDouble(snapshot.lastUpdatedMillis.toDouble(), forKey = "lastUpdatedMillis")
+        groupDefaults.setBool(snapshot.unlocked, forKey = "unlocked")
         groupDefaults.synchronize()
     } catch (_: Throwable) {
         // 静默容错

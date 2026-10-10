@@ -15,6 +15,7 @@ actual fun syncWidgetSnapshot(snapshot: WidgetSnapshot) {
             .putString("todaySentence", snapshot.todaySentence)
             .putInt("currentStreakDays", snapshot.currentStreakDays)
             .putLong("lastUpdatedMillis", snapshot.lastUpdatedMillis)
+            .putBoolean("unlocked", snapshot.unlocked)
             .apply()
 
         val intent = Intent("com.chaozheng.glim.ACTION_WIDGET_UPDATE").apply {

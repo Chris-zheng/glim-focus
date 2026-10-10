@@ -159,16 +159,21 @@ class FocusSessionManager(
         val unlocked = if (adult) unlockCommonSkins() ?: unlockRareAndLegend() else null
         if (!adult) ensureDefaultFormOwned()
 
-        // 桌面小组件轻量快照同步（WidgetKit / Android Glance / AppWidget）
+        // 桌面小组件轻量快照同步（WidgetKit / Android Glance / AppWidget）。
+        // 小组件属于 Glim+：未解锁时 widgetSnapshotFor 会把数据整个清空，
+        // 共享容器里不留任何真实数字（否则退款的人桌面上还停着上周的记录）。
         com.chaozheng.glim.domain.widget.syncWidgetSnapshot(
-            com.chaozheng.glim.domain.widget.WidgetSnapshot(
-                todayMinutes = (focusRepository.todaySeconds(endedAt) / 60).toInt(),
-                formLevel = SkinCatalog.formFromCompletedMinutes(newCompletedMinutes),
-                catName = cat.name.orEmpty(),
-                awakened = cat.awakened || completed,
-                todaySentence = sentence.orEmpty(),
-                currentStreakDays = currentStreakDays(),
-                lastUpdatedMillis = endedAt,
+            com.chaozheng.glim.domain.widget.widgetSnapshotFor(
+                data = com.chaozheng.glim.domain.widget.WidgetSnapshot(
+                    todayMinutes = (focusRepository.todaySeconds(endedAt) / 60).toInt(),
+                    formLevel = SkinCatalog.formFromCompletedMinutes(newCompletedMinutes),
+                    catName = cat.name.orEmpty(),
+                    awakened = cat.awakened || completed,
+                    todaySentence = sentence.orEmpty(),
+                    currentStreakDays = currentStreakDays(),
+                    lastUpdatedMillis = endedAt,
+                ),
+                isPro = com.chaozheng.glim.domain.pro.Entitlements.isPro(),
             )
         )
 

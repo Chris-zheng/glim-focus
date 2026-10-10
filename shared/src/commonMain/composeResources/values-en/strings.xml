@@ -389,4 +389,5 @@
     <string name="paywall_footnote">A one-time purchase, not a subscription. Nothing renews.</string>
     <string name="paywall_close">Close</string>
     <string name="paywall_entry_from_share">Want a different style?</string>
+    <string name="diary_stamp_locale">en</string>
 </resources>

@@ -202,6 +202,10 @@ fun App() {
                         diaryRepository = diaryRepository,
                         letterRepository = letterRepository,
                         focusRepository = focusRepository,
+                        // 日记里"贴"的那张照片跟随当前形态/皮肤（D2）
+                        form = cat?.formLevel ?: 1,
+                        awakened = cat?.awakened ?: false,
+                        skinId = cat?.currentSkinId ?: com.chaozheng.glim.model.SkinIds.MAINE_COON,
                         onBack = { showDiary = false },
                     )
 

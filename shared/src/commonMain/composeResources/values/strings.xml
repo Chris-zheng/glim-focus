@@ -380,4 +380,5 @@
     <string name="paywall_footnote">一次性付费，不是订阅，不会自动续费。</string>
     <string name="paywall_close">关闭</string>
     <string name="paywall_entry_from_share">想换个版式？</string>
+    <string name="diary_stamp_locale">zh</string>
 </resources>

@@ -53,6 +53,8 @@ import com.chaozheng.glim.data.DevRepository
 import com.chaozheng.glim.data.remote.AuthRepository
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.design.cozy.CozyCard
+import com.chaozheng.glim.design.cozy.squishyClick
+import com.chaozheng.glim.design.paperDrop
 import com.chaozheng.glim.domain.FeatureFlags
 import com.chaozheng.glim.domain.pro.Entitlements
 import com.chaozheng.glim.shared.generated.resources.export_title
@@ -189,7 +191,7 @@ fun AccountScreen(
             // 购买入口由 T3 的 Paywall 提供，这里只呈现状态。
             if (FeatureFlags.PRO_ENABLED) {
                 val owned = Entitlements.isPro()
-                SettingSection(title = "Glim+") {
+                SettingSection(title = "Glim+", index = 0) {
                     Text(
                         text = if (owned) {
                             stringResource(Res.string.pro_owned)
@@ -222,7 +224,7 @@ fun AccountScreen(
             var showRename by remember { mutableStateOf(false) }
             var renameInput by remember { mutableStateOf("") }
             val catName = cat?.name?.takeIf { it.isNotBlank() }
-            SettingSection(title = stringResource(Res.string.rename_title)) {
+            SettingSection(title = stringResource(Res.string.rename_title), index = 1) {
             Text(
                 text = catName?.let { stringResource(Res.string.rename_current, it) }
                     ?: stringResource(Res.string.rename_unnamed),
@@ -283,7 +285,7 @@ fun AccountScreen(
             var reminderOn by remember { mutableStateOf(prefsGetString(reminderKey) == "1") }
             val analyticsKey = "analytics_enabled"
             var analyticsOn by remember { mutableStateOf(prefsGetString(analyticsKey) != "0") }
-            SettingSection(title = stringResource(Res.string.reminder_title)) {
+            SettingSection(title = stringResource(Res.string.reminder_title), index = 2) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -352,7 +354,7 @@ fun AccountScreen(
             }
 
             // 界面语言（首次打开跟随系统，这里可手动更换）
-            SettingSection(title = stringResource(Res.string.settings_lang_title)) {
+            SettingSection(title = stringResource(Res.string.settings_lang_title), index = 3) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 LangPill(stringResource(Res.string.settings_lang_system), lang == "system") { onLangChange("system") }
                 LangPill(stringResource(Res.string.settings_lang_zh), lang == "zh") { onLangChange("zh") }
@@ -375,7 +377,7 @@ fun AccountScreen(
 
             }
 
-            SettingSection(title = stringResource(Res.string.export_title)) {
+            SettingSection(title = stringResource(Res.string.export_title), index = 4) {
             Text(
                 text = stringResource(Res.string.export_desc),
                 style = MaterialTheme.typography.bodySmall,
@@ -680,7 +682,7 @@ private fun SettingEntry(label: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .squishyClick(onClick = onClick)
             .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -698,9 +700,11 @@ private fun SettingEntry(label: String, onClick: () -> Unit) {
 private fun SettingSection(
     title: String,
     modifier: Modifier = Modifier,
+    /** 同一屏里的序号，用来错开进场（D5） */
+    index: Int = 0,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Column(modifier = modifier.fillMaxWidth()) {
+    Column(modifier = modifier.fillMaxWidth().paperDrop(index)) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall,

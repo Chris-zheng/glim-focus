@@ -59,6 +59,8 @@ import com.chaozheng.glim.design.PaperCard
 import com.chaozheng.glim.design.drawPawPrint
 import com.chaozheng.glim.design.pawStampAlpha
 import com.chaozheng.glim.design.pawStampLevel
+import androidx.compose.foundation.layout.Box
+import com.chaozheng.glim.design.paperDrop
 import com.chaozheng.glim.design.paperGrain
 import com.chaozheng.glim.design.rememberPaperGrain
 import com.chaozheng.glim.design.stampGridDays
@@ -228,23 +230,23 @@ fun AchievementScreen(
                 label = stringResource(Res.string.stats_card_today),
                 minutes = todaySecs / 60,
                 emphasis = true,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).paperDrop(0),
             )
             StatCard(
                 label = stringResource(Res.string.stats_card_week),
                 minutes = weekTotal / 60,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).paperDrop(1),
             )
             StatCard(
                 label = stringResource(Res.string.stats_card_all),
                 minutes = totalSeconds / 60,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).paperDrop(2),
             )
         }
         Spacer(Modifier.height(20.dp))
 
         // —— 专注指纹（E-05）：每次会话一笔，独一无二 ——
-        FingerprintCard(sessions = sessions)
+        Box(modifier = Modifier.paperDrop(3)) { FingerprintCard(sessions = sessions) }
         Spacer(Modifier.height(20.dp))
 
         // —— 月度热力图（近 35 天）——

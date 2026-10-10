@@ -3,7 +3,6 @@ package com.chaozheng.glim.ui.card
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +37,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.chaozheng.glim.design.GlimPaper
+import com.chaozheng.glim.design.paperDrop
+import com.chaozheng.glim.design.cozy.squishyClick
 import com.chaozheng.glim.domain.card.CardStyle
 import com.chaozheng.glim.domain.card.CardStyleCatalog
 import com.chaozheng.glim.domain.card.CardStyleIds
@@ -141,8 +142,9 @@ fun CardStyleScreen(
         }
 
         Spacer(Modifier.height(16.dp))
-        CardStyleCatalog.all.forEach { style ->
+        CardStyleCatalog.all.forEachIndexed { index, style ->
             CardStyleRow(
+                index = index,
                 style = style,
                 unlocked = canSelectCardStyle(style, isPro),
                 isSelected = style.id == selected,
@@ -203,6 +205,7 @@ fun CardStyleScreen(
 
 @Composable
 private fun CardStyleRow(
+    index: Int,
     style: CardStyle,
     unlocked: Boolean,
     isSelected: Boolean,
@@ -212,6 +215,7 @@ private fun CardStyleRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .paperDrop(index)
             .clip(RoundedCornerShape(16.dp))
             .border(
                 width = if (isPreviewing) 1.5.dp else 0.dp,
@@ -220,7 +224,7 @@ private fun CardStyleRow(
             )
             // 同 AmbienceScreen：原来的 surfaceVariant 是半透明纸色，画不出任何东西（D0）
             .background(GlimPaper.cardFill())
-            .clickable(onClick = onClick)
+            .squishyClick(onClick = onClick)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),

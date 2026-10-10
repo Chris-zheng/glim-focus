@@ -38,6 +38,7 @@ import com.chaozheng.glim.design.BreathScene
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.design.catBreath
 import com.chaozheng.glim.design.cozy.CozyCard
+import com.chaozheng.glim.design.paperDrop
 import com.chaozheng.glim.design.drawPawPrint
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.paywall_benefit_ambience
@@ -136,7 +137,7 @@ fun PaywallScreen(
                 Spacer(Modifier.height(24.dp))
                 // 四条权益收进一张纸卡（D4）：此前是四组浮在底色上的文字，
                 // 看不出它们属于同一件商品
-                CozyCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
+                CozyCard(modifier = Modifier.fillMaxWidth().paperDrop(0), cornerRadius = 20.dp) {
                 Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                 BenefitRow(
                     title = stringResource(Res.string.paywall_benefit_ambience),
@@ -178,6 +179,7 @@ fun PaywallScreen(
 
                 Spacer(Modifier.height(28.dp))
                 Button(
+                    modifier = Modifier.fillMaxWidth().height(54.dp).paperDrop(1),
                     onClick = {
                         analyticsTrack(
                             AnalyticsEvents.PAYWALL_PURCHASE_TAP,
@@ -186,7 +188,6 @@ fun PaywallScreen(
                         onPurchase?.invoke()
                     },
                     enabled = onPurchase != null,
-                    modifier = Modifier.fillMaxWidth().height(54.dp),
                 ) {
                     // 价格由商店给；取不到就只说动作，绝不编一个数字
                     Text(

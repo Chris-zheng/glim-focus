@@ -1,7 +1,6 @@
 package com.chaozheng.glim.ui.ambience
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import com.chaozheng.glim.design.AmbiencePackLayer
 import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimPaper
+import com.chaozheng.glim.design.paperDrop
+import com.chaozheng.glim.design.cozy.squishyClick
 import com.chaozheng.glim.design.BreathingGlow
 import com.chaozheng.glim.design.parseAmbienceColor
 import com.chaozheng.glim.domain.ambience.AmbienceCatalog
@@ -113,8 +114,9 @@ fun AmbienceScreen(onBack: () -> Unit) {
         )
 
         Spacer(Modifier.height(12.dp))
-        AmbienceCatalog.all.forEach { pack ->
+        AmbienceCatalog.all.forEachIndexed { index, pack ->
             AmbienceRow(
+                index = index,
                 pack = pack,
                 unlocked = canSelectAmbience(pack, isPro),
                 isSelected = pack.id == selected,
@@ -168,6 +170,7 @@ private fun AmbiencePreview(packId: String) {
 
 @Composable
 private fun AmbienceRow(
+    index: Int,
     pack: AmbiencePack,
     unlocked: Boolean,
     isSelected: Boolean,
@@ -182,11 +185,12 @@ private fun AmbienceRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .paperDrop(index)
             .clip(RoundedCornerShape(16.dp))
             // 此前这里是 surfaceVariant.copy(alpha=0.35f)，而 surfaceVariant 本身就是
             // 半透明的纸色 —— 纸色叠纸色，等于没画，行看起来像浮空文字（D0）
             .background(GlimPaper.cardFill())
-            .clickable(onClick = onClick)
+            .squishyClick(onClick = onClick)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),

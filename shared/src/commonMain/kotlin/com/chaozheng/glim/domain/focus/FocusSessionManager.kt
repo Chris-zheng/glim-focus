@@ -9,6 +9,7 @@ import com.chaozheng.glim.model.FocusSessionEntity
 import com.chaozheng.glim.model.Rarity
 import com.chaozheng.glim.model.SkinCatalog
 import com.chaozheng.glim.model.SkinIds
+import com.chaozheng.glim.util.DAY_MS
 import com.chaozheng.glim.util.contentLanguage
 import com.chaozheng.glim.util.nowMillis
 import com.chaozheng.glim.util.startOfTodayMillis
@@ -345,9 +346,6 @@ class FocusSessionManager(
         )
     }
 
-    private companion object {
-        const val DAY_MS = 86_400_000L
-    }
 }
 
 /** 是否周日（灯下信生成日） */

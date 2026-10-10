@@ -1,7 +1,7 @@
 package com.chaozheng.glim.domain
 
 /**
- * v1.0 范围开关。
+ * 范围开关（v1.0 立，v1.1 延用）。
  *
  * 两个开关关掉的是同一类问题：**界面已经存在，但背后没有能工作的东西**。
  * 这种"半成品表面"既是主动制造挫败，也落在 Apple Guideline 2.1（功能不完整）
@@ -12,16 +12,23 @@ package com.chaozheng.glim.domain
 object FeatureFlags {
 
     /**
-     * Pro 付费体系。false 时：不展示试用倒计时、不展示超传说皮肤、不展示 PRO 徽章。
+     * Pro 付费体系。false 时：不展示 Pro 卡片、不展示超传说皮肤、不展示 PRO 徽章。
      *
-     * 关闭原因：IAP 未接入，app 内没有任何购买入口。若展示 7 天试用，
-     * 用户会在第 8 天失去权益且无处挽回。
-     * 打开条件：RevenueCat 接入完成（StoreKit2 + Play Billing + 服务端校验 + 恢复购买）。
+     * 关闭原因：购买通道未接入，app 内没有任何购买入口。
+     *
+     * v1.1 的形态是**买断**（一次购买、永久有效，无试用期）：
+     * 购买状态由 [com.chaozheng.glim.domain.pro.Entitlements] 持有，
+     * 本开关只决定"Pro 表面要不要露出来"，两者是 and 关系。
+     *
+     * 打开条件：RevenueCat 接入完成（StoreKit 2 + Play Billing + 恢复购买），
+     * 且两端商店的内购商品都已过审、可被查到。
      */
     const val PRO_ENABLED = false
 
     /**
      * 账号与跨端同步。false 时：不展示登录入口与同步状态，设置页其余功能不受影响。
+     *
+     * 排期：订阅与同步一起推到 v1.2（买断先上，不做"同步靠订阅"的倒挂）。
      *
      * 关闭原因：Supabase 后端尚未建表，REST 端点实测返回 401，
      * 登录必然失败。落地页也因此无法宣称"完全离线"。
@@ -58,4 +65,12 @@ object FeatureFlags {
 
     /** D7：第一封灯下信（预约） */
     const val BEAT_D7_LETTER = true
+
+    /**
+     * 偶遇 v1（domain/encounter）：极低概率的良性变量奖励。
+     *
+     * 关掉时产品行为与之前完全一致。开着也**不会发任何通知、不给任何资源** ——
+     * 偶遇只改变你这一次打开时看到的画面（见 Encounters.kt 的三条约束）。
+     */
+    const val ENCOUNTER_V1 = true
 }

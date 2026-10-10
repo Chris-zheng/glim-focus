@@ -52,6 +52,21 @@ object AnalyticsEvents {
     /** 请求过评分弹窗（含平台自己决定不弹的情况） */
     const val REVIEW_REQUESTED = "review_requested"
 
+    // ---------------- Glim+ 付费墙（T3） ----------------
+    //
+    // 三个事件回答的是同一个问题的三段：有多少人看见了、有多少人按了、有多少人来恢复。
+    // **不设 purchase_success** —— 成交只以 RevenueCat / 商店后台为准，
+    // 客户端自己记一个"成功"会与真实账目打架，而打架时永远是客户端错。
+
+    /** 付费墙真的显示出来了。property: surface（从哪一屏来） */
+    const val PAYWALL_VIEW = "paywall_view"
+
+    /** 按下了购买按钮（不代表买成了） */
+    const val PAYWALL_PURCHASE_TAP = "paywall_purchase_tap"
+
+    /** 按下了恢复购买 */
+    const val PAYWALL_RESTORE_TAP = "paywall_restore_tap"
+
     // ---------------- D1–D7 每日节拍（domain/beat） ----------------
     //
     // 命名与上面一致：事件名 = 节拍发生了什么。

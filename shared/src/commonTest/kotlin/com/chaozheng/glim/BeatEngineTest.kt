@@ -4,8 +4,8 @@ import com.chaozheng.glim.domain.beat.Beat
 import com.chaozheng.glim.domain.beat.BeatEngine
 import com.chaozheng.glim.domain.beat.BeatIds
 import com.chaozheng.glim.domain.beat.BeatInput
-import com.chaozheng.glim.domain.beat.DAY_MS
 import com.chaozheng.glim.domain.beat.DayPart
+import com.chaozheng.glim.util.DAY_MS
 import com.chaozheng.glim.domain.beat.InMemoryBeatStore
 import com.chaozheng.glim.domain.beat.SessionFact
 import com.chaozheng.glim.domain.focus.SELECTABLE_DURATION_MINUTES

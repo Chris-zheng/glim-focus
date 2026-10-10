@@ -78,8 +78,13 @@ import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.data.SkinRepository
 import com.chaozheng.glim.design.AmbientEdgeLight
 import com.chaozheng.glim.design.GlimMotion
+import com.chaozheng.glim.design.AmbiencePackLayer
+import com.chaozheng.glim.design.BreathScene
 import com.chaozheng.glim.design.BreathingGlow
+import com.chaozheng.glim.design.breathSpecFor
+import com.chaozheng.glim.design.catBreath
 import com.chaozheng.glim.design.GlimAmbience
+import com.chaozheng.glim.domain.ambience.AmbienceStore
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.design.readableWidth
 import com.chaozheng.glim.design.GlimIcons
@@ -558,11 +563,12 @@ private fun SetupContent(
     val darkTheme = isSystemInDarkTheme()
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // 场景背景：当前形态/皮肤图（压暗）+ 呼吸光晕
+        // 场景背景：当前形态/皮肤图（压暗）+ 呼吸光晕。
+        // 房间里的猫也呼吸（T8），比首页略明显一点 —— 暗示"它准备好了"
         Image(
             painter = painterResource(catDisplayImageRes(backdropForm, awakened, skinId)),
             contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().catBreath(BreathScene.ROOM_SETUP),
             contentScale = ContentScale.Crop,
         )
         // 压暗层同时承载"点击面板外 = 返回"：底部面板声明在后（z 序更高）自行消费点击，
@@ -577,6 +583,13 @@ private fun SetupContent(
             intensity = 0.45f,
             glowColor = GlimAmbience.glow(darkTheme),
             modifier = Modifier.fillMaxSize(),
+        )
+        // 氛围包（Glim+）：进专注前的房间就能看到今天的天气。
+        // 未购买时 activePack() 返回"跟随昼夜"，本层什么都不画。
+        AmbiencePackLayer(
+            pack = remember { AmbienceStore.activePack() },
+            modifier = Modifier.fillMaxSize(),
+            intensity = 0.8f,
         )
 
         // 顶部栏：返回（左上）+ 标题（居中）—— 场景之上，独立于底部面板。
@@ -902,20 +915,26 @@ private fun ActiveContent(
         }
     }
 
-    // 猫咪呼吸：整幅缓慢缩放（1.0↔1.025，3s 周期；冥想意图 → 4s 吸 / 6s 呼 引导周期 10s）
-    // 呼吸同步（E-02）：首次专注 5.5 次/分（≈10.9s 周期，生理平静）；冥想 4s/6s；其他 3s
-    // 常规专注原为 3s（20 次/分），快于成人静息呼吸近一倍，潜意识里是催促感；
-    // 放慢到 5.5s 后与"陪着你"的基调一致。首次与冥想沿用共振呼吸频率。
-    val breathPeriod = when {
-        firstRun -> GlimMotion.BreathCalmMs
-        intentId == "meditation" -> 10_000L
-        else -> GlimMotion.BreathRestMs
-    }
+    // 猫咪呼吸。两条线在这里合流：
+    //  - 节奏表（design/CatBreath.kt）：六个场景一张表，口径是**一次完整呼吸**。
+    //    此前 `tween(period) + Reverse` 被按"一次呼吸"用，实际慢了一倍，
+    //    首次专注想要的共振呼吸（5.5 次/分）从来没真正生效过。
+    //  - 双轴拟真（远端手账风重构带来的）：Y 轴起伏大于 X 轴，像腹部微凸。
+    // 合并后：节奏来自表，形态保留双轴。
+    val breathSpec = breathSpecFor(
+        when {
+            firstRun -> BreathScene.FOCUS_FIRST
+            intentId == "meditation" -> BreathScene.FOCUS_MEDITATION
+            else -> BreathScene.FOCUS_REST
+        },
+    )
+    // 光晕与边缘光要和猫同一节奏，传的也是半程时长
+    val breathPeriod = breathSpec.halfCycleMs
     val breath = rememberInfiniteTransition(label = "catBreath")
     // 生理呼吸拟真：腹部微凸（Y 轴起伏略大于 X 轴），吸气舒展、呼气沉静
     val breathScaleY by breath.animateFloat(
         initialValue = 1f,
-        targetValue = if (intentId == "meditation") 1.045f else 1.025f,
+        targetValue = 1f + breathSpec.amplitude,
         animationSpec = infiniteRepeatable(
             animation = tween(breathPeriod.toInt(), easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse,
@@ -924,7 +943,9 @@ private fun ActiveContent(
     )
     val breathScaleX by breath.animateFloat(
         initialValue = 1f,
-        targetValue = if (intentId == "meditation") 1.028f else 1.015f,
+        // X 轴比 Y 轴小一截（腹部微凸）：比例沿用远端那版的 0.6，
+        // 但幅度从同一张节奏表派生，不再两处各写一个魔数
+        targetValue = 1f + breathSpec.amplitudeX,
         animationSpec = infiniteRepeatable(
             animation = tween(breathPeriod.toInt(), easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse,
@@ -1005,6 +1026,16 @@ private fun ActiveContent(
             glowColor = GlimAmbience.glow(darkTheme),
             modifier = Modifier.fillMaxSize(),
             periodMs = breathPeriod, // 与猫同一节奏，避免两套速率互相打拍
+        )
+
+        // 氛围包（Glim+）：天气层。画在猫与呼吸光之上、边缘光之下 ——
+        // 边缘光携带进度信息，不能被雨雪盖住。
+        // 本层不接任何手势：单击/双击/长按照原样穿过去，氛围包不动主流程。
+        AmbiencePackLayer(
+            pack = remember { AmbienceStore.activePack() },
+            modifier = Modifier.fillMaxSize(),
+            // UI 隐去（微光模式）时一起调低：省电，也更安静
+            intensity = if (uiVisible) 1f else 0.5f,
         )
 
         // 边缘氛围光：亮弧沿边框行进，走完一圈 = 一次会话。

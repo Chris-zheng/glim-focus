@@ -153,6 +153,7 @@ import com.chaozheng.glim.domain.beat.FocusPrefill
 import com.chaozheng.glim.model.SkinCatalog
 import com.chaozheng.glim.ui.skins.unlockConditionRes
 import com.chaozheng.glim.util.localTimeLabel
+import com.chaozheng.glim.util.playCatPurrHaptic
 import com.chaozheng.glim.util.shareLogged
 import com.chaozheng.glim.util.shareText
 import kotlinx.coroutines.delay
@@ -234,6 +235,7 @@ fun HomeScreen(
     var squintActive by remember { mutableStateOf(false) } // 眯眼（点击互动）
     val poseApplicable = form == 1 && (cat?.currentSkinId ?: SkinIds.MAINE_COON) == SkinIds.MAINE_COON
     val onCatTap: () -> Unit = {
+        playCatPurrHaptic()
         catLineTap++
         if (poseApplicable) {
             if (poseStage == 1) {

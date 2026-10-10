@@ -207,6 +207,7 @@ fun App() {
                         diaryRepository = diaryRepository,
                         letterRepository = letterRepository,
                         focusRepository = focusRepository,
+                        catRepository = catRepository,
                         onBack = { showDiary = false },
                     )
 

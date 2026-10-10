@@ -6,24 +6,32 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import com.chaozheng.glim.util.playSoftTapHaptic
 
 /**
  * 软萌肉垫回弹按压扩展：
  * 用户按压时，微弱缩放到 0.94f，松手时带微弱物理阻尼弹簧回弹。
- * 纯 Compose 原生 InteractionSource 实现，双端 100% 跨平台流畅运行。
+ * 配合轻微触觉反馈（playSoftTapHaptic），双端 100% 跨平台流畅运行。
  */
 @Composable
 fun Modifier.squishyClick(
     enabled: Boolean = true,
     pressedScale: Float = 0.94f,
+    hapticFeedback: Boolean = true,
     onClick: () -> Unit,
 ): Modifier {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
+    LaunchedEffect(isPressed) {
+        if (isPressed && enabled && hapticFeedback) {
+            playSoftTapHaptic()
+        }
+    }
     val scale by animateFloatAsState(
         targetValue = if (isPressed && enabled) pressedScale else 1f,
         animationSpec = spring(dampingRatio = 0.65f, stiffness = 500f),

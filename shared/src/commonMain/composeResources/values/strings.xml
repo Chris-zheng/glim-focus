@@ -190,6 +190,7 @@
     <!-- 分享卡（v1.0） -->
     <string name="share_moment">分享这一刻</string>
     <string name="share_week">分享本周</string>
+    <string name="diary_share">分享手账卡</string>
     <string name="share_caption">它陪我，把时间变成温柔的陪伴 🐾</string>
     <string name="week_card_title">这一周，它都陪着你</string>
     <string name="week_card_minutes">专注 %1$d 分钟</string>

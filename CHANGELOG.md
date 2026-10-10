@@ -60,3 +60,22 @@
   - **猫咪日记（DiaryScreen）**：周度灯下信与猫咪日记卡片全面升级为带和纸胶带的手撕便签纸质感；
   - **专注设置（FocusScreen）**：意图与时长标签升级为温润米白底与微光选中态，开始按钮升级为饱满肉垫胶囊。
 
+### 跨平台触觉反馈与拍立得手账分享卡（阶段二 · 2026-10-10）
+- **跨平台触觉反馈引擎（`Haptics.kt`）**：
+  - `playCatPurrHaptic()`：模拟 40Hz 猫咪打呼噜肉感低频微震。Android 采用多段微脉冲波形（`VibrationEffect.createWaveform` 40ms 微震 + 20ms 间歇，振幅平缓微弱），杜绝廉价工业马达爆震；iOS 采用 `UIImpactFeedbackStyleSoft`；
+  - `playSoftTapHaptic()`：软萌轻触按压反馈（Android `VibrationEffect.EFFECT_CLICK` / iOS `UIImpactFeedbackStyleLight`）；
+  - **交互触觉挂载**：在主页摸猫咪（`onCatTap`）时触发打呼噜微震；肉垫按压效果（`SquishyModifier`）触发时连带轻微软触。
+- **拍立得手账卡高保真离线渲染（`ShareCard.kt`）**：
+  - 重构 1080×1350（4:5 IG / 小红书黄金比例）分享图渲染流水线：
+  - **拍立得白边相框**：外层燕麦棉纸留白，内层烤奶白超椭圆相框与 2px 极细微描边；
+  - **和纸胶带装饰**：在拍立得顶部中央渲染真实质感的和纸胶带；
+  - **视窗水彩猫咪**：等比内嵌裁切与柔和内阴影描边；
+  - **排版与落款印章**：文楷主句、时间落款，以及底部专属猫爪印章 + `Glim Focus` 品牌微标；
+  - **一键分享入口拓展**：除原专注结算页外，在 `DiaryScreen` 猫咪日记条目右侧新增一键分享图标，随时把小猫写下的日记导出为精美拍立得图片直接调起系统分享。
+
+### 后续演进计划（Stage 3+）
+- **待办任务 1**：iOS StandBy 待机时钟与 WidgetKit 桌面微光小组件，为 App Store Featured 打造深度系统集成亮点；
+- **待办任务 2**：Android Material You 动态色彩适配与 Glance 桌面微件，保持双端生态对等与 Google Play 推荐吸引力；
+- **待办任务 3**：猫咪微动效管线评估（分层正弦呼吸插值 / Rive 骨骼运行时）。
+
+

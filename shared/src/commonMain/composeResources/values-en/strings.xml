@@ -190,6 +190,7 @@
     <!-- Share card (v1.0) -->
     <string name="share_moment">Share this moment</string>
     <string name="share_week">Share this week</string>
+    <string name="diary_share">Share Polaroid Card</string>
     <string name="share_caption">It sat with me while the time passed 🐾</string>
     <string name="week_card_title">This week, it stayed with you</string>
     <string name="week_card_minutes">%1$d min focused</string>

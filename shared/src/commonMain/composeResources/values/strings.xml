@@ -381,4 +381,9 @@
     <string name="paywall_close">关闭</string>
     <string name="paywall_entry_from_share">想换个版式？</string>
     <string name="diary_stamp_locale">zh</string>
+    <string name="stats_card_today">今日</string>
+    <string name="stats_card_week">本周</string>
+    <string name="stats_card_all">累计</string>
+    <string name="stats_minutes_unit">分钟</string>
+    <string name="stats_stamp_hint">每天一枚爪印，颜色越深，陪得越久</string>
 </resources>

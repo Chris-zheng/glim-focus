@@ -26,6 +26,8 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.dp
 import com.chaozheng.glim.design.GlimColors
+import com.chaozheng.glim.design.PaperCard
+import com.chaozheng.glim.design.drawUndevelopedStamp
 import com.chaozheng.glim.model.FocusSessionEntity
 import com.chaozheng.glim.model.FocusIntents
 import com.chaozheng.glim.shared.generated.resources.Res
@@ -63,22 +65,14 @@ private const val MIN_SESSIONS_FOR_FINGERPRINT = 5
 fun FingerprintCard(sessions: List<FocusSessionEntity>) {
     val ready = sessions.size >= MIN_SESSIONS_FOR_FINGERPRINT
     val shareCaption = stringResource(Res.string.fingerprint_share)
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(GlimColors.PaperLight.copy(alpha = 0.5f))
-            .padding(20.dp),
-    ) {
+    // 此前这里的底是 PaperLight.copy(alpha=0.5f) —— 半透明纸色叠在纸色上，等于没画（D0）
+    PaperCard(modifier = Modifier.fillMaxWidth(), corner = 20.dp) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(Res.string.fingerprint_title), style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(14.dp))
         // 实时预览
         Box(
-            modifier = Modifier
-                .size(180.dp)
-                .clip(RoundedCornerShape(90.dp))
-                .background(GlimColors.PaperDark.copy(alpha = 0.06f)),
+            modifier = Modifier.size(180.dp),
             contentAlignment = Alignment.Center,
         ) {
             if (ready) {
@@ -86,6 +80,8 @@ fun FingerprintCard(sessions: List<FocusSessionEntity>) {
                     drawFingerprint(sessions, size.width / 2f)
                 }
             } else {
+                // 尚未显影的邮戳：轮廓已经在那儿了，只差被填满
+                Canvas(Modifier.size(170.dp)) { drawUndevelopedStamp(GlimColors.CreamOrangeDark) }
                 Text(
                     text = pluralStringResource(
                         Res.plurals.fingerprint_pending,
@@ -114,6 +110,7 @@ fun FingerprintCard(sessions: List<FocusSessionEntity>) {
             }) {
                 Text(shareCaption)
             }
+        }
         }
     }
 }

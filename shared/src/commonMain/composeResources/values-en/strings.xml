@@ -390,4 +390,9 @@
     <string name="paywall_close">Close</string>
     <string name="paywall_entry_from_share">Want a different style?</string>
     <string name="diary_stamp_locale">en</string>
+    <string name="stats_card_today">Today</string>
+    <string name="stats_card_week">This week</string>
+    <string name="stats_card_all">All time</string>
+    <string name="stats_minutes_unit">min</string>
+    <string name="stats_stamp_hint">One paw a day — the darker it is, the longer it stayed</string>
 </resources>

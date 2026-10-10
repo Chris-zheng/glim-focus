@@ -226,3 +226,71 @@ fun DrawScope.drawOpenNotebook(
         style = Stroke(width = 2f),
     )
 }
+
+/**
+ * 热力图的"盖章"浓度分档（D3）。
+ *
+ * 为什么是爪印不是方格：方格热力图是 GitHub 的语言，它说的是"产出"；
+ * 这个 app 要说的是"它来过"。同一份数据，换一个符号，含义就从考核变成陪伴。
+ *
+ * @return 0 = 没来过（只留一个空印），1–4 依次加深
+ */
+fun pawStampLevel(minutes: Int): Int = when {
+    minutes <= 0 -> 0
+    minutes < 30 -> 1
+    minutes < 60 -> 2
+    minutes < 120 -> 3
+    else -> 4
+}
+
+/** 分档对应的墨色浓度。0 档只画一个极淡的轮廓，表示"这天空着"，而不是消失 */
+fun pawStampAlpha(level: Int): Float = when (level) {
+    0 -> 0.10f
+    1 -> 0.30f
+    2 -> 0.52f
+    3 -> 0.76f
+    else -> 1f
+}
+
+/**
+ * 近 N 天按周分行的排布：**每行七天、周一到周日**。
+ *
+ * 旧实现是 7 行 × 5 列、按 `col * 7 + row` 填格，列是周、行是星期几 ——
+ * 转置之后既看不出"周"，也对不上日历的读法。
+ */
+fun stampGridDays(todayEpochDay: Long, days: Int): List<List<Long>> {
+    val first = todayEpochDay - (days - 1)
+    return (0 until days).map { first + it }.chunked(7)
+}
+
+/**
+ * 「尚未显影」的空印记（D3）。
+ *
+ * 指纹没成形时原来是一个纯灰圆 + 一句话 —— 灰圆读起来像渲染失败。
+ * 改成一枚还没盖实的邮戳：虚线外圈 + 几道放射状的浅痕，
+ * 轮廓已经在那儿了，只差被填满。空状态要说的是「还差一点」，不是「没有」。
+ */
+fun DrawScope.drawUndevelopedStamp(color: Color) {
+    val r = size.minDimension / 2f
+    val c = Offset(size.width / 2f, size.height / 2f)
+    drawCircle(
+        color = color.copy(alpha = 0.22f),
+        radius = r * 0.94f,
+        center = c,
+        style = Stroke(width = 2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(7f, 7f))),
+    )
+    drawCircle(color = color.copy(alpha = 0.12f), radius = r * 0.78f, center = c, style = Stroke(width = 1.2f))
+    // 放射状浅痕：指纹将来就长在这些方向上
+    val spokes = 12
+    repeat(spokes) { i ->
+        val a = i * (2f * kotlin.math.PI.toFloat() / spokes)
+        val inner = r * 0.2f
+        val outer = r * (0.38f + 0.22f * ((i % 3) / 2f))
+        drawLine(
+            color = color.copy(alpha = 0.10f),
+            start = Offset(c.x + kotlin.math.cos(a) * inner, c.y + kotlin.math.sin(a) * inner),
+            end = Offset(c.x + kotlin.math.cos(a) * outer, c.y + kotlin.math.sin(a) * outer),
+            strokeWidth = 2.5f,
+        )
+    }
+}

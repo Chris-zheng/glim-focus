@@ -911,14 +911,24 @@ private fun ActiveContent(
         else -> GlimMotion.BreathRestMs
     }
     val breath = rememberInfiniteTransition(label = "catBreath")
-    val breathScale by breath.animateFloat(
+    // 生理呼吸拟真：腹部微凸（Y 轴起伏略大于 X 轴），吸气舒展、呼气沉静
+    val breathScaleY by breath.animateFloat(
         initialValue = 1f,
-        targetValue = if (intentId == "meditation") 1.05f else 1.025f,
+        targetValue = if (intentId == "meditation") 1.045f else 1.025f,
         animationSpec = infiniteRepeatable(
             animation = tween(breathPeriod.toInt(), easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse,
         ),
-        label = "breathScale",
+        label = "breathScaleY",
+    )
+    val breathScaleX by breath.animateFloat(
+        initialValue = 1f,
+        targetValue = if (intentId == "meditation") 1.028f else 1.015f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(breathPeriod.toInt(), easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "breathScaleX",
     )
 
     val elapsedMs = (now - timer.startedAtMillis).coerceAtLeast(0)
@@ -973,15 +983,15 @@ private fun ActiveContent(
                 }
             },
     ) {
-        // 背景：当前形态专注态（-focus）整幅猫咪，缓慢呼吸缩放
+        // 背景：当前形态专注态（-focus）整幅猫咪，腹部锚点拟真生理呼吸
         Image(
             painter = painterResource(catDisplayFocusImageRes(form, awakened, skinId)),
             contentDescription = null,
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    scaleX = breathScale
-                    scaleY = breathScale
+                    scaleX = breathScaleX
+                    scaleY = breathScaleY
                 },
             contentScale = ContentScale.Crop,
         )

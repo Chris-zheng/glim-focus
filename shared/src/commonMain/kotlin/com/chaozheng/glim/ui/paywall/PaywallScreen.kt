@@ -37,6 +37,7 @@ import com.chaozheng.glim.analytics.analyticsTrack
 import com.chaozheng.glim.design.BreathScene
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.design.catBreath
+import com.chaozheng.glim.design.cozy.CozyCard
 import com.chaozheng.glim.design.drawPawPrint
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.paywall_benefit_ambience
@@ -111,10 +112,12 @@ fun PaywallScreen(
                     alignment = Alignment.TopCenter,
                 )
                 // 底部渐隐到纸色，图与文字之间不留硬边
+                // 羽化：两段渐变而不是一刀切 —— 单段渐变在 0.55 处有明显的起始线（D4）
                 Box(
                     modifier = Modifier.fillMaxSize().background(
                         Brush.verticalGradient(
-                            0.55f to Color.Transparent,
+                            0.40f to Color.Transparent,
+                            0.78f to GlimColors.PaperLight.copy(alpha = 0.72f),
                             1f to GlimColors.PaperLight,
                         ),
                     ),
@@ -131,6 +134,10 @@ fun PaywallScreen(
                 )
 
                 Spacer(Modifier.height(24.dp))
+                // 四条权益收进一张纸卡（D4）：此前是四组浮在底色上的文字，
+                // 看不出它们属于同一件商品
+                CozyCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
+                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                 BenefitRow(
                     title = stringResource(Res.string.paywall_benefit_ambience),
                     sub = stringResource(Res.string.paywall_benefit_ambience_sub),
@@ -149,6 +156,8 @@ fun PaywallScreen(
                     title = stringResource(Res.string.paywall_benefit_widget),
                     sub = stringResource(Res.string.paywall_benefit_widget_sub),
                 )
+                }
+                }
 
                 Spacer(Modifier.height(20.dp))
                 Text(

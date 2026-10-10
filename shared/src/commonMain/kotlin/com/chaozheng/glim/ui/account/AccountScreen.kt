@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,6 +51,8 @@ import com.chaozheng.glim.analytics.analyticsSetEnabled
 import com.chaozheng.glim.data.CatRepository
 import com.chaozheng.glim.data.DevRepository
 import com.chaozheng.glim.data.remote.AuthRepository
+import com.chaozheng.glim.design.GlimColors
+import com.chaozheng.glim.design.cozy.CozyCard
 import com.chaozheng.glim.domain.FeatureFlags
 import com.chaozheng.glim.domain.pro.Entitlements
 import com.chaozheng.glim.shared.generated.resources.export_title
@@ -144,36 +147,32 @@ fun AccountScreen(
                 .statusBarsPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            horizontalAlignment = Alignment.Start,
         ) {
             Spacer(Modifier.height(8.dp))
-            TextButton(
-                onClick = onBack,
-                modifier = Modifier
-                    .align(Alignment.Start)
-                    .height(48.dp),
-            ) {
+            TextButton(onClick = onBack, modifier = Modifier.height(48.dp)) {
                 Text(stringResource(Res.string.account_back))
             }
             Spacer(Modifier.height(8.dp))
 
-            // 此前这里有一块 120dp 的 app 图标 —— 本页原本是登录页（副标题至今仍用
-            // login_subtitle），账号功能关闭后登录页的排版留了下来。
-            // 用户已经在 app 里，再看一次自家图标没有信息量，却把语言/导出等真正的设置项
-            // 推到了首屏之外（图标 + 名称 + 副标题 + 标题合计约 240dp，接近屏幕的四分之一）。
-            Text("Glim Focus", style = MaterialTheme.typography.headlineMedium)
+            // 页眉（D4）：此前这里连着三个居中标题 —— app 名、一句 tagline、「设置」，
+            // 三个互相抢，而下面的开关行却是左对齐，同一屏两套对齐方式。
+            // 现在只留一个左对齐页眉，tagline 降为小字。
+            //
+            // （更早还有一块 120dp 的 app 图标：本页原本是登录页，副标题至今仍用
+            // login_subtitle，账号功能关闭后登录页的排版留了下来。）
+            Text(
+                text = stringResource(Res.string.account_title),
+                style = MaterialTheme.typography.headlineMedium,
+                color = GlimColors.Ink,
+            )
+            Spacer(Modifier.height(2.dp))
             Text(
                 text = stringResource(Res.string.login_subtitle),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                color = GlimColors.InkSub,
             )
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = stringResource(Res.string.account_title),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
-            )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(18.dp))
 
             // v1.0 不展示账号区：Supabase 后端未就绪，登录必然失败。
             // 设置页其余功能（语言、提醒）不受影响 —— 本页同时是设置入口。
@@ -189,73 +188,41 @@ fun AccountScreen(
             // v1.1 是买断：只有「已解锁 / 未解锁」两种状态，没有倒计时。
             // 购买入口由 T3 的 Paywall 提供，这里只呈现状态。
             if (FeatureFlags.PRO_ENABLED) {
-                Spacer(Modifier.height(24.dp))
                 val owned = Entitlements.isPro()
-                Text(
-                    text = if (owned) {
-                        stringResource(Res.string.pro_owned)
-                    } else {
-                        stringResource(Res.string.pro_locked)
-                    },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                // 未购买时给一个看得见的入口：设置页是用户主动来找的地方，
-                // 在这里讲 Glim+ 不打断任何事
-                if (!owned) {
-                    TextButton(onClick = { showPaywall = true }) {
-                        Text(
-                            text = stringResource(Res.string.paywall_entry_from_share),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
+                SettingSection(title = "Glim+") {
+                    Text(
+                        text = if (owned) {
+                            stringResource(Res.string.pro_owned)
+                        } else {
+                            stringResource(Res.string.pro_locked)
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = stringResource(Res.string.ambience_sub),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = GlimColors.InkSub,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    // 三个入口排成一列放在同一张卡里 —— 它们是同一件商品的三个面。
+                    // 之前氛围与版式各带一段标题+说明浮在卡片外，看起来像三件不相干的事。
+                    if (!owned) {
+                        SettingEntry(stringResource(Res.string.paywall_entry_from_share)) {
+                            showPaywall = true
+                        }
                     }
-                }
-            }
-
-            // 氛围包入口（Glim+）：与 Pro 卡片同一开关 ——
-            // 购买通道还没接通时不露出入口，否则就是一扇推不开的门（Guideline 2.1）。
-            // Debug 构建另有 DEV 区入口，开发期不受开关影响。
-            if (FeatureFlags.PRO_ENABLED) {
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    text = stringResource(Res.string.ambience_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = stringResource(Res.string.ambience_sub),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
-                )
-                TextButton(onClick = { showAmbience = true }) {
-                    Text(
-                        text = stringResource(Res.string.ambience_title),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                TextButton(onClick = { showCardStyle = true }) {
-                    Text(
-                        text = stringResource(Res.string.card_style_title),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
+                    SettingEntry(stringResource(Res.string.ambience_title)) { showAmbience = true }
+                    SettingEntry(stringResource(Res.string.card_style_title)) { showCardStyle = true }
                 }
             }
 
             // 给小猫改名（v1.0）：防止命名界面误退出无法再改；日常可随时改名
-            Spacer(Modifier.height(24.dp))
             var showRename by remember { mutableStateOf(false) }
             var renameInput by remember { mutableStateOf("") }
-            Text(
-                text = stringResource(Res.string.rename_title),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
-            )
-            Spacer(Modifier.height(4.dp))
             val catName = cat?.name?.takeIf { it.isNotBlank() }
+            SettingSection(title = stringResource(Res.string.rename_title)) {
             Text(
                 text = catName?.let { stringResource(Res.string.rename_current, it) }
                     ?: stringResource(Res.string.rename_unnamed),
@@ -271,6 +238,7 @@ fun AccountScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
+            }
             }
             if (showRename) {
                 AlertDialog(
@@ -310,10 +278,12 @@ fun AccountScreen(
                 )
             }
 
-            // 陪伴提醒（v0.3：每日 20:00 猫言通知）
-            Spacer(Modifier.height(20.dp))
+            // 陪伴提醒 + 匿名分析：同属"它什么时候可以碰你"，收进同一张卡（D4）
             val reminderKey = "companion_reminder_enabled"
             var reminderOn by remember { mutableStateOf(prefsGetString(reminderKey) == "1") }
+            val analyticsKey = "analytics_enabled"
+            var analyticsOn by remember { mutableStateOf(prefsGetString(analyticsKey) != "0") }
+            SettingSection(title = stringResource(Res.string.reminder_title)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -347,9 +317,7 @@ fun AccountScreen(
             }
 
             // 帮助改进 Glim（匿名分析开关，PostHog）
-            Spacer(Modifier.height(20.dp))
-            val analyticsKey = "analytics_enabled"
-            var analyticsOn by remember { mutableStateOf(prefsGetString(analyticsKey) != "0") }
+            Spacer(Modifier.height(16.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -381,14 +349,10 @@ fun AccountScreen(
                 )
             }
 
+            }
+
             // 界面语言（首次打开跟随系统，这里可手动更换）
-            Spacer(Modifier.height(24.dp))
-            Text(
-                text = stringResource(Res.string.settings_lang_title),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
-            )
-            Spacer(Modifier.height(8.dp))
+            SettingSection(title = stringResource(Res.string.settings_lang_title)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 LangPill(stringResource(Res.string.settings_lang_system), lang == "system") { onLangChange("system") }
                 LangPill(stringResource(Res.string.settings_lang_zh), lang == "zh") { onLangChange("zh") }
@@ -409,13 +373,9 @@ fun AccountScreen(
                 )
             }
 
-            Spacer(Modifier.height(28.dp))
-            Text(
-                text = stringResource(Res.string.export_title),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
-            )
-            Spacer(Modifier.height(4.dp))
+            }
+
+            SettingSection(title = stringResource(Res.string.export_title)) {
             Text(
                 text = stringResource(Res.string.export_desc),
                 style = MaterialTheme.typography.bodySmall,
@@ -443,6 +403,7 @@ fun AccountScreen(
                         )
                     }
                 }) { Text(jsonLabel) }
+            }
             }
 
             // DEV 功能（仅 Debug 构建显示；Release 移除）
@@ -707,6 +668,55 @@ private fun LoggedInContent(authRepository: AuthRepository) {
 }
 
 /** 语言选项胶囊 */
+/**
+ * 设置页的一个分区：左对齐小标题 + 一张纸卡（D4）。
+ *
+ * 此前整页是「居中小标题 → 若干行文字 → 再一个居中小标题」，没有容器，
+ * 看不出哪几行属于同一件事；而行内容又是左对齐的，同屏两套对齐方式。
+ */
+/** 设置卡里的一行入口：左文字、右箭头，整行可点 */
+@Composable
+private fun SettingEntry(label: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Text("›", style = MaterialTheme.typography.bodyMedium, color = GlimColors.InkSub)
+    }
+}
+
+@Composable
+private fun SettingSection(
+    title: String,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            color = GlimColors.InkSub,
+        )
+        Spacer(Modifier.height(8.dp))
+        CozyCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 18.dp) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                content = content,
+            )
+        }
+        Spacer(Modifier.height(20.dp))
+    }
+}
+
 @Composable
 private fun LangPill(text: String, selected: Boolean, onClick: () -> Unit) {
     val textColor = if (selected) {

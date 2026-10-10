@@ -19,6 +19,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -947,7 +948,7 @@ private fun ActiveContent(
     val subColor = if (bgLight) GlimColors.InkSub else GlimColors.SceneTextSoft
     val textShadow = Shadow(color = Color(0x33000000), offset = Offset(0f, 1f), blurRadius = 3f)
 
-    Box(
+    BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .pointerInput(Unit) {
@@ -983,6 +984,8 @@ private fun ActiveContent(
                 }
             },
     ) {
+        val isLandscape = maxWidth > maxHeight
+
         // 背景：当前形态专注态（-focus）整幅猫咪，腹部锚点拟真生理呼吸
         Image(
             painter = painterResource(catDisplayFocusImageRes(form, awakened, skinId)),
@@ -1022,75 +1025,131 @@ private fun ActiveContent(
             onLightBackground = bgLight,
         )
 
-        // 顶部小字：意图 / 时间 / 模式提示（10s 后随 UI 淡出；自适应对比色 + 柔和阴影）
-        Column(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(horizontal = 24.dp, vertical = 20.dp)
-                .alpha(uiAlpha),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = intentId?.let { stringResource(intentNameRes(it)) } ?: "",
-                style = MaterialTheme.typography.titleSmall.copy(color = timeColor, shadow = textShadow),
-            )
-            Spacer(Modifier.height(8.dp))
-            if (timer.isHidden) {
-                Text(
-                    text = "◕",
-                    style = MaterialTheme.typography.headlineLarge.copy(color = GlimColors.PurrPink, shadow = textShadow),
-                )
-            } else {
-                Text(
-                    text = formatDuration(displayMs),
-                    style = MaterialTheme.typography.headlineLarge.copy(color = timeColor, shadow = textShadow),
-                )
-            }
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = when {
-                    timer.isHidden -> stringResource(Res.string.focus_hidden)
-                    showCountdown -> stringResource(Res.string.focus_countdown)
-                    else -> stringResource(Res.string.focus_countup)
-                },
-                style = MaterialTheme.typography.bodySmall.copy(color = subColor, shadow = textShadow),
-            )
-            Text(
-                text = stringResource(Res.string.focus_tap_hint),
-                style = MaterialTheme.typography.bodySmall.copy(color = subColor, shadow = textShadow),
-            )
-            if (firstRun || intentId == "meditation") {
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = stringResource(
-                        if (firstRun) Res.string.breathe_guide_first else Res.string.meditation_breathe
-                    ),
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        color = GlimColors.SceneTextGold,
-                        shadow = textShadow,
-                    ),
-                )
-            }
-        }
+        if (isLandscape) {
+            // —— iOS StandBy 横屏 / 平板横屏：左右双栏极简沉浸布局 ——
+            // 左侧：意图 + 呼吸微光大数字 + 模式轻提示
+            // 右下：长按道别胶囊
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 48.dp, vertical = 28.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(
+                    modifier = Modifier.alpha(uiAlpha),
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text(
+                        text = intentId?.let { stringResource(intentNameRes(it)) } ?: "",
+                        style = MaterialTheme.typography.titleMedium.copy(color = timeColor, shadow = textShadow),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    if (timer.isHidden) {
+                        Text(
+                            text = "◕",
+                            style = MaterialTheme.typography.displayLarge.copy(color = GlimColors.PurrPink, shadow = textShadow),
+                        )
+                    } else {
+                        Text(
+                            text = formatDuration(displayMs),
+                            style = MaterialTheme.typography.displayLarge.copy(color = timeColor, shadow = textShadow),
+                        )
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = when {
+                            timer.isHidden -> stringResource(Res.string.focus_hidden)
+                            showCountdown -> stringResource(Res.string.focus_countdown)
+                            else -> stringResource(Res.string.focus_countup)
+                        },
+                        style = MaterialTheme.typography.bodyMedium.copy(color = subColor, shadow = textShadow),
+                    )
+                }
 
-        // 底部：小胶囊长按按钮 + 提示（10s 后随 UI 淡出；提示用自适应色 + 阴影）
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .readableWidth()
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 36.dp)
-                .alpha(uiAlpha),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            HoldPill(progress = progress)
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = stringResource(Res.string.focus_hold_hint),
-                style = MaterialTheme.typography.bodySmall.copy(color = subColor, shadow = textShadow),
-            )
+                Column(
+                    modifier = Modifier.alpha(uiAlpha),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Bottom,
+                ) {
+                    HoldPill(progress = progress)
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(Res.string.focus_hold_hint),
+                        style = MaterialTheme.typography.bodySmall.copy(color = subColor, shadow = textShadow),
+                    )
+                }
+            }
+        } else {
+            // —— 竖屏常规模式：顶部小字 / 时间 + 底部小胶囊 ——
+            Column(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(horizontal = 24.dp, vertical = 20.dp)
+                    .alpha(uiAlpha),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = intentId?.let { stringResource(intentNameRes(it)) } ?: "",
+                    style = MaterialTheme.typography.titleSmall.copy(color = timeColor, shadow = textShadow),
+                )
+                Spacer(Modifier.height(8.dp))
+                if (timer.isHidden) {
+                    Text(
+                        text = "◕",
+                        style = MaterialTheme.typography.headlineLarge.copy(color = GlimColors.PurrPink, shadow = textShadow),
+                    )
+                } else {
+                    Text(
+                        text = formatDuration(displayMs),
+                        style = MaterialTheme.typography.headlineLarge.copy(color = timeColor, shadow = textShadow),
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = when {
+                        timer.isHidden -> stringResource(Res.string.focus_hidden)
+                        showCountdown -> stringResource(Res.string.focus_countdown)
+                        else -> stringResource(Res.string.focus_countup)
+                    },
+                    style = MaterialTheme.typography.bodySmall.copy(color = subColor, shadow = textShadow),
+                )
+                Text(
+                    text = stringResource(Res.string.focus_tap_hint),
+                    style = MaterialTheme.typography.bodySmall.copy(color = subColor, shadow = textShadow),
+                )
+                if (firstRun || intentId == "meditation") {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(
+                            if (firstRun) Res.string.breathe_guide_first else Res.string.meditation_breathe
+                        ),
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            color = GlimColors.SceneTextGold,
+                            shadow = textShadow,
+                        ),
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .readableWidth()
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 36.dp)
+                    .alpha(uiAlpha),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                HoldPill(progress = progress)
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = stringResource(Res.string.focus_hold_hint),
+                    style = MaterialTheme.typography.bodySmall.copy(color = subColor, shadow = textShadow),
+                )
+            }
         }
     }
 }

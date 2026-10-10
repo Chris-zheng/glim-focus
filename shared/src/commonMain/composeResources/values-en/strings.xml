@@ -65,6 +65,10 @@
     <string name="focus_tap_hint">Tap to switch · Double-tap to hide time</string>
     <string name="focus_hold_hint">Hold 5s to say goodbye</string>
     <string name="focus_end_pill">End</string>
+    <string name="focus_pause_dialog_title">Need to take a little break? 🐾</string>
+    <string name="focus_pause_dialog_subtitle">Stopping here today is completely okay. Rest is part of life too — I'll always be right here waiting for you, never leaving.</string>
+    <string name="focus_pause_dialog_resume">Just stretching my wrists</string>
+    <string name="focus_pause_dialog_settle">That's enough for today, hug cat</string>
 
     <!-- Settlement legacy -->
     <string name="focus_result_title">Session complete</string>

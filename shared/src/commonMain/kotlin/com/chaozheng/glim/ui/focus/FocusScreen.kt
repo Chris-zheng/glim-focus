@@ -97,6 +97,10 @@ import com.chaozheng.glim.shared.generated.resources.focus_countdown
 import com.chaozheng.glim.shared.generated.resources.focus_countup
 import com.chaozheng.glim.shared.generated.resources.focus_duration_label
 import com.chaozheng.glim.shared.generated.resources.focus_end_pill
+import com.chaozheng.glim.shared.generated.resources.focus_pause_dialog_title
+import com.chaozheng.glim.shared.generated.resources.focus_pause_dialog_subtitle
+import com.chaozheng.glim.shared.generated.resources.focus_pause_dialog_resume
+import com.chaozheng.glim.shared.generated.resources.focus_pause_dialog_settle
 import com.chaozheng.glim.shared.generated.resources.focus_free
 import com.chaozheng.glim.shared.generated.resources.focus_back
 import com.chaozheng.glim.shared.generated.resources.focus_hidden
@@ -343,6 +347,8 @@ fun FocusScreen(
         onDispose { setFocusDisplayMode(false) }
     }
 
+    var showPauseDialog by remember { mutableStateOf(false) }
+
     when (phase) {
         FocusPhase.SETUP -> SetupContent(
             backdropForm = cat?.formLevel ?: 1,
@@ -384,19 +390,28 @@ fun FocusScreen(
             },
         )
 
-        FocusPhase.ACTIVE -> ActiveContent(
-            timer = timer,
-            intentId = intentId,
-            form = cat?.formLevel ?: 1,
-            awakened = cat?.awakened ?: false,
-            skinId = cat?.currentSkinId ?: SkinIds.MAINE_COON,
-            firstRun = firstRun,
-            // 5 秒长按 = 主动告别。用独立的 ended_early 而不是 completed：
-            // 它没跑满计划时长，写成 completed 会让"只看 settleReason 字符串"的地方误判为完成
-            // （BeatEngine.completedSeconds 就踩过这个）。completed/interrupted 两个布尔仍为 false，
-            // 所以结算页文案、经验值、日记口径与改动前逐字一致。
-            onSettle = { settleWith(SettleReasons.ENDED_EARLY) },
-        )
+        FocusPhase.ACTIVE -> Box(modifier = Modifier.fillMaxSize()) {
+            ActiveContent(
+                timer = timer,
+                intentId = intentId,
+                form = cat?.formLevel ?: 1,
+                awakened = cat?.awakened ?: false,
+                skinId = cat?.currentSkinId ?: SkinIds.MAINE_COON,
+                firstRun = firstRun,
+                // 5 秒长按触发反内疚非警告温情弹窗
+                onSettle = { showPauseDialog = true },
+            )
+
+            if (showPauseDialog) {
+                FocusPauseDialog(
+                    onResume = { showPauseDialog = false },
+                    onConfirmSettle = {
+                        showPauseDialog = false
+                        settleWith(SettleReasons.ENDED_EARLY)
+                    },
+                )
+            }
+        }
     }
 
     result?.let { r ->
@@ -423,6 +438,99 @@ fun FocusScreen(
                     onOpenSkins = onOpenSkins,
                     onFinish = onFinish,
                 )
+            }
+        }
+    }
+}
+
+/**
+ * 反内疚专注退出弹窗（非警告、充满依恋与包容的世界观）：
+ * “想要休息一下了吗？今天到这里也完全没有关系。小憩也是生活的一部分，我随时在这里等你回来，绝不走开。”
+ */
+@Composable
+private fun FocusPauseDialog(
+    onResume: () -> Unit,
+    onConfirmSettle: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0x99000000))
+            .clickable(onClick = onResume),
+        contentAlignment = Alignment.Center,
+    ) {
+        com.chaozheng.glim.design.cozy.CozyCard(
+            modifier = Modifier
+                .readableWidth()
+                .fillMaxWidth()
+                .padding(horizontal = 28.dp)
+                .clickable(enabled = false) {},
+            cornerRadius = 24.dp,
+            elevation = 6.dp,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 26.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                com.chaozheng.glim.design.cozy.WashiTape(
+                    width = 48.dp,
+                    height = 11.dp,
+                    color = GlimColors.WashiOrange,
+                )
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    text = stringResource(Res.string.focus_pause_dialog_title),
+                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp),
+                    color = GlimColors.Ink,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = stringResource(Res.string.focus_pause_dialog_subtitle),
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        lineHeight = 22.sp,
+                        letterSpacing = 0.3.sp,
+                    ),
+                    color = GlimColors.InkSub,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.height(26.dp))
+                // 选项 1：只是活动下手腕（继续专注）
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(GlimColors.CreamOrange)
+                        .squishyClick(onClick = onResume),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(Res.string.focus_pause_dialog_resume),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = GlimColors.Ink,
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+                // 选项 2：今天先到这，抱抱小猫（安心结算）
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(44.dp)
+                        .clip(RoundedCornerShape(22.dp))
+                        .border(1.dp, GlimColors.CardBorderWarm, RoundedCornerShape(22.dp))
+                        .background(GlimColors.CardWarm)
+                        .squishyClick(onClick = onConfirmSettle),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(Res.string.focus_pause_dialog_settle),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = GlimColors.InkSub,
+                    )
+                }
             }
         }
     }

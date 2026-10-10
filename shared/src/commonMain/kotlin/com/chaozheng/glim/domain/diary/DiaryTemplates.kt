@@ -25,6 +25,7 @@ object DiaryTemplates {
             "你{意图}的时候打了两个哈欠，我也想睡。",
             "今天开始得很轻。",
             "楼下有人在扫地，你好像没听见。",
+            "第一缕阳光照在你杯子边缘的时候，我们已经偷偷往前跑了半个小时。今天的风是薄荷味的，伸个懒腰，出发吧。🐾",
         ),
         "afternoon" to listOf(
             "午后你{意图}了{时长}，阳光正好落在我们中间。",
@@ -55,6 +56,7 @@ object DiaryTemplates {
             "深夜的{意图}，{时长}。我一直没睡。",
             "很晚了，风停了。",
             "你今天没有开大灯。",
+            "窗外的风把树叶吹得沙沙响，全世界好像只剩我们了。你写完了这一行，我也刚好抓到梦里那只蓝色的飞蛾。累了就闭眼，月亮我替你看着。🐾",
         ),
         "record_long" to listOf(
             "你{意图}了{时长}，比你从前任何一次都久。我一直趴在旁边。",
@@ -63,6 +65,7 @@ object DiaryTemplates {
             "{时长}，比以前都久。我腿都麻了。",
             "你{意图}了{时长}。中间我走了一圈又回来，你还在。",
             "这次很久。久到光都换了个方向。",
+            "你保持这个姿势很久了，背挺直一下。我刚刚换了三个睡姿，顺便帮你数了数，秒针走了三千下。你很认真，但水必须去喝一口了。🐾",
         ),
         "interrupted" to listOf(
             "你中途站起来过一次，很快就回来了。",
@@ -102,6 +105,7 @@ object DiaryTemplates {
             "You yawned twice this morning. It made me sleepy too.",
             "Today started quietly.",
             "Someone was sweeping downstairs. You didn't seem to notice.",
+            "When the first ray of sunlight hit your mug, we had already quietly run for half an hour. The wind carries a scent of mint today. Stretch out and let's go. 🐾",
         ),
         "afternoon" to listOf(
             "Afternoon {intent}, {duration} long — the sun fell between us.",
@@ -132,6 +136,7 @@ object DiaryTemplates {
             "{duration} of {intent}, late at night. I stayed awake.",
             "Late. The wind had stopped.",
             "You didn't turn on the overhead light tonight.",
+            "The wind rustled the leaves outside; it felt like only the two of us were left. You finished this line, and I just caught that blue moth in my dream. Rest your eyes if you're tired; I'll watch the moon for you. 🐾",
         ),
         "record_long" to listOf(
             "You spent {duration} on {intent} — longer than ever before. I stayed right beside you.",
@@ -140,6 +145,7 @@ object DiaryTemplates {
             "{duration}, longer than ever. My legs went numb.",
             "{duration} of {intent}. I walked a lap and came back. You were still there.",
             "This one was long. Long enough for the light to change direction.",
+            "You've held this posture for so long — straighten your back a bit. I changed my sleeping pose three times and counted three thousand ticks for you. You did great, but go drink some water now. 🐾",
         ),
         "interrupted" to listOf(
             "You stood up once, and came right back.",

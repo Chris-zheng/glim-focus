@@ -1,0 +1,211 @@
+import WidgetKit
+import SwiftUI
+
+// MARK: - Glim 桌面小组件与 StandBy 待机模式实现
+// 支持 .systemSmall (正方形轻量陪伴) 与 .systemMedium (长条陪伴手账)
+// 完全适配 iOS 17+ 纯黑 StandBy 待机红黑夜光模式与桌面自然微光
+
+struct GlimWidgetEntry: TimelineEntry {
+    let date: Date
+    let todayMinutes: Int
+    let formLevel: Int
+    let catName: String
+    let awakened: Bool
+    let todaySentence: String
+    let streakDays: Int
+}
+
+struct GlimTimelineProvider: TimelineProvider {
+    private let suiteName = "group.com.chaozheng.glim"
+
+    func placeholder(in context: Context) -> GlimWidgetEntry {
+        GlimWidgetEntry(
+            date: Date(),
+            todayMinutes: 45,
+            formLevel: 1,
+            catName: "小满",
+            awakened: true,
+            todaySentence: "今天专注得很好，小猫正靠在你手边打盹。",
+            streakDays: 7
+        )
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (GlimWidgetEntry) -> Void) {
+        completion(fetchCurrentEntry())
+    }
+
+    func getTimeline(in context: Context, completion: @escaping (Timeline<GlimWidgetEntry>) -> Void) {
+        let entry = fetchCurrentEntry()
+        // 桌面组件每 30 分钟刷新一次，专注结算时通过 reloadAllTimelines 即刻刷新
+        let nextUpdate = Calendar.current.date(byAdding: .minute, value: 30, to: Date()) ?? Date().addingTimeInterval(1800)
+        let timeline = Timeline(entries: [entry], policy: .after(nextUpdate))
+        completion(timeline)
+    }
+
+    private func fetchCurrentEntry() -> GlimWidgetEntry {
+        let userDefaults = UserDefaults(suiteName: suiteName) ?? UserDefaults.standard
+        let todayMinutes = userDefaults.integer(forKey: "todayMinutes")
+        let formLevel = max(1, userDefaults.integer(forKey: "formLevel"))
+        let catName = userDefaults.string(forKey: "catName") ?? ""
+        let awakened = userDefaults.bool(forKey: "awakened")
+        let todaySentence = userDefaults.string(forKey: "todaySentence") ?? "安静写字，小猫在看。"
+        let streakDays = userDefaults.integer(forKey: "currentStreakDays")
+
+        return GlimWidgetEntry(
+            date: Date(),
+            todayMinutes: todayMinutes,
+            formLevel: formLevel,
+            catName: catName.isEmpty ? "小猫" : catName,
+            awakened: awakened,
+            todaySentence: todaySentence,
+            streakDays: streakDays
+        )
+    }
+}
+
+// MARK: - Widget View
+struct GlimWidgetEntryView: View {
+    var entry: GlimTimelineProvider.Entry
+    @Environment(\.widgetFamily) var family
+
+    var body: some View {
+        Group {
+            switch family {
+            case .systemSmall:
+                SmallWidgetView(entry: entry)
+            case .systemMedium:
+                MediumWidgetView(entry: entry)
+            default:
+                SmallWidgetView(entry: entry)
+            }
+        }
+        .containerBackground(for: .widget) {
+            // StandBy 模式自动配合系统纯黑背景，日间桌面采用温润深色与棉纸暖光
+            Color(red: 0.11, green: 0.12, blue: 0.15)
+        }
+    }
+}
+
+// MARK: - Small Widget (微光月亮 + 陪伴小猫 + 今日专注时长)
+struct SmallWidgetView: View {
+    let entry: GlimWidgetEntry
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text(entry.catName)
+                    .font(.system(size: 13, weight: .medium, design: .serif))
+                    .foregroundColor(Color(red: 0.94, green: 0.91, blue: 0.86))
+                Spacer()
+                Image(systemName: "moon.stars.fill")
+                    .font(.system(size: 11))
+                    .foregroundColor(Color(red: 0.94, green: 0.70, blue: 0.48))
+            }
+
+            Spacer()
+
+            // 陪伴猫咪图标与呼吸光
+            HStack {
+                Spacer()
+                Text("🐾")
+                    .font(.system(size: 32))
+                    .shadow(color: Color(red: 0.79, green: 0.55, blue: 0.25).opacity(0.3), radius: 8, x: 0, y: 0)
+                Spacer()
+            }
+
+            Spacer()
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text("\(entry.todayMinutes) min")
+                    .font(.system(size: 20, weight: .semibold, design: .rounded))
+                    .foregroundColor(Color(red: 0.95, green: 0.70, blue: 0.48))
+
+                Text(entry.streakDays > 0 ? "连续相伴 \(entry.streakDays) 天" : "今日专注时光")
+                    .font(.system(size: 10))
+                    .foregroundColor(Color(red: 0.64, green: 0.59, blue: 0.55))
+            }
+        }
+        .padding(12)
+    }
+}
+
+// MARK: - Medium Widget (长条手账便签风格)
+struct MediumWidgetView: View {
+    let entry: GlimWidgetEntry
+
+    var body: some View {
+        HStack(spacing: 16) {
+            // 左侧小猫与时长
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 4) {
+                    Text(entry.catName)
+                        .font(.system(size: 14, weight: .medium, design: .serif))
+                        .foregroundColor(Color(red: 0.94, green: 0.91, blue: 0.86))
+                    Text("· 形态 \(entry.formLevel)")
+                        .font(.system(size: 11))
+                        .foregroundColor(Color(red: 0.64, green: 0.59, blue: 0.55))
+                }
+
+                Spacer()
+
+                HStack(alignment: .bottom, spacing: 4) {
+                    Text("\(entry.todayMinutes)")
+                        .font(.system(size: 32, weight: .semibold, design: .rounded))
+                        .foregroundColor(Color(red: 0.95, green: 0.70, blue: 0.48))
+                    Text("分钟")
+                        .font(.system(size: 12))
+                        .foregroundColor(Color(red: 0.64, green: 0.59, blue: 0.55))
+                        .padding(.bottom, 6)
+                }
+
+                Text(entry.streakDays > 0 ? "已并肩度过 \(entry.streakDays) 天" : "温和专注，不疾不徐")
+                    .font(.system(size: 11))
+                    .foregroundColor(Color(red: 0.64, green: 0.59, blue: 0.55))
+            }
+
+            Divider()
+                .background(Color.white.opacity(0.1))
+
+            // 右侧今日手账暖心语录
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text("今日猫咪手账")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundColor(Color(red: 0.94, green: 0.70, blue: 0.48))
+                    Spacer()
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 10))
+                        .foregroundColor(Color(red: 0.94, green: 0.70, blue: 0.48).opacity(0.8))
+                }
+
+                Text(entry.todaySentence)
+                    .font(.system(size: 12, design: .serif))
+                    .foregroundColor(Color(red: 0.88, green: 0.85, blue: 0.80))
+                    .lineSpacing(4)
+                    .lineLimit(3)
+
+                Spacer()
+
+                Text("打开 Glim 继续相伴 ›")
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundColor(Color(red: 0.64, green: 0.59, blue: 0.55))
+            }
+        }
+        .padding(14)
+    }
+}
+
+// MARK: - Widget Definition
+@main
+struct GlimWidget: Widget {
+    let kind: String = "GlimWidget"
+
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: kind, provider: GlimTimelineProvider()) { entry in
+            GlimWidgetEntryView(entry: entry)
+        }
+        .configurationDisplayName("Glim 专注小猫")
+        .description("静静陪伴在你桌面的水彩小猫，记录每一步温柔时光。")
+        .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}

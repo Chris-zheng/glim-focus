@@ -219,8 +219,8 @@
     <string name="guide_skip">Maybe later</string>
     <string name="first_run_hint">Your first session — just five minutes.</string>
     <string name="first_duration_title">How long would you like to focus?</string>
-    <string name="eyeopening_praise">It opened its eyes for the first time</string>
-    <string name="naming_ask">Would you like to name it?</string>
+    <string name="eyeopening_praise">During this quiet time, all was peaceful.\nThis watercolor cat opened its eyes for the first time thanks to your focus.\nFrom this moment, it is your writing and study companion.</string>
+    <string name="naming_ask">Please give it a name:</string>
 
     <!-- Home tips (rotate after onboarding) -->
     <string name="tip_skin">Small goals unlock new skins for your cat</string>

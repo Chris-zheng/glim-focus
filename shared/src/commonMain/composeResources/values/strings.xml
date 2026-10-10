@@ -219,8 +219,8 @@
     <string name="guide_skip">以后再说</string>
     <string name="first_run_hint">第一轮，就五分钟。</string>
     <string name="first_duration_title">你想专注多久呢？</string>
-    <string name="eyeopening_praise">它第一次睁开了眼</string>
-    <string name="naming_ask">要给它起个名字吗？</string>
+    <string name="eyeopening_praise">在过去的时光里，周围很安静。\n这只水彩小猫因为你的专注而第一次睁开双眼。\n从这一秒起，它不再是代码，而是你的写字搭子。</string>
+    <string name="naming_ask">请为它起一个名字吧：</string>
 
     <!-- 主页 Tips（引导完成后轮换） -->
     <string name="tip_skin">达成一些小目标，它会有新的模样</string>

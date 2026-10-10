@@ -158,6 +158,19 @@ class FocusSessionManager(
         val unlocked = if (adult) unlockCommonSkins() ?: unlockRareAndLegend() else null
         if (!adult) ensureDefaultFormOwned()
 
+        // 桌面小组件轻量快照同步（WidgetKit / Android Glance / AppWidget）
+        com.chaozheng.glim.domain.widget.syncWidgetSnapshot(
+            com.chaozheng.glim.domain.widget.WidgetSnapshot(
+                todayMinutes = (focusRepository.todaySeconds(endedAt) / 60).toInt(),
+                formLevel = SkinCatalog.formFromCompletedMinutes(newCompletedMinutes),
+                catName = cat.name.orEmpty(),
+                awakened = cat.awakened || completed,
+                todaySentence = sentence.orEmpty(),
+                currentStreakDays = currentStreakDays(),
+                lastUpdatedMillis = endedAt,
+            )
+        )
+
         return FocusResult(
             actualSeconds = actualSeconds,
             expEarned = exp,

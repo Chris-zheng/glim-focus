@@ -15,6 +15,17 @@
         <receiver
             android:name="com.chaozheng.glim.util.CompanionReminderReceiver"
             android:exported="false" />
+        <receiver
+            android:name="com.chaozheng.glim.widget.GlimAppWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.chaozheng.glim.ACTION_WIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glim_app_widget_info" />
+        </receiver>
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

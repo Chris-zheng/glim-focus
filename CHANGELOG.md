@@ -94,10 +94,31 @@
     - **右下侧**：静默退让的 5 秒安全长按道别胶囊；
   - 完美契合 TikTok / YouTube“15 秒 MagSafe 伴学 ASMR”镜头脚本呈现。
 
-### 后续演进计划（Stage 4+）
-- **待办任务 1**：iOS WidgetKit 桌面微光小组件与 Android Glance 桌面微件，为 App Store 与 Google Play 打造深度系统集成亮点；
-- **待办任务 2**：Android Material You 动态色彩适配；
-- **待办任务 3**：TikTok / YouTube 社媒短视频素材批量分发（15s 无催促 StandBy 伴学 ASMR + 20s 痛点反差脚本）。
+### 睁眼命名仪式感、桌面小组件与社媒工业化 SOP（阶段四与阶段五 · 2026-10-10）
+- **睁眼时刻与仪式感命名（`EyeOpeningScreen.kt`）**：
+  - 接入温润手账卡片 `CozyCard` 与和纸胶带装饰，排版留白与呼吸感全面提升；
+  - 接入治愈系诗意文案：“在过去的时光里，周围很安静。这只水彩小猫因为你的专注而第一次睁开双眼。从这一秒起，它不再是代码，而是你的写字搭子。请为它起一个名字吧：”；
+  - 命名确认即刻触发 40Hz 肉感低频猫咪打呼噜微震（`playCatPurrHaptic`），完成初次羁绊建立。
+- **跨平台桌面小组件深度系统集成（iOS WidgetKit & Android AppWidget）**：
+  - **轻量快照跨进程数据桥（`WidgetSnapshot.kt`）**：
+    - 在 Compose Multiplatform 中定义 `WidgetSnapshot` 与 `syncWidgetSnapshot()` 跨平台接口；
+    - Android 端持久化至 `glim_widget_prefs` 并广播唤起小组件刷新；iOS 端持久化至 AppGroup `group.com.chaozheng.glim` 共享 `UserDefaults`；
+    - `FocusSessionManager.settleAndRecord` 结算时自动同步最新今日专注分钟数、猫咪形态、名字、今日手账金句与连续天数；
+  - **iOS WidgetKit 原生实现（`iosApp/GlimWidget/GlimWidget.swift`）**：
+    - 支持 `.systemSmall`（微光月亮 + 陪伴小猫 + 今日时长）与 `.systemMedium`（长条手账便签风格）；
+    - 接入 `.containerBackground(.black, for: .widget)`，原生完美适配 iOS 17 StandBy 待机红黑夜光模式；
+  - **Android 桌面微件原生实现（`androidApp`）**：
+    - 落地 `GlimAppWidgetProvider`、`glim_app_widget_small.xml`、`glim_app_widget_info.xml` 与超椭圆背景 `widget_background.xml`；
+    - 支持一键点击直达主页并保持系统极致省电。
+- **社媒短视频工业化 SOP 与爆款脚本库（`docs/05-市场与宣发/社媒短视频工业化SOP与爆款脚本库.md`）**：
+  - 整理完成 4 组精确到秒的分镜头脚本库（情绪痛点反差型、MagSafe StandBy 极简伴学 Loop、深夜纸条破防流、睁眼命名仪式感）；
+  - 梳理单人工业化制作工作流：B-roll 素材库 4 大机位拍摄指南、ElevenLabs 耳语级温润音色参数预设、CapCut/剪映暖胶片调色预设；
+  - 制定 YouTube “Cat & Rain · 1 Hour Cozy Study Session”长尾伴学视频录制与留存策略。
+
+### 后续演进计划（Stage 6+）
+- **待办任务 1**：依据用户留存数据，评估在 iOS 端追加 Live Activity 灵动岛实时陪伴进程；
+- **待办任务 2**：Android Material You 动态色彩提取与可变色调深化；
+- **待办任务 3**：依据 SOP 拍摄首批 3 条 TikTok / 小红书实操视频并监控完播率。
 
 
 

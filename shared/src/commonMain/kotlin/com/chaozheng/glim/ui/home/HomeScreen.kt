@@ -16,13 +16,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.unit.sp
+import com.chaozheng.glim.design.cozy.CozyCard
+import com.chaozheng.glim.design.cozy.squishyClick
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -470,16 +476,23 @@ fun HomeScreen(
         val isGuessShown = guess != null && catLineTap == 0 && catLine == null &&
             topIntentId == null && traceIntent == null
         displayLine?.let { line ->
-            Text(
-                text = line,
-                style = MaterialTheme.typography.bodyMedium,
-                color = GlimColors.Ink,
-                textAlign = TextAlign.Center,
+            Box(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
-                    .padding(top = 120.dp, start = 32.dp, end = 32.dp)
-                    .clickable(onClick = if (isGuessShown) onStartFocus else onCatTap),
-            )
+                    .padding(top = 114.dp, start = 28.dp, end = 28.dp)
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(GlimColors.CardWarm.copy(alpha = 0.90f))
+                    .border(0.8.dp, GlimColors.CardBorderWarm, RoundedCornerShape(22.dp))
+                    .clickable(onClick = if (isGuessShown) onStartFocus else onCatTap)
+                    .padding(horizontal = 20.dp, vertical = 10.dp),
+            ) {
+                Text(
+                    text = line,
+                    style = MaterialTheme.typography.bodyMedium.copy(letterSpacing = 0.3.sp),
+                    color = GlimColors.Ink,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
 
         // 节拍的"动手"部分：D2 一键复刻 / D6 时间线与分享 / D7 进日记。
@@ -549,45 +562,95 @@ fun HomeScreen(
                 .padding(horizontal = 24.dp, vertical = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
-                text = "${cat?.name?.takeIf { it.isNotBlank() } ?: stringResource(formNameRes(form))} · ${stringResource(Res.string.skin_maine_coon)}",
-                style = MaterialTheme.typography.titleMedium,
-                color = GlimColors.Ink,
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = stringResource(Res.string.home_today_minutes, todayMinutes / 60),
-                style = MaterialTheme.typography.titleLarge,
-                color = GlimColors.Ink,
-            )
-            Spacer(Modifier.height(20.dp))
+            CozyCard(
+                modifier = Modifier.fillMaxWidth(),
+                cornerRadius = 24.dp,
+                elevation = 2.dp,
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        text = "${cat?.name?.takeIf { it.isNotBlank() } ?: stringResource(formNameRes(form))} · ${stringResource(Res.string.skin_maine_coon)}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = GlimColors.InkSub,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(Res.string.home_today_minutes, todayMinutes / 60),
+                        style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp),
+                        color = GlimColors.Ink,
+                    )
+                }
+            }
+            Spacer(Modifier.height(16.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                FilledTonalButton(
-                    onClick = onOpenStats,
-                    modifier = Modifier.height(56.dp),
+                Box(
+                    modifier = Modifier
+                        .size(56.dp)
+                        .shadow(
+                            elevation = 2.dp,
+                            shape = CircleShape,
+                            ambientColor = GlimColors.ShadowWarm,
+                            spotColor = GlimColors.ShadowWarm,
+                        )
+                        .clip(CircleShape)
+                        .background(GlimColors.CardWarm)
+                        .border(0.8.dp, GlimColors.CardBorderWarm, CircleShape)
+                        .squishyClick(onClick = onOpenStats),
+                    contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         imageVector = GlimIcons.Trophy,
                         contentDescription = stringResource(Res.string.stats_title),
+                        tint = GlimColors.Ink,
                     )
                 }
-                Button(
-                    onClick = onStartFocus,
-                    modifier = Modifier.weight(1f).height(56.dp),
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(56.dp)
+                        .shadow(
+                            elevation = 3.dp,
+                            shape = RoundedCornerShape(28.dp),
+                            ambientColor = GlimColors.ShadowWarm,
+                            spotColor = GlimColors.ShadowWarm,
+                        )
+                        .clip(RoundedCornerShape(28.dp))
+                        .background(GlimColors.CreamOrange)
+                        .squishyClick(onClick = onStartFocus),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Text(stringResource(Res.string.home_start_focus), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = stringResource(Res.string.home_start_focus),
+                        style = MaterialTheme.typography.titleMedium.copy(letterSpacing = 0.8.sp),
+                        color = GlimColors.Ink,
+                    )
                 }
-                FilledTonalButton(
-                    onClick = onOpenAccount,
-                    modifier = Modifier.height(56.dp),
+                Box(
+                    modifier = Modifier
+                        .size(56.dp)
+                        .shadow(
+                            elevation = 2.dp,
+                            shape = CircleShape,
+                            ambientColor = GlimColors.ShadowWarm,
+                            spotColor = GlimColors.ShadowWarm,
+                        )
+                        .clip(CircleShape)
+                        .background(GlimColors.CardWarm)
+                        .border(0.8.dp, GlimColors.CardBorderWarm, CircleShape)
+                        .squishyClick(onClick = onOpenAccount),
+                    contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         imageVector = GlimIcons.Settings,
                         contentDescription = stringResource(Res.string.account_title),
+                        tint = GlimColors.Ink,
                     )
                 }
             }

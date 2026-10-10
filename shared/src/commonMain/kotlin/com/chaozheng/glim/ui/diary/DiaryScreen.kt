@@ -30,10 +30,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.chaozheng.glim.data.DiaryRepository
 import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.data.LetterRepository
 import com.chaozheng.glim.design.GlimColors
+import com.chaozheng.glim.design.cozy.CozyCard
+import com.chaozheng.glim.design.cozy.WashiTape
 import com.chaozheng.glim.design.readableWidth
 import com.chaozheng.glim.domain.review.reviewEligible
 import com.chaozheng.glim.util.maybeRequestAppReview
@@ -140,52 +143,86 @@ fun DiaryScreen(
 /** 灯下信卡片（E-04）：本周来信，猫的视角周报 */
 @Composable
 private fun LetterCard(letter: CatLetterEntity) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(GlimColors.CreamOrange.copy(alpha = 0.18f))
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+    CozyCard(
+        modifier = Modifier.fillMaxWidth(),
+        cornerRadius = 24.dp,
+        backgroundColor = GlimColors.CardWarm,
+        borderColor = GlimColors.CreamOrange.copy(alpha = 0.40f),
+        elevation = 3.dp,
     ) {
-        Text(
-            text = stringResource(Res.string.letter_title),
-            style = MaterialTheme.typography.labelSmall,
-            color = GlimColors.CreamOrangeDark,
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = letter.weekStart,
-            style = MaterialTheme.typography.labelSmall,
-            color = GlimColors.InkSub,
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = letter.content,
-            style = MaterialTheme.typography.bodyLarge,
-            color = GlimColors.Ink,
-        )
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 20.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(Res.string.letter_title),
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp),
+                    color = GlimColors.CreamOrangeDark,
+                )
+                WashiTape(
+                    width = 44.dp,
+                    height = 11.dp,
+                    color = GlimColors.WashiOrange,
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = letter.weekStart,
+                style = MaterialTheme.typography.labelSmall,
+                color = GlimColors.InkMuted,
+            )
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = letter.content,
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    lineHeight = 26.sp,
+                    letterSpacing = 0.4.sp,
+                ),
+                color = GlimColors.Ink,
+            )
+        }
     }
 }
 
 @Composable
 private fun DiaryEntryCard(entry: CatDiaryEntity) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(GlimColors.PaperLight.copy(alpha = 0.5f))
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+    CozyCard(
+        modifier = Modifier.fillMaxWidth(),
+        cornerRadius = 20.dp,
+        elevation = 1.dp,
     ) {
-        Text(
-            text = entry.date,
-            style = MaterialTheme.typography.labelSmall,
-            color = GlimColors.InkSub,
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = entry.sentence,
-            style = MaterialTheme.typography.bodyLarge,
-            color = GlimColors.Ink,
-        )
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = entry.date,
+                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.6.sp),
+                    color = GlimColors.InkMuted,
+                )
+                WashiTape(
+                    width = 36.dp,
+                    height = 9.dp,
+                    color = GlimColors.WashiGreen,
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = entry.sentence,
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    lineHeight = 26.sp,
+                    letterSpacing = 0.3.sp,
+                ),
+                color = GlimColors.Ink,
+            )
+        }
     }
 }

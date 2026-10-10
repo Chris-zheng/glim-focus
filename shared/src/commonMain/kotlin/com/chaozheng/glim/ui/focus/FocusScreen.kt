@@ -34,12 +34,16 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.unit.sp
+import com.chaozheng.glim.design.cozy.squishyClick
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -582,11 +586,27 @@ private fun SetupContent(
                 Spacer(Modifier.height(14.dp))
             }
 
-            Button(
-                onClick = onStart,
-                modifier = Modifier.readableWidth().fillMaxWidth().height(56.dp),
+            Box(
+                modifier = Modifier
+                    .readableWidth()
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .shadow(
+                        elevation = 3.dp,
+                        shape = RoundedCornerShape(28.dp),
+                        ambientColor = GlimColors.ShadowWarm,
+                        spotColor = GlimColors.ShadowWarm,
+                    )
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(GlimColors.CreamOrange)
+                    .squishyClick(onClick = onStart),
+                contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(Res.string.focus_start), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = stringResource(Res.string.focus_start),
+                    style = MaterialTheme.typography.titleMedium.copy(letterSpacing = 0.8.sp),
+                    color = GlimColors.Ink,
+                )
             }
         }
     }
@@ -626,23 +646,22 @@ private fun PawGuideBubble(onDone: () -> Unit) {
     }
 }
 
-/** 意图轻量胶囊：彩色圆点 + 文字，选中弱着色（替代重 Chip） */
+/** 意图轻量胶囊：彩色圆点 + 文字，温润米白底与微光选中态 */
 @Composable
 private fun IntentPill(
     intent: FocusIntent,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val textColor = if (selected) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
-    }
+    val textColor = if (selected) GlimColors.Ink else GlimColors.InkSub
+    val bgColor = if (selected) GlimColors.CreamOrange.copy(alpha = 0.24f) else GlimColors.CardWarm.copy(alpha = 0.70f)
+    val borderColor = if (selected) GlimColors.CreamOrangeDark.copy(alpha = 0.50f) else GlimColors.CardBorderWarm
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .clickable(onClick = onClick)
-            .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else Color.Transparent)
+            .background(bgColor)
+            .border(0.8.dp, borderColor, RoundedCornerShape(50))
+            .squishyClick(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -659,17 +678,16 @@ private fun DurationPill(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val textColor = if (selected) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
-    }
+    val textColor = if (selected) GlimColors.Ink else GlimColors.InkSub
+    val bgColor = if (selected) GlimColors.CreamOrange.copy(alpha = 0.24f) else GlimColors.CardWarm.copy(alpha = 0.70f)
+    val borderColor = if (selected) GlimColors.CreamOrangeDark.copy(alpha = 0.50f) else GlimColors.CardBorderWarm
     Text(
         text = text,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .clickable(onClick = onClick)
-            .background(if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else Color.Transparent)
+            .background(bgColor)
+            .border(0.8.dp, borderColor, RoundedCornerShape(50))
+            .squishyClick(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 9.dp),
         style = MaterialTheme.typography.bodyMedium,
         color = textColor,

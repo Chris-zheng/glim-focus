@@ -19,9 +19,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.ui.unit.sp
+import com.chaozheng.glim.design.PawPrintIcon
+import com.chaozheng.glim.design.cozy.CozyCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -195,71 +199,117 @@ fun AchievementScreen(
         }
         Spacer(Modifier.height(12.dp))
 
-        // —— 今日 / 本周 / 累计 三段式（防"今日看着像累计"的歧义：各自独立成行，一眼分清）——
-        Text(
-            text = stringResource(Res.string.stats_today, todaySecs / 60),
-            style = MaterialTheme.typography.titleLarge,
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = stringResource(Res.string.stats_total, weekTotal / 60),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
-        )
-        Spacer(Modifier.height(4.dp))
-        Text(
-            text = stringResource(Res.string.stats_all_time, totalSeconds / 60),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
-        )
+        // —— 今日 / 本周 / 累计 三段式手账卡片 ——
+        CozyCard(
+            modifier = Modifier.fillMaxWidth(),
+            cornerRadius = 24.dp,
+            elevation = 2.dp,
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = stringResource(Res.string.stats_today, todaySecs / 60),
+                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp),
+                    color = GlimColors.Ink,
+                )
+                Spacer(Modifier.height(6.dp))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(Res.string.stats_total, weekTotal / 60),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = GlimColors.InkSub,
+                    )
+                    Text("·", color = GlimColors.InkMuted)
+                    Text(
+                        text = stringResource(Res.string.stats_all_time, totalSeconds / 60),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = GlimColors.InkMuted,
+                    )
+                }
+            }
+        }
         Spacer(Modifier.height(20.dp))
 
         // —— 专注指纹（E-05）：每次会话一笔，独一无二 ——
         FingerprintCard(sessions = sessions)
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(20.dp))
 
-        // —— 月度热力图（近 35 天）——
-        Text(stringResource(Res.string.stats_heatmap), style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(12.dp))
-        if (!loaded) {
-            Text("…", style = MaterialTheme.typography.titleLarge)
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                for (row in 0 until 7) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        for (col in 0 until 5) {
-                            val offset = col * 7 + row
-                            if (offset < HEAT_DAYS) {
-                                val day = todayKey - (HEAT_DAYS - 1 - offset)
-                                val minutes = (secondsByDay[day] ?: 0L) / 60
-                                HeatCell(minutes = minutes.toInt())
-                            } else {
-                                Spacer(Modifier.size(14.dp))
+        // —— 月度热力图（近 35 天猫咪足迹步道）——
+        CozyCard(
+            modifier = Modifier.fillMaxWidth(),
+            cornerRadius = 24.dp,
+            elevation = 2.dp,
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
+            ) {
+                Text(
+                    text = stringResource(Res.string.stats_heatmap),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = GlimColors.Ink,
+                )
+                Spacer(Modifier.height(14.dp))
+                if (!loaded) {
+                    Text("…", style = MaterialTheme.typography.titleLarge)
+                } else {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        for (row in 0 until 7) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                for (col in 0 until 5) {
+                                    val offset = col * 7 + row
+                                    if (offset < HEAT_DAYS) {
+                                        val day = todayKey - (HEAT_DAYS - 1 - offset)
+                                        val minutes = (secondsByDay[day] ?: 0L) / 60
+                                        HeatCell(minutes = minutes.toInt())
+                                    } else {
+                                        Spacer(Modifier.size(16.dp))
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
         }
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(20.dp))
 
-        // —— 会话 / 连续 / 主意图（周维度明细；总分钟数已在页面顶部三段式展示）——
-        Text(
-            text = pluralStringResource(Res.plurals.stats_sessions, weekCount, weekCount),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
-        )
-        Text(
-            text = stringResource(Res.string.stats_streak, computeStreak(secondsByDay, todayKey)),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
-        )
-        topIntent?.let {
-            Text(
-                text = stringResource(Res.string.stats_intent, stringResource(intentNameRes(it))),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
-            )
+        // —— 会话 / 连续 / 主意图（周维度明细）——
+        CozyCard(
+            modifier = Modifier.fillMaxWidth(),
+            cornerRadius = 20.dp,
+            elevation = 1.dp,
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = pluralStringResource(Res.plurals.stats_sessions, weekCount, weekCount),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = GlimColors.Ink,
+                )
+                Text(
+                    text = stringResource(Res.string.stats_streak, computeStreak(secondsByDay, todayKey)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = GlimColors.Ink,
+                )
+                topIntent?.let {
+                    Text(
+                        text = stringResource(Res.string.stats_intent, stringResource(intentNameRes(it))),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = GlimColors.Ink,
+                    )
+                }
+            }
         }
         // 成长日记周卡雏形（v1.0）：一键分享本周陪伴
         Spacer(Modifier.height(14.dp))
@@ -498,19 +548,30 @@ private fun SkinChip(
 
 @Composable
 private fun HeatCell(minutes: Int) {
-    val color = when {
-        minutes <= 0 -> GlimColors.PaperDark.copy(alpha = 0.15f)
-        minutes < 30 -> GlimColors.CreamOrange.copy(alpha = 0.30f)
-        minutes < 60 -> GlimColors.CreamOrange.copy(alpha = 0.55f)
-        minutes < 120 -> GlimColors.CreamOrange.copy(alpha = 0.80f)
-        else -> GlimColors.CreamOrange
+    if (minutes <= 0) {
+        Box(
+            modifier = Modifier.size(16.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(7.dp)
+                    .clip(CircleShape)
+                    .background(GlimColors.PaperDark.copy(alpha = 0.08f)),
+            )
+        }
+    } else {
+        val pawColor = when {
+            minutes < 30 -> GlimColors.CreamOrange.copy(alpha = 0.45f)
+            minutes < 60 -> GlimColors.CreamOrange.copy(alpha = 0.70f)
+            minutes < 120 -> GlimColors.CreamOrangeDark
+            else -> GlimColors.CreamOrangeDark
+        }
+        PawPrintIcon(
+            color = pawColor,
+            modifier = Modifier.size(16.dp),
+        )
     }
-    Box(
-        modifier = Modifier
-            .size(14.dp)
-            .clip(RoundedCornerShape(4.dp))
-            .background(color),
-    )
 }
 
 /** 连续天数：从今天（或昨天）往前数有专注记录的天数 */

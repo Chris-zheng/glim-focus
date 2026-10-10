@@ -8,32 +8,51 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.lxgw_wenkai_regular
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.Font
 
 /**
- * 品牌色板 v2（《UI 视觉设计规范与仪式感设计 v1》§三）
- * 文艺暖色五色系：暖米白 × 奶油橘 × 暖棕墨 × 蓝灰 × 暖金光
- * 日景/夜景双值，光感统一右上光源
+ * 品牌色板 v2（高级温柔日系手账暖色系）
+ * 燕麦奶白 × 奶油橘 × 冷杉深茶褐 × 烤栗暖棕 × 暖金漫反射
+ * 日景/夜景双值，温润手账质感
  */
 object GlimColors {
-    // —— 基底 Paper（页面底色）——
-    val PaperLight = Color(0xFFF7F1E8)   // 暖米白（日景）
+    // —— 基底 Paper（页面底色，燕麦奶油棉纸感）——
+    val PaperLight = Color(0xFFFBF7F0)   // 燕麦暖米白（日景，更温润、手账棉纸质感）
     val PaperDark = Color(0xFF20242E)    // 墨蓝夜（夜景）
+
+    // —— 手账卡片温润质感色（纯净奶白与微描边）——
+    val CardWarm = Color(0xFFFFFDF9)         // 烤奶白卡片底色（高纯净度手账感）
+    val CardWarmDark = Color(0xFF282D3A)     // 暗夜柔焦卡片底色
+    val CardBorderWarm = Color(0x47EDE4D6)   // 极细暖色微描边（日景）
+    val CardBorderDark = Color(0x336E86A8)   // 暗夜微描边
+
+    // —— 暖调漫反射阴影色（告别冷灰死黑阴影）——
+    val ShadowWarm = Color(0x1FC98B3F)       // 暖金漫反射微阴影
+    val ShadowWarmDark = Color(0x40000000)
+
+    // —— 和纸胶带装饰 ——
+    val WashiOrange = Color(0x59F0B27A)      // 半透明和纸胶带奶油橘
+    val WashiGreen = Color(0x4D9CB89D)       // 半透明和纸胶带柔和苔绿
 
     // —— 主色 Cream-Orange（主按钮 / 光晕 / 强调）——
     val CreamOrange = Color(0xFFF0B27A)      // 奶油橘（日）
     val CreamOrangeDark = Color(0xFFC98B3F)  // 暖金（夜）
 
-    // —— 墨色 Ink（正文 / 图标，暖棕非纯黑）——
-    val Ink = Color(0xFF3A3630)
+    // —— 墨色 Ink（正文 / 图标，冷杉深茶褐非冷黑，告别生硬工业感）——
+    val Ink = Color(0xFF2D2725)
     val InkDark = Color(0xFFEFEAE0)
 
-    // —— 次墨 InkSub（次级文字）——
-    val InkSub = Color(0xFF6E6659)
+    // —— 次墨 InkSub（次级文字，烤栗暖棕）——
+    val InkSub = Color(0xFF756A63)
     val InkSubDark = Color(0xFFC3C8D2)
+
+    // —— 弱文字 InkMuted（时间戳 / 弱提示，燕麦暖灰，替代数码冷灰）——
+    val InkMuted = Color(0xFFA3978D)
+    val InkMutedDark = Color(0xFF8893A4)
 
     // —— 冷静蓝 Grey-Blue（次要信息 / 氛围点缀）——
     val GreyBlue = Color(0xFF9FB3C8)
@@ -95,17 +114,16 @@ private val Base = Typography()
 private fun glimTypography(): Typography {
     val wenkai = FontFamily(Font(Res.font.lxgw_wenkai_regular, FontWeight.Normal))
     return Typography(
-        displayLarge = Base.displayLarge.copy(fontFamily = wenkai),
-        displayMedium = Base.displayMedium.copy(fontFamily = wenkai),
-        displaySmall = Base.displaySmall.copy(fontFamily = wenkai),
-        headlineLarge = Base.headlineLarge.copy(fontFamily = wenkai),
-        headlineMedium = Base.headlineMedium.copy(fontFamily = wenkai),
-        headlineSmall = Base.headlineSmall.copy(fontFamily = wenkai),
-        titleLarge = Base.titleLarge.copy(fontFamily = wenkai),
-        // titleMedium(16sp) / titleSmall(14sp) 刻意保留系统无衬线：
-        // 文楷是细笔画手写体，这两档字号下笔锋收尖会被抗锯齿抹掉，小屏尤其糊；
-        // 且当前只打包 Regular 一个字重，加粗会走合成加粗，进一步糊成一团。
-        // 文艺感由 titleLarge 及以上（大标题 / 计时数字 / 仪式文案）承载。
+        displayLarge = Base.displayLarge.copy(fontFamily = wenkai, letterSpacing = 1.2.sp),
+        displayMedium = Base.displayMedium.copy(fontFamily = wenkai, letterSpacing = 1.0.sp),
+        displaySmall = Base.displaySmall.copy(fontFamily = wenkai, letterSpacing = 0.8.sp),
+        headlineLarge = Base.headlineLarge.copy(fontFamily = wenkai, letterSpacing = 0.8.sp),
+        headlineMedium = Base.headlineMedium.copy(fontFamily = wenkai, letterSpacing = 0.6.sp),
+        headlineSmall = Base.headlineSmall.copy(fontFamily = wenkai, letterSpacing = 0.5.sp),
+        titleLarge = Base.titleLarge.copy(fontFamily = wenkai, letterSpacing = 0.5.sp),
+        bodyLarge = Base.bodyLarge.copy(lineHeight = 24.sp, letterSpacing = 0.3.sp),
+        bodyMedium = Base.bodyMedium.copy(lineHeight = 22.sp, letterSpacing = 0.2.sp),
+        bodySmall = Base.bodySmall.copy(lineHeight = 18.sp, letterSpacing = 0.2.sp),
     )
 }
 

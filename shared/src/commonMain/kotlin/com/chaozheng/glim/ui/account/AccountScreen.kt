@@ -135,6 +135,7 @@ fun AccountScreen(
     var showAmbience by remember { mutableStateOf(false) }
     var showCardStyle by remember { mutableStateOf(false) }
     var showPaywall by remember { mutableStateOf(false) }
+    var showDesignSpike by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -481,6 +482,13 @@ fun AccountScreen(
                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
                     )
                 }
+                TextButton(onClick = { showDesignSpike = true }) {
+                    Text(
+                        text = "设计尖峰（纸纹 / 叠底 / 手账装饰）",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+                    )
+                }
                 TextButton(onClick = { showParallaxDemo = true }) {
                     Text(
                         text = "视差 Demo（2.5D 预研）",
@@ -524,6 +532,10 @@ fun AccountScreen(
 
         if (showAmbience) {
             com.chaozheng.glim.ui.ambience.AmbienceScreen(onBack = { showAmbience = false })
+        }
+
+        if (showDesignSpike) {
+            com.chaozheng.glim.ui.dev.DesignSpikeScreen(onBack = { showDesignSpike = false })
         }
 
         if (showParallaxDemo) {

@@ -375,4 +375,18 @@
     <string name="encounter_dust_2">Something moved in the light by the window, and it followed it for a moment.</string>
     <string name="encounter_play_1">You came in just as it was batting a ball of yarn aside.</string>
     <string name="encounter_play_2">It looked up mid-play, as if caught in the act.</string>
+    <string name="paywall_title">It was always here. Now you can see it whenever you like.</string>
+    <string name="paywall_benefit_ambience">Four ambiences</string>
+    <string name="paywall_benefit_ambience_sub">Rain, snow, fireflies, fireplace — same cat, a different world</string>
+    <string name="paywall_benefit_card">Three diary-card styles</string>
+    <string name="paywall_benefit_card_sub">Night lamp, kraft, film</string>
+    <string name="paywall_benefit_stamp">No mark</string>
+    <string name="paywall_benefit_stamp_sub">Your diary cards lose the little Glim stamp</string>
+    <string name="paywall_promise">Buy once. Everything added to Glim+ later is included.</string>
+    <string name="paywall_floor">No skins, no growth — those are always earned with focused time.</string>
+    <string name="paywall_buy">Buy once</string>
+    <string name="paywall_restore">Restore purchase</string>
+    <string name="paywall_footnote">A one-time purchase, not a subscription. Nothing renews.</string>
+    <string name="paywall_close">Close</string>
+    <string name="paywall_entry_from_share">Want a different style?</string>
 </resources>

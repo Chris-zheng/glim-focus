@@ -366,4 +366,18 @@
     <string name="encounter_dust_2">窗边有光在动，它跟着看了一会儿。</string>
     <string name="encounter_play_1">你进来的时候，它正把一颗线球拨到一边。</string>
     <string name="encounter_play_2">它叼着球抬起头，像是被你撞见了。</string>
+    <string name="paywall_title">它一直都在，只是现在，你能随时看见它。</string>
+    <string name="paywall_benefit_ambience">四套氛围</string>
+    <string name="paywall_benefit_ambience_sub">雨、雪、萤火、壁炉 —— 同一只猫，不同的世界</string>
+    <string name="paywall_benefit_card">三种日记卡版式</string>
+    <string name="paywall_benefit_card_sub">夜灯、牛皮纸、胶片</string>
+    <string name="paywall_benefit_stamp">去掉落款</string>
+    <string name="paywall_benefit_stamp_sub">日记卡上不再有「Glim」印章</string>
+    <string name="paywall_promise">买一次，以后新增的 Glim+ 内容都包含，不再收费。</string>
+    <string name="paywall_floor">不含任何皮肤与成长内容 —— 那些永远靠专注时间赚取。</string>
+    <string name="paywall_buy">一次买断</string>
+    <string name="paywall_restore">恢复购买</string>
+    <string name="paywall_footnote">一次性付费，不是订阅，不会自动续费。</string>
+    <string name="paywall_close">关闭</string>
+    <string name="paywall_entry_from_share">想换个版式？</string>
 </resources>

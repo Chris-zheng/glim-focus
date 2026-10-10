@@ -67,6 +67,7 @@ import com.chaozheng.glim.shared.generated.resources.settlement_words
 import com.chaozheng.glim.shared.generated.resources.week_card_minutes
 import com.chaozheng.glim.shared.generated.resources.encounter_dust_1
 import com.chaozheng.glim.shared.generated.resources.encounter_dust_2
+import com.chaozheng.glim.shared.generated.resources.paywall_entry_from_share
 import com.chaozheng.glim.shared.generated.resources.share_caption
 import com.chaozheng.glim.shared.generated.resources.share_moment
 import com.chaozheng.glim.ui.skins.catDisplayImageRes
@@ -75,6 +76,9 @@ import com.chaozheng.glim.ui.skins.formTransitionImageRes
 import com.chaozheng.glim.ui.skins.SkinUnlockDialog
 import com.chaozheng.glim.ui.skins.skinNameRes
 import com.chaozheng.glim.domain.card.CardStyleStore
+import com.chaozheng.glim.domain.pro.Entitlements
+import com.chaozheng.glim.util.prefsGetString
+import com.chaozheng.glim.util.prefsSetString
 import com.chaozheng.glim.domain.diary.RecentPicker
 import com.chaozheng.glim.domain.encounter.EncounterConfig
 import com.chaozheng.glim.domain.encounter.EncounterStore
@@ -97,6 +101,9 @@ import org.jetbrains.compose.resources.stringResource
  * 整幅场景 + 大数字时长 + EXP + 解锁/进化揭晓 + 猫咪心得，替代打断式弹窗。
  * 被见证（C5）：中断结算时台灯光闪一瞬，心得换为"它知道，但从不怪你"；当日第 3 次中断 → 蹭手。
  */
+/** 「第一次分享后弹一次付费墙」的一次性标记 */
+private const val KEY_PAYWALL_AFTER_SHARE = "paywall_after_share_v1"
+
 @OptIn(ExperimentalResourceApi::class)
 @Composable
 fun SettlementScreen(
@@ -140,6 +147,13 @@ fun SettlementScreen(
         headlineStyle = MaterialTheme.typography.titleLarge,
         markStyle = MaterialTheme.typography.bodyMedium,
     )
+
+    // Glim+ 付费墙（T3）。第一触点是「第一次想分享日记卡」那一刻 ——
+    // 不是第 7 天读信（那时的情绪是「被记住」，不是「想拥有」）。
+    // 而且**绝不打断分享本身**：先把分享面板调起来，付费墙在它背后，
+    // 用户关掉分享面板才看见。分享是唯一的获客回路，任何打断都是在买断自己的传播。
+    val isPro = remember { Entitlements.isPro() }
+    var showPaywall by remember { mutableStateOf(false) }
 
     // 偶遇（T11）：结算后 2% 概率撞见光尘。不给任何东西、不发通知，一天至多一次。
     // 结算页是整幅场景，换不了猫的姿态帧，所以这一处只会是光尘。
@@ -332,12 +346,26 @@ fun SettlementScreen(
                         shareCaption,
                     )
                 }
+                // 第一次分享之后、且仅此一次：把付费墙留在分享面板背后
+                if (FeatureFlags.PRO_ENABLED && !isPro && prefsGetString(KEY_PAYWALL_AFTER_SHARE) == null) {
+                    prefsSetString(KEY_PAYWALL_AFTER_SHARE, "1")
+                    showPaywall = true
+                }
             }) {
                 Text(
                     text = stringResource(Res.string.share_moment),
                     style = MaterialTheme.typography.bodyMedium,
                     color = GlimColors.SceneTextSoft,
                 )
+            }
+            if (FeatureFlags.PRO_ENABLED && !isPro) {
+                TextButton(onClick = { showPaywall = true }) {
+                    Text(
+                        text = stringResource(Res.string.paywall_entry_from_share),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = GlimColors.SceneTextSoft,
+                    )
+                }
             }
             Spacer(Modifier.height(8.dp))
             Button(
@@ -347,6 +375,21 @@ fun SettlementScreen(
             ) {
                 Text(stringResource(Res.string.settlement_done), style = MaterialTheme.typography.titleMedium)
             }
+        }
+
+        if (showPaywall) {
+            com.chaozheng.glim.ui.paywall.PaywallScreen(
+                form = form,
+                awakened = awakened,
+                skinId = skinId,
+                surface = "settlement_share",
+                // T2 接好 RevenueCat 之前：价格取不到、购买与恢复都还没有实现，
+                // 按钮因此置灰 —— 宁可是一扇明显关着的门，也不做一扇推不开的门。
+                priceText = null,
+                onPurchase = null,
+                onRestore = null,
+                onClose = { showPaywall = false },
+            )
         }
 
         // —— 进化全屏揭晓 overlay：transition 图整幅铺满，替代嵌在内容里的小图 ——

@@ -21,7 +21,14 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.sp
+import com.chaozheng.glim.design.drawArtworkMultiply
+import com.chaozheng.glim.design.drawPaperGrain
 import com.chaozheng.glim.design.drawPawPrint
+import com.chaozheng.glim.design.drawPhotoPaper
+import com.chaozheng.glim.design.drawPressedFrame
+import com.chaozheng.glim.design.drawStitchLine
+import com.chaozheng.glim.design.drawWashiTape
+import com.chaozheng.glim.design.rememberPaperGrain
 import com.chaozheng.glim.domain.card.CardStyle
 import com.chaozheng.glim.domain.card.CardStyleCatalog
 import kotlin.math.max
@@ -92,7 +99,8 @@ fun rememberPolaroidCardRenderer(
             defaultLayoutDirection = layoutDirection,
         )
     }
-    return remember(catImage, style, stamp, headlineStyle, markStyle, measurer) {
+    val grain = rememberPaperGrain()
+    return remember(catImage, style, stamp, headlineStyle, markStyle, measurer, grain) {
         PolaroidCardRenderer { headline, footnote ->
             val bitmap = ImageBitmap(POLAROID_W, POLAROID_H)
             val canvas = Canvas(bitmap)
@@ -102,7 +110,7 @@ fun rememberPolaroidCardRenderer(
                 canvas = canvas,
                 size = Size(POLAROID_W.toFloat(), POLAROID_H.toFloat()),
             ) {
-                drawPolaroid(catImage, style, stamp, headline, footnote, measurer, headlineStyle, markStyle)
+                drawPolaroid(catImage, grain, style, stamp, headline, footnote, measurer, headlineStyle, markStyle)
             }
             bitmap
         }
@@ -111,6 +119,7 @@ fun rememberPolaroidCardRenderer(
 
 private fun DrawScope.drawPolaroid(
     catImage: ImageBitmap,
+    grain: ImageBitmap,
     style: CardStyle,
     stamp: Boolean,
     headline: String,
@@ -122,45 +131,72 @@ private fun DrawScope.drawPolaroid(
     val w = size.width
     val h = size.height
     val paper = parseCardColor(style.paperHex)
+    val print = parseCardColor(style.printHex)
     val ink = parseCardColor(style.inkHex)
     val subInk = parseCardColor(style.subInkHex)
+    val darkPaper = paper.luminanceApprox() < 0.45f
 
+    // ① 台纸（+ 纸纹；深色台纸不铺，见 drawPaperGrain 的说明）
     drawRect(paper)
+    drawPaperGrain(grain, alpha = 0.55f, dark = darkPaper)
 
-    // 照片窗口：等比裁切填满，不拉伸 —— 水彩被压扁一眼就看得出来
+    // ② 相纸：照片自己的底。白底 artwork 必须落在浅色上叠底才成立。
+    //    颗粒感铺在相纸上 —— 深色版式的纸质感全靠这一层
     val win = polaroidWindow(w)
-    val scale = max(win.width / catImage.width, win.height / catImage.height)
-    val dw = catImage.width * scale
-    val dh = catImage.height * scale
-    val canvas = drawContext.canvas
-    canvas.save()
-    canvas.clipRect(win)
-    drawImage(
-        image = catImage,
-        dstOffset = IntOffset(
-            (win.left + (win.width - dw) / 2f).toInt(),
-            (win.top + (win.height - dh) / 2f).toInt(),
-        ),
-        dstSize = IntSize(dw.toInt(), dh.toInt()),
-    )
-    canvas.restore()
+    drawPhotoPaper(win, print)
+    drawPaperGrain(grain, rect = win, alpha = 0.6f)
 
-    // 窗口内一圈极淡的暗边：相纸是压在照片上的，没有这道边会像直接印上去
-    drawRect(
-        color = Color(0x1A000000),
-        topLeft = Offset(win.left, win.top),
-        size = Size(win.width, win.height),
-        style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3f),
+    // ③ 照片：正片叠底 —— 白底被相纸吃掉，水彩落在纸上，没有那块冷白方块
+    drawArtworkMultiply(catImage, win)
+
+    // ④ 压痕：不是边框，是相纸被压在台纸上的那道浅影
+    drawPressedFrame(
+        rect = win,
+        color = if (darkPaper) Color(0x33FFFFFF) else Color(0x1A3A3630),
+        inset = 5f,
+        strokeWidth = 2f,
     )
 
-    // 胶片齿孔（film 版式）：画在左右两条留白上
+    // ⑤ 胶片齿孔（film 专用）
     if (style.sprockets) {
         drawSprockets(w, h, ink.copy(alpha = 0.22f))
+    }
+
+    // ⑥ 和纸胶带：斜着压住上面两角，像真的把照片贴上去。
+    //    每张卡最多两件装饰 —— 胶片版有齿孔，就不再贴胶带
+    style.tapeAHex?.let {
+        drawWashiTape(
+            topLeft = Offset(POLAROID_PAD * 0.4f, POLAROID_PAD * 0.55f),
+            width = w * 0.24f,
+            height = h * 0.032f,
+            degrees = -21f,
+            color = parseCardColor(it),
+        )
+    }
+    style.tapeBHex?.let {
+        // 旋转是绕 topLeft 转的：靠右放要把宽度和旋转一起算进去，否则会甩出卡片外
+        drawWashiTape(
+            topLeft = Offset(w - POLAROID_PAD * 1.1f - w * 0.2f, POLAROID_PAD * 0.3f),
+            width = w * 0.2f,
+            height = h * 0.03f,
+            degrees = 13f,
+            color = parseCardColor(it),
+        )
     }
 
     val captionTop = win.bottom
     val captionH = h - captionTop
     val maxTextW = (w - POLAROID_PAD * 2.4f).toInt()
+
+    // ⑦ 车缝线：把照片区与手写区分开，代替一条冷冰冰的分隔线
+    drawStitchLine(
+        start = Offset(POLAROID_PAD * 1.2f, captionTop + captionH * 0.1f),
+        length = w - POLAROID_PAD * 2.4f,
+        color = subInk.copy(alpha = 0.45f),
+        dash = 11f,
+        gap = 11f,
+        strokeWidth = 2.4f,
+    )
 
     if (headline.isNotBlank()) {
         val size = polaroidHeadlineSize(headline.length)
@@ -174,7 +210,7 @@ private fun DrawScope.drawPolaroid(
             ),
             constraints = Constraints(maxWidth = maxTextW),
         )
-        val top = captionTop + captionH * 0.22f
+        val top = captionTop + captionH * 0.26f
         drawText(head, topLeft = Offset((w - head.size.width) / 2f, top))
 
         if (!footnote.isNullOrBlank()) {
@@ -183,13 +219,12 @@ private fun DrawScope.drawPolaroid(
                 style = markStyle.copy(fontSize = 30.sp, color = subInk, textAlign = TextAlign.Center),
                 constraints = Constraints(maxWidth = maxTextW),
             )
-            val noteTop = top + head.size.height + captionH * 0.08f
+            val noteTop = top + head.size.height + captionH * 0.07f
             drawText(note, topLeft = Offset((w - note.size.width) / 2f, noteTop))
         }
     }
 
-    // 落款印章：未购买时强制盖（这就是免费版式的代价，也是获客回路本身）。
-    // 位置固定在右下角，不随文字长度浮动。
+    // ⑧ 落款印章：未购买时强制盖（免费版式的代价，也是获客回路本身）
     if (stamp) {
         val markText = measurer.measure(
             text = "Glim",
@@ -207,6 +242,9 @@ private fun DrawScope.drawPolaroid(
         drawText(markText, topLeft = Offset(right - markText.size.width, baseY))
     }
 }
+
+/** 粗略亮度：只用来判断这张台纸是深是浅，不需要精确的感知亮度公式 */
+private fun Color.luminanceApprox(): Float = red * 0.299f + green * 0.587f + blue * 0.114f
 
 /** 胶片齿孔：左右各一列圆角小格 */
 private fun DrawScope.drawSprockets(w: Float, h: Float, color: Color) {

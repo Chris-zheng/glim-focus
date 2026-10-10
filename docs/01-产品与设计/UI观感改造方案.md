@@ -190,8 +190,8 @@ fun Modifier.paperGrain(grain: ImageBitmap) = drawWithCache {
 
 | 批次 | 内容 | 工时 | 依赖 |
 | :--- | :--- | ---: | :--- |
-| **D0 地基** | 正片叠底 + 纸纹 + `PaperCard` + 四个装饰 primitive（提成 `design/Paper.kt`） | 1.5 天 | 无 |
-| **D1 日记卡** | 四版式重做 + 分享出图同步 | 1 天 | D0 |
+| ~~**D0 地基**~~ ✅ | 正片叠底 + 纸纹 + `PaperCard` + 四个装饰 primitive（`design/Paper.kt`） | 1.5 天 | 无 |
+| ~~**D1 日记卡**~~ ✅ | 四版式重做（各配相纸与胶带色）+ 分享出图同步 | 1 天 | D0 |
 | **D2 日记页** | 条目手账化 + 空状态插画 | 1.5 天 | D0 |
 | **D3 成就页** | 卡片化 + 印章格热力图 | 1 天 | D0 |
 | **D4 设置/付费墙/首页** | 卡片化 + 对齐统一 | 1 天 | D0 |
@@ -231,5 +231,11 @@ fun Modifier.paperGrain(grain: ImageBitmap) = drawWithCache {
 - [Compose `ImageShader` 文档](https://composables.com/docs/androidx.compose.ui/ui-graphics/functions/ImageShader) —— 平铺需显式传 `TileMode.Repeated`
 
 ## 十、修订记录
+
+- **2026-10-10（当日晚）**：**D0 / D1 已落地**（PR #77）。实现中修正了方案里两处想当然：
+  1. 深色台纸**不能铺近白噪点**——`Screen` 会把墨色洗成中灰（夜灯版第一版就是这样）。
+     改为深色版式只在浅色相纸上铺颗粒，台纸保持纯色。
+  2. 正片叠底在深色台纸上会把整张照片压黑，因此每个版式必须另有一层**相纸色**
+     （`printHex`），照片先落在它上面。新增不变量测试：相纸亮度必须高于台纸且 > 0.8。
 
 - **2026-10-10**：新建。诊断六条、方向「纸/物/痕」、地基四件已真机验证，落地 6.5 天。

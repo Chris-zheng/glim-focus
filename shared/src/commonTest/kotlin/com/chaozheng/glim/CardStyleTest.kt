@@ -23,6 +23,15 @@ import kotlin.test.assertTrue
  */
 class CardStyleTest {
 
+    /** 粗略亮度，够判断深浅 */
+    private fun luminanceOf(hex: String): Float {
+        val v = hex.removePrefix("#").toLong(16)
+        val r = ((v shr 16) and 0xFF) / 255f
+        val g = ((v shr 8) and 0xFF) / 255f
+        val b = (v and 0xFF) / 255f
+        return r * 0.299f + g * 0.587f + b * 0.114f
+    }
+
     @Test
     fun 基础版式永远免费() {
         val classic = CardStyleCatalog.classic
@@ -69,6 +78,33 @@ class CardStyleTest {
         assertEquals(3, pro.map { it.paperHex }.toSet().size)
         // 齿孔只属于胶片一款，否则"胶片"就不成其为一个版式
         assertEquals(listOf(CardStyleIds.FILM), pro.filter { it.sprockets }.map { it.id })
+    }
+
+    @Test
+    fun 相纸必须比台纸亮() {
+        // 正片叠底的前提：白底 artwork 落在**浅色**相纸上，白才会被吃掉。
+        // 哪天有人把某个版式的 printHex 调暗到接近台纸，照片会整张糊成一块色块 ——
+        // 这条就是拦它的。
+        CardStyleCatalog.all.forEach { style ->
+            val paper = luminanceOf(style.paperHex)
+            val print = luminanceOf(style.printHex)
+            assertTrue(print > paper, "${style.id}: 相纸 $print 必须亮过台纸 $paper")
+            assertTrue(print > 0.8f, "${style.id}: 相纸 $print 太暗，叠底会把照片压成色块")
+        }
+    }
+
+    @Test
+    fun 每张卡最多两件装饰() {
+        // 装饰超过两件就"花"了（见《UI 观感改造方案》§八）。
+        // 胶片版有齿孔，于是不贴胶带 —— 这条规则写在数据里，不靠人记。
+        CardStyleCatalog.all.forEach { style ->
+            val decorations = listOfNotNull(style.tapeAHex, style.tapeBHex).size +
+                if (style.sprockets) 1 else 0
+            assertTrue(decorations <= 2, "${style.id} 有 $decorations 件装饰，太多了")
+        }
+        val film = CardStyleCatalog.byId(CardStyleIds.FILM)
+        assertNotNull(film)
+        assertTrue(film.tapeAHex == null && film.tapeBHex == null, "胶片版有齿孔，不应再贴胶带")
     }
 
     @Test

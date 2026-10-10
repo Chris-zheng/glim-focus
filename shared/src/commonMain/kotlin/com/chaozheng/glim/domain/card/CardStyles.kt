@@ -24,29 +24,59 @@ object CardStyleIds {
 }
 
 /**
- * @param paperHex 相纸（边框）颜色
+ * @param paperHex 卡片（台纸）颜色
+ * @param printHex **照片自己的相纸色**。白底 artwork 要先落在它上面再叠底 ——
+ *   深色台纸直接叠底会把整张图压成黑块（见 `design/Paper.kt` 的说明）。
+ *   浅色版式下它≈台纸色，于是照片与卡片之间没有缝；深色版式下它像一张贴上去的相片。
  * @param inkHex 主句颜色
  * @param subInkHex 小字颜色
+ * @param tapeAHex 左上角和纸胶带
+ * @param tapeBHex 右上角和纸胶带；为 null 表示这一版式不贴胶带（胶片版用齿孔，不再加胶带：
+ *   每张卡最多两件装饰，否则就"花"了）
  * @param sprockets 是否画胶片齿孔（film 版式专用）
  */
 data class CardStyle(
     val id: String,
     val isPro: Boolean,
     val paperHex: String,
+    val printHex: String,
     val inkHex: String,
     val subInkHex: String,
+    val tapeAHex: String? = null,
+    val tapeBHex: String? = null,
     val sprockets: Boolean = false,
 )
 
 object CardStyleCatalog {
     val all: List<CardStyle> = listOf(
-        CardStyle(CardStyleIds.CLASSIC, isPro = false, paperHex = "#F7F1E8", inkHex = "#3A3630", subInkHex = "#6E6659"),
-        // 夜灯：深墨相纸 + 奶油字，和夜景皮肤/烛光氛围同一家族
-        CardStyle(CardStyleIds.NIGHT, isPro = true, paperHex = "#24222B", inkHex = "#FFF6E9", subInkHex = "#C3C8D2"),
+        // 经典：台纸与相纸几乎同色 —— 照片像直接显影在这页纸上，没有缝
+        CardStyle(
+            CardStyleIds.CLASSIC, isPro = false,
+            paperHex = "#F7F1E8", printHex = "#FBF7F0",
+            inkHex = "#3A3630", subInkHex = "#6E6659",
+            tapeAHex = "#F0CEAA", tapeBHex = "#C6D8D6",
+        ),
+        // 夜灯：深墨台纸 + 奶油相纸，和夜景皮肤/烛光氛围同一家族
+        CardStyle(
+            CardStyleIds.NIGHT, isPro = true,
+            paperHex = "#24222B", printHex = "#EFE7DA",
+            inkHex = "#FFF6E9", subInkHex = "#C3C8D2",
+            tapeAHex = "#46506B", tapeBHex = "#7E6A86",
+        ),
         // 牛皮纸：手账风，最适合配手写体那句日记
-        CardStyle(CardStyleIds.KRAFT, isPro = true, paperHex = "#C8A87C", inkHex = "#3A2E20", subInkHex = "#5E4C38"),
-        // 胶片：深灰相纸 + 两侧齿孔
-        CardStyle(CardStyleIds.FILM, isPro = true, paperHex = "#1B1B1D", inkHex = "#F2EDE4", subInkHex = "#9B968C", sprockets = true),
+        CardStyle(
+            CardStyleIds.KRAFT, isPro = true,
+            paperHex = "#C8A87C", printHex = "#F6EFE2",
+            inkHex = "#3A2E20", subInkHex = "#5E4C38",
+            tapeAHex = "#E8D9BF", tapeBHex = "#9FB3A8",
+        ),
+        // 胶片：深灰台纸 + 两侧齿孔。齿孔已经是一件装饰，就不再贴胶带
+        CardStyle(
+            CardStyleIds.FILM, isPro = true,
+            paperHex = "#1B1B1D", printHex = "#EDEAE3",
+            inkHex = "#F2EDE4", subInkHex = "#9B968C",
+            tapeAHex = null, tapeBHex = null, sprockets = true,
+        ),
     )
 
     fun byId(id: String?): CardStyle? = all.firstOrNull { it.id == id }

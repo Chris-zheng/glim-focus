@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.chaozheng.glim.design.GlimPaper
 import com.chaozheng.glim.domain.card.CardStyle
 import com.chaozheng.glim.domain.card.CardStyleCatalog
 import com.chaozheng.glim.domain.card.CardStyleIds
@@ -212,7 +213,13 @@ private fun CardStyleRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (isPreviewing) 0.5f else 0.3f))
+            .border(
+                width = if (isPreviewing) 1.5.dp else 0.dp,
+                color = if (isPreviewing) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else Color.Transparent,
+                shape = RoundedCornerShape(16.dp),
+            )
+            // 同 AmbienceScreen：原来的 surfaceVariant 是半透明纸色，画不出任何东西（D0）
+            .background(GlimPaper.cardFill())
             .clickable(onClick = onClick)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,

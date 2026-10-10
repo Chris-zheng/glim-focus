@@ -41,7 +41,7 @@
    ⚠️ 不是「Auto-Renewable Subscription」—— 订阅整块推到 v1.2，现在选错类型以后无法改。
 3. **Product ID** 填 `glim_plus_lifetime`；Reference Name 随意（仅后台可见）。
 4. 价格：选早鸟价对应的价位点。
-5. **本地化至少两条**：简体中文 + 英文（显示名与描述）。
+5. **本地化至少两条**：简体中文 + 英文（显示名与描述）。**文案已定稿，直接抄**：《[Glim+ 商店与付费墙文案](../04-发布与运维/Glim+商店与付费墙文案.md)》§二。显示名与描述**不得相同**（Apple 2.3.2 会打回）。
 6. **审核信息**：截图（Paywall 那一屏）+ 审核备注。
    ⚠️ 没有截图就提交不了审核，这是最常见的卡点。
 7. 状态推进到 **Ready to Submit**。
@@ -67,7 +67,7 @@ RevenueCat 用 StoreKit 2，**不配这把钥匙交易就记不上账**。
 ## 四、Play Console：建商品
 
 1. Play Console → 你的应用 → **Monetize with Play → Products → One-time products**
-2. 新建，Product ID 填 **同样的** `glim_plus_lifetime`，设定价格与名称/描述。
+2. 新建，Product ID 填 **同样的** `glim_plus_lifetime`，设定价格与名称/描述（文案见《[Glim+ 商店与付费墙文案](../04-发布与运维/Glim+商店与付费墙文案.md)》§二；中文描述要压在 66 字内，Play 的 200 字符是**单字节**口径）。
 3. **激活（Active）**。未激活的商品 RevenueCat 导不进来。
 
 ---

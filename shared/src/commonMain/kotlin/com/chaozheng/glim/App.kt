@@ -202,6 +202,8 @@ fun App() {
                         diaryRepository = diaryRepository,
                         letterRepository = letterRepository,
                         focusRepository = focusRepository,
+                        // 远端已经把 catRepository 传进来，日记页内部自己取形态/皮肤 ——
+                        // 我这边原本多传的三个参数因此是多余的，去掉
                         catRepository = catRepository,
                         onBack = { showDiary = false },
                     )

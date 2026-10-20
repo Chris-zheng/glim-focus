@@ -58,6 +58,8 @@ import com.chaozheng.glim.shared.generated.resources.export_desc
 import com.chaozheng.glim.shared.generated.resources.export_csv
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.ambience_sub
+import com.chaozheng.glim.shared.generated.resources.card_style_title
+import com.chaozheng.glim.shared.generated.resources.paywall_entry_from_share
 import com.chaozheng.glim.shared.generated.resources.ambience_title
 import com.chaozheng.glim.shared.generated.resources.account_back
 import com.chaozheng.glim.shared.generated.resources.account_email_label
@@ -131,6 +133,9 @@ fun AccountScreen(
     // 2.5D 视差预研 demo（仅 Debug）：见《未来版本展望》§九
     var showParallaxDemo by remember { mutableStateOf(false) }
     var showAmbience by remember { mutableStateOf(false) }
+    var showCardStyle by remember { mutableStateOf(false) }
+    var showPaywall by remember { mutableStateOf(false) }
+    var showDesignSpike by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -185,8 +190,9 @@ fun AccountScreen(
             // 购买入口由 T3 的 Paywall 提供，这里只呈现状态。
             if (FeatureFlags.PRO_ENABLED) {
                 Spacer(Modifier.height(24.dp))
+                val owned = Entitlements.isPro()
                 Text(
-                    text = if (Entitlements.isPro()) {
+                    text = if (owned) {
                         stringResource(Res.string.pro_owned)
                     } else {
                         stringResource(Res.string.pro_locked)
@@ -194,6 +200,17 @@ fun AccountScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
+                // 未购买时给一个看得见的入口：设置页是用户主动来找的地方，
+                // 在这里讲 Glim+ 不打断任何事
+                if (!owned) {
+                    TextButton(onClick = { showPaywall = true }) {
+                        Text(
+                            text = stringResource(Res.string.paywall_entry_from_share),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
             }
 
             // 氛围包入口（Glim+）：与 Pro 卡片同一开关 ——
@@ -215,6 +232,13 @@ fun AccountScreen(
                 TextButton(onClick = { showAmbience = true }) {
                     Text(
                         text = stringResource(Res.string.ambience_title),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                TextButton(onClick = { showCardStyle = true }) {
+                    Text(
+                        text = stringResource(Res.string.card_style_title),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -437,9 +461,30 @@ fun AccountScreen(
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
+                TextButton(onClick = { showPaywall = true }) {
+                    Text(
+                        text = "Glim+ 付费墙（出审核截图用）",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+                    )
+                }
+                TextButton(onClick = { showCardStyle = true }) {
+                    Text(
+                        text = "日记卡版式（Glim+ 内容）",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+                    )
+                }
                 TextButton(onClick = { showAmbience = true }) {
                     Text(
                         text = "氛围包（Glim+ 内容）",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+                    )
+                }
+                TextButton(onClick = { showDesignSpike = true }) {
+                    Text(
+                        text = "设计尖峰（纸纹 / 叠底 / 手账装饰）",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
                     )
@@ -463,8 +508,34 @@ fun AccountScreen(
             Spacer(Modifier.height(16.dp))
         }
 
+        if (showPaywall) {
+            com.chaozheng.glim.ui.paywall.PaywallScreen(
+                form = cat?.formLevel ?: 1,
+                awakened = cat?.awakened ?: false,
+                skinId = cat?.currentSkinId ?: com.chaozheng.glim.model.SkinIds.MAINE_COON,
+                surface = "settings",
+                priceText = null,
+                onPurchase = null,
+                onRestore = null,
+                onClose = { showPaywall = false },
+            )
+        }
+
+        if (showCardStyle) {
+            com.chaozheng.glim.ui.card.CardStyleScreen(
+                form = cat?.formLevel ?: 1,
+                awakened = cat?.awakened ?: false,
+                skinId = cat?.currentSkinId ?: com.chaozheng.glim.model.SkinIds.MAINE_COON,
+                onBack = { showCardStyle = false },
+            )
+        }
+
         if (showAmbience) {
             com.chaozheng.glim.ui.ambience.AmbienceScreen(onBack = { showAmbience = false })
+        }
+
+        if (showDesignSpike) {
+            com.chaozheng.glim.ui.dev.DesignSpikeScreen(onBack = { showDesignSpike = false })
         }
 
         if (showParallaxDemo) {

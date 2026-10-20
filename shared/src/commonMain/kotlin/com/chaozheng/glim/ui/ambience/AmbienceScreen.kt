@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.chaozheng.glim.design.AmbiencePackLayer
 import com.chaozheng.glim.design.GlimAmbience
+import com.chaozheng.glim.design.GlimPaper
 import com.chaozheng.glim.design.BreathingGlow
 import com.chaozheng.glim.design.parseAmbienceColor
 import com.chaozheng.glim.domain.ambience.AmbienceCatalog
@@ -182,7 +183,9 @@ private fun AmbienceRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
+            // 此前这里是 surfaceVariant.copy(alpha=0.35f)，而 surfaceVariant 本身就是
+            // 半透明的纸色 —— 纸色叠纸色，等于没画，行看起来像浮空文字（D0）
+            .background(GlimPaper.cardFill())
             .clickable(onClick = onClick)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,

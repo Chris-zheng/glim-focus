@@ -48,7 +48,9 @@ import com.chaozheng.glim.data.CatRepository
 import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.data.GuessRow
 import com.chaozheng.glim.design.BreathingGlow
+import com.chaozheng.glim.design.BreathScene
 import com.chaozheng.glim.design.GlimAmbience
+import com.chaozheng.glim.design.catBreath
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.design.readableWidth
 import com.chaozheng.glim.design.GlimIcons
@@ -96,6 +98,10 @@ import com.chaozheng.glim.shared.generated.resources.home_today_minutes
 import com.chaozheng.glim.shared.generated.resources.guess_line
 import com.chaozheng.glim.shared.generated.resources.pose_back
 import com.chaozheng.glim.shared.generated.resources.pose_back_rear
+import com.chaozheng.glim.shared.generated.resources.encounter_dust_1
+import com.chaozheng.glim.shared.generated.resources.encounter_dust_2
+import com.chaozheng.glim.shared.generated.resources.encounter_play_1
+import com.chaozheng.glim.shared.generated.resources.encounter_play_2
 import com.chaozheng.glim.shared.generated.resources.pose_squint
 import com.chaozheng.glim.shared.generated.resources.skin_maine_coon
 import com.chaozheng.glim.shared.generated.resources.stats_title
@@ -136,6 +142,13 @@ import com.chaozheng.glim.ui.skins.catDisplayImageRes
 import com.chaozheng.glim.ui.focus.intentNameRes
 import com.chaozheng.glim.ui.skins.formNameRes
 import com.chaozheng.glim.domain.diary.RecentPicker
+import com.chaozheng.glim.domain.encounter.EncounterConfig
+import com.chaozheng.glim.domain.encounter.EncounterKind
+import com.chaozheng.glim.domain.encounter.EncounterStore
+import com.chaozheng.glim.domain.encounter.EncounterTrigger
+import com.chaozheng.glim.domain.encounter.pickEncounterKind
+import com.chaozheng.glim.domain.encounter.rollEncounter
+import kotlin.random.Random
 import com.chaozheng.glim.util.prefsGetString
 import com.chaozheng.glim.util.prefsSetString
 import com.chaozheng.glim.util.DAY_MS
@@ -230,6 +243,8 @@ fun HomeScreen(
     var catLineTap by remember { mutableIntStateOf(0) }            // 触碰计数（切换"它想你了"）
     var poseStage by remember { mutableIntStateOf(0) }   // 0 正常, 1 背对（欢迎）, 2 回望
     var squintActive by remember { mutableStateOf(false) } // 眯眼（点击互动）
+    // 偶遇（T11）：打开 app 时 2% 概率撞见它在做一件小事。不给任何东西，一天至多一次。
+    var encounter by remember { mutableStateOf<EncounterKind?>(null) }
     val poseApplicable = form == 1 && (cat?.currentSkinId ?: SkinIds.MAINE_COON) == SkinIds.MAINE_COON
     val onCatTap: () -> Unit = {
         playCatPurrHaptic()
@@ -247,7 +262,7 @@ fun HomeScreen(
         }
     }
     val displayArt: DrawableResource = when {
-        poseApplicable && squintActive -> Res.drawable.pose_squint
+        poseApplicable && (squintActive || encounter == EncounterKind.PLAY) -> Res.drawable.pose_squint
         poseApplicable && poseStage == 2 -> Res.drawable.pose_back_rear
         poseApplicable && poseStage == 1 -> Res.drawable.pose_back
         else -> art
@@ -270,6 +285,13 @@ fun HomeScreen(
     )
     val welcome4 = listOf(
         stringResource(Res.string.welcome_4_a), stringResource(Res.string.welcome_4_b), stringResource(Res.string.welcome_4_c), stringResource(Res.string.welcome_4_d), stringResource(Res.string.welcome_4_e),
+    )
+
+    val encounterPlayLines = listOf(
+        stringResource(Res.string.encounter_play_1), stringResource(Res.string.encounter_play_2),
+    )
+    val encounterDustLines = listOf(
+        stringResource(Res.string.encounter_dust_1), stringResource(Res.string.encounter_dust_2),
     )
 
     LaunchedEffect(Unit) {
@@ -297,6 +319,26 @@ fun HomeScreen(
             catLine = welcomeText
             poseStage = 1
         }
+        // 偶遇（T11）：2% 概率，一天至多一次，不发通知、不给资源。
+        // 掷在欢迎语之后：真遇上了就盖掉常规欢迎语，否则两句会打架。
+        val today = todayEpochDay()
+        if (rollEncounter(
+                roll = Random.nextFloat(),
+                probability = EncounterConfig.probabilityOf(EncounterTrigger.APP_OPEN),
+                lastDay = EncounterStore.lastDay(),
+                today = today,
+            )
+        ) {
+            val kind = pickEncounterKind(playFrameAvailable = poseApplicable, roll = Random.nextFloat())
+            encounter = kind
+            catLine = RecentPicker.pick(
+                if (kind == EncounterKind.PLAY) encounterPlayLines else encounterDustLines,
+                "encounter_${kind.name.lowercase()}",
+            )
+            poseStage = 0
+            EncounterStore.markSeen(today)
+        }
+
         // 昨日留痕
         val traceDay = prefsGetString(KEY_TRACE_DAY)?.toLongOrNull()
         if (traceDay != null && traceDay == todayEpochDay() - 1) {
@@ -436,10 +478,12 @@ fun HomeScreen(
     val radiantSkin = skinId == SkinIds.ANGEL || skinId == SkinIds.PHOENIX
 
     Box(modifier = Modifier.fillMaxSize()) {
+        // 呼吸（T8）：首页的猫此前是完全静止的一张图 —— 一只"陪着你"的猫不应该一动不动。
+        // 最慢最轻的一档，余光里几乎察觉不到；缩放走 graphicsLayer，不触发重新布局。
         Image(
             painter = painterResource(displayArt),
             contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().catBreath(BreathScene.HOME_IDLE),
             contentScale = ContentScale.Crop,
         )
         BreathingGlow(
@@ -447,7 +491,7 @@ fun HomeScreen(
             glowColor = if (radiantSkin) GlimColors.GlowDark else GlimAmbience.glow(darkTheme),
             modifier = Modifier.fillMaxSize(),
         )
-        if (radiantSkin) {
+        if (radiantSkin || encounter == EncounterKind.DUST) {
             SparklesOverlay(color = GlimColors.SceneTextGold, modifier = Modifier.fillMaxSize())
         }
 

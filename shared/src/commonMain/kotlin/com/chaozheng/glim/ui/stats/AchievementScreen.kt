@@ -49,7 +49,24 @@ import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.data.SkinRepository
 import com.chaozheng.glim.design.CatSilhouetteIcon
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.sp
 import com.chaozheng.glim.design.GlimColors
+import com.chaozheng.glim.design.PaperCard
+import com.chaozheng.glim.design.drawPawPrint
+import com.chaozheng.glim.design.pawStampAlpha
+import com.chaozheng.glim.design.pawStampLevel
+import com.chaozheng.glim.design.paperGrain
+import com.chaozheng.glim.design.rememberPaperGrain
+import com.chaozheng.glim.design.stampGridDays
+import com.chaozheng.glim.shared.generated.resources.stats_card_all
+import com.chaozheng.glim.shared.generated.resources.stats_card_today
+import com.chaozheng.glim.shared.generated.resources.stats_card_week
+import com.chaozheng.glim.shared.generated.resources.stats_minutes_unit
+import com.chaozheng.glim.shared.generated.resources.stats_stamp_hint
 import com.chaozheng.glim.domain.FeatureFlags
 import com.chaozheng.glim.model.SkinCatalog
 import com.chaozheng.glim.ui.share.rememberShareCardRenderer
@@ -172,9 +189,11 @@ fun AchievementScreen(
         markStyle = MaterialTheme.typography.bodyMedium,
     )
 
+    val grain = rememberPaperGrain()
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .paperGrain(grain, alpha = 0.45f, dark = isSystemInDarkTheme())
             .statusBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(24.dp),
@@ -199,39 +218,28 @@ fun AchievementScreen(
         }
         Spacer(Modifier.height(12.dp))
 
-        // —— 今日 / 本周 / 累计 三段式手账卡片 ——
-        CozyCard(
+        // —— 今日 / 本周 / 累计：三张纸卡横排（D3）。
+        //    此前是三行纯文字、字号一级比一级小，既分不清层级也没有落点。
+        Row(
             modifier = Modifier.fillMaxWidth(),
-            cornerRadius = 24.dp,
-            elevation = 2.dp,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    text = stringResource(Res.string.stats_today, todaySecs / 60),
-                    style = MaterialTheme.typography.titleLarge.copy(fontSize = 22.sp),
-                    color = GlimColors.Ink,
-                )
-                Spacer(Modifier.height(6.dp))
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(Res.string.stats_total, weekTotal / 60),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = GlimColors.InkSub,
-                    )
-                    Text("·", color = GlimColors.InkMuted)
-                    Text(
-                        text = stringResource(Res.string.stats_all_time, totalSeconds / 60),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = GlimColors.InkMuted,
-                    )
-                }
-            }
+            StatCard(
+                label = stringResource(Res.string.stats_card_today),
+                minutes = todaySecs / 60,
+                emphasis = true,
+                modifier = Modifier.weight(1f),
+            )
+            StatCard(
+                label = stringResource(Res.string.stats_card_week),
+                minutes = weekTotal / 60,
+                modifier = Modifier.weight(1f),
+            )
+            StatCard(
+                label = stringResource(Res.string.stats_card_all),
+                minutes = totalSeconds / 60,
+                modifier = Modifier.weight(1f),
+            )
         }
         Spacer(Modifier.height(20.dp))
 
@@ -239,46 +247,33 @@ fun AchievementScreen(
         FingerprintCard(sessions = sessions)
         Spacer(Modifier.height(20.dp))
 
-        // —— 月度热力图（近 35 天猫咪足迹步道）——
-        CozyCard(
-            modifier = Modifier.fillMaxWidth(),
-            cornerRadius = 24.dp,
-            elevation = 2.dp,
-        ) {
+        // —— 月度热力图（近 35 天）——
+        Text(stringResource(Res.string.stats_heatmap), style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(12.dp))
+        if (!loaded) {
+            Text("…", style = MaterialTheme.typography.titleLarge)
+        } else {
+            // 一行七天 = 一周。旧实现是 7 行 × 5 列按列填，行列转置后既看不出"周"
+            // 也对不上日历的读法。
             Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(
-                    text = stringResource(Res.string.stats_heatmap),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = GlimColors.Ink,
-                )
-                Spacer(Modifier.height(14.dp))
-                if (!loaded) {
-                    Text("…", style = MaterialTheme.typography.titleLarge)
-                } else {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        for (row in 0 until 7) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                for (col in 0 until 5) {
-                                    val offset = col * 7 + row
-                                    if (offset < HEAT_DAYS) {
-                                        val day = todayKey - (HEAT_DAYS - 1 - offset)
-                                        val minutes = (secondsByDay[day] ?: 0L) / 60
-                                        HeatCell(minutes = minutes.toInt())
-                                    } else {
-                                        Spacer(Modifier.size(16.dp))
-                                    }
-                                }
-                            }
+                stampGridDays(todayKey, HEAT_DAYS).forEach { week ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        week.forEach { day ->
+                            val minutes = ((secondsByDay[day] ?: 0L) / 60).toInt()
+                            PawStampCell(minutes = minutes)
                         }
                     }
                 }
             }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = stringResource(Res.string.stats_stamp_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f),
+            )
         }
         Spacer(Modifier.height(20.dp))
 
@@ -547,30 +542,51 @@ private fun SkinChip(
 }
 
 @Composable
-private fun HeatCell(minutes: Int) {
-    if (minutes <= 0) {
-        Box(
-            modifier = Modifier.size(16.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(7.dp)
-                    .clip(CircleShape)
-                    .background(GlimColors.PaperDark.copy(alpha = 0.08f)),
+private fun PawStampCell(minutes: Int) {
+    // 方格热力图是 GitHub 的语言，说的是"产出"；这个 app 要说的是"它来过"。
+    // 同一份数据换一个符号，含义就从考核变成陪伴。
+    val level = pawStampLevel(minutes)
+    val alpha = pawStampAlpha(level)
+    Canvas(modifier = Modifier.size(22.dp)) {
+        drawPawPrint(
+            center = Offset(size.width / 2f, size.height / 2f),
+            sizePx = size.minDimension * 0.92f,
+            color = GlimColors.CreamOrangeDark.copy(alpha = alpha),
+        )
+    }
+}
+
+/** 一张数字卡：标签在上、数字在下。数字用文楷，和计时页同一套"大数字"语言 */
+@Composable
+private fun StatCard(
+    label: String,
+    minutes: Long,
+    modifier: Modifier = Modifier,
+    emphasis: Boolean = false,
+) {
+    PaperCard(modifier = modifier, corner = 16.dp) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = GlimColors.InkSub,
+        )
+        Spacer(Modifier.height(2.dp))
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(
+                text = minutes.toString(),
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontSize = if (emphasis) 28.sp else 22.sp,
+                ),
+                color = if (emphasis) GlimColors.CreamOrangeDark else GlimColors.Ink,
+            )
+            Spacer(Modifier.width(3.dp))
+            Text(
+                text = stringResource(Res.string.stats_minutes_unit),
+                style = MaterialTheme.typography.labelSmall,
+                color = GlimColors.InkSub,
+                modifier = Modifier.padding(bottom = 3.dp),
             )
         }
-    } else {
-        val pawColor = when {
-            minutes < 30 -> GlimColors.CreamOrange.copy(alpha = 0.45f)
-            minutes < 60 -> GlimColors.CreamOrange.copy(alpha = 0.70f)
-            minutes < 120 -> GlimColors.CreamOrangeDark
-            else -> GlimColors.CreamOrangeDark
-        }
-        PawPrintIcon(
-            color = pawColor,
-            modifier = Modifier.size(16.dp),
-        )
     }
 }
 
@@ -585,3 +601,4 @@ private fun computeStreak(secondsByDay: Map<Long, Long>, todayKey: Long): Int {
     }
     return streak
 }
+

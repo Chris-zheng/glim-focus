@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,9 +36,26 @@ import androidx.compose.ui.unit.sp
 import com.chaozheng.glim.data.DiaryRepository
 import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.data.LetterRepository
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.unit.sp
+import com.chaozheng.glim.design.DateStamp
 import com.chaozheng.glim.design.GlimColors
+import com.chaozheng.glim.design.PastedPhoto
 import com.chaozheng.glim.design.cozy.CozyCard
 import com.chaozheng.glim.design.cozy.WashiTape
+import com.chaozheng.glim.design.diaryShowsPhoto
+import com.chaozheng.glim.design.drawOpenNotebook
+import com.chaozheng.glim.design.drawPawPrint
+import com.chaozheng.glim.design.drawStitchLine
+import com.chaozheng.glim.design.paperGrain
+import com.chaozheng.glim.design.rememberPaperGrain
+import org.jetbrains.compose.resources.imageResource
 import com.chaozheng.glim.design.readableWidth
 import com.chaozheng.glim.domain.review.reviewEligible
 import com.chaozheng.glim.util.maybeRequestAppReview
@@ -81,6 +99,7 @@ fun DiaryScreen(
     catRepository: CatRepository? = null,
     onBack: () -> Unit,
 ) {
+    val grain = rememberPaperGrain()
     val entries by diaryRepository.observeAll().collectAsState(initial = emptyList())
     val letters by letterRepository.observeAll().collectAsState(initial = emptyList())
     val cat by catRepository?.observeCat()?.collectAsState(initial = null) ?: remember { mutableStateOf(null) }
@@ -91,6 +110,8 @@ fun DiaryScreen(
     val awakened = cat?.awakened ?: false
     val skinId = cat?.currentSkinId ?: SkinIds.MAINE_COON
     val shareCatImage = imageResource(catDisplayImageRes(form, awakened, skinId))
+    // 贴进日记里的照片与分享卡用同一张图，不重复解码
+    val catImage = shareCatImage
     val shareRenderer = rememberShareCardRenderer(
         catImage = shareCatImage,
         headlineStyle = MaterialTheme.typography.titleLarge,
@@ -121,6 +142,7 @@ fun DiaryScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .paperGrain(grain, alpha = 0.45f, dark = isSystemInDarkTheme())
             // 日记是长文，iPad 上不限宽会让一行跨到 900pt 以上，读起来累。
             // 这一屏是根容器，没有父级来居中，靠 wrapContentWidth 自己居中
             .wrapContentWidth(Alignment.CenterHorizontally)
@@ -143,7 +165,20 @@ fun DiaryScreen(
         Spacer(Modifier.height(20.dp))
 
         if (entries.isEmpty() && latestLetter == null) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            // 空状态不是"这里没东西"，而是"第一页在等你"：画一本摊开的空白本子（D2）
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Spacer(Modifier.height(24.dp))
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp),
+                ) {
+                    drawOpenNotebook(ink = GlimColors.Ink, accent = GlimColors.CreamOrangeDark)
+                }
+                Spacer(Modifier.height(24.dp))
                 Text(
                     text = stringResource(Res.string.diary_empty),
                     style = MaterialTheme.typography.bodyMedium,
@@ -160,9 +195,11 @@ fun DiaryScreen(
                     item { LetterCard(latestLetter) }
                     item { Spacer(Modifier.height(6.dp)) }
                 }
-                items(entries, key = { it.id }) { entry ->
+                itemsIndexed(entries, key = { _, e -> e.id }) { index, entry ->
                     DiaryEntryCard(
                         entry = entry,
+                        // 偶尔贴一张照片：最新那条一定有，之后每五条一张
+                        photo = if (diaryShowsPhoto(index)) catImage else null,
                         onShare = {
                             playSoftTapHaptic()
                             shareLogged("diary_entry") {
@@ -199,11 +236,23 @@ private fun LetterCard(letter: CatLetterEntity) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = stringResource(Res.string.letter_title),
-                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp),
-                    color = GlimColors.CreamOrangeDark,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // 蜡封：信就该有封印
+                    Canvas(modifier = Modifier.size(18.dp)) {
+                        drawCircle(GlimColors.CreamOrangeDark.copy(alpha = 0.22f), size.minDimension / 2f)
+                        drawPawPrint(
+                            center = Offset(size.width / 2f, size.height / 2f),
+                            sizePx = size.minDimension * 0.62f,
+                            color = GlimColors.CreamOrangeDark,
+                        )
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(Res.string.letter_title),
+                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp),
+                        color = GlimColors.CreamOrangeDark,
+                    )
+                }
                 WashiTape(
                     width = 44.dp,
                     height = 11.dp,
@@ -232,57 +281,70 @@ private fun LetterCard(letter: CatLetterEntity) {
 @Composable
 private fun DiaryEntryCard(
     entry: CatDiaryEntity,
+    photo: ImageBitmap?,
     onShare: () -> Unit,
 ) {
+    // 容器用远端那套 CozyCard（全 app 已统一成它），内容是手账化那版：
+    // 日期盖成邮戳、正文手写体、偶尔贴张照片、车缝线收底。
     CozyCard(
         modifier = Modifier.fillMaxWidth(),
         cornerRadius = 20.dp,
         elevation = 1.dp,
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = entry.date,
-                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.6.sp),
-                    color = GlimColors.InkMuted,
-                )
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    WashiTape(
-                        width = 36.dp,
-                        height = 9.dp,
-                        color = GlimColors.WashiGreen,
-                    )
-                    IconButton(
-                        onClick = onShare,
-                        modifier = Modifier.size(24.dp),
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                // 日期盖成邮戳：整页此前没有任何图形，眼睛没有落点
+                DateStamp(date = entry.date)
+                Spacer(Modifier.width(14.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Top,
                     ) {
-                        Icon(
-                            imageVector = GlimIcons.Share,
-                            contentDescription = stringResource(Res.string.diary_share),
-                            tint = GlimColors.InkMuted,
-                            modifier = Modifier.size(16.dp),
+                        Text(
+                            text = entry.sentence,
+                            // 日记这一句是本页的主角，用手写体（文楷只在 titleLarge 及以上才清晰）
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontSize = 19.sp,
+                                lineHeight = 30.sp,
+                            ),
+                            color = GlimColors.Ink,
+                            modifier = Modifier.weight(1f),
+                        )
+                        IconButton(onClick = onShare, modifier = Modifier.size(24.dp)) {
+                            Icon(
+                                imageVector = GlimIcons.Share,
+                                contentDescription = stringResource(Res.string.diary_share),
+                                tint = GlimColors.InkMuted,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    }
+                    if (photo != null) {
+                        Spacer(Modifier.height(12.dp))
+                        // 4:3 而不是整条通栏：通栏会把方形水彩裁成一条，猫就只剩肚子
+                        PastedPhoto(
+                            image = photo,
+                            modifier = Modifier.fillMaxWidth(0.9f).aspectRatio(4f / 3f),
                         )
                     }
                 }
             }
-            Spacer(Modifier.height(10.dp))
-            Text(
-                text = entry.sentence,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    lineHeight = 26.sp,
-                    letterSpacing = 0.3.sp,
-                ),
-                color = GlimColors.Ink,
-            )
+            Spacer(Modifier.height(12.dp))
+            // 车缝线收底：代替一条冷冰冰的分隔线
+            Canvas(modifier = Modifier.fillMaxWidth().height(3.dp)) {
+                drawStitchLine(
+                    start = Offset(0f, size.height / 2f),
+                    length = size.width,
+                    color = GlimColors.InkSub.copy(alpha = 0.35f),
+                    dash = 9f,
+                    gap = 9f,
+                    strokeWidth = 2f,
+                )
+            }
         }
     }
 }

@@ -17,11 +17,14 @@ fun nowMillis(): Long = Clock.System.now().toEpochMilliseconds()
  */
 const val DAY_MS = 86_400_000L
 
-/** 本地时区今日 00:00 的 epoch 毫秒（统计/Streak 用） */
-fun startOfTodayMillis(): Long {
+/** 本地时区今日 00:00 的 epoch 毫秒（统计用） */
+fun startOfTodayMillis(): Long = startOfDayMillis(Clock.System.now().toEpochMilliseconds())
+
+/** 指定时刻所在本地日历日的 00:00；补录历史会话时不能误用“今天”。 */
+fun startOfDayMillis(epochMillis: Long): Long {
     val zone = TimeZone.currentSystemDefault()
-    val today = Clock.System.now().toLocalDateTime(zone).date
-    return today.atStartOfDayIn(zone).toEpochMilliseconds()
+    val date = Instant.fromEpochMilliseconds(epochMillis).toLocalDateTime(zone).date
+    return date.atStartOfDayIn(zone).toEpochMilliseconds()
 }
 
 /** 今日日期字符串（yyyy-MM-dd，猫咪日记主键用） */
@@ -36,6 +39,9 @@ fun todayDateString(): String {
  * 所以跨时区、跨夏令时都不会和"今天"错开一天。
  */
 fun todayEpochDay(): Long = startOfTodayMillis() / DAY_MS
+
+/** 指定时刻所在本地日历日的 epochDay，用于跨天判断。 */
+fun epochDayOf(epochMillis: Long): Long = startOfDayMillis(epochMillis) / DAY_MS
 
 /**
  * 某个时刻在本地时区的小时（0–23）。

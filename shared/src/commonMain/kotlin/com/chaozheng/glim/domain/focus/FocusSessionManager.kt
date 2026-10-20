@@ -11,7 +11,9 @@ import com.chaozheng.glim.model.SkinCatalog
 import com.chaozheng.glim.model.SkinIds
 import com.chaozheng.glim.util.DAY_MS
 import com.chaozheng.glim.util.contentLanguage
+import com.chaozheng.glim.util.epochDayOf
 import com.chaozheng.glim.util.nowMillis
+import com.chaozheng.glim.util.startOfDayMillis
 import com.chaozheng.glim.util.startOfTodayMillis
 import com.chaozheng.glim.util.todayDateString
 import kotlinx.datetime.DateTimeUnit
@@ -71,7 +73,8 @@ class FocusSessionManager(
 
         val interrupted = SettleRules.isInterrupted(settleReason)
         val interruptedToday = if (interrupted) {
-            focusRepository.countInterruptedSince(startOfTodayMillis())
+            // countInterruptedSince 统计的是本次写入前的历史；当前这次也要算进“第 N 次”。
+            focusRepository.countInterruptedSince(startOfTodayMillis()) + 1
         } else {
             0
         }
@@ -159,16 +162,22 @@ class FocusSessionManager(
         val unlocked = if (adult) unlockCommonSkins() ?: unlockRareAndLegend() else null
         if (!adult) ensureDefaultFormOwned()
 
-        // 桌面小组件轻量快照同步（WidgetKit / Android Glance / AppWidget）
+        // 桌面小组件轻量快照同步（WidgetKit / Android Glance / AppWidget）。
+        // 小组件属于 Glim+：未解锁时 widgetSnapshotFor 会把数据整个清空，
+        // 共享容器里不留任何真实数字（否则退款的人桌面上还停着上周的记录）。
         com.chaozheng.glim.domain.widget.syncWidgetSnapshot(
-            com.chaozheng.glim.domain.widget.WidgetSnapshot(
-                todayMinutes = (focusRepository.todaySeconds(endedAt) / 60).toInt(),
-                formLevel = SkinCatalog.formFromCompletedMinutes(newCompletedMinutes),
-                catName = cat.name.orEmpty(),
-                awakened = cat.awakened || completed,
-                todaySentence = sentence.orEmpty(),
-                currentStreakDays = currentStreakDays(),
-                lastUpdatedMillis = endedAt,
+            com.chaozheng.glim.domain.widget.widgetSnapshotFor(
+                data = com.chaozheng.glim.domain.widget.WidgetSnapshot(
+                    todayMinutes = (focusRepository.todaySeconds(startOfDayMillis(endedAt)) / 60).toInt(),
+                    formLevel = SkinCatalog.formFromCompletedMinutes(newCompletedMinutes),
+                    catName = cat.name.orEmpty(),
+                    awakened = cat.awakened || completed,
+                    todaySentence = sentence.orEmpty(),
+                    activeDays = focusRepository.activeDays(),
+                    lastUpdatedMillis = endedAt,
+                    snapshotEpochDay = epochDayOf(endedAt),
+                ),
+                isPro = com.chaozheng.glim.domain.pro.Entitlements.isPro(),
             )
         )
 
@@ -211,7 +220,7 @@ class FocusSessionManager(
      */
     private suspend fun unlockRareAndLegend(): String? {
         val owned = skinRepository.ownedIds()
-        val streak = currentStreakDays()
+        val activeDays = focusRepository.activeDays()
         val now = nowMillis()
         for (spec in SkinCatalog.all) {
             if (spec.isDefaultForm || spec.isPro || spec.rarity == Rarity.COMMON) continue
@@ -221,10 +230,10 @@ class FocusSessionManager(
                 SkinIds.FOCUS_BUDDY -> focusRepository.countCompleted() >= 50
                 SkinIds.MISTY_NIGHT -> focusRepository.nightSecondsSince(0L, 20, 6) >= 20 * 3600
                 SkinIds.MORNING_GLORY -> focusRepository.morningDaysSince(0L, 6, 9) >= 15
-                SkinIds.RHYTHM -> streak >= 7
+                SkinIds.RHYTHM -> activeDays >= 7
                 SkinIds.DEEP_SEA -> focusRepository.totalSeconds() >= 100 * 3600
                 SkinIds.LIGHTNING -> focusRepository.todaySeconds(now - 7L * DAY_MS) >= 35 * 3600
-                SkinIds.TIME_KEEPER -> streak >= 30
+                SkinIds.TIME_KEEPER -> activeDays >= 30
                 SkinIds.ANGEL -> focusRepository.totalSeconds() >= 200 * 3600
                 // 收藏家封顶：除本体与它自己之外全部到手
                 SkinIds.PHOENIX -> SkinCatalog.all
@@ -240,7 +249,6 @@ class FocusSessionManager(
         return null
     }
 
-    /** 连续专注天数（今天有记录从今天起算，否则从昨天起算） */
     /**
      * 生成并写入 [anyMillisInWeek] 所在那一周的信。
      * 结算与启动补生成共用，避免两处逻辑漂移。
@@ -309,20 +317,6 @@ class FocusSessionManager(
         if (focusRepository.countSince(weekStartMillis(now)) == 0) return false
         writeLetterFor(now, lang)
         return true
-    }
-
-    private suspend fun currentStreakDays(): Int {
-        val todayStart = startOfTodayMillis()
-        val daily = focusRepository.dailySecondsSince(todayStart - 400L * DAY_MS)
-        val byDay = daily.associate { it.day to it.seconds }
-        var streak = 0
-        var day = todayStart / DAY_MS
-        if ((byDay[day] ?: 0L) == 0L) day -= 1
-        while ((byDay[day] ?: 0L) > 0L) {
-            streak++
-            day -= 1
-        }
-        return streak
     }
 
     /**

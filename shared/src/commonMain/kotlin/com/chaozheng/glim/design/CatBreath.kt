@@ -96,10 +96,13 @@ fun Modifier.catBreath(scene: BreathScene): Modifier = catBreath(breathSpecFor(s
 
 @Composable
 fun Modifier.catBreath(spec: BreathSpec): Modifier {
+    // 呼吸是"它还活着"的唯一信号，减弱动态效果时降幅而不是关掉 ——
+    // 彻底静止的猫看起来是死的（见 MotionPolicy 的说明）
+    val amplitude = MotionPolicy.breathAmplitude(spec.amplitude, LocalReduceMotion.current)
     val transition = rememberInfiniteTransition(label = "catBreath")
     val scale by transition.animateFloat(
         initialValue = 1f,
-        targetValue = 1f + spec.amplitude,
+        targetValue = 1f + amplitude,
         animationSpec = infiniteRepeatable(
             animation = tween(spec.halfCycleMs.toInt(), easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse,

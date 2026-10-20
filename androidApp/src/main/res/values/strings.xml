@@ -1,3 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- app_name 是 AndroidManifest 的 android:label 引用的那一条。
+         076df5e 重写本文件时把它覆盖掉了，Android 构建随即 AAPT 报错
+         "resource string/app_name not found" —— 加回来。 -->
     <string name="app_name">Glim Focus</string>
+
+    <string name="widget_name_fallback">Glim 专注猫</string>
+    <string name="widget_minutes">%1$d 分钟</string>
+    <string name="widget_locked_title">Glim+</string>
+    <string name="widget_locked_subtitle">解锁 Glim+ 后，它会住进你的桌面</string>
+    <string name="widget_today_empty">今天还没开始</string>
+    <string name="widget_active_days">已相伴 %1$d 天</string>
+    <string name="widget_quiet_subtitle">温和专注，静静陪伴</string>
 </resources>

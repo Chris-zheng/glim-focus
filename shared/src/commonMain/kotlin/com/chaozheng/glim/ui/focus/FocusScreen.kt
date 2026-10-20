@@ -975,7 +975,9 @@ private fun ActiveContent(
             .pointerInput(Unit) {
                 // 自定义手势：手指按下即显示 UI；区分 单击/双击/长按
                 awaitEachGesture {
-                    val down = awaitFirstDown(requireUnconsumed = false)
+                    // 子控件（例如「结束」胶囊）先消费点击；只有点在背景上时，
+                    // 才进入全屏 单击/双击/长按 判定。
+                    val down = awaitFirstDown(requireUnconsumed = true)
                     // 必须在下面把 uiVisible 置 true 之前取：本手势开始时界面是否处于隐去/微光。
                     // 两处来源都要覆盖 —— 静置 HIDE_UI_MS 自动淡出（uiVisible=false），
                     // 以及双击进入的隐形微光（timer.isHidden，它是粘性状态，uiVisible 仍是 true）。
@@ -1103,7 +1105,7 @@ private fun ActiveContent(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Bottom,
                 ) {
-                    HoldPill(progress = progress)
+                    HoldPill(progress = progress, onClick = onSettle)
                     Spacer(Modifier.height(6.dp))
                     Text(
                         text = stringResource(Res.string.focus_hold_hint),
@@ -1174,7 +1176,7 @@ private fun ActiveContent(
                     .alpha(uiAlpha),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                HoldPill(progress = progress)
+                HoldPill(progress = progress, onClick = onSettle)
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = stringResource(Res.string.focus_hold_hint),
@@ -1187,14 +1189,17 @@ private fun ActiveContent(
 
 /** 长按结算胶囊（仅视觉：长按手势在全屏层处理，按下时胶囊进度填充） */
 @Composable
-private fun HoldPill(progress: Float) {
+private fun HoldPill(progress: Float, onClick: () -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .width(150.dp)
             .height(48.dp)
             .clip(RoundedCornerShape(50))
-            .background(Color(0x59000000)),
+            .background(Color(0x59000000))
+            // 可见、可点、可无障碍聚焦的退出入口。
+            // 长按仍是防误触路径；轻触会打开已有的反内疚暂停弹窗。
+            .clickable(onClick = onClick),
     ) {
         Box(
             modifier = Modifier

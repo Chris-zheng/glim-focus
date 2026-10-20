@@ -37,14 +37,14 @@ class CompanionReminderReceiver : BroadcastReceiver() {
         val catName = intent.getStringExtra("cat_name")?.takeIf { it.isNotBlank() }
 
         val title = if (isEn) {
-            catName?.let { "$it is waiting for you" } ?: "Your cat is waiting for you"
+            catName?.let { "$it is here" } ?: "Glim is here"
         } else {
-            catName?.let { "${it}想你了" } ?: "它想你了"
+            catName?.let { "${it}在这里" } ?: "Glim 在这里"
         }
         val contentText = if (isEn) {
-            "Come sit with me for 15 minutes 🐾"
+            "If you feel like sitting for a while, it's here."
         } else {
-            "回来坐 15 分钟吧 🐾"
+            "如果刚好想坐一会儿，它在这里。"
         }
         val channelName = if (isEn) "Companion Reminder" else "陪伴提醒"
         val channelDesc = if (isEn) "A gentle nudge when it misses you" else "它想你时，轻轻唤你一声"

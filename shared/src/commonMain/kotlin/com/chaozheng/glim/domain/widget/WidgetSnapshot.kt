@@ -13,9 +13,27 @@ data class WidgetSnapshot(
     val catName: String = "",
     val awakened: Boolean = false,
     val todaySentence: String = "",
-    val currentStreakDays: Int = 0,
+    /** 有专注记录的不同天数（累计，不要求连续） */
+    val activeDays: Int = 0,
     val lastUpdatedMillis: Long = 0L,
+    /** 快照所属的本地日期（epochDay）。Widget 用它判断是否跨天。 */
+    val snapshotEpochDay: Long = 0L,
+    /** 是否已解锁 Glim+。false 时小组件只显示一句说明，不显示任何真实数据 */
+    val unlocked: Boolean = false,
 )
+
+/**
+ * 小组件是 Glim+ 内容（见《未来开发计划》§二·B：「看得见」那一档）。
+ *
+ * 未解锁时**不是把数据写进去再让小组件自己藏起来**，而是根本不写 ——
+ * 共享容器（AppGroup / SharedPreferences）里留着上次的真实数据，
+ * 退款或未购买的人把小组件拖上桌面就能看到，等于权益门形同虚设。
+ * 所以这里把数据整个清空，只留一个 `unlocked = false` 的标记。
+ *
+ * 清空也顺带解决了"退款后桌面还停着上周数据"这种更尴尬的情况。
+ */
+fun widgetSnapshotFor(data: WidgetSnapshot, isPro: Boolean): WidgetSnapshot =
+    if (isPro) data.copy(unlocked = true) else WidgetSnapshot(unlocked = false)
 
 /** 平台实现：将快照同步至桌面小组件共享容器并触发刷新 */
 expect fun syncWidgetSnapshot(snapshot: WidgetSnapshot)

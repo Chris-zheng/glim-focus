@@ -288,6 +288,7 @@ fun TracePropIcon(intentId: String?, color: Color, modifier: Modifier = Modifier
 /** 星尘光点（Pro 皮肤动态特效：随机闪烁微光） */
 @Composable
 fun SparklesOverlay(color: Color, modifier: Modifier = Modifier) {
+    val reduceMotion = LocalReduceMotion.current
     val transition = rememberInfiniteTransition(label = "sparkles")
     val alpha by transition.animateFloat(
         initialValue = 0.15f,
@@ -307,6 +308,9 @@ fun SparklesOverlay(color: Color, modifier: Modifier = Modifier) {
         ),
         label = "sparkleDrift",
     )
+    // 减弱动态效果：星点停在中间亮度、不再漂移（仍然看得见，只是不动）
+    val a = MotionPolicy.pulseAlpha(0.15f, 0.55f, reduceMotion, alpha)
+    val d = if (reduceMotion) 0f else drift
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
@@ -318,9 +322,9 @@ fun SparklesOverlay(color: Color, modifier: Modifier = Modifier) {
         )
         stars.forEachIndexed { i, (fx, fy) ->
             val r = (0.006f + (i % 3) * 0.003f) * w
-            val offsetX = (if (i % 2 == 0) drift else -drift) * w * 0.01f
+            val offsetX = (if (i % 2 == 0) d else -d) * w * 0.01f
             drawCircle(
-                color = color.copy(alpha = alpha * (0.7f + (i % 4) * 0.1f)),
+                color = color.copy(alpha = a * (0.7f + (i % 4) * 0.1f)),
                 radius = r,
                 center = Offset(w * fx + offsetX, h * fy),
             )

@@ -12,7 +12,9 @@ struct GlimWidgetEntry: TimelineEntry {
     let catName: String
     let awakened: Bool
     let todaySentence: String
-    let streakDays: Int
+    let activeDays: Int
+    /// 是否已解锁 Glim+。小组件属于 Glim+ 内容，未解锁时不显示任何真实数据
+    let unlocked: Bool
 }
 
 struct GlimTimelineProvider: TimelineProvider {
@@ -26,7 +28,8 @@ struct GlimTimelineProvider: TimelineProvider {
             catName: "小满",
             awakened: true,
             todaySentence: "今天专注得很好，小猫正靠在你手边打盹。",
-            streakDays: 7
+            activeDays: 7,
+            unlocked: true
         )
     }
 
@@ -44,12 +47,17 @@ struct GlimTimelineProvider: TimelineProvider {
 
     private func fetchCurrentEntry() -> GlimWidgetEntry {
         let userDefaults = UserDefaults(suiteName: suiteName) ?? UserDefaults.standard
-        let todayMinutes = userDefaults.integer(forKey: "todayMinutes")
+        let snapshotEpochDay = userDefaults.integer(forKey: "snapshotEpochDay")
+        let todayEpochDay = Int(Calendar.current.startOfDay(for: Date()).timeIntervalSince1970 / 86400)
+        let isToday = snapshotEpochDay == todayEpochDay
+        let todayMinutes = isToday ? userDefaults.integer(forKey: "todayMinutes") : 0
         let formLevel = max(1, userDefaults.integer(forKey: "formLevel"))
         let catName = userDefaults.string(forKey: "catName") ?? ""
         let awakened = userDefaults.bool(forKey: "awakened")
         let todaySentence = userDefaults.string(forKey: "todaySentence") ?? "安静写字，小猫在看。"
-        let streakDays = userDefaults.integer(forKey: "currentStreakDays")
+        let activeDays = userDefaults.integer(forKey: "activeDays")
+        // 未解锁时共享容器里本来就没有真实数据（Kotlin 侧的 widgetSnapshotFor 会整个清空）
+        let unlocked = userDefaults.bool(forKey: "unlocked")
 
         return GlimWidgetEntry(
             date: Date(),
@@ -58,7 +66,8 @@ struct GlimTimelineProvider: TimelineProvider {
             catName: catName.isEmpty ? "小猫" : catName,
             awakened: awakened,
             todaySentence: todaySentence,
-            streakDays: streakDays
+            activeDays: activeDays,
+            unlocked: unlocked
         )
     }
 }
@@ -70,19 +79,48 @@ struct GlimWidgetEntryView: View {
 
     var body: some View {
         Group {
-            switch family {
-            case .systemSmall:
-                SmallWidgetView(entry: entry)
-            case .systemMedium:
-                MediumWidgetView(entry: entry)
-            default:
-                SmallWidgetView(entry: entry)
+            if !entry.unlocked {
+                // 小组件是 Glim+ 内容。这里画的是一扇说明清楚的门，
+                // 不是一堆 0 ——「0 分钟」会被读成「今天没专注」，那是说谎。
+                LockedWidgetView()
+            } else {
+                switch family {
+                case .systemSmall:
+                    SmallWidgetView(entry: entry)
+                case .systemMedium:
+                    MediumWidgetView(entry: entry)
+                default:
+                    SmallWidgetView(entry: entry)
+                }
             }
         }
         .containerBackground(for: .widget) {
             // StandBy 模式自动配合系统纯黑背景，日间桌面采用温润深色与棉纸暖光
             Color(red: 0.11, green: 0.12, blue: 0.15)
         }
+    }
+}
+
+// MARK: - Locked (未解锁 Glim+)
+struct LockedWidgetView: View {
+    private var isChinese: Bool {
+        (Locale.current.language.languageCode?.identifier ?? "en").hasPrefix("zh")
+    }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Text("🐾")
+                .font(.system(size: 28))
+                .opacity(0.5)
+            Text("Glim+")
+                .font(.system(size: 15, weight: .semibold, design: .serif))
+                .foregroundColor(Color(red: 0.95, green: 0.70, blue: 0.48))
+            Text(isChinese ? "解锁后，它会住进你的桌面" : "Unlock it, and it moves to your home screen")
+                .font(.system(size: 10))
+                .multilineTextAlignment(.center)
+                .foregroundColor(Color(red: 0.64, green: 0.59, blue: 0.55))
+        }
+        .padding(12)
     }
 }
 
@@ -120,7 +158,7 @@ struct SmallWidgetView: View {
                     .font(.system(size: 20, weight: .semibold, design: .rounded))
                     .foregroundColor(Color(red: 0.95, green: 0.70, blue: 0.48))
 
-                Text(entry.streakDays > 0 ? "连续相伴 \(entry.streakDays) 天" : "今日专注时光")
+                Text(entry.activeDays > 0 ? "相伴 \(entry.activeDays) 天" : "今日专注时光")
                     .font(.system(size: 10))
                     .foregroundColor(Color(red: 0.64, green: 0.59, blue: 0.55))
             }
@@ -158,7 +196,7 @@ struct MediumWidgetView: View {
                         .padding(.bottom, 6)
                 }
 
-                Text(entry.streakDays > 0 ? "已并肩度过 \(entry.streakDays) 天" : "温和专注，不疾不徐")
+                Text(entry.activeDays > 0 ? "已相伴 \(entry.activeDays) 天" : "温和专注，不疾不徐")
                     .font(.system(size: 11))
                     .foregroundColor(Color(red: 0.64, green: 0.59, blue: 0.55))
             }

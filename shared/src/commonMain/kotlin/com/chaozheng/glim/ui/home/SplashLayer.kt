@@ -39,11 +39,27 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
+/** 启动即景上次展示日（epochDay），用于避免每次冷启动都播放。 */
+const val KEY_SPLASH_LAST_DAY = "splash_last_day"
+
+/**
+ * 启动即景是否应该出现：首次安装、今天还没看过、或离开 ≥3 天回来。
+ *
+ * 这是一个纯函数，便于把「每天最多一次」「久别回来仍然有仪式感」
+ * 两条规则钉在单测里，而不是散落在 Compose 状态里。
+ */
+fun shouldShowSplash(
+    isFirstLaunch: Boolean,
+    gapDays: Int,
+    lastSplashDay: Long?,
+    today: Long,
+): Boolean = isFirstLaunch || gapDays >= 3 || lastSplashDay != today
+
 /**
  * 启动即景（计划书 T0）：替代闪屏——
- * 黑场 → 猫咪在暖光中渐现（未睁眼幼猫用闭眼图）→ 字幕"第 X 天，它又在等你"→ 自动淡出。
- * 全程可轻触跳过。总时长约 4 秒：渐入 0.9s + 字幕完整停留 2.4s + 渐出 0.8s，
- * 保证一句话被真正读完再消失（用户反馈"还没看清就没了"，此前字幕只停留约 1 秒）。
+ * 黑场 → 猫咪在暖光中渐现 → 字幕 → 自动淡出。
+ * 全程可轻触跳过。总时长约 1.5 秒：渐入 0.45s + 停留 0.7s + 渐出 0.3s。
+ * 每天最多一次；不是每次冷启动都拦在用户面前。
  */
 @OptIn(ExperimentalResourceApi::class)
 @Composable
@@ -62,9 +78,9 @@ fun SplashLayer(
     val fade = remember { Animatable(1f) }
 
     LaunchedEffect(Unit) {
-        appear.animateTo(1f, tween(900))
-        delay(2400) // 字幕完整停留：留足阅读时间（此前仅 1000ms，用户反馈看不清）
-        fade.animateTo(0f, tween(800))
+        appear.animateTo(1f, tween(450))
+        delay(700)
+        fade.animateTo(0f, tween(300))
         onFinish()
     }
 

@@ -26,14 +26,14 @@ actual fun scheduleCompanionReminder(enabled: Boolean, catName: String?, isEn: B
     ) { granted, _ ->
         if (!granted) return@requestAuthorizationWithOptions
         val title = if (isEn) {
-            catName?.let { "$it is waiting for you" } ?: "Your cat is waiting for you"
+            catName?.let { "$it is here" } ?: "Glim is here"
         } else {
-            catName?.let { "${it}想你了" } ?: "它想你了"
+            catName?.let { "${it}在这里" } ?: "Glim 在这里"
         }
         val body = if (isEn) {
-            "Come sit with me for 15 minutes 🐾"
+            "If you feel like sitting for a while, it's here."
         } else {
-            "回来坐 15 分钟吧 🐾"
+            "如果刚好想坐一会儿，它在这里。"
         }
 
         val content = UNMutableNotificationContent().apply {

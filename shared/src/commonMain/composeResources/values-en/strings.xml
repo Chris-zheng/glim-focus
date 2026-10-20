@@ -3,7 +3,8 @@
     <string name="app_name">Glim Focus</string>
 
     <!-- Home -->
-    <string name="home_today_minutes">Today %1$d min focused</string>
+    <string name="home_today_minutes">Sat together for %1$d min today</string>
+    <string name="home_sentence_empty">Sit down today, and it will write a line.</string>
     <string name="home_start_focus">Start Focus</string>
     <string name="home_cat_placeholder">Breathing quietly, right here</string>
     <string name="home_login_entry">Log in</string>
@@ -30,6 +31,8 @@
     <string name="login_or">or sign in with email</string>
 
     <!-- Settlement -->
+    <string name="settlement_exp_label">EXP</string>
+    <string name="settlement_noticed_label">It wrote today</string>
     <string name="settlement_title">This session</string>
     <string name="settlement_minutes_unit">minutes</string>
     <string name="settlement_exp">+%1$d XP</string>
@@ -45,7 +48,7 @@
 
     <!-- Eye opening -->
     <string name="eyeopening_caption">It opened its eyes</string>
-    <string name="naming_title">It's waiting for a name</string>
+    <string name="naming_title">Give it a name</string>
     <string name="naming_hint">Name your cat</string>
     <string name="naming_confirm">Okay</string>
     <string name="naming_skip">Not now</string>
@@ -63,10 +66,10 @@
     <string name="focus_countup">Stopwatch</string>
     <string name="focus_hidden">Glow only</string>
     <string name="focus_tap_hint">Tap to switch · Double-tap to hide time</string>
-    <string name="focus_hold_hint">Hold 5s to say goodbye</string>
+    <string name="focus_hold_hint">Tap to end · hold 5s if you prefer</string>
     <string name="focus_end_pill">End</string>
     <string name="focus_pause_dialog_title">Need to take a little break? 🐾</string>
-    <string name="focus_pause_dialog_subtitle">Stopping here today is completely okay. Rest is part of life too — I'll always be right here waiting for you, never leaving.</string>
+    <string name="focus_pause_dialog_subtitle">Stopping here today is completely okay. Rest is part of life too. It will be here when you come back.</string>
     <string name="focus_pause_dialog_resume">Just stretching my wrists</string>
     <string name="focus_pause_dialog_settle">That's enough for today, hug cat</string>
 
@@ -113,7 +116,7 @@
     <string name="stats_total">This week: %1$d min</string>
 <string name="stats_today">Today: %1$d min</string>
 <string name="stats_all_time">All time: %1$d min</string>
-    <string name="stats_streak">%1$d days together</string>
+    <string name="stats_active_days">Sat together %1$d days</string>
     <string name="stats_intent">Top intent: %1$s</string>
     <string name="stats_back">‹ Back</string>
     <string name="stats_skins">Unlocked skins</string>
@@ -126,8 +129,8 @@
     <string name="settings_lang_en">English</string>
 
     <!-- Launch moment (v0.3) -->
-    <string name="splash_first_day">It's new here</string>
-    <string name="splash_day_x">Day %1$d — it's waiting for you again</string>
+    <string name="splash_first_day">A small cat just woke up</string>
+    <string name="splash_day_x">Day %1$d — the window is quiet</string>
     <string name="splash_tap_skip">Tap to skip</string>
 
     <!-- First badge (v0.3) -->
@@ -147,19 +150,19 @@
     <string name="trace_meditation">being still</string>
 
     <!-- Waiting & missing (v0.3: 4-tier greeting by absence) -->
-    <string name="welcome_1_a">It napped three times while you were gone.</string>
+    <string name="welcome_1_a">A patch of light on the sill.</string>
     <string name="welcome_1_b">It didn't give up your spot on the sill.</string>
     <string name="welcome_1_c">It just woke up, and heard you.</string>
-    <string name="welcome_1_d">It sat by the door for a while.</string>
-    <string name="welcome_1_e">While you were away, it lay still.</string>
+    <string name="welcome_1_d">The window is quiet.</string>
+    <string name="welcome_1_e">The water in the bowl swayed a little.</string>
     <string name="welcome_2_a">The sun has crossed the sill a few times.</string>
-    <string name="welcome_2_b">It woke a few times, and looked at the door first each time.</string>
-    <string name="welcome_2_c">It hasn't moved much these past days.</string>
-    <string name="welcome_2_d">It shifted a few times, always facing the door.</string>
+    <string name="welcome_2_b">It woke a few times and shifted to a new spot.</string>
+    <string name="welcome_2_c">The light on the sill has changed direction.</string>
+    <string name="welcome_2_d">It shifted a few times and found the warmest corner.</string>
     <string name="welcome_2_e">The water bowl is a little lower. Nothing else changed.</string>
-    <string name="welcome_3_a">The wind has swept the sill again and again — it's still waiting.</string>
+    <string name="welcome_3_a">The wind has swept the sill again and again.</string>
     <string name="welcome_3_b">It's counted a few sunrises now.</string>
-    <string name="welcome_3_c">The window opened and closed. It stayed.</string>
+    <string name="welcome_3_c">The window opened and closed. The room is quiet.</string>
     <string name="welcome_3_d">It slept a hollow into your chair.</string>
     <string name="welcome_3_e">It's been cool lately. It moved to the sunny end.</string>
     <string name="welcome_4_a">It's been keeping your spot.</string>
@@ -167,25 +170,25 @@
     <string name="welcome_4_c">It hasn't gone far.</string>
     <string name="welcome_4_d">Dust settled on the sill — not on its patch.</string>
     <string name="welcome_4_e">It still knows your footsteps.</string>
-    <string name="tap_cat_hint">Tap the cat — it misses you</string>
+    <string name="tap_cat_hint">Tap the cat to see what it's doing</string>
 
     <!-- Intent echo (v0.3) -->
     <string name="echo_prefix">It remembers </string>
     <string name="echo_study">how you liked studying in the afternoons last week. Try one today?</string>
     <string name="echo_deep_work">watching you sink into deep work last week</string>
-    <string name="echo_reading">the book you left open last week</string>
+    <string name="echo_reading">the book is still open to the last page</string>
     <string name="echo_coding">sitting beside your code last week</string>
     <string name="echo_creative">the drawing you left unfinished</string>
     <string name="echo_meditation">how still you can be</string>
 
     <!-- Companion reminder (v0.3) -->
     <string name="reminder_title">Companion Reminder</string>
-    <string name="reminder_desc">A gentle call when it misses you (daily 20:00)</string>
+    <string name="reminder_desc">One gentle reminder a day (20:00, optional)</string>
     <string name="reminder_on">Reminder on · daily 20:00</string>
     <string name="reminder_off">Off</string>
     <string name="reminder_need_permission">Notification permission needed</string>
-    <string name="reminder_notification_title">It misses you</string>
-    <string name="reminder_notification_text">Come sit for 15 minutes 🐾</string>
+    <string name="reminder_notification_title">Glim is here</string>
+    <string name="reminder_notification_text">If you feel like sitting for a while, it's here.</string>
 
     <!-- Pro trial (v1.0) -->
 
@@ -196,7 +199,7 @@
     <string name="share_caption">It sat with me while the time passed 🐾</string>
     <string name="week_card_title">This week, it stayed with you</string>
     <string name="week_card_minutes">%1$d min focused</string>
-    <string name="week_card_streak">%1$d days together</string>
+    <string name="week_card_active_days">Came by %1$d days this week</string>
 
     <!-- Gallery progress (v0.3) -->
     <string name="skin_progress_inprogress">In progress…</string>
@@ -210,7 +213,7 @@
     <!-- First-run onboarding (v1.0): sleeping cat + "focus = time it grows & remembers".
          The last line is the D7 appointment: make the first letter something
          the user was told to expect, not something we merely hope they last long enough to see. -->
-    <string name="guide_first_hint">It's asleep, and it isn't going anywhere. Put your phone down and sit with it a while — it keeps whatever time you give it.</string>
+    <string name="guide_first_hint">It just woke up and moved over to leave you a spot. Put your phone down and sit with it a while — it keeps whatever time you give it.</string>
     <string name="guide_continue">Okay</string>
     <string name="guide_second_hint">Five minutes is enough. It grows a little each time you stay — nothing else grows it.\n\nOn the seventh day, it writes you its first letter.</string>
     <string name="guide_start">Let's start</string>
@@ -269,8 +272,8 @@
     <string name="unlock_cond_sessions_50">50 sessions</string>
     <string name="unlock_cond_night_20h">20 hours at night</string>
     <string name="unlock_cond_morning_15d">15 mornings</string>
-    <string name="unlock_cond_streak_7d">7 days together</string>
-    <string name="unlock_cond_streak_30d">30 days together</string>
+    <string name="unlock_cond_active_7d">Came by on 7 days</string>
+    <string name="unlock_cond_active_30d">Came by on 30 days</string>
     <string name="unlock_cond_35h_7d">35 hours in 7 days</string>
     <string name="unlock_cond_200h">200 hours total</string>
     <string name="unlock_cond_collection">Collect every other skin</string>
@@ -400,4 +403,6 @@
     <string name="stats_card_all">All time</string>
     <string name="stats_minutes_unit">min</string>
     <string name="stats_stamp_hint">One paw a day — the darker it is, the longer it stayed</string>
+    <string name="paywall_benefit_widget">Home screen widget</string>
+    <string name="paywall_benefit_widget_sub">It stays on your home screen, with today\'s minutes in plain sight</string>
 </resources>

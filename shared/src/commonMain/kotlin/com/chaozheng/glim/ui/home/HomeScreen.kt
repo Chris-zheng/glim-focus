@@ -45,6 +45,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.chaozheng.glim.data.CatRepository
+import com.chaozheng.glim.data.DiaryRepository
 import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.data.GuessRow
 import com.chaozheng.glim.design.BreathingGlow
@@ -93,6 +94,7 @@ import com.chaozheng.glim.shared.generated.resources.echo_reading
 import com.chaozheng.glim.shared.generated.resources.echo_study
 import com.chaozheng.glim.shared.generated.resources.home_login_hint
 import com.chaozheng.glim.shared.generated.resources.home_start_focus
+import com.chaozheng.glim.shared.generated.resources.home_sentence_empty
 import com.chaozheng.glim.shared.generated.resources.home_synced
 import com.chaozheng.glim.shared.generated.resources.home_today_minutes
 import com.chaozheng.glim.shared.generated.resources.guess_line
@@ -103,7 +105,6 @@ import com.chaozheng.glim.shared.generated.resources.encounter_dust_2
 import com.chaozheng.glim.shared.generated.resources.encounter_play_1
 import com.chaozheng.glim.shared.generated.resources.encounter_play_2
 import com.chaozheng.glim.shared.generated.resources.pose_squint
-import com.chaozheng.glim.shared.generated.resources.skin_maine_coon
 import com.chaozheng.glim.shared.generated.resources.stats_title
 import com.chaozheng.glim.shared.generated.resources.tap_cat_hint
 import com.chaozheng.glim.shared.generated.resources.tip_every_second
@@ -141,6 +142,7 @@ import com.chaozheng.glim.shared.generated.resources.welcome_4_e
 import com.chaozheng.glim.ui.skins.catDisplayImageRes
 import com.chaozheng.glim.ui.focus.intentNameRes
 import com.chaozheng.glim.ui.skins.formNameRes
+import com.chaozheng.glim.ui.skins.skinNameRes
 import com.chaozheng.glim.domain.diary.RecentPicker
 import com.chaozheng.glim.domain.encounter.EncounterConfig
 import com.chaozheng.glim.domain.encounter.EncounterKind
@@ -216,6 +218,7 @@ fun HomeScreen(
     focusRepository: FocusRepository,
     catRepository: CatRepository,
     skinRepository: SkinRepository,
+    diaryRepository: DiaryRepository,
     isLoggedIn: Boolean,
     onStartFocus: () -> Unit,
     /** D2 一键「和上次一样」：把上次的意图与时长预填进专注页（仍走既有的开始专注路径） */
@@ -230,6 +233,8 @@ fun HomeScreen(
     onOpenDiary: () -> Unit,
 ) {
     val cat by catRepository.observeCat().collectAsState(initial = null)
+    val diaryEntries by diaryRepository.observeAll().collectAsState(initial = emptyList())
+    val latestSentence = diaryEntries.firstOrNull()?.sentence
     val todayMinutes by focusRepository.observeTodaySeconds(startOfTodayMillis()).collectAsState(initial = 0L)
     val form = cat?.formLevel ?: 1
     val awakened = cat?.awakened ?: false
@@ -617,15 +622,23 @@ fun HomeScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
-                        text = "${cat?.name?.takeIf { it.isNotBlank() } ?: stringResource(formNameRes(form))} · ${stringResource(Res.string.skin_maine_coon)}",
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = "${cat?.name?.takeIf { it.isNotBlank() } ?: stringResource(formNameRes(form))} · ${stringResource(skinNameRes(cat?.currentSkinId ?: SkinIds.MAINE_COON))}",
+                        style = MaterialTheme.typography.bodySmall,
                         color = GlimColors.InkSub,
                     )
-                    Spacer(Modifier.height(4.dp))
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = latestSentence ?: stringResource(Res.string.home_sentence_empty),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = GlimColors.Ink,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Spacer(Modifier.height(8.dp))
                     Text(
                         text = stringResource(Res.string.home_today_minutes, todayMinutes / 60),
-                        style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp),
-                        color = GlimColors.Ink,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = GlimColors.InkSub,
                     )
                 }
             }

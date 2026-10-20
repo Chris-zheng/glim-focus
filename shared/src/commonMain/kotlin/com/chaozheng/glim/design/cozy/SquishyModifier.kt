@@ -11,6 +11,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import com.chaozheng.glim.design.LocalReduceMotion
+import com.chaozheng.glim.design.MotionPolicy
 import com.chaozheng.glim.util.playSoftTapHaptic
 
 /**
@@ -32,8 +34,11 @@ fun Modifier.squishyClick(
             playSoftTapHaptic()
         }
     }
+    // 减弱动态效果时只关形变，触感照留 —— 触觉不是动效，
+    // 对前庭敏感的用户反而是更可靠的那条反馈
+    val targetScale = MotionPolicy.pressScale(pressedScale, LocalReduceMotion.current)
     val scale by animateFloatAsState(
-        targetValue = if (isPressed && enabled) pressedScale else 1f,
+        targetValue = if (isPressed && enabled) targetScale else 1f,
         animationSpec = spring(dampingRatio = 0.65f, stiffness = 500f),
         label = "squishyScale",
     )

@@ -59,6 +59,12 @@ import com.chaozheng.glim.design.PaperCard
 import com.chaozheng.glim.design.drawPawPrint
 import com.chaozheng.glim.design.pawStampAlpha
 import com.chaozheng.glim.design.pawStampLevel
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.platform.LocalDensity
+import com.chaozheng.glim.design.paperDrop
+import com.chaozheng.glim.design.stackCardsAtFontScale
 import com.chaozheng.glim.design.paperGrain
 import com.chaozheng.glim.design.rememberPaperGrain
 import com.chaozheng.glim.design.stampGridDays
@@ -85,14 +91,14 @@ import com.chaozheng.glim.shared.generated.resources.skin_default_badge
 import com.chaozheng.glim.shared.generated.resources.skins_locked_until_adult
 import com.chaozheng.glim.shared.generated.resources.skins_adult_progress
 import com.chaozheng.glim.shared.generated.resources.stats_skins
-import com.chaozheng.glim.shared.generated.resources.stats_streak
+import com.chaozheng.glim.shared.generated.resources.stats_active_days
 import com.chaozheng.glim.shared.generated.resources.stats_title
 import com.chaozheng.glim.shared.generated.resources.stats_today
 import com.chaozheng.glim.shared.generated.resources.stats_all_time
 import com.chaozheng.glim.shared.generated.resources.stats_total
 import com.chaozheng.glim.shared.generated.resources.week_card_minutes
 import com.chaozheng.glim.shared.generated.resources.week_card_sessions
-import com.chaozheng.glim.shared.generated.resources.week_card_streak
+import com.chaozheng.glim.shared.generated.resources.week_card_active_days
 import com.chaozheng.glim.shared.generated.resources.week_card_title
 import com.chaozheng.glim.ui.focus.intentNameRes
 import com.chaozheng.glim.ui.skins.skinImageRes
@@ -136,7 +142,8 @@ fun AchievementScreen(
     var loaded by remember { mutableStateOf(false) }
     var totalSeconds by remember { mutableStateOf(0L) }
     var deepWorkCount by remember { mutableStateOf(0) }
-    var streak by remember { mutableStateOf(0) }
+    var completedCount by remember { mutableStateOf(0) }
+    var activeDays by remember { mutableStateOf(0) }
     var nightSeconds by remember { mutableStateOf(0L) }
     var morningDays by remember { mutableStateOf(0) }
     val owned by skinRepository.observeOwned().collectAsState(initial = emptyList())
@@ -153,7 +160,8 @@ fun AchievementScreen(
         topIntent = focusRepository.topIntentSince(dayStart - 6L * DAY_MS)?.intentId
         totalSeconds = focusRepository.totalSeconds()
         deepWorkCount = focusRepository.countCompletedByIntent("deep_work")
-        streak = computeStreak(daily.associate { it.day to it.seconds }, todayKey)
+        completedCount = focusRepository.countCompleted()
+        activeDays = focusRepository.activeDays()
         nightSeconds = focusRepository.nightSecondsSince(0L, 20, 6)
         morningDays = focusRepository.morningDaysSince(0L, 6, 9)
         loaded = true
@@ -164,17 +172,18 @@ fun AchievementScreen(
     val progressData = SkinProgressData(
         totalSeconds = totalSeconds,
         deepWorkCount = deepWorkCount,
-        completedCount = weekCount,
-        streak = streak,
+        completedCount = completedCount,
+        activeDays = activeDays,
         nightSeconds = nightSeconds,
         morningDays = morningDays,
         weekSeconds = weekTotal,
     )
     // 周卡：标题一行，数据一行。拆成两段是为了能分别进分享卡的主句与小字。
     val weekCardTitle = stringResource(Res.string.week_card_title)
+    val weekActiveDays = daily.count { it.day >= todayKey - 6 && it.seconds > 0 }
     val weekCardStats = stringResource(Res.string.week_card_minutes, weekTotal / 60) + " · " +
         pluralStringResource(Res.plurals.week_card_sessions, weekCount, weekCount) + " · " +
-        stringResource(Res.string.week_card_streak, streak)
+        stringResource(Res.string.week_card_active_days, weekActiveDays)
     val weekCardText = "$weekCardTitle\n$weekCardStats\n🐾"
 
     // 周卡分享改为出图。结算页早已出图，这里却还是一行纯文本 ——
@@ -220,31 +229,35 @@ fun AchievementScreen(
 
         // —— 今日 / 本周 / 累计：三张纸卡横排（D3）。
         //    此前是三行纯文字、字号一级比一级小，既分不清层级也没有落点。
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            StatCard(
-                label = stringResource(Res.string.stats_card_today),
-                minutes = todaySecs / 60,
-                emphasis = true,
-                modifier = Modifier.weight(1f),
-            )
-            StatCard(
-                label = stringResource(Res.string.stats_card_week),
-                minutes = weekTotal / 60,
-                modifier = Modifier.weight(1f),
-            )
-            StatCard(
-                label = stringResource(Res.string.stats_card_all),
-                minutes = totalSeconds / 60,
-                modifier = Modifier.weight(1f),
-            )
+        // 超大字号下三卡横排会折行、高度参差、数字被挤到卡片下沿（实测 accessibility 档），
+        // 此时改为一行一张：横向空间有限，纵向不是。
+        val stacked = stackCardsAtFontScale(LocalDensity.current.fontScale)
+        val today = stringResource(Res.string.stats_card_today)
+        val week = stringResource(Res.string.stats_card_week)
+        val all = stringResource(Res.string.stats_card_all)
+        if (stacked) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                StatCard(today, todaySecs / 60, Modifier.fillMaxWidth().paperDrop(0), emphasis = true)
+                StatCard(week, weekTotal / 60, Modifier.fillMaxWidth().paperDrop(1))
+                StatCard(all, totalSeconds / 60, Modifier.fillMaxWidth().paperDrop(2))
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                StatCard(today, todaySecs / 60, Modifier.weight(1f).fillMaxHeight().paperDrop(0), emphasis = true)
+                StatCard(week, weekTotal / 60, Modifier.weight(1f).fillMaxHeight().paperDrop(1))
+                StatCard(all, totalSeconds / 60, Modifier.weight(1f).fillMaxHeight().paperDrop(2))
+            }
         }
         Spacer(Modifier.height(20.dp))
 
         // —— 专注指纹（E-05）：每次会话一笔，独一无二 ——
-        FingerprintCard(sessions = sessions)
+        Box(modifier = Modifier.paperDrop(3)) { FingerprintCard(sessions = sessions) }
         Spacer(Modifier.height(20.dp))
 
         // —— 月度热力图（近 35 天）——
@@ -293,7 +306,7 @@ fun AchievementScreen(
                     color = GlimColors.Ink,
                 )
                 Text(
-                    text = stringResource(Res.string.stats_streak, computeStreak(secondsByDay, todayKey)),
+                    text = stringResource(Res.string.stats_active_days, activeDays),
                     style = MaterialTheme.typography.bodyMedium,
                     color = GlimColors.Ink,
                 )
@@ -392,7 +405,7 @@ private data class SkinProgressData(
     val totalSeconds: Long,
     val deepWorkCount: Int,
     val completedCount: Int,
-    val streak: Int,
+    val activeDays: Int,
     val nightSeconds: Long,
     val morningDays: Int,
     val weekSeconds: Long,
@@ -403,32 +416,23 @@ private data class SkinProgressData(
  * 与 FocusSessionManager 的解锁条件共用同一数据源，保证"进度满必解锁"。
  */
 private fun skinProgress(spec: com.chaozheng.glim.model.SkinSpec, d: SkinProgressData): Float? {
-    val current: Long = when (spec.unlockKey) {
-        "unlock_3h", "unlock_10h", "unlock_30h", "unlock_100h", "unlock_200h" -> d.totalSeconds
-        "unlock_deep_work_20" -> d.deepWorkCount * 60L
-        "unlock_sessions_50" -> d.completedCount * 60L
-        "unlock_night_20h" -> d.nightSeconds
-        "unlock_morning_15d" -> d.morningDays * 3600L
-        "unlock_streak_7d", "unlock_streak_30d" -> d.streak * 3600L
-        "unlock_35h_7d" -> d.weekSeconds
+    // 每个条件用同一单位的「当前值 / 目标值」，避免把天数再换算成小时。
+    val pair: Pair<Long, Long> = when (spec.unlockKey) {
+        "unlock_3h" -> d.totalSeconds to 3L * 3600
+        "unlock_10h" -> d.totalSeconds to 10L * 3600
+        "unlock_30h" -> d.totalSeconds to 30L * 3600
+        "unlock_100h" -> d.totalSeconds to 100L * 3600
+        "unlock_200h" -> d.totalSeconds to 200L * 3600
+        "unlock_deep_work_20" -> d.deepWorkCount.toLong() to 20L
+        "unlock_sessions_50" -> d.completedCount.toLong() to 50L
+        "unlock_night_20h" -> d.nightSeconds to 20L * 3600
+        "unlock_morning_15d" -> d.morningDays.toLong() to 15L
+        "unlock_active_7d" -> d.activeDays.toLong() to 7L
+        "unlock_active_30d" -> d.activeDays.toLong() to 30L
+        "unlock_35h_7d" -> d.weekSeconds to 35L * 3600
         else -> return null
     }
-    val target: Long = when (spec.unlockKey) {
-        "unlock_3h" -> 3L * 3600
-        "unlock_10h" -> 10L * 3600
-        "unlock_30h" -> 30L * 3600
-        "unlock_100h" -> 100L * 3600
-        "unlock_200h" -> 200L * 3600
-        "unlock_deep_work_20" -> 20L * 60
-        "unlock_sessions_50" -> 50L * 60
-        "unlock_night_20h" -> 20L * 3600
-        "unlock_morning_15d" -> 15L * 3600
-        "unlock_streak_7d" -> 7L * 3600
-        "unlock_streak_30d" -> 30L * 3600
-        "unlock_35h_7d" -> 35L * 3600
-        else -> return null
-    }
-    return (current.toFloat() / target).coerceIn(0f, 1f)
+    return (pair.first.toFloat() / pair.second.toFloat()).coerceIn(0f, 1f)
 }
 
 /** 单款皮肤：已解锁 → 缩略图 + 名称（点击换装，当前皮肤描边）；未解锁 → 猫头剪影 + 进度条/进行中 */
@@ -588,17 +592,5 @@ private fun StatCard(
             )
         }
     }
-}
-
-/** 连续天数：从今天（或昨天）往前数有专注记录的天数 */
-private fun computeStreak(secondsByDay: Map<Long, Long>, todayKey: Long): Int {
-    var streak = 0
-    var day = todayKey
-    if ((secondsByDay[day] ?: 0L) == 0L) day -= 1
-    while ((secondsByDay[day] ?: 0L) > 0L) {
-        streak++
-        day -= 1
-    }
-    return streak
 }
 

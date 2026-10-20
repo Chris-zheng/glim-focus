@@ -46,6 +46,9 @@ fun AmbiencePackLayer(
     if (pack.kind == AmbienceKind.NONE || intensity <= 0f) return
 
     val tint = pack.tintHex?.let { parseAmbienceColor(it) } ?: Color.White
+    // 氛围包是买来的内容。减弱动态效果时**不关掉**，只冻结在一个固定相位 ——
+    // 关掉等于让开了无障碍的人因此少拿到自己付过钱的东西。
+    val animated = MotionPolicy.particlesAnimated(LocalReduceMotion.current)
     val transition = rememberInfiniteTransition(label = "ambience")
     // 一个 0→1 线性相位驱动全部粒子；周期按形态定（雨最快、雪最慢）
     val periodMs = when (pack.kind) {
@@ -75,12 +78,14 @@ fun AmbiencePackLayer(
         label = "ambienceFlicker",
     )
 
+    val p = if (animated) phase else MotionPolicy.FROZEN_PHASE
+    val f = if (animated) flicker else 0.9f
     Canvas(modifier = modifier) {
         when (pack.kind) {
-            AmbienceKind.RAIN -> drawRain(phase, tint, pack.density, intensity)
-            AmbienceKind.SNOW -> drawSnow(phase, tint, pack.density, intensity)
-            AmbienceKind.FIREFLIES -> drawFireflies(phase, tint, pack.density, intensity)
-            AmbienceKind.FIREPLACE -> drawFireplace(phase, flicker, tint, pack.density, intensity)
+            AmbienceKind.RAIN -> drawRain(p, tint, pack.density, intensity)
+            AmbienceKind.SNOW -> drawSnow(p, tint, pack.density, intensity)
+            AmbienceKind.FIREFLIES -> drawFireflies(p, tint, pack.density, intensity)
+            AmbienceKind.FIREPLACE -> drawFireplace(p, f, tint, pack.density, intensity)
             AmbienceKind.NONE -> Unit
         }
     }

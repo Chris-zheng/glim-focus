@@ -53,6 +53,7 @@ import com.chaozheng.glim.design.diaryShowsPhoto
 import com.chaozheng.glim.design.drawOpenNotebook
 import com.chaozheng.glim.design.drawPawPrint
 import com.chaozheng.glim.design.drawStitchLine
+import com.chaozheng.glim.design.paperDrop
 import com.chaozheng.glim.design.paperGrain
 import com.chaozheng.glim.design.rememberPaperGrain
 import org.jetbrains.compose.resources.imageResource
@@ -197,6 +198,7 @@ fun DiaryScreen(
                 }
                 itemsIndexed(entries, key = { _, e -> e.id }) { index, entry ->
                     DiaryEntryCard(
+                        index = index,
                         entry = entry,
                         // 偶尔贴一张照片：最新那条一定有，之后每五条一张
                         photo = if (diaryShowsPhoto(index)) catImage else null,
@@ -280,6 +282,7 @@ private fun LetterCard(letter: CatLetterEntity) {
 
 @Composable
 private fun DiaryEntryCard(
+    index: Int,
     entry: CatDiaryEntity,
     photo: ImageBitmap?,
     onShare: () -> Unit,
@@ -287,7 +290,7 @@ private fun DiaryEntryCard(
     // 容器用远端那套 CozyCard（全 app 已统一成它），内容是手账化那版：
     // 日期盖成邮戳、正文手写体、偶尔贴张照片、车缝线收底。
     CozyCard(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().paperDrop(index),
         cornerRadius = 20.dp,
         elevation = 1.dp,
     ) {
@@ -348,3 +351,4 @@ private fun DiaryEntryCard(
         }
     }
 }
+

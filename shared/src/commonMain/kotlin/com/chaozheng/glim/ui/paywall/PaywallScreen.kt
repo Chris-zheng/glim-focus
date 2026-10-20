@@ -37,6 +37,8 @@ import com.chaozheng.glim.analytics.analyticsTrack
 import com.chaozheng.glim.design.BreathScene
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.design.catBreath
+import com.chaozheng.glim.design.cozy.CozyCard
+import com.chaozheng.glim.design.paperDrop
 import com.chaozheng.glim.design.drawPawPrint
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.paywall_benefit_ambience
@@ -45,6 +47,8 @@ import com.chaozheng.glim.shared.generated.resources.paywall_benefit_card
 import com.chaozheng.glim.shared.generated.resources.paywall_benefit_card_sub
 import com.chaozheng.glim.shared.generated.resources.paywall_benefit_stamp
 import com.chaozheng.glim.shared.generated.resources.paywall_benefit_stamp_sub
+import com.chaozheng.glim.shared.generated.resources.paywall_benefit_widget
+import com.chaozheng.glim.shared.generated.resources.paywall_benefit_widget_sub
 import com.chaozheng.glim.shared.generated.resources.paywall_buy
 import com.chaozheng.glim.shared.generated.resources.paywall_close
 import com.chaozheng.glim.shared.generated.resources.paywall_floor
@@ -109,10 +113,12 @@ fun PaywallScreen(
                     alignment = Alignment.TopCenter,
                 )
                 // 底部渐隐到纸色，图与文字之间不留硬边
+                // 羽化：两段渐变而不是一刀切 —— 单段渐变在 0.55 处有明显的起始线（D4）
                 Box(
                     modifier = Modifier.fillMaxSize().background(
                         Brush.verticalGradient(
-                            0.55f to Color.Transparent,
+                            0.40f to Color.Transparent,
+                            0.78f to GlimColors.PaperLight.copy(alpha = 0.72f),
                             1f to GlimColors.PaperLight,
                         ),
                     ),
@@ -129,6 +135,10 @@ fun PaywallScreen(
                 )
 
                 Spacer(Modifier.height(24.dp))
+                // 四条权益收进一张纸卡（D4）：此前是四组浮在底色上的文字，
+                // 看不出它们属于同一件商品
+                CozyCard(modifier = Modifier.fillMaxWidth().paperDrop(0), cornerRadius = 20.dp) {
+                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                 BenefitRow(
                     title = stringResource(Res.string.paywall_benefit_ambience),
                     sub = stringResource(Res.string.paywall_benefit_ambience_sub),
@@ -141,6 +151,14 @@ fun PaywallScreen(
                     title = stringResource(Res.string.paywall_benefit_stamp),
                     sub = stringResource(Res.string.paywall_benefit_stamp_sub),
                 )
+                // 小组件在 v1.1 就有了（远端那条线做的），并且已经加上权益门，
+                // 所以它现在是可以写进付费墙的真实权益，不再是"未发布功能"
+                BenefitRow(
+                    title = stringResource(Res.string.paywall_benefit_widget),
+                    sub = stringResource(Res.string.paywall_benefit_widget_sub),
+                )
+                }
+                }
 
                 Spacer(Modifier.height(20.dp))
                 Text(
@@ -161,6 +179,7 @@ fun PaywallScreen(
 
                 Spacer(Modifier.height(28.dp))
                 Button(
+                    modifier = Modifier.fillMaxWidth().height(54.dp).paperDrop(1),
                     onClick = {
                         analyticsTrack(
                             AnalyticsEvents.PAYWALL_PURCHASE_TAP,
@@ -169,7 +188,6 @@ fun PaywallScreen(
                         onPurchase?.invoke()
                     },
                     enabled = onPurchase != null,
-                    modifier = Modifier.fillMaxWidth().height(54.dp),
                 ) {
                     // 价格由商店给；取不到就只说动作，绝不编一个数字
                     Text(

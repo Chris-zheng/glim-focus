@@ -23,6 +23,9 @@ class FocusRepository(private val dao: FocusSessionDao) {
 
     suspend fun totalSeconds(): Long = dao.totalSeconds()
 
+    /** 有专注记录的不同天数（累计，不要求连续） */
+    suspend fun activeDays(): Int = dao.activeDays(dayBucketShiftMillis())
+
     suspend fun countSessions(): Int = dao.count()
 
     suspend fun countInterruptedSince(dayStart: Long): Int = dao.countInterruptedSince(dayStart)

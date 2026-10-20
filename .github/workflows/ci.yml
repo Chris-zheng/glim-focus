@@ -175,7 +175,7 @@ jobs:
             exit 1
           }
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
@@ -228,7 +228,7 @@ jobs:
         if: needs.changes.outputs.code != 'true'
         run: echo "只有文档/素材改动，跳过 iOS 构建（省下 macOS 的 10 倍计费）"
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         if: needs.changes.outputs.code == 'true'
         with:
           distribution: temurin
@@ -254,6 +254,15 @@ jobs:
         run: |
           xcodebuild -version
           java -version
+
+      - name: Assert iOS Widget target and App Group files exist
+        if: needs.changes.outputs.code == 'true'
+        run: |
+          xcodebuild -project iosApp/iosApp.xcodeproj -list | grep -q GlimWidget
+          test -f iosApp/iosApp/iosApp.entitlements
+          test -f iosApp/GlimWidget/GlimWidget.entitlements
+          grep -q 'group.com.chaozheng.glim' iosApp/iosApp/iosApp.entitlements
+          grep -q 'group.com.chaozheng.glim' iosApp/GlimWidget/GlimWidget.entitlements
 
       # 共享层 iOS 目标：捕获 Room KMP 构造器、Kotlin/Native opt-in、
       # ObjC 扩展属性导入等只在 iOS 编译期暴露的错误

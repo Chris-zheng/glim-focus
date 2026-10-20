@@ -3,7 +3,8 @@
     <string name="app_name">Glim Focus</string>
 
     <!-- 首页 -->
-    <string name="home_today_minutes">今日专注 %1$d 分钟</string>
+    <string name="home_today_minutes">今天一起坐过 %1$d 分钟</string>
+    <string name="home_sentence_empty">今天坐下来，它会写下一句话。</string>
     <string name="home_start_focus">开始专注</string>
     <string name="home_cat_placeholder">它陪着你，一起呼吸</string>
     <string name="home_login_entry">登录</string>
@@ -30,6 +31,8 @@
     <string name="login_or">或使用邮箱登录</string>
 
     <!-- 结算仪式页 -->
+    <string name="settlement_exp_label">EXP</string>
+    <string name="settlement_noticed_label">它今天写下</string>
     <string name="settlement_title">本次专注</string>
     <string name="settlement_minutes_unit">分钟</string>
     <string name="settlement_exp">+%1$d 经验</string>
@@ -45,7 +48,7 @@
 
     <!-- 睁眼时刻 -->
     <string name="eyeopening_caption">它睁开了眼</string>
-    <string name="naming_title">它等你起名</string>
+    <string name="naming_title">给它起个名字吧</string>
     <string name="naming_hint">给它起个名字</string>
     <string name="naming_confirm">好的</string>
     <string name="naming_skip">暂不命名</string>
@@ -63,10 +66,10 @@
     <string name="focus_countup">正计时</string>
     <string name="focus_hidden">隐形微光模式</string>
     <string name="focus_tap_hint">单击切换模式 · 双击隐藏时间</string>
-    <string name="focus_hold_hint">长按 5 秒，和它道别</string>
+    <string name="focus_hold_hint">轻触结束 · 长按 5 秒也可以</string>
     <string name="focus_end_pill">结束</string>
     <string name="focus_pause_dialog_title">想要休息一下了吗？🐾</string>
-    <string name="focus_pause_dialog_subtitle">今天到这里也完全没有关系。小憩也是生活的一部分，我随时在这里等你回来，绝不走开。</string>
+    <string name="focus_pause_dialog_subtitle">今天到这里也完全没有关系。小憩也是生活的一部分。你回来时，它还在这里。</string>
     <string name="focus_pause_dialog_resume">只是活动下手腕</string>
     <string name="focus_pause_dialog_settle">今天先到这，抱抱小猫</string>
 
@@ -113,7 +116,7 @@
     <string name="stats_total">本周专注 %1$d 分钟</string>
 <string name="stats_today">今日专注 %1$d 分钟</string>
 <string name="stats_all_time">累计专注 %1$d 分钟</string>
-    <string name="stats_streak">相伴 %1$d 个晨昏</string>
+    <string name="stats_active_days">一起坐过 %1$d 天</string>
     <string name="stats_intent">主意图：%1$s</string>
     <string name="stats_back">‹ 返回</string>
     <string name="stats_skins">已解锁皮肤</string>
@@ -126,8 +129,8 @@
     <string name="settings_lang_en">English</string>
 
     <!-- 启动即景（v0.3） -->
-    <string name="splash_first_day">它刚刚来到你身边</string>
-    <string name="splash_day_x">第 %1$d 天，它又在等你</string>
+    <string name="splash_first_day">一只小猫刚醒</string>
+    <string name="splash_day_x">第 %1$d 天，窗边很安静</string>
     <string name="splash_tap_skip">轻触跳过</string>
 
     <!-- 开端徽章（v0.3） -->
@@ -147,19 +150,19 @@
     <string name="trace_meditation">静心</string>
 
     <!-- 等待与想念（v0.3：4 档问候，按离开天数） -->
-    <string name="welcome_1_a">你走后它睡了三觉。</string>
+    <string name="welcome_1_a">窗台上有一小块光。</string>
     <string name="welcome_1_b">窗台的位置它没让。</string>
     <string name="welcome_1_c">它刚醒，就听见你了。</string>
-    <string name="welcome_1_d">它在门口坐了一会儿。</string>
-    <string name="welcome_1_e">你不在的时候，它趴着没动。</string>
+    <string name="welcome_1_d">窗边很安静。</string>
+    <string name="welcome_1_e">水碗里的水轻轻晃了一下。</string>
     <string name="welcome_2_a">窗台的太阳挪过好几次位置。</string>
-    <string name="welcome_2_b">它睡醒过好几回，每次都先看门口。</string>
-    <string name="welcome_2_c">这几天它没怎么动地方。</string>
-    <string name="welcome_2_d">它换过几次姿势，一直朝着门。</string>
+    <string name="welcome_2_b">它睡醒过好几回，又换了个姿势。</string>
+    <string name="welcome_2_c">窗边的光换了几次方向。</string>
+    <string name="welcome_2_d">它换过几次姿势，找到最暖的一角。</string>
     <string name="welcome_2_e">水碗的水少了一点，别的没变。</string>
-    <string name="welcome_3_a">风把窗台吹了一遍又一遍，它还在等。</string>
+    <string name="welcome_3_a">风把窗台吹了一遍又一遍。</string>
     <string name="welcome_3_b">它数过几次日出了。</string>
-    <string name="welcome_3_c">窗户开过又关上，它一直在。</string>
+    <string name="welcome_3_c">窗户开过又关上，屋里很安静。</string>
     <string name="welcome_3_d">它把你的椅子睡出了个窝。</string>
     <string name="welcome_3_e">这几天有点凉，它挪到了有光的那头。</string>
     <string name="welcome_4_a">它把你常坐的位置守着呢。</string>
@@ -167,25 +170,25 @@
     <string name="welcome_4_c">它没走远。</string>
     <string name="welcome_4_d">窗台上落了点灰，它那块没有。</string>
     <string name="welcome_4_e">它还认得你的脚步。</string>
-    <string name="tap_cat_hint">轻触猫咪，它想你了</string>
+    <string name="tap_cat_hint">轻触猫咪，看看它在做什么</string>
 
     <!-- 意图回声（v0.3） -->
     <string name="echo_prefix">它还记得，</string>
     <string name="echo_study">上周你最喜欢学习的下午。今天也试试？</string>
     <string name="echo_deep_work">上周你沉进去的样子</string>
-    <string name="echo_reading">那本你上周在读的书，还等着你</string>
+    <string name="echo_reading">那本书还翻在上次那一页</string>
     <string name="echo_coding">上周你敲到很晚的那些代码</string>
     <string name="echo_creative">你上周没画完的那一笔</string>
     <string name="echo_meditation">你静下来的样子</string>
 
     <!-- 陪伴提醒（v0.3） -->
     <string name="reminder_title">陪伴提醒</string>
-    <string name="reminder_desc">它想你时，轻轻唤你一声（每天 20:00）</string>
+    <string name="reminder_desc">每天一次轻声提醒（20:00，可关闭）</string>
     <string name="reminder_on">提醒已开启 · 每天 20:00</string>
     <string name="reminder_off">未开启</string>
     <string name="reminder_need_permission">需要通知权限才能提醒</string>
-    <string name="reminder_notification_title">它想你了</string>
-    <string name="reminder_notification_text">回来坐 15 分钟吧 🐾</string>
+    <string name="reminder_notification_title">Glim 在这里</string>
+    <string name="reminder_notification_text">如果刚好想坐一会儿，它在这里。</string>
 
     <!-- Pro 试用（v1.0） -->
 
@@ -196,7 +199,7 @@
     <string name="share_caption">它陪我，把时间变成温柔的陪伴 🐾</string>
     <string name="week_card_title">这一周，它都陪着你</string>
     <string name="week_card_minutes">专注 %1$d 分钟</string>
-    <string name="week_card_streak">相伴 %1$d 天</string>
+    <string name="week_card_active_days">这周来过 %1$d 天</string>
 
     <!-- 图鉴进度（v0.3） -->
     <string name="skin_progress_inprogress">进行中…</string>
@@ -210,7 +213,7 @@
     <!-- 首次引导（v1.0）：睡猫设定 + 点明"专注=陪伴它长大"。
          末句是 D7 的预约式承诺：把第一封信变成一件被预告过的事，
          而不是"希望用户第七天还在"。 -->
-    <string name="guide_first_hint">它睡着了，正在等你来。你放下手机，安安静静陪它一会儿——你给的每分每秒，它都会记得。</string>
+    <string name="guide_first_hint">它刚睡醒，往旁边挪了挪，给你留了个位置。放下手机，安安静静陪它一会儿——你给的每分每秒，它都会记得。</string>
     <string name="guide_continue">好</string>
     <string name="guide_second_hint">就五分钟。你专心的时候，它会悄悄长大一点——这段时光，会变成它记住你的模样。\n\n第七天，它会写给你第一封信。</string>
     <string name="guide_start">开始吧</string>
@@ -269,8 +272,8 @@
     <string name="unlock_cond_sessions_50">完成 50 次专注</string>
     <string name="unlock_cond_night_20h">夜间累计 20 小时</string>
     <string name="unlock_cond_morning_15d">晨间专注满 15 天</string>
-    <string name="unlock_cond_streak_7d">与它相伴 7 天</string>
-    <string name="unlock_cond_streak_30d">与它相伴 30 天</string>
+    <string name="unlock_cond_active_7d">来过 7 天</string>
+    <string name="unlock_cond_active_30d">来过 30 天</string>
     <string name="unlock_cond_35h_7d">7 天内专注 35 小时</string>
     <string name="unlock_cond_200h">累计专注 200 小时</string>
     <string name="unlock_cond_collection">集齐其余全部皮肤</string>
@@ -391,4 +394,6 @@
     <string name="stats_card_all">累计</string>
     <string name="stats_minutes_unit">分钟</string>
     <string name="stats_stamp_hint">每天一枚爪印，颜色越深，陪得越久</string>
+    <string name="paywall_benefit_widget">桌面小组件</string>
+    <string name="paywall_benefit_widget_sub">它在桌面上陪着，今天陪了多久一眼就看见</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.chaozheng.glim.domain.beat
 
+import com.chaozheng.glim.domain.InstallDay
 import com.chaozheng.glim.util.prefsGetString
 import com.chaozheng.glim.util.prefsSetString
 
@@ -15,7 +16,11 @@ import com.chaozheng.glim.util.prefsSetString
  */
 const val KEY_BEATS_CONSUMED = "beats_consumed"
 
-/** 首次使用的 epochDay（节拍天数的锚点） */
+/**
+ * 1.0 单独存过的节拍锚点。**只读不写**：
+ * 新装机一律用 [InstallDay]（和启动即景的「第 X 天」同一个锚点），
+ * 这里保留旧 key 的读取，老用户的节拍进度才不会因为换锚点而回到第 1 天。
+ */
 const val KEY_BEAT_FIRST_DAY = "beat_first_day"
 
 interface BeatStore {
@@ -42,9 +47,14 @@ object PrefsBeatStore : BeatStore {
         prefsSetString(KEY_BEATS_CONSUMED, next.joinToString(","))
     }
 
-    override fun firstDay(): Long? = prefsGetString(KEY_BEAT_FIRST_DAY)?.toLongOrNull()
+    /** 先读 1.0 的旧 key（老用户进度不变），没有则用统一的首启锚点 */
+    override fun firstDay(): Long? =
+        prefsGetString(KEY_BEAT_FIRST_DAY)?.toLongOrNull() ?: InstallDay.anchorOrNull()
 
-    override fun setFirstDay(day: Long) = prefsSetString(KEY_BEAT_FIRST_DAY, day.toString())
+    /** 只写统一锚点：新装机不再产生第二个 key */
+    override fun setFirstDay(day: Long) {
+        InstallDay.ensure(day)
+    }
 }
 
 /** 单测用：不落真机 prefs */

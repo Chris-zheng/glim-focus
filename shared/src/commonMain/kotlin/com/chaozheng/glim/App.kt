@@ -25,7 +25,8 @@ import com.chaozheng.glim.data.remote.SupabaseAuthRepository
 import com.chaozheng.glim.design.GlimTheme
 import com.chaozheng.glim.domain.focus.FocusSessionManager
 import com.chaozheng.glim.domain.beat.FocusPrefill
-import com.chaozheng.glim.domain.ProService
+import com.chaozheng.glim.domain.InstallDay
+import com.chaozheng.glim.domain.LastSeenDay
 import com.chaozheng.glim.ui.account.AccountScreen
 import com.chaozheng.glim.ui.diary.DiaryScreen
 import com.chaozheng.glim.ui.focus.FocusScreen
@@ -40,12 +41,6 @@ import com.chaozheng.glim.util.applyAppLanguage
 import com.chaozheng.glim.util.LANG_SYSTEM
 import com.chaozheng.glim.util.prefsGetString
 import com.chaozheng.glim.util.prefsSetString
-import com.chaozheng.glim.util.startOfTodayMillis
-
-private const val KEY_LAST_SEEN_DAY = "last_seen_day"
-
-/** 今日 epoch 天数（跨端一致，用于首日/想念计算） */
-private fun todayEpochDay(): Long = startOfTodayMillis() / 86_400_000L
 
 /**
  * 界面语言：
@@ -96,8 +91,8 @@ fun App() {
                 analyticsSetEnabled(prefsGetString("analytics_enabled") != "0")
                 analyticsInit()
                 analyticsTrack(AnalyticsEvents.APP_LAUNCH)
-                isFirstLaunch = ProService.ensureFirstLaunch()
-                prefsSetString(KEY_LAST_SEEN_DAY, todayEpochDay().toString())
+                isFirstLaunch = InstallDay.ensure()
+                LastSeenDay.touch()
 
                 // 灯下信补生成：此前只在"周日完成一次专注"时生成，
                 // 而信的内容是写给那周很少来的人的 —— 他们最不可能周日专注。
@@ -265,7 +260,7 @@ fun App() {
                         form = cat?.formLevel ?: 1,
                         awakened = cat?.awakened ?: false,
                         skinId = cat?.currentSkinId ?: com.chaozheng.glim.model.SkinIds.MAINE_COON,
-                        dayCount = ProService.dayCount(),
+                        dayCount = InstallDay.dayCount(),
                         isFirstLaunch = isFirstLaunch,
                         onFinish = { showSplash = false },
                     )

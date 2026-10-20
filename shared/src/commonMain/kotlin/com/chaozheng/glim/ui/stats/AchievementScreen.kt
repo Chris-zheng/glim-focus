@@ -50,7 +50,7 @@ import com.chaozheng.glim.data.SkinRepository
 import com.chaozheng.glim.design.CatSilhouetteIcon
 import androidx.compose.ui.text.style.TextAlign
 import com.chaozheng.glim.design.GlimColors
-import com.chaozheng.glim.domain.ProService
+import com.chaozheng.glim.domain.FeatureFlags
 import com.chaozheng.glim.model.SkinCatalog
 import com.chaozheng.glim.ui.share.rememberShareCardRenderer
 import com.chaozheng.glim.ui.skins.catDisplayImageRes
@@ -83,6 +83,7 @@ import com.chaozheng.glim.ui.skins.skinNameRes
 import com.chaozheng.glim.util.shareImage
 import com.chaozheng.glim.util.shareLogged
 import com.chaozheng.glim.util.shareText
+import com.chaozheng.glim.util.DAY_MS
 import com.chaozheng.glim.util.startOfTodayMillis
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -91,7 +92,6 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val DAY_MS = 86_400_000L
 private const val HEAT_DAYS = 35
 
 /**
@@ -189,8 +189,8 @@ fun AchievementScreen(
             Text(stringResource(Res.string.stats_back))
         }
         Text(stringResource(Res.string.stats_title), style = MaterialTheme.typography.headlineMedium)
-        // v1.0 成就页完全免费，不应带 PRO 徽章（ProService.PRO_ENABLED = false）
-        if (ProService.PRO_ENABLED) {
+        // 成就页完全免费，不带 PRO 徽章（见 FeatureFlags.PRO_ENABLED）
+        if (FeatureFlags.PRO_ENABLED) {
             Text(
                 text = stringResource(Res.string.stats_pro_badge),
                 style = MaterialTheme.typography.labelSmall,
@@ -330,7 +330,7 @@ fun AchievementScreen(
         Text(stringResource(Res.string.stats_skins), style = MaterialTheme.typography.titleMedium)
         // v1.0 隐藏 Pro 专属皮肤：未接 IAP 前展示为"锁定"等于给一条无法走通的路。
         // PRO_ENABLED 置为 true 后自动恢复展示。
-        val visibleSkins = SkinCatalog.all.filter { ProService.PRO_ENABLED || !it.isPro }
+        val visibleSkins = SkinCatalog.all.filter { FeatureFlags.PRO_ENABLED || !it.isPro }
 
         // 成年前皮肤一律不解锁，但必须说清楚为什么 ——
         // 只是「解锁不了」而不给理由，用户会以为是 bug 或者自己做得不够。

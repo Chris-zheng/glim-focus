@@ -6,6 +6,7 @@ import com.chaozheng.glim.data.SkinRepository
 import com.chaozheng.glim.domain.FeatureFlags
 import com.chaozheng.glim.domain.focus.isCompletedSession
 import com.chaozheng.glim.model.FocusSessionEntity
+import com.chaozheng.glim.util.DAY_MS
 import com.chaozheng.glim.util.localHourOf
 import com.chaozheng.glim.util.startOfTodayMillis
 import com.chaozheng.glim.util.todayEpochDay

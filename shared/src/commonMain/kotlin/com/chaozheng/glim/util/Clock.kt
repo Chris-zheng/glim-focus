@@ -9,6 +9,14 @@ import kotlinx.datetime.toLocalDateTime
 /** 统一时钟：跨端使用 kotlinx-datetime，避免平台差异 */
 fun nowMillis(): Long = Clock.System.now().toEpochMilliseconds()
 
+/**
+ * 一天的毫秒数。
+ *
+ * 全工程只允许这一处定义：此前 4 个文件各写一遍 `86_400_000L`，
+ * 任何一处写错（少一个 0）都只在跨天时才暴露，而跨天 bug 最难复现。
+ */
+const val DAY_MS = 86_400_000L
+
 /** 本地时区今日 00:00 的 epoch 毫秒（统计/Streak 用） */
 fun startOfTodayMillis(): Long {
     val zone = TimeZone.currentSystemDefault()
@@ -27,7 +35,7 @@ fun todayDateString(): String {
  * 与 [startOfTodayMillis] 同一口径：先取本地日期再取当天零点，
  * 所以跨时区、跨夏令时都不会和"今天"错开一天。
  */
-fun todayEpochDay(): Long = startOfTodayMillis() / 86_400_000L
+fun todayEpochDay(): Long = startOfTodayMillis() / DAY_MS
 
 /**
  * 某个时刻在本地时区的小时（0–23）。
@@ -57,5 +65,5 @@ fun dayBucketShiftMillis(): Long {
     //   endedAt 本地 18:02 → UTC 10:02 → 减 16h 落回前一个 UTC 日 → 天号与本地一致。
     //
     // 不用 TimeZone.offsetAt：当前 kotlinx-datetime 版本未提供该 API。
-    return startOfTodayMillis() % 86_400_000L
+    return startOfTodayMillis() % DAY_MS
 }

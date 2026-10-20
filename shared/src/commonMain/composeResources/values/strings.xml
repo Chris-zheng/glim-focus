@@ -188,8 +188,6 @@
     <string name="reminder_notification_text">回来坐 15 分钟吧 🐾</string>
 
     <!-- Pro 试用（v1.0） -->
-    <string name="pro_trial_active">Pro 试用中</string>
-    <string name="pro_trial_ended">试用已结束 · 它还是你的</string>
 
     <!-- 分享卡（v1.0） -->
     <string name="share_moment">分享这一刻</string>
@@ -299,9 +297,6 @@
     <plurals name="guess_line">
         <item quantity="other">这个时候你常做 %2$s，专注 %1$d 分钟。现在开始？</item>
     </plurals>
-    <plurals name="pro_trial_left">
-        <item quantity="other">Pro 试用还剩 %1$d 天</item>
-    </plurals>
 
     <!-- D1–D7 每日节拍（domain/beat）：每天一件只发生一次的事。
          语气沿用产品基线：陈述、不评价、不催促。
@@ -342,4 +337,21 @@
     <plurals name="beat_d6_summary">
         <item quantity="other">今天它陪了你 %1$d 分钟</item>
     </plurals>
+    <string name="pro_owned">Glim+ 已解锁，永久有效</string>
+    <string name="pro_locked">Glim+ 尚未解锁</string>
+    <string name="ambience_title">氛围</string>
+    <string name="ambience_sub">给房间换个天气。只换环境，小猫还是那只。</string>
+    <string name="ambience_none">跟随昼夜</string>
+    <string name="ambience_none_sub">清晨到烛光，光跟着时间走</string>
+    <string name="ambience_rain">雨</string>
+    <string name="ambience_rain_sub">窗外一直在下，屋里很安静</string>
+    <string name="ambience_snow">雪</string>
+    <string name="ambience_snow_sub">慢得像时间被调小了一档</string>
+    <string name="ambience_fireflies">萤火</string>
+    <string name="ambience_fireflies_sub">亮一下，又暗一下，陪你到最后</string>
+    <string name="ambience_fireplace">壁炉</string>
+    <string name="ambience_fireplace_sub">火光在动，灰烬往上飘</string>
+    <string name="ambience_locked">解锁 Glim+ 后可用</string>
+    <string name="ambience_locked_hint">氛围包属于 Glim+。未解锁时房间照旧，专注一切照常。</string>
+    <string name="ambience_current">当前：%1$s</string>
 </resources>

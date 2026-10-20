@@ -51,12 +51,14 @@ import com.chaozheng.glim.data.CatRepository
 import com.chaozheng.glim.data.DevRepository
 import com.chaozheng.glim.data.remote.AuthRepository
 import com.chaozheng.glim.domain.FeatureFlags
-import com.chaozheng.glim.domain.ProService
+import com.chaozheng.glim.domain.pro.Entitlements
 import com.chaozheng.glim.shared.generated.resources.export_title
 import com.chaozheng.glim.shared.generated.resources.export_json
 import com.chaozheng.glim.shared.generated.resources.export_desc
 import com.chaozheng.glim.shared.generated.resources.export_csv
 import com.chaozheng.glim.shared.generated.resources.Res
+import com.chaozheng.glim.shared.generated.resources.ambience_sub
+import com.chaozheng.glim.shared.generated.resources.ambience_title
 import com.chaozheng.glim.shared.generated.resources.account_back
 import com.chaozheng.glim.shared.generated.resources.account_email_label
 import com.chaozheng.glim.shared.generated.resources.account_sign_out
@@ -73,9 +75,8 @@ import com.chaozheng.glim.shared.generated.resources.login_submit
 import com.chaozheng.glim.shared.generated.resources.login_subtitle
 import com.chaozheng.glim.shared.generated.resources.login_switch_register
 import com.chaozheng.glim.shared.generated.resources.login_switch_signin
-import com.chaozheng.glim.shared.generated.resources.pro_trial_active
-import com.chaozheng.glim.shared.generated.resources.pro_trial_ended
-import com.chaozheng.glim.shared.generated.resources.pro_trial_left
+import com.chaozheng.glim.shared.generated.resources.pro_locked
+import com.chaozheng.glim.shared.generated.resources.pro_owned
 import com.chaozheng.glim.shared.generated.resources.register_submit
 import com.chaozheng.glim.shared.generated.resources.reminder_desc
 import com.chaozheng.glim.shared.generated.resources.reminder_off
@@ -129,6 +130,7 @@ fun AccountScreen(
     var devMsg by remember { mutableStateOf<String?>(null) }
     // 2.5D 视差预研 demo（仅 Debug）：见《未来版本展望》§九
     var showParallaxDemo by remember { mutableStateOf(false) }
+    var showAmbience by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -178,21 +180,45 @@ fun AccountScreen(
                 }
             }
 
-            // Pro 卡片：v1.0 不展示（ProService.PRO_ENABLED = false）。
-            // 文案资源 pro_trial_* 保留在 strings.xml，v1.1 接 IAP 时直接复用。
-            if (ProService.PRO_ENABLED) {
+            // Pro 卡片：开关关着时整块不存在（v1.0 如此）。
+            // v1.1 是买断：只有「已解锁 / 未解锁」两种状态，没有倒计时。
+            // 购买入口由 T3 的 Paywall 提供，这里只呈现状态。
+            if (FeatureFlags.PRO_ENABLED) {
                 Spacer(Modifier.height(24.dp))
                 Text(
-                    text = when {
-                        ProService.trialDaysLeft() > 0 -> pluralStringResource(
-                            Res.plurals.pro_trial_left, ProService.trialDaysLeft(), ProService.trialDaysLeft()
-                        )
-                        ProService.isPro() -> stringResource(Res.string.pro_trial_active)
-                        else -> stringResource(Res.string.pro_trial_ended)
+                    text = if (Entitlements.isPro()) {
+                        stringResource(Res.string.pro_owned)
+                    } else {
+                        stringResource(Res.string.pro_locked)
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
+            }
+
+            // 氛围包入口（Glim+）：与 Pro 卡片同一开关 ——
+            // 购买通道还没接通时不露出入口，否则就是一扇推不开的门（Guideline 2.1）。
+            // Debug 构建另有 DEV 区入口，开发期不受开关影响。
+            if (FeatureFlags.PRO_ENABLED) {
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    text = stringResource(Res.string.ambience_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(Res.string.ambience_sub),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
+                )
+                TextButton(onClick = { showAmbience = true }) {
+                    Text(
+                        text = stringResource(Res.string.ambience_title),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
             }
 
             // 给小猫改名（v1.0）：防止命名界面误退出无法再改；日常可随时改名
@@ -411,6 +437,13 @@ fun AccountScreen(
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
+                TextButton(onClick = { showAmbience = true }) {
+                    Text(
+                        text = "氛围包（Glim+ 内容）",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+                    )
+                }
                 TextButton(onClick = { showParallaxDemo = true }) {
                     Text(
                         text = "视差 Demo（2.5D 预研）",
@@ -428,6 +461,10 @@ fun AccountScreen(
                 }
             }
             Spacer(Modifier.height(16.dp))
+        }
+
+        if (showAmbience) {
+            com.chaozheng.glim.ui.ambience.AmbienceScreen(onBack = { showAmbience = false })
         }
 
         if (showParallaxDemo) {

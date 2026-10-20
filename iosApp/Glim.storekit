@@ -1,0 +1,37 @@
+{
+  "identifier": "A1B2C3D4",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "8.99",
+      "familyShareable": false,
+      "internalID": "GLIMPLUS001",
+      "localizations": [
+        {
+          "description": "Four ambiences, three diary-card styles, no watermark, and the home screen widget.",
+          "displayName": "Glim+ Lifetime",
+          "locale": "en_US"
+        },
+        {
+          "description": "四套氛围、三种日记卡版式、去掉落款，以及桌面小组件。",
+          "displayName": "Glim+ 永久版",
+          "locale": "zh_CN"
+        }
+      ],
+      "productID": "glim_plus_lifetime",
+      "referenceName": "Glim+ Lifetime",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_applicationInternalID": "6803034794",
+    "_developerTeamID": "7APT78R6A9",
+    "_failTransactionsEnabled": false,
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

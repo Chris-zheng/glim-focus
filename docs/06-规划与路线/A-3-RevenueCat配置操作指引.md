@@ -179,6 +179,15 @@ Glim 对撤销比一般 app 敏感：**桌面小组件的权益门**（`widgetSn
 
 ## 9. 沙盒验证
 
+### 9.0 先在模拟器上跑通（不需要沙盒账号）
+
+仓库里有 `iosApp/Glim.storekit`，已接在共享 scheme 的 Run 动作上：
+**Xcode 直接运行就会走本地 StoreKit 配置**，模拟器上即可完成一次「假购买」。
+
+它验不了服务端（RevenueCat、收据、退款通知都不经过），但能在动用沙盒账号之前
+把**代码接线**的问题挤干净：商品 ID 拼错、权益名对不上、购买回调没处理，都会在这里现形。
+商品 ID 与代码的一致性由 `tools/check_billing_ids.py` 在 CI 上守着（见 `domain/pro/BillingIds.kt`）。
+
 ### 9.1 怎么进沙盒
 
 | 端 | 做法 |

@@ -47,7 +47,7 @@ class SkinAdultGateTest {
         val known = setOf(
             "unlock_default", "unlock_3h", "unlock_10h", "unlock_30h", "unlock_100h",
             "unlock_deep_work_20", "unlock_sessions_50", "unlock_night_20h",
-            "unlock_morning_15d", "unlock_streak_7d", "unlock_streak_30d",
+            "unlock_morning_15d", "unlock_active_7d", "unlock_active_30d",
             "unlock_35h_7d", "unlock_200h", "unlock_collection",
         )
         val missing = SkinCatalog.all.map { it.unlockKey }.filterNot { it in known }

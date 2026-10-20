@@ -14,8 +14,8 @@ import com.chaozheng.glim.shared.generated.resources.unlock_cond_night_20h
 import com.chaozheng.glim.shared.generated.resources.unlock_cond_200h
 import com.chaozheng.glim.shared.generated.resources.unlock_cond_collection
 import com.chaozheng.glim.shared.generated.resources.unlock_cond_sessions_50
-import com.chaozheng.glim.shared.generated.resources.unlock_cond_streak_30d
-import com.chaozheng.glim.shared.generated.resources.unlock_cond_streak_7d
+import com.chaozheng.glim.shared.generated.resources.unlock_cond_active_30d
+import com.chaozheng.glim.shared.generated.resources.unlock_cond_active_7d
 import org.jetbrains.compose.resources.StringResource
 
 /**
@@ -40,8 +40,8 @@ private fun forKey(key: String): StringResource? = when (key) {
     "unlock_sessions_50" -> Res.string.unlock_cond_sessions_50
     "unlock_night_20h" -> Res.string.unlock_cond_night_20h
     "unlock_morning_15d" -> Res.string.unlock_cond_morning_15d
-    "unlock_streak_7d" -> Res.string.unlock_cond_streak_7d
-    "unlock_streak_30d" -> Res.string.unlock_cond_streak_30d
+    "unlock_active_7d" -> Res.string.unlock_cond_active_7d
+    "unlock_active_30d" -> Res.string.unlock_cond_active_30d
     "unlock_35h_7d" -> Res.string.unlock_cond_35h_7d
     "unlock_200h" -> Res.string.unlock_cond_200h
     "unlock_collection" -> Res.string.unlock_cond_collection

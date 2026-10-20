@@ -73,6 +73,23 @@ class SkinCatalogTest {
     }
 
     @Test
+    fun no_skin_uses_streak_unlock_semantics() {
+        // 产品总则：不逼打卡、断一天不失去任何东西。
+        assertTrue(
+            SkinCatalog.all.none { it.unlockKey.contains("streak") },
+            "皮肤不应再依赖连续天数：${SkinCatalog.all.filter { it.unlockKey.contains("streak") }}",
+        )
+        assertEquals(
+            "unlock_active_7d",
+            SkinCatalog.byId(SkinIds.RHYTHM)?.unlockKey,
+        )
+        assertEquals(
+            "unlock_active_30d",
+            SkinCatalog.byId(SkinIds.TIME_KEEPER)?.unlockKey,
+        )
+    }
+
+    @Test
     fun every_skin_has_asset_key_and_name() {
         SkinCatalog.all.forEach { spec ->
             assertTrue(spec.id.isNotBlank(), "id 为空")

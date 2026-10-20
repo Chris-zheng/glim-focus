@@ -13,8 +13,11 @@ data class WidgetSnapshot(
     val catName: String = "",
     val awakened: Boolean = false,
     val todaySentence: String = "",
-    val currentStreakDays: Int = 0,
+    /** 有专注记录的不同天数（累计，不要求连续） */
+    val activeDays: Int = 0,
     val lastUpdatedMillis: Long = 0L,
+    /** 快照所属的本地日期（epochDay）。Widget 用它判断是否跨天。 */
+    val snapshotEpochDay: Long = 0L,
     /** 是否已解锁 Glim+。false 时小组件只显示一句说明，不显示任何真实数据 */
     val unlocked: Boolean = false,
 )

@@ -9,6 +9,7 @@ import android.content.Intent
 import android.widget.RemoteViews
 import com.chaozheng.glim.MainActivity
 import com.chaozheng.glim.R
+import com.chaozheng.glim.util.todayEpochDay
 
 class GlimAppWidgetProvider : AppWidgetProvider() {
 
@@ -36,18 +37,26 @@ class GlimAppWidgetProvider : AppWidgetProvider() {
         // 这里只负责把那一格画成"门"而不是一堆 0 —— 0 分钟会被读成"今天没专注"，
         // 那是说谎；说清楚是 Glim+ 内容才诚实。
         val unlocked = prefs.getBoolean("unlocked", false)
-        val todayMinutes = prefs.getInt("todayMinutes", 0)
-        val catName = prefs.getString("catName", null)?.takeIf { it.isNotBlank() } ?: "Glim 专注猫"
-        val streakDays = prefs.getInt("currentStreakDays", 0)
+        val snapshotDay = prefs.getLong("snapshotEpochDay", 0L)
+        val isToday = snapshotDay == todayEpochDay()
+        val todayMinutes = if (isToday) prefs.getInt("todayMinutes", 0) else 0
+        val catName = prefs.getString("catName", null)?.takeIf { it.isNotBlank() } ?: context.getString(R.string.widget_name_fallback)
+        val activeDays = prefs.getInt("activeDays", 0)
 
         val views = RemoteViews(context.packageName, R.layout.glim_app_widget_small).apply {
-            setTextViewText(R.id.widget_cat_name, if (unlocked) catName else "Glim+")
-            setTextViewText(R.id.widget_today_minutes, if (unlocked) "$todayMinutes 分钟" else "—")
+            setTextViewText(
+                R.id.widget_cat_name,
+                if (unlocked) catName else context.getString(R.string.widget_locked_title),
+            )
+            setTextViewText(
+                R.id.widget_today_minutes,
+                if (unlocked) context.getString(R.string.widget_minutes, todayMinutes) else "—",
+            )
             setTextViewText(
                 R.id.widget_subtitle,
                 when {
                     !unlocked -> "解锁 Glim+ 后，它会住进你的桌面"
-                    streakDays > 0 -> "已相伴 $streakDays 天"
+                    activeDays > 0 -> "已相伴 $activeDays 天"
                     else -> "温和专注，静静陪伴"
                 },
             )

@@ -48,6 +48,7 @@ import com.chaozheng.glim.design.BadgeFirstIcon
 import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.design.readableWidth
+import com.chaozheng.glim.design.cozy.CozyCard
 import com.chaozheng.glim.domain.focus.FocusResult
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.badge_first_caption
@@ -56,11 +57,13 @@ import com.chaozheng.glim.shared.generated.resources.settlement_done
 import com.chaozheng.glim.shared.generated.resources.settlement_evolved
 import com.chaozheng.glim.shared.generated.resources.settlement_evolved_sub
 import com.chaozheng.glim.shared.generated.resources.settlement_exp
+import com.chaozheng.glim.shared.generated.resources.settlement_exp_label
 import com.chaozheng.glim.shared.generated.resources.settlement_login_prompt
 import com.chaozheng.glim.shared.generated.resources.settlement_minutes_unit
 import com.chaozheng.glim.shared.generated.resources.settlement_rub
 import com.chaozheng.glim.shared.generated.resources.settlement_title
 import com.chaozheng.glim.shared.generated.resources.settlement_unlocked
+import com.chaozheng.glim.shared.generated.resources.settlement_noticed_label
 import com.chaozheng.glim.shared.generated.resources.settlement_partial
 import com.chaozheng.glim.shared.generated.resources.settlement_witness
 import com.chaozheng.glim.shared.generated.resources.settlement_words
@@ -243,23 +246,58 @@ fun SettlementScreen(
                 style = MaterialTheme.typography.headlineMedium,
                 color = GlimColors.SceneText,
             )
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(14.dp))
             Text(
-                text = "${result.actualSeconds / 60}",
-                style = MaterialTheme.typography.displayLarge,
-                color = GlimColors.SceneText,
-            )
-            Text(
-                text = stringResource(Res.string.settlement_minutes_unit),
-                style = MaterialTheme.typography.titleMedium,
-                color = GlimColors.SceneTextSoft,
-            )
-            Spacer(Modifier.height(10.dp))
-            Text(
-                text = stringResource(Res.string.settlement_exp, result.expEarned),
-                style = MaterialTheme.typography.titleMedium,
+                text = stringResource(Res.string.settlement_noticed_label),
+                style = MaterialTheme.typography.labelLarge,
                 color = GlimColors.SceneTextGold,
+                textAlign = TextAlign.Center,
             )
+            Spacer(Modifier.height(8.dp))
+            // 句子的优先级高于数字：这是 Glim 与普通番茄钟唯一不可替代的瞬间。
+            CozyCard(
+                modifier = Modifier.readableWidth().fillMaxWidth(),
+                cornerRadius = 22.dp,
+            ) {
+                Text(
+                    text = insightLine,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = GlimColors.Ink,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 18.dp),
+                )
+            }
+
+            Spacer(Modifier.height(18.dp))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(28.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = "${result.actualSeconds / 60}",
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = GlimColors.SceneText,
+                    )
+                    Text(
+                        text = stringResource(Res.string.settlement_minutes_unit),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = GlimColors.SceneTextSoft,
+                    )
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = "+${result.expEarned}",
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = GlimColors.SceneTextGold,
+                    )
+                    Text(
+                        text = stringResource(Res.string.settlement_exp_label),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = GlimColors.SceneTextSoft,
+                    )
+                }
+            }
 
             result.unlockedSkinId?.let { skinId ->
                 Spacer(Modifier.height(10.dp))
@@ -271,14 +309,7 @@ fun SettlementScreen(
                 )
             }
 
-            Spacer(Modifier.height(28.dp))
-            // 猫咪心得：正常"陪到底" / 被见证"它知道，但从不怪你"
-            Text(
-                text = insightLine,
-                style = MaterialTheme.typography.bodyMedium,
-                color = GlimColors.SceneTextSoft,
-                textAlign = TextAlign.Center,
-            )
+            Spacer(Modifier.height(22.dp))
             encounterLine?.let { line ->
                 Spacer(Modifier.height(10.dp))
                 Text(

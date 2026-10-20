@@ -33,12 +33,15 @@ import com.chaozheng.glim.ui.focus.FocusScreen
 import com.chaozheng.glim.ui.home.GuideOverlay
 import com.chaozheng.glim.ui.home.HomeScreen
 import com.chaozheng.glim.ui.home.KEY_ONBOARDING_DONE
+import com.chaozheng.glim.ui.home.KEY_SPLASH_LAST_DAY
 import com.chaozheng.glim.ui.home.SplashLayer
+import com.chaozheng.glim.ui.home.shouldShowSplash
 import com.chaozheng.glim.ui.home.isOnboardingDone
 import com.chaozheng.glim.ui.stats.AchievementScreen
 import com.chaozheng.glim.util.KEY_APP_LANG
 import com.chaozheng.glim.util.applyAppLanguage
 import com.chaozheng.glim.util.LANG_SYSTEM
+import com.chaozheng.glim.util.todayEpochDay
 import com.chaozheng.glim.util.prefsGetString
 import com.chaozheng.glim.util.prefsSetString
 
@@ -83,9 +86,17 @@ fun App() {
                 langNeedsRestart = applyAppLanguage(newLang)
             }
 
-            // 启动即景（v0.3）：首次启动标记 + 天数 + 记录最后访问
-            var showSplash by remember { mutableStateOf(true) }
-            var isFirstLaunch by remember { mutableStateOf(false) }
+            // 启动即景（v0.3）：只在新安装、今天第一次打开或久别回来时出现。
+            // 启动瞬间从本地读取计划，避免每次冷启动先黑一下再判断。
+            val launchSplashPlan = remember {
+                val first = InstallDay.anchorOrNull() == null
+                val gap = LastSeenDay.gapDays()
+                val today = todayEpochDay()
+                val lastShown = prefsGetString(KEY_SPLASH_LAST_DAY)?.toLongOrNull()
+                Triple(first, gap, shouldShowSplash(first, gap, lastShown, today))
+            }
+            var showSplash by remember { mutableStateOf(launchSplashPlan.third) }
+            var isFirstLaunch by remember { mutableStateOf(launchSplashPlan.first) }
             // 匿名分析（PostHog）：启动初始化 + 记录启动；读取设置开关
             LaunchedEffect(Unit) {
                 analyticsSetEnabled(prefsGetString("analytics_enabled") != "0")
@@ -230,6 +241,7 @@ fun App() {
                         focusRepository = focusRepository,
                         catRepository = catRepository,
                         skinRepository = skinRepository,
+                        diaryRepository = diaryRepository,
                         isLoggedIn = loggedIn,
                         // D7「第一封信」：第七天打开时保证真的有一封信可看
                         ensureFirstLetter = {
@@ -264,7 +276,10 @@ fun App() {
                         skinId = cat?.currentSkinId ?: com.chaozheng.glim.model.SkinIds.MAINE_COON,
                         dayCount = InstallDay.dayCount(),
                         isFirstLaunch = isFirstLaunch,
-                        onFinish = { showSplash = false },
+                        onFinish = {
+                            prefsSetString(KEY_SPLASH_LAST_DAY, todayEpochDay().toString())
+                            showSplash = false
+                        },
                     )
                 }
 

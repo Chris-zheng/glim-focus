@@ -56,6 +56,16 @@ interface FocusSessionDao {
     @Query("SELECT COALESCE(SUM(actualSeconds), 0) FROM focus_sessions WHERE tombstone = 0")
     suspend fun totalSeconds(): Long
 
+    /**
+     * 有专注记录的不同天数（累计陪伴天数，不要求连续）。
+     *
+     * 皮肤「韵律」「时之守护」与成就页都使用累计口径：
+     * 断一天不会把已经来过的日子清零。dayShiftMs 的口径与
+     * [dailySecondsSince] 相同，避免 UTC / 本地时区换日错位。
+     */
+    @Query("SELECT COUNT(DISTINCT ((endedAt - :dayShiftMs) / 86400000)) FROM focus_sessions WHERE tombstone = 0")
+    suspend fun activeDays(dayShiftMs: Long): Int
+
     /** 会话总数（睁眼时刻判定：首次专注完成） */
     @Query("SELECT COUNT(*) FROM focus_sessions")
     suspend fun count(): Int
@@ -93,7 +103,7 @@ interface FocusSessionDao {
      * startOfTodayMillis()（本地零点）作为今天的键，两者在非 UTC 时区下差一天：
      * 实测 UTC+8 环境中当天完成一次专注后 streak 仍显示 0。
      *
-     * 影响不止显示 —— FocusSessionManager.currentStreakDays() 用同一数据，
+     * 影响不止显示 —— FocusSessionManager.activeDays() 用同一数据，
      * 而它决定「韵律」(streak≥7) 与「时间守望者」(streak≥30) 两款皮肤的解锁，
      * 在 UTC 以东的时区这两款可能永远无法解锁。
      */

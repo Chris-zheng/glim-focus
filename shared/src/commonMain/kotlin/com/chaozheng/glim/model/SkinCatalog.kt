@@ -9,10 +9,10 @@ object SkinIds {
     const val FOCUS_BUDDY = "focus_buddy"          // 专注伙伴（50 次会话）
     const val MISTY_NIGHT = "misty_night"          // 迷雾之夜（20h 夜间）
     const val MORNING_GLORY = "morning_glory"      // 朝颜晨光（15 天晨间）
-    const val RHYTHM = "rhythm"                    // 律动（7 天 Streak）
+    const val RHYTHM = "rhythm"                    // 律动（累计来过 7 天）
     const val DEEP_SEA = "deep_sea"                // 深海守护（累计 100h）
     const val LIGHTNING = "lightning"              // 流光（7 天 35h）
-    const val TIME_KEEPER = "time_keeper"          // 时之守护（30 天 Streak）
+    const val TIME_KEEPER = "time_keeper"          // 时之守护（累计来过 30 天）
     const val ANGEL = "angel"                      // 圣羽天使（累计 200h）
     const val PHOENIX = "phoenix"                  // 涅槃凤凰（集齐其余全部）
 }
@@ -40,10 +40,10 @@ object SkinCatalog {
         SkinSpec(SkinIds.FOCUS_BUDDY, "skin_focus_buddy", Rarity.RARE, "20-rare-focus-buddy", unlockKey = "unlock_sessions_50"),
         SkinSpec(SkinIds.MISTY_NIGHT, "skin_misty_night", Rarity.RARE, "20-rare-misty-night", unlockKey = "unlock_night_20h"),
         SkinSpec(SkinIds.MORNING_GLORY, "skin_morning_glory", Rarity.RARE, "20-rare-morning-glory", unlockKey = "unlock_morning_15d"),
-        SkinSpec(SkinIds.RHYTHM, "skin_rhythm", Rarity.RARE, "20-rare-rhythm", unlockKey = "unlock_streak_7d"),
+        SkinSpec(SkinIds.RHYTHM, "skin_rhythm", Rarity.RARE, "20-rare-rhythm", unlockKey = "unlock_active_7d"),
         SkinSpec(SkinIds.DEEP_SEA, "skin_deep_sea", Rarity.LEGEND, "30-legend-deep-sea", unlockKey = "unlock_100h"),
         SkinSpec(SkinIds.LIGHTNING, "skin_lightning", Rarity.LEGEND, "30-legend-lighting", unlockKey = "unlock_35h_7d"),
-        SkinSpec(SkinIds.TIME_KEEPER, "skin_time_keeper", Rarity.LEGEND, "30-legend-time", unlockKey = "unlock_streak_30d"),
+        SkinSpec(SkinIds.TIME_KEEPER, "skin_time_keeper", Rarity.LEGEND, "30-legend-time", unlockKey = "unlock_active_30d"),
         // 天使与凤凰原本是纯付费解锁（unlock_pro / unlock_pro_all）。
         // 但商店描述里承诺了「不卖进度。成长与收集只能靠真实的专注时间换取」——
         // 卖皮肤就是卖收集，与那句话直接冲突。承诺保留，改为可赚取：

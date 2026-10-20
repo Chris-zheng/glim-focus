@@ -13,8 +13,9 @@ actual fun syncWidgetSnapshot(snapshot: WidgetSnapshot) {
             .putString("catName", snapshot.catName)
             .putBoolean("awakened", snapshot.awakened)
             .putString("todaySentence", snapshot.todaySentence)
-            .putInt("currentStreakDays", snapshot.currentStreakDays)
+            .putInt("activeDays", snapshot.activeDays)
             .putLong("lastUpdatedMillis", snapshot.lastUpdatedMillis)
+            .putLong("snapshotEpochDay", snapshot.snapshotEpochDay)
             .putBoolean("unlocked", snapshot.unlocked)
             .apply()
 

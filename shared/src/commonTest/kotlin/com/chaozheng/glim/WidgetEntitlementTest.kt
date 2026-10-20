@@ -22,7 +22,7 @@ class WidgetEntitlementTest {
         catName = "小满",
         awakened = true,
         todaySentence = "它在门口坐了一会儿。",
-        currentStreakDays = 12,
+        activeDays = 12,
         lastUpdatedMillis = 1_760_000_000_000L,
     )
 
@@ -32,7 +32,7 @@ class WidgetEntitlementTest {
         assertTrue(out.unlocked)
         assertEquals(48, out.todayMinutes)
         assertEquals("小满", out.catName)
-        assertEquals(12, out.currentStreakDays)
+        assertEquals(12, out.activeDays)
     }
 
     @Test
@@ -42,7 +42,7 @@ class WidgetEntitlementTest {
         assertEquals(0, out.todayMinutes)
         assertEquals("", out.catName)
         assertEquals("", out.todaySentence)
-        assertEquals(0, out.currentStreakDays)
+        assertEquals(0, out.activeDays)
         assertEquals(0L, out.lastUpdatedMillis)
     }
 

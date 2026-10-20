@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name_fallback">Glim cat</string>
+    <string name="widget_minutes">%1$d min</string>
+    <string name="widget_locked_title">Glim+</string>
+    <string name="widget_locked_subtitle">Unlock Glim+ and it moves to your home screen</string>
+    <string name="widget_today_empty">The day is still blank</string>
+    <string name="widget_active_days">%1$d days together</string>
+    <string name="widget_quiet_subtitle">Gentle focus, quiet company</string>
+</resources>

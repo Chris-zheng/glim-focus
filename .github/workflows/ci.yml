@@ -255,6 +255,15 @@ jobs:
           xcodebuild -version
           java -version
 
+      - name: Assert iOS Widget target and App Group files exist
+        if: needs.changes.outputs.code == 'true'
+        run: |
+          xcodebuild -project iosApp/iosApp.xcodeproj -list | grep -q GlimWidget
+          test -f iosApp/iosApp/iosApp.entitlements
+          test -f iosApp/GlimWidget/GlimWidget.entitlements
+          grep -q 'group.com.chaozheng.glim' iosApp/iosApp/iosApp.entitlements
+          grep -q 'group.com.chaozheng.glim' iosApp/GlimWidget/GlimWidget.entitlements
+
       # 共享层 iOS 目标：捕获 Room KMP 构造器、Kotlin/Native opt-in、
       # ObjC 扩展属性导入等只在 iOS 编译期暴露的错误
       - name: Compile shared (iOS simulator target)

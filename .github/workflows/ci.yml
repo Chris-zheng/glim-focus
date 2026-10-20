@@ -175,7 +175,7 @@ jobs:
             exit 1
           }
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
@@ -228,7 +228,7 @@ jobs:
         if: needs.changes.outputs.code != 'true'
         run: echo "只有文档/素材改动，跳过 iOS 构建（省下 macOS 的 10 倍计费）"
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         if: needs.changes.outputs.code == 'true'
         with:
           distribution: temurin

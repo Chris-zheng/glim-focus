@@ -8,6 +8,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.chaozheng.glim.analytics.AnalyticsEvents
@@ -42,7 +43,9 @@ import com.chaozheng.glim.util.KEY_APP_LANG
 import com.chaozheng.glim.util.applyAppLanguage
 import com.chaozheng.glim.util.LANG_SYSTEM
 import com.chaozheng.glim.util.todayEpochDay
+import com.chaozheng.glim.design.provideReduceMotion
 import com.chaozheng.glim.util.prefsGetString
+import com.chaozheng.glim.util.systemReduceMotionEnabled
 import com.chaozheng.glim.util.prefsSetString
 
 /**
@@ -53,6 +56,10 @@ import com.chaozheng.glim.util.prefsSetString
  */
 @Composable
 fun App() {
+    // 系统「减弱动态效果」：读一次放进 CompositionLocal，全 app 的动效都看它。
+    // 不做实时监听 —— 改这个开关要去系统设置，回来时 app 本来就会重建。
+    val reduceMotion = remember { systemReduceMotionEnabled() }
+    CompositionLocalProvider(provideReduceMotion(reduceMotion)) {
     GlimTheme(darkTheme = isSystemInDarkTheme()) {
         Surface {
             val db = remember { createGlimDatabase() }
@@ -298,5 +305,6 @@ fun App() {
                 }
             }
         }
+    }
     }
 }

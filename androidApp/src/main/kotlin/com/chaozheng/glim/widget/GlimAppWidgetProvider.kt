@@ -55,9 +55,9 @@ class GlimAppWidgetProvider : AppWidgetProvider() {
             setTextViewText(
                 R.id.widget_subtitle,
                 when {
-                    !unlocked -> "解锁 Glim+ 后，它会住进你的桌面"
-                    activeDays > 0 -> "已相伴 $activeDays 天"
-                    else -> "温和专注，静静陪伴"
+                    !unlocked -> context.getString(R.string.widget_locked_subtitle)
+                    activeDays > 0 -> context.getString(R.string.widget_active_days, activeDays)
+                    else -> context.getString(R.string.widget_quiet_subtitle)
                 },
             )
 

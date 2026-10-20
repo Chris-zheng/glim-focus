@@ -60,7 +60,11 @@ import com.chaozheng.glim.design.drawPawPrint
 import com.chaozheng.glim.design.pawStampAlpha
 import com.chaozheng.glim.design.pawStampLevel
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.platform.LocalDensity
 import com.chaozheng.glim.design.paperDrop
+import com.chaozheng.glim.design.stackCardsAtFontScale
 import com.chaozheng.glim.design.paperGrain
 import com.chaozheng.glim.design.rememberPaperGrain
 import com.chaozheng.glim.design.stampGridDays
@@ -225,26 +229,30 @@ fun AchievementScreen(
 
         // —— 今日 / 本周 / 累计：三张纸卡横排（D3）。
         //    此前是三行纯文字、字号一级比一级小，既分不清层级也没有落点。
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            StatCard(
-                label = stringResource(Res.string.stats_card_today),
-                minutes = todaySecs / 60,
-                emphasis = true,
-                modifier = Modifier.weight(1f).paperDrop(0),
-            )
-            StatCard(
-                label = stringResource(Res.string.stats_card_week),
-                minutes = weekTotal / 60,
-                modifier = Modifier.weight(1f).paperDrop(1),
-            )
-            StatCard(
-                label = stringResource(Res.string.stats_card_all),
-                minutes = totalSeconds / 60,
-                modifier = Modifier.weight(1f).paperDrop(2),
-            )
+        // 超大字号下三卡横排会折行、高度参差、数字被挤到卡片下沿（实测 accessibility 档），
+        // 此时改为一行一张：横向空间有限，纵向不是。
+        val stacked = stackCardsAtFontScale(LocalDensity.current.fontScale)
+        val today = stringResource(Res.string.stats_card_today)
+        val week = stringResource(Res.string.stats_card_week)
+        val all = stringResource(Res.string.stats_card_all)
+        if (stacked) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                StatCard(today, todaySecs / 60, Modifier.fillMaxWidth().paperDrop(0), emphasis = true)
+                StatCard(week, weekTotal / 60, Modifier.fillMaxWidth().paperDrop(1))
+                StatCard(all, totalSeconds / 60, Modifier.fillMaxWidth().paperDrop(2))
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                StatCard(today, todaySecs / 60, Modifier.weight(1f).fillMaxHeight().paperDrop(0), emphasis = true)
+                StatCard(week, weekTotal / 60, Modifier.weight(1f).fillMaxHeight().paperDrop(1))
+                StatCard(all, totalSeconds / 60, Modifier.weight(1f).fillMaxHeight().paperDrop(2))
+            }
         }
         Spacer(Modifier.height(20.dp))
 

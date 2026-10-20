@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -19,6 +20,10 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -82,8 +87,22 @@ fun DateStamp(
         date = date,
         chinese = stringResource(Res.string.diary_stamp_locale) == "zh",
     )
-    Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
+    // 邮戳是个圆：字号无限放大会把圆撑破或把日期裁掉。
+    // 所以圆随字号放大、但到 1.3 倍封顶，圆内文字用同一倍率 ——
+    // 代价是超大字号下日期不再继续变大，因此**必须补 VoiceOver 读法**（见下），
+    // 读不清的人仍然拿得到完整日期。
+    val density = LocalDensity.current
+    val clamped = clampGraphicFontScale(density.fontScale)
+    Box(
+        modifier = modifier
+            .size(size * clamped)
+            .semantics { contentDescription = date },
+        contentAlignment = Alignment.Center,
+    ) {
         Canvas(Modifier.fillMaxSize()) { drawStampRings(color) }
+        CompositionLocalProvider(
+            LocalDensity provides Density(density.density, clamped),
+        ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = monthLabel,
@@ -98,6 +117,7 @@ fun DateStamp(
                     color = color,
                 )
             }
+        }
         }
     }
 }

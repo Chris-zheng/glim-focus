@@ -30,6 +30,7 @@ fun BreathingGlow(
      */
     periodMs: Long = GlimMotion.BreathMaxMs,
 ) {
+    val reduceMotion = LocalReduceMotion.current
     val transition = rememberInfiniteTransition(label = "breath")
     val alpha by transition.animateFloat(
         initialValue = 0.16f * intensity,
@@ -49,11 +50,14 @@ fun BreathingGlow(
         ),
         label = "glowScale",
     )
+    // 减弱动态效果：光晕停在中间亮度与原尺寸，不再一呼一吸
+    val a = MotionPolicy.pulseAlpha(0.16f * intensity, 0.42f * intensity, reduceMotion, alpha)
+    val s = if (reduceMotion) 1f else scale
     Canvas(modifier = modifier) {
-        val radius = size.minDimension * 0.55f * scale
+        val radius = size.minDimension * 0.55f * s
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(glowColor.copy(alpha = alpha), Color.Transparent),
+                colors = listOf(glowColor.copy(alpha = a), Color.Transparent),
                 center = Offset(size.width / 2f, size.height * 0.42f),
                 radius = radius,
             ),

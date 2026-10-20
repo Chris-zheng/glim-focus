@@ -17,7 +17,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Glim 专注猫"
+            android:text="@string/widget_name_fallback"
             android:textColor="#EFEAE0"
             android:textSize="13sp"
             android:textStyle="bold" />
@@ -53,7 +53,7 @@
             android:id="@+id/widget_today_minutes"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="0 分钟"
+            android:text="@string/widget_today_empty"
             android:textColor="#F0B27A"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -63,7 +63,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="静静陪伴中"
+            android:text="@string/widget_quiet_subtitle"
             android:textColor="#A3978D"
             android:textSize="10sp" />
     </LinearLayout>

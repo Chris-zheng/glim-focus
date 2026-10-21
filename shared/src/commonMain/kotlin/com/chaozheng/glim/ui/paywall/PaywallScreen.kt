@@ -84,7 +84,7 @@ fun PaywallScreen(
     skinId: String,
     /** 从哪一屏来的，进埋点：settlement / settings / … */
     surface: String,
-    /** 商店返回的本地化价格，如 "¥48"。取不到就传 null */
+    /** 商店返回的本地化价格，如 "¥28"。取不到就传 null */
     priceText: String? = null,
     /** T2 之前为 null：按钮置灰，不可点 */
     onPurchase: (() -> Unit)? = null,

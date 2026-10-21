@@ -84,6 +84,99 @@ RevenueCat 靠它读 Play 的订单与退款。官方给了两条路，**优先�
 3. **RevenueCat → Apps → 你的 Play Store app** → **Service Account Credentials JSON** 上传 JSON → 保存
 4. 点 JSON 下方的状态标签打开 **Credentials Validation Details** → **Check credentials** 重跑校验
 
+
+### 3.1 先确认用哪个 Cloud 项目（选错要重做一遍）
+
+服务账号建在哪个项目里，决定了 §8 的 Pub/Sub 主题能不能用 —— **主题和服务账号必须在同一个项目**，
+否则账号对主题没有权限，连接时报 server error，而错误信息不会告诉你是项目选错了。
+
+所以顺序是：
+
+1. 先看 **Play Console → Monetize → Monetization setup** 里是否已经关联了一个 Cloud 项目
+   （以前配过 RTDN 就会有）。**有就用那个**
+2. 没有的话随便建一个新项目，名字无所谓，但记下 **Project ID** —— 后面要用的是它，
+   **不是**项目名，也不是项目编号（Project Overview 里三个值排在一起，很容易拿错）
+
+### 3.2 脚本（可直接粘进 Cloud Shell Editor）
+
+官方的脚本在它文档页上；下面这份是按同一组操作自己写的，差别是**可重复跑**
+（已存在的服务账号与已授的角色不会报错中断），并且跑完直接把要邀请的邮箱打出来。
+
+```bash
+#!/usr/bin/env bash
+# RevenueCat 用的 Play 服务账号：建号 → 授权 → 导出 JSON。
+# 在 Google Cloud Shell 里跑：bash credentials.sh
+set -euo pipefail
+
+# ① 改成你的 Cloud 项目 ID（不是项目名，也不是项目编号）
+#    Google Cloud Console → Project Overview → Project ID
+PROJECT_ID="改我"
+
+SA_NAME="revenuecat-service-account"
+SA_EMAIL="${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
+KEY_FILE="revenuecat-key.json"
+
+echo "▶ 项目：$PROJECT_ID"
+gcloud config set project "$PROJECT_ID" >/dev/null
+
+echo "▶ 启用 API（5 个，少一个都会在后面某步报权限）"
+gcloud services enable \
+  cloudresourcemanager.googleapis.com \
+  iam.googleapis.com \
+  androidpublisher.googleapis.com \
+  playdeveloperreporting.googleapis.com \
+  pubsub.googleapis.com
+
+echo "▶ 建服务账号（已存在就跳过）"
+gcloud iam service-accounts create "$SA_NAME" \
+  --display-name="RevenueCat" 2>/dev/null || echo "  已存在，跳过"
+
+echo "▶ 授角色：pubsub.editor + monitoring.viewer"
+for ROLE in roles/pubsub.editor roles/monitoring.viewer; do
+  gcloud projects add-iam-policy-binding "$PROJECT_ID" \
+    --member="serviceAccount:${SA_EMAIL}" \
+    --role="$ROLE" \
+    --condition=None >/dev/null
+  echo "  ✓ $ROLE"
+done
+
+echo "▶ 导出 JSON 密钥 → $KEY_FILE"
+gcloud iam service-accounts keys create "$KEY_FILE" --iam-account="$SA_EMAIL"
+
+echo
+echo "完成。要邀请进 Play Console 的邮箱是："
+python3 -c "import json;print(json.load(open('$KEY_FILE'))['client_email'])"
+echo
+echo "现有密钥（每跑一次本脚本都会多一把，多余的记得删）："
+gcloud iam service-accounts keys list --iam-account="$SA_EMAIL" --managed-by=user
+```
+
+跑法：Cloud Shell 终端里 `bash credentials.sh`。每步都会打印状态，中途失败就修了再跑 ——
+脚本是幂等的，重跑不会把前面做好的搞坏（**唯一的例外是最后那把密钥：每跑一次就多一把**，
+用末尾打印的列表确认，多余的用 `gcloud iam service-accounts keys delete <KEY_ID> --iam-account=...` 删掉）。
+
+### 3.3 下载与交接
+
+1. Cloud Shell Editor 左侧文件树 → 右键 `revenuecat-key.json` → **Download**
+2. 把它传到 RevenueCat（§3 第 3 步）
+3. 传完**删掉本地那份**。它等价于一把能读你 Play 订单的钥匙 ——
+   不进仓库、不进聊天工具、不进任何 AI 工具的输入框
+4. JSON 里只有 `client_email` 是要往外填的（§3 第 2 步邀请它）。
+   想取这一个值而不打开整个文件：
+
+   ```bash
+   python3 -c "import json;print(json.load(open('revenuecat-key.json'))['client_email'])"
+   ```
+
+### 3.4 这一步的四种失败
+
+| 报错 | 原因 | 处理 |
+| :--- | :--- | :--- |
+| `Billing must be enabled` / 启用 Pub/Sub 失败 | 项目没绑结算账号 | 绑一个。Pub/Sub 这点用量在免费额度内，但 API 要求项目可计费 |
+| `Key creation is not allowed on this service account` | 组织策略 `iam.disableServiceAccountKeyCreation` 开着 | 这是组织级限制，个人项目一般没有；有的话换一个不受该策略约束的项目 |
+| `PERMISSION_DENIED` on `add-iam-policy-binding` | 当前账号在该项目不是 Owner / Project IAM Admin | 换成有权限的账号，或让项目 Owner 代跑 |
+| 脚本跑通，但 §8 连 Pub/Sub 报 server error | 项目开了 **Domain Restricted Sharing** | 见 §8 的坑表 |
+
 ⏳ **最多 36 小时生效。** 期间报 `Invalid Play Store credentials`（503 / 521）**是正常的，不要反复重配**。
 这 36 小时也是 §8 的前置：不满 36 小时去连 Pub/Sub 会报凭据错误。
 

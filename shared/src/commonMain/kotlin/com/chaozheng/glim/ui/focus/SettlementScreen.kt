@@ -409,16 +409,11 @@ fun SettlementScreen(
         }
 
         if (showPaywall) {
-            com.chaozheng.glim.ui.paywall.PaywallScreen(
+            com.chaozheng.glim.ui.paywall.PaywallHost(
                 form = form,
                 awakened = awakened,
                 skinId = skinId,
                 surface = "settlement_share",
-                // T2 接好 RevenueCat 之前：价格取不到、购买与恢复都还没有实现，
-                // 按钮因此置灰 —— 宁可是一扇明显关着的门，也不做一扇推不开的门。
-                priceText = null,
-                onPurchase = null,
-                onRestore = null,
                 onClose = { showPaywall = false },
             )
         }

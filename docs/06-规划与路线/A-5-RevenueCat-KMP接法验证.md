@@ -77,9 +77,22 @@
 
 ## 五、尚未验证的部分（T2 第一天就做）
 
-**① iOS 侧 klib 编译 + framework 链接**（唯一的真实未知数）
+**① iOS 侧 klib 编译 + framework 链接** —— ✅ **2026-10-21 在 Mac 上验证通过（T2 落地时）**
 
-本机是 Windows，Kotlin/Native 无法产出 iOS 目标，所以只验证到「klib 在 Maven Central 上存在、`.module` 有 iOS 变体」。必须在 Mac 上跑：
+| 命令 | 结果 |
+| :--- | :--- |
+| `./gradlew :shared:compileKotlinIosSimulatorArm64` | 通过（只有既有的 deprecation 警告） |
+| `./gradlew :shared:linkDebugFrameworkIosSimulatorArm64` | `BUILD SUCCESSFUL`；产出的 `Shared.framework` 里 `nm -gU` 能数到 **57,940 个 RevenueCat 符号** —— 原生 SDK 确实被静态链接进去了 |
+| `xcodebuild -scheme iosApp -sdk iphonesimulator CODE_SIGNING_ALLOWED=NO build` | `** BUILD SUCCEEDED **` |
+
+实际用的版本是 **3.14.0**（2026-10-15），不是尖峰时的 3.11.0。
+
+> 一并发现：A-5 原来写「`ProService` 用 Flow 订阅 `customerInfo` 变化（SDK 原生暴露 Flow）」——
+> **这句是错的**。`purchases-kmp-core` 3.14.0 里没有任何 Flow，customerInfo 的推送走
+> `PurchasesDelegate.onCustomerInfoUpdated`。T2 因此自己持有 `MutableStateFlow`，
+> 由 delegate 写入（见 `ProService.EntitlementDelegate`）。
+
+以下是当时留的待办命令，保留以备回归时重跑：
 
 ```bash
 ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64
@@ -97,7 +110,10 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
 
 1. **依赖**：`gradle/libs.versions.toml` 加 `purchases-kmp = "3.11.0"` 与 `purchases-kmp-core`（若想要 `kotlin.Result` 风格再加 `purchases-kmp-result`）；`shared/build.gradle.kts` 的 commonMain 加 `implementation`，并补 `ExperimentalForeignApi` opt-in（照抄 §四）。
 2. **初始化**：`Purchases.configure(apiKey = <平台 public key>)`，key 走 expect/actual 或 `Info.plist`/`BuildConfig`；**只放 public SDK key**（secret key 绝不进客户端）。`appUserId` 暂不传 → 用 RevenueCat 匿名 ID；将来接账号再 `Purchases.sharedInstance.logIn(...)`（与 v1.2 同步一起做）。
-3. **权益**：`Purchases.sharedInstance.awaitCustomerInfo()` → `customerInfo.entitlements["glim_plus"]?.isActive == true`；`ProService` 用 Flow 订阅 `customerInfo` 变化（SDK 原生暴露 Flow），`isPro()` 改为读它 —— **与 T1 的 `Entitlement` 接口对接，不要再引入第二套状态**。
+3. **权益**：`Purchases.sharedInstance.awaitCustomerInfo()` → `customerInfo.entitlements[BillingIds.ENTITLEMENT]?.isActive == true`。
+   ⚠️ **SDK 没有 Flow**（3.14.0 实测，此处原文有误）：customerInfo 的推送走
+   `PurchasesDelegate.onCustomerInfoUpdated`，所以 `ProService` 自己持有 `MutableStateFlow`、由 delegate 写入。
+   权益一律写回 T1 的 `Entitlements` —— **不要再引入第二套状态**。
 4. **购买与恢复**：`awaitGetProducts(listOf(<商品 id>))` / `awaitOfferings()` / `awaitPurchase(storeProduct)` / `Purchases.sharedInstance.restorePurchases()`；异常统一映射成 `PurchaseResult`（用户取消 ≠ 失败）。
 5. **开关**：完成并沙盒验证后，`shared/src/commonMain/kotlin/com/chaozheng/glim/domain/FeatureFlags.kt:17-19` 的 `PRO_ENABLED` 才置 true（注释里写的开启条件正是这一项）。
 6. **合规**：`iosApp/iosApp/PrivacyInfo.xcprivacy` 加 RevenueCat 的数据类型声明（`originalconcepts/PRE-EXECUTION-CHECKLIST.md:183`）；Play 数据安全表同步；商店描述里「v1.0 没有任何内购」那半句随版本改（`docs/04-发布与运维/提审文案.md:142` 的「含内购：否」也要改）。

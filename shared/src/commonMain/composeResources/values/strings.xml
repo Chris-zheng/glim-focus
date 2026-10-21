@@ -396,4 +396,9 @@
     <string name="stats_stamp_hint">每天一枚爪印，颜色越深，陪得越久</string>
     <string name="paywall_benefit_widget">桌面小组件</string>
     <string name="paywall_benefit_widget_sub">它在桌面上陪着，今天陪了多久一眼就看见</string>
+    <!-- 购买/恢复的回执。只说发生了什么，不解释后台原因 -->
+    <string name="paywall_notice_restored">找到了，Glim+ 已经回来了。</string>
+    <string name="paywall_notice_nothing_to_restore">这台设备上没有找到购买记录。如果当时是在另一个商店买的，要用原来那台设备才能恢复。</string>
+    <string name="paywall_notice_failed">这次没能完成，钱不会被扣。稍后再试一次。</string>
+    <string name="paywall_notice_store_unavailable">商店暂时连不上，稍后再试。</string>
 </resources>

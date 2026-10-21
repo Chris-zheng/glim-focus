@@ -74,8 +74,9 @@ import org.jetbrains.compose.resources.stringResource
  *    也是对竞品的壁垒 —— 想抄这句就得放弃自己的收入。
  * 3. **价格不写死**：由 [priceText] 从商店/RevenueCat 取本地化价格传进来。
  *    地区价不同、早鸟会结束，写死必然过期。取不到价时按钮退为中性文案，不编一个数字。
- * 4. **购买动作是传进来的**：本屏不认识 RevenueCat。T2 接好后把真实实现传进来即可，
- *    在那之前 [onPurchase] 为 null，按钮不可点 —— 不做一扇推不开的门。
+ * 4. **购买动作是传进来的**：本屏不认识 RevenueCat。T2 已接好，真实实现由
+ *    [com.chaozheng.glim.ui.paywall.PaywallHost] 传进来；商店没就绪时 [onPurchase]
+ *    仍为 null，按钮不可点 —— 不做一扇推不开的门。
  */
 @Composable
 fun PaywallScreen(
@@ -86,7 +87,9 @@ fun PaywallScreen(
     surface: String,
     /** 商店返回的本地化价格，如 "¥28"。取不到就传 null */
     priceText: String? = null,
-    /** T2 之前为 null：按钮置灰，不可点 */
+    /** 购买/恢复的回执，显示在按钮下方。没有要说的就传 null */
+    notice: String? = null,
+    /** 商店没就绪时为 null：按钮置灰，不可点 */
     onPurchase: (() -> Unit)? = null,
     onRestore: (() -> Unit)? = null,
     onClose: () -> Unit,
@@ -212,6 +215,18 @@ fun PaywallScreen(
                         text = stringResource(Res.string.paywall_restore),
                         style = MaterialTheme.typography.bodyMedium,
                         color = GlimColors.InkSub,
+                    )
+                }
+                // 回执：买成功会直接关掉本屏，所以这里只会出现"恢复到了"
+                // 与各类没成功的情况
+                notice?.let {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = GlimColors.CreamOrangeDark,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
                 Spacer(Modifier.height(4.dp))

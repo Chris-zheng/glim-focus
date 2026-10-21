@@ -9,6 +9,7 @@
       NSUserDefaults 是 required-reason API：本 app 用它存界面语言、
       文案防重复历史、上次访问日等纯本地偏好，理由码 CA92.1
       （仅供本 app 自身使用，不与其他 app 或开发者共享）。
+      RevenueCat SDK 同样只用 UserDefaults + CA92.1，与这条合并，不必另加。
     -->
     <key>NSPrivacyAccessedAPITypes</key>
     <array>
@@ -33,6 +34,31 @@
 
     <key>NSPrivacyCollectedDataTypes</key>
     <array>
+        <!--
+          购买记录（v1.1 起，RevenueCat）。
+
+          为什么必须写在**我们**的清单里：RevenueCat 自己的
+          PrivacyInfo.xcprivacy 是随 SPM/CocoaPods 分发的资源，
+          而这里的 iOS SDK 是被编进 Kotlin 的静态 framework 的 ——
+          它那份清单不会跟着进包，Xcode 的隐私报告里就看不到这一条。
+          漏掉的后果不是编译失败，而是提审时被要求补充。
+
+          三个值与 RevenueCat 上游清单一致（purchases-ios 的
+          Sources/PrivacyInfo.xcprivacy）：不关联身份、不用于追踪、
+          仅用于应用功能（买断权益的判定本身）。
+        -->
+        <dict>
+            <key>NSPrivacyCollectedDataType</key>
+            <string>NSPrivacyCollectedDataTypePurchaseHistory</string>
+            <key>NSPrivacyCollectedDataTypeLinked</key>
+            <false/>
+            <key>NSPrivacyCollectedDataTypeTracking</key>
+            <false/>
+            <key>NSPrivacyCollectedDataTypePurposes</key>
+            <array>
+                <string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+            </array>
+        </dict>
         <dict>
             <key>NSPrivacyCollectedDataType</key>
             <string>NSPrivacyCollectedDataTypeProductInteraction</string>

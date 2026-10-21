@@ -297,7 +297,14 @@ RevenueCat 走 StoreKit 2，**不配这把钥匙交易记不上账**。
 
 ### 5.1 两把钥匙各自解决什么（2026-10-21 用 MCP 核实的现状）
 
-RevenueCat 后台 iOS app（`appdf7614978d`）当时三项全空：
+RevenueCat 后台 iOS app（`appdf7614978d`）当时三项全空。
+
+> **2026-10-21 已补齐**：两把 key 经 `validate-app-credentials` 均为 **valid** ——
+> `app_store_subscriptions_key`（格式 + 权限两项）、
+> `app_store_connect_key`（格式 / list apps / get subscriptions info 三项）。
+> vendor number 仍为空，只影响财务报表对账，可后补。
+> ASC key 生效后 `get-product-store-state` 才读得到商品 —— 这就是它解锁的能力。
+
 
 | RevenueCat 字段 | 对应哪把钥匙 | 缺了会怎样 | 优先级 |
 | :--- | :--- | :--- | :--- |

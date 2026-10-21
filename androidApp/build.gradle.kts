@@ -23,7 +23,7 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         // versionCode：每次上传必须递增（Play 拒绝复用已用过的 code）。
-        // versionName：与 iOS 的 MARKETING_VERSION 统一为 "1.0"，用 code 区分 build。
+        // versionName：与 iOS 的 MARKETING_VERSION 统一为 "1.1"，用 code 区分 build。
         //             两位而不是三位是有意的：首发之前没发过补丁，1.0.0 的第三位
         //             只是个恒为 0 的占位，还得在两端各维护一次。
         //             真发补丁时直接升成 1.0.1，商店和用户都认这个写法。
@@ -32,8 +32,8 @@ android {
         // 上传后立刻在该表和 §九 发版记录表补行 —— 表与 Play 对不上就会重复用号。
         // 上传前核对手上这个文件到底是 code 几：
         //     python tools/check_aab_version.py androidApp/build/outputs/bundle/release/androidApp-release.aab
-        versionCode = 6
-        versionName = "1.0"
+        versionCode = 7
+        versionName = "1.1"
     }
     packaging {
         resources {

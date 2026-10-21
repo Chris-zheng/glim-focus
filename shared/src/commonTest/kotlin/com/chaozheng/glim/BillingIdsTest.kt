@@ -1,6 +1,7 @@
 package com.chaozheng.glim
 
 import com.chaozheng.glim.domain.pro.BillingIds
+import com.chaozheng.glim.domain.pro.PurchasesConfig
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -44,5 +45,34 @@ class BillingIdsTest {
     fun 买断包用RevenueCat预置类型() {
         // 自定义 package key 也能跑，但预置的 $rc_lifetime 在仪表盘与报表里才会被识别为买断
         assertEquals("\$rc_lifetime", BillingIds.PACKAGE)
+    }
+}
+
+/**
+ * 两端 public key 的形状。
+ *
+ * 粘反了的症状是「SDK 初始化不报错、offerings 永远为空」——
+ * 这正是本项目此前反复遇到的那个现象，所以在测试里先把前缀钉住。
+ */
+class PurchasesConfigTest {
+
+    @Test
+    fun 两端key前缀正确() {
+        assertTrue(PurchasesConfig.looksValid(PurchasesConfig.IOS_PUBLIC_KEY, "appl_"))
+        assertTrue(PurchasesConfig.looksValid(PurchasesConfig.ANDROID_PUBLIC_KEY, "goog_"))
+    }
+
+    @Test
+    fun 两端key不相同也不会互相匹配() {
+        assertTrue(PurchasesConfig.IOS_PUBLIC_KEY != PurchasesConfig.ANDROID_PUBLIC_KEY)
+        assertFalse(PurchasesConfig.looksValid(PurchasesConfig.IOS_PUBLIC_KEY, "goog_"))
+        assertFalse(PurchasesConfig.looksValid(PurchasesConfig.ANDROID_PUBLIC_KEY, "appl_"))
+    }
+
+    @Test
+    fun 空串与短串不算有效() {
+        assertFalse(PurchasesConfig.looksValid("", "appl_"))
+        assertFalse(PurchasesConfig.looksValid("appl_", "appl_"))
+        assertFalse(PurchasesConfig.looksValid("appl_short", "appl_"))
     }
 }

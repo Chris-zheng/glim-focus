@@ -3,6 +3,11 @@
 
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- Play 要求「已上传的包里声明过 BILLING」才允许在控制台创建一次性商品。
+         接入 Play Billing（purchases-kmp）后这条会由库自己合并进来，现在手写是为了
+         先传一个内部测试包、把商品建出来。普通权限，无运行时弹窗。
+         详见《RevenueCat 配置指南》§6。 -->
+    <uses-permission android:name="com.android.vending.BILLING"/>
 
     <application
         android:allowBackup="true"

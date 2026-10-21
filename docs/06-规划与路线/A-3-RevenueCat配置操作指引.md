@@ -243,7 +243,7 @@ T2 开工只需要这四个值，其余都在后台里：
 | 两端 ID 不一致 | 能跑，但要写映射表，没必要 |
 | **以为挂齐商品就能跨端** | 匿名 ID 平台绑定，跨端要等 v1.2 账号。见 §7.4 |
 | **Play 通知只勾了订阅** | 一次性商品的退款收不到。见 §8.1 |
-| **App Groups 没在 App ID 上启用** | 带 Widget 的构建签不出来；CI 用 `CODE_SIGNING_ALLOWED=NO`，**永远不会提醒你** |
+| **带 Widget 的构建签不出来** | CI 用 `CODE_SIGNING_ALLOWED=NO`，**永远不会提醒你**。2026-10-21 实测的根因不是 App Groups，而是 `GlimWidget` 没引用 `Config.xcconfig` → `$(TEAM_ID)` 为空。已修并加了静态检查（`tools/check_xcode_signing.py`）；动过 target/签名/版本号就在本地真归档一次 |
 | `PRO_ENABLED` 提前打开 | 沙盒六条全过之后才置 true |
 | 审核截图用了占位价 | 价格与商店不一致会引起质疑，T2 接通后用真实价格重拍 |
 | **没传过含 BILLING 的包就去 Play 建商品** | 商品页根本不让建。见 §6 开头 |
@@ -277,7 +277,9 @@ T2 因此在代码里加了一层体检（`domain/pro/StoreDiagnosis.kt`），**
       必须写在我们自己的清单里 —— SDK 那份随 SPM 分发的清单不会跟着 Kotlin 静态 framework 进包）
 - [ ] Play 数据安全表同步更新
 - [x] 《提审文案》里「含内购：**否**」翻面（2026-10-21）
-- [ ] ASC 的 App ID 启用 **App Groups** 并重建 provisioning profile（Widget 必需）
+- [x] ASC 的 App ID 启用 **App Groups** 并重建 provisioning profile（Widget 必需）
+      2026-10-21 本地归档通过，签出的 `GlimWidget.appex` 里确实带着 `group.com.chaozheng.glim` ——
+      **开发**描述文件已支持。分发描述文件待首次正式归档上传时确认
 - [ ] 商店中文 localization 提交（10-17 拍板时仍未提交）
 
 ---

@@ -314,6 +314,7 @@
 		};
 		6A6886328CCE561534CADBA2 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 719926556306ACCE69D2BB13 /* Config.xcconfig */;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = GlimWidget/GlimWidget.entitlements;
@@ -471,6 +472,7 @@
 		};
 		FE2788C8BAA15CA10F40EF11 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 719926556306ACCE69D2BB13 /* Config.xcconfig */;
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_ENTITLEMENTS = GlimWidget/GlimWidget.entitlements;

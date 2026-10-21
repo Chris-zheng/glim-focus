@@ -264,6 +264,13 @@ jobs:
           grep -q 'group.com.chaozheng.glim' iosApp/iosApp/iosApp.entitlements
           grep -q 'group.com.chaozheng.glim' iosApp/GlimWidget/GlimWidget.entitlements
 
+      # Xcode 签名配置：本作业用 CODE_SIGNING_ALLOWED=NO，跳过的正是
+      # GatherProvisioningInputs —— 2026-10-21 Xcode Cloud 连续 ARCHIVE FAILED
+      # 就漏在这里（GlimWidget 没引用 Config.xcconfig，$(TEAM_ID) 展开为空）。
+      - name: Check Xcode signing config
+        if: needs.changes.outputs.code == 'true'
+        run: python3 tools/check_xcode_signing.py
+
       # 购买标识符一致性：entitlement / 商品 ID 同时活在后台、代码与文档里，
       # 任何一处漂移都不会编译失败，只会变成线上「买了没反应」。
       - name: Check billing identifiers

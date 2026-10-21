@@ -114,7 +114,7 @@ Xcode → 目标设备选 "Any iOS Device (arm64)" → Product → Archive
 | 3–4 | — | — | **未使用**（2026-09-13 确认） | iOS 从未用过，直接跳到 5。注意：Play 上用掉的 versionCode 3、4 是 Android 的号，与这里无关 |
 | **5** | 1.0 | 2026-09-14 | **待归档上传** | 熄屏不算离开（#21）+ 倒计时到点结算（#23）+ D1–D7 每日节拍 D2 / D5 / D7 与引导预告第一封信（#27 / #28）+ 节拍修复。⚠️ **须在节拍修复合并后归档**：#21 之后、节拍修复之前任一提交归档的包都带已知问题（倒计时到点不结算 / 第七天说有信而日记为空 / D2 回声与预填错误） |
 | **6** | 1.0 | 2026-09-18 | **审核中**（重新提交） | 实际提交审核的构建。2026-09-18 审核设备 iPhone 17 Pro Max / iPad Air 11-inch (M3)，**因 Guideline 2.3.6 被拒 —— 纯元数据问题**：年龄分级问卷勾了 In-App Controls（Parental Controls），而 app 并无家长控制或年龄验证。**代码未改**，在 App Store Connect 把该项改为 None 后用同一构建重新提交，现审核中 |
-| **7** | 1.1 | 2026-10-21 | **占号未归档** | **v1.1 第一个构建**：手账风 UI 改造（D0–D5）+ 邂逅 + 桌面小组件 + 无障碍退让。⚠️ 归档前两件前置：① App ID 要启用 **App Groups**（`group.com.chaozheng.glim`）并重新生成描述文件，否则带 Widget 的归档必然签名失败（CI 用 `CODE_SIGNING_ALLOWED=NO`，查不出这个）；② 内购上线前 `PRO_ENABLED` 需为 true |
+| **7** | 1.1 | 2026-10-21 | **本地归档通过** | **v1.1 第一个构建**：手账风 UI 改造（D0–D5）+ 邂逅 + 桌面小组件 + 无障碍退让。⚠️ 归档前两件前置：① App ID 要启用 **App Groups**（`group.com.chaozheng.glim`）并重新生成描述文件，否则带 Widget 的归档必然签名失败（CI 用 `CODE_SIGNING_ALLOWED=NO`，查不出这个）；② 内购上线前 `PRO_ENABLED` 需为 true。**2026-10-21 本地 `xcodebuild archive` 已通过**，签出的 `GlimWidget.appex` 里带着 `group.com.chaozheng.glim` —— 说明开发描述文件已支持 App Groups（分发描述文件仍待首次正式归档确认） |
 
 > **build 5 的最终状态请按实际补登**（上表仍记为「待归档上传」，而实际提交审核的是 build 6）。
 >
@@ -124,6 +124,31 @@ Xcode → 目标设备选 "Any iOS Device (arm64)" → Product → Archive
 > 教训：**年龄分级问卷的每一项都要按 app 实际功能逐项确认**，不要凭印象勾选。
 
 上传后等 10–30 分钟处理完毕，构建才会出现在版本页的「构建」栏里。
+
+### Xcode Cloud 为什么一直失败（2026-10-21 定位）
+
+收到的邮件是 `** ARCHIVE FAILED **`，根因与 Xcode Cloud 本身无关 —— **在任何机器上都会失败**：
+
+```
+error: Signing for "GlimWidget" requires a development team.
+       Select a development team in the Signing & Capabilities editor.
+```
+
+`GlimWidget` 两份构建配置（Debug / Release）都**没有引用 `Configuration/Config.xcconfig`**，
+只有 `iosApp` 那两份引用了。于是 `DEVELOPMENT_TEAM = "$(TEAM_ID)"` 展开成空字符串，
+自动签名拿不到团队就直接停下。小组件目标是从另一条开发线合进来的，当时漏了这一行。
+
+**修法**：给 `GlimWidget` 的两份配置补上 `baseConfigurationReference`。
+验证方式是真的归档一次（`-destination 'generic/platform=iOS'`），
+`** ARCHIVE SUCCEEDED **` 才算过。
+
+⚠️ **CI 查不出这一类问题**：`.github/workflows/ci.yml` 的 iOS 作业用
+`CODE_SIGNING_ALLOWED=NO`，它跳过的正是 GatherProvisioningInputs 这一步。
+**凡是动了 target、entitlements、签名或版本号的改动，都要在本地真归档一次。**
+
+另一半原因：**共享 scheme 一直没进仓库**。Xcode Cloud 只认
+`xcshareddata/xcschemes/` 里的 scheme，而这个目录是 2026-10-21 才由 #83 建起来的。
+在那之前 Xcode Cloud 连 scheme 都找不到。两件事一起修完，归档链路才通。
 
 ---
 

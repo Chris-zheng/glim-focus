@@ -14,16 +14,25 @@ object FeatureFlags {
     /**
      * Pro 付费体系。false 时：不展示 Pro 卡片、不展示超传说皮肤、不展示 PRO 徽章。
      *
-     * 关闭原因：购买通道未接入，app 内没有任何购买入口。
-     *
      * v1.1 的形态是**买断**（一次购买、永久有效，无试用期）：
      * 购买状态由 [com.chaozheng.glim.domain.pro.Entitlements] 持有，
-     * 本开关只决定"Pro 表面要不要露出来"，两者是 and 关系。
+     * 本开关只决定"Pro 表面要不要露出来"，两者是 and 关系 ——
+     * 打开本开关**不等于**用户已购买，它只是让入口和数据露出来；
+     * 真正的权益永远以 RevenueCat 的 CustomerInfo 为准。
      *
-     * 打开条件：RevenueCat 接入完成（StoreKit 2 + Play Billing + 恢复购买），
-     * 且两端商店的内购商品都已过审、可被查到。
+     * 2026-10-21 打开：RevenueCat 已接入（purchases-kmp 3.14.0，双端 public key 已填，
+     * 见 domain/pro/PurchasesConfig.kt），买断商品 lifetime 双端已建
+     * （[com.chaozheng.glim.domain.pro.BillingIds.PRODUCT_ID] = glim_plus_lifetime）。
+     * 打开后的用途是**双端沙盒购买/恢复验收**与 TestFlight、内测分发。
+     *
+     * 正式上架前必须回来确认两件事，否则关闭本开关：
+     * 1. 双端沙盒购买、恢复购买、退款后权益下掉都已实测通过；
+     * 2. 商店的中文 localization 与截图已提交，且价格文案与 store 配置一致。
+     *
+     * 关闭方式：改回 false 即可，购买状态仍保留在 RevenueCat 与本机
+     * （[com.chaozheng.glim.domain.pro.EntitlementsStore]），不会丢。
      */
-    const val PRO_ENABLED = false
+    const val PRO_ENABLED = true
 
     /**
      * 账号与跨端同步。false 时：不展示登录入口与同步状态，设置页其余功能不受影响。

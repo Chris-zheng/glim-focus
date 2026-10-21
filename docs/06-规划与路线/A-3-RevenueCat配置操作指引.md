@@ -62,16 +62,33 @@
 RevenueCat 靠它读 Play 的订单与退款。官方给了两条路，**优先用自动脚本** —— 手动步骤多、最容易漏权限。
 
 1. 按官方文档在 **Google Cloud Shell** 跑 RevenueCat 给的脚本，产出 `revenuecat-key.json`
-   - 手动路线：建服务账号 → 启用 **Google Play Android Developer API** 与 **Cloud Pub/Sub API** → 下载 JSON
-2. **Play Console → Users and permissions** → 邀请服务账号邮箱，勾上这两项：
+   - 脚本会启用 5 个 API（Cloud Resource Manager、IAM、**Google Play Android Developer**、
+     **Play Developer Reporting**、**Pub/Sub**），建服务账号 `revenuecat-service-account`，
+     授 `roles/pubsub.editor` + `roles/monitoring.viewer`，并把密钥存成 `revenuecat-key.json`
+   - 在 Cloud Shell 编辑器的文件树里右键该文件 → **Download**
+   - 手动路线：API Library 里启用 **Google Play Android Developer API** 与
+     **Google Play Developer Reporting API** → IAM & Admin → Service Accounts 建账号，
+     加 **Pub/Sub Editor** 与 **Monitoring Viewer** 两个角色 → Manage Keys → Add Key → JSON
+     （若建 Pub/Sub 主题时报权限不足，把角色换成 **Pub/Sub Admin**）
+2. **Play Console → Users and permissions → Invite user** → 填服务账号邮箱
+   （即 JSON 里的 `client_email`，形如 `revenuecat-service-account@<project>.iam.gserviceaccount.com`，
+   **不要填你自己的邮箱**）→ **App permissions** 里加上本 app → **Account permissions** 勾**四项**：
+   - **View app information and download bulk reports (read-only)**
    - **View financial data, orders, and cancellation survey responses**
    - **Manage orders and subscriptions**
+   - **Manage store presence**（在 Store presence 分类下）
 
-   > 少勾「Manage orders」会导致退款/撤销读不到 —— 正是 §8 要解决的那类问题。
-3. **RevenueCat → Project Settings → Google Play app → Service account credentials** → 上传 JSON
+   > 2026-10-21 更正：本节此前只写了中间两项。少勾任何一项的症状都是
+   > 「凭据看起来传上去了，但读不到数据」—— 退款/撤销读不到正是 §8 那类问题。
+   > 已经邀请过但漏勾的，在 Users and permissions 里编辑该账号补上即可，不用重建。
+3. **RevenueCat → Apps → 你的 Play Store app** → **Service Account Credentials JSON** 上传 JSON → 保存
+4. 点 JSON 下方的状态标签打开 **Credentials Validation Details** → **Check credentials** 重跑校验
 
 ⏳ **最多 36 小时生效。** 期间报 `Invalid Play Store credentials`（503 / 521）**是正常的，不要反复重配**。
 这 36 小时也是 §8 的前置：不满 36 小时去连 Pub/Sub 会报凭据错误。
+
+> **想催一催**（官方写明不保证有效）：Play Console → **Monetize → Products** →
+> 随便改一个商品的描述 → 保存 → 再改回去。这个动作会触动 Play 侧的缓存。
 
 ---
 
@@ -108,6 +125,22 @@ RevenueCat 走 StoreKit 2，**不配这把钥匙交易记不上账**。
 5. 确认该区域显示 **valid**。报错通常是 `.p8`、Key ID、Issuer ID 三者对不上
 
 > **App Store Connect API Key 与 In-App Purchase Key 是两把不同的钥匙**，别混用。
+
+### 5.1 两把钥匙各自解决什么（2026-10-21 用 MCP 核实的现状）
+
+RevenueCat 后台 iOS app（`appdf7614978d`）当时三项全空：
+
+| RevenueCat 字段 | 对应哪把钥匙 | 缺了会怎样 | 优先级 |
+| :--- | :--- | :--- | :--- |
+| `subscription_key_configured` | **In-App Purchase Key**（§5 这把，`.p8` + Issuer ID） | **买了不记账** —— StoreKit 2 的交易传不上去，用户付了钱拿不到权益 | 🔴 必须，最高 |
+| `app_store_connect_api_key_configured` | **App Store Connect API Key**（Users and Access → Integrations → **App Store Connect API**，另一把 `.p8` + 同一个 Issuer ID） | RC 读不到 ASC 的商品与价格状态（`get-product-store-state` 直接报 `credentials are missing`）；商品导入、价格同步都不可用 | 🟠 强烈建议 |
+| `app_store_connect_vendor_number` | 上面那把 API Key 配好后可填 | 财务报表对不上账 | 🟡 可后补 |
+
+两把 key 的 **Issuer ID 是同一个**，都在 Users and Access → Integrations 页顶部。
+上传位置也在同一处：**RevenueCat → Apps → 你的 App Store app**，
+分别是 **In-app purchase key configuration** 与 **App Store Connect API** 两个区块。
+
+> 核对方式：`list-apps`（RevenueCat MCP）里这三个字段会从 `false` / `null` 变成 `true` / 有值。
 
 ---
 

@@ -173,9 +173,85 @@ gcloud iam service-accounts keys list --iam-account="$SA_EMAIL" --managed-by=use
 | 报错 | 原因 | 处理 |
 | :--- | :--- | :--- |
 | `Billing must be enabled` / 启用 Pub/Sub 失败 | 项目没绑结算账号 | 绑一个。Pub/Sub 这点用量在免费额度内，但 API 要求项目可计费 |
-| `Key creation is not allowed on this service account` | 组织策略 `iam.disableServiceAccountKeyCreation` 开着 | 这是组织级限制，个人项目一般没有；有的话换一个不受该策略约束的项目 |
+| `Service account key creation is disabled` | 组织策略 `iam.disableServiceAccountKeyCreation` 开着（多半不是谁手动设的，而是 Google 的 Secure by Default 自动加的） | 见 §3.5 —— **2026-10-21 实际撞上了这一条** |
 | `PERMISSION_DENIED` on `add-iam-policy-binding` | 当前账号在该项目不是 Owner / Project IAM Admin | 换成有权限的账号，或让项目 Owner 代跑 |
 | 脚本跑通，但 §8 连 Pub/Sub 报 server error | 项目开了 **Domain Restricted Sharing** | 见 §8 的坑表 |
+
+### 3.5 撞上 `iam.disableServiceAccountKeyCreation`（2026-10-21 实战）
+
+报错原文：
+
+```
+Service account key creation is disabled
+An Organization Policy that blocks service accounts key creation has been
+enforced on your organization.
+Enforced Organization Policies IDs: iam.disableServiceAccountKeyCreation
+```
+
+**不是你配错了。** 这是 Google 的 **Secure by Default** 对较新组织自动加的约束 ——
+服务账号密钥是长期有效的明文凭据，确实该默认禁掉。
+
+但 RevenueCat 读 Play 订单**只支持服务账号 JSON**（不支持 Workload Identity
+Federation 之类的无密钥方案），所以这把钥匙必须造出来。两条路：
+
+#### 路线 A（推荐）：只给这一个项目开个口子，建完就关回去
+
+组织策略可以被子资源覆盖 —— 在**项目级**写一条 `enforce: false`，
+影响面只有这个项目，组织其他项目照旧受保护。
+
+先确认身份与组织：
+
+```bash
+gcloud config get-value account
+gcloud organizations list
+# 看自己在组织上有哪些角色（需要 roles/orgpolicy.policyAdmin）
+gcloud organizations get-iam-policy <ORG_ID> \
+  --flatten=bindings[].members \
+  --filter="bindings.members:$(gcloud config get-value account)" \
+  --format='value(bindings.role)'
+```
+
+没有 `roles/orgpolicy.policyAdmin` 的话，先在**组织**这一层把这个角色授给自己
+（Console → IAM & Admin → IAM，顶部资源选择器切到组织，不是项目）。
+
+然后写覆盖策略：
+
+```bash
+PROJECT_ID="你的项目ID"
+cat > /tmp/allow-sa-keys.yaml <<EOF
+name: projects/$PROJECT_ID/policies/iam.disableServiceAccountKeyCreation
+spec:
+  rules:
+  - enforce: false
+EOF
+gcloud org-policies set-policy /tmp/allow-sa-keys.yaml
+
+# 确认生效（看 effective 而不是 describe，后者只看本层有没有策略）
+gcloud org-policies describe iam.disableServiceAccountKeyCreation \
+  --project="$PROJECT_ID" --effective
+```
+
+生效后重跑 §3.2 的脚本。**拿到 JSON 之后把口子关回去** ——
+约束只拦「创建」，已经创建的密钥继续可用：
+
+```bash
+gcloud org-policies delete iam.disableServiceAccountKeyCreation --project="$PROJECT_ID"
+```
+
+> Console 路线：IAM & Admin → **Organization Policies** → 搜
+> `disableServiceAccountKeyCreation` → **Manage policy** → Override parent's policy
+> → Add rule → Enforcement **Off** → Set policy。
+> ⚠️ 顶部资源选择器要先切到**那个项目**，否则改的是整个组织。
+
+#### 路线 B：换一个不属于该组织的项目
+
+用个人 Google 账号（非 Workspace 域账号）新建的项目不隶属任何组织，
+因此不受组织策略约束。代价是这个项目也要同时承载 §8 的 Pub/Sub 主题
+（主题与服务账号必须同项目），所以**要在跑脚本之前就决定**，否则 §8 还得重来。
+
+组织策略改不动（不是 Policy Admin、或公司有合规要求）时走这条。
+
+---
 
 ⏳ **最多 36 小时生效。** 期间报 `Invalid Play Store credentials`（503 / 521）**是正常的，不要反复重配**。
 这 36 小时也是 §8 的前置：不满 36 小时去连 Pub/Sub 会报凭据错误。

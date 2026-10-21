@@ -472,14 +472,11 @@ fun AccountScreen(
         }
 
         if (showPaywall) {
-            com.chaozheng.glim.ui.paywall.PaywallScreen(
+            com.chaozheng.glim.ui.paywall.PaywallHost(
                 form = cat?.formLevel ?: 1,
                 awakened = cat?.awakened ?: false,
                 skinId = cat?.currentSkinId ?: com.chaozheng.glim.model.SkinIds.MAINE_COON,
                 surface = "settings",
-                priceText = null,
-                onPurchase = null,
-                onRestore = null,
                 onClose = { showPaywall = false },
             )
         }

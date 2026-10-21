@@ -113,6 +113,13 @@ RevenueCat 走 StoreKit 2，**不配这把钥匙交易记不上账**。
 
 ## 6. Play Console：建商品
 
+⚠️ **先传一个声明过 BILLING 的包，否则这一页是空的。** Play 的原话是
+「To add one-time products, you need to add the BILLING permission to your APK」——
+它要求**已上传的** APK/AAB 里有 `com.android.vending.BILLING`。这条权限正常由
+Play Billing Library 合并进来；v1.1 的 `androidApp/src/main/AndroidManifest.xml`
+已手写一条，先传一个**内部测试**包即可解锁本页（versionCode 7，见
+《[GooglePlay 发布操作手册](../04-发布与运维/GooglePlay发布操作手册.md)》§二）。
+
 1. **Monetize with Play → Products → One-time products** → 新建
 2. Product ID 填**同样的** `glim_plus_lifetime`，价格与名称/描述见文案文档
    （中文描述压在 **66 字**内 —— Play 的 200 字符是**单字节**口径，CJK 一字三字节）
@@ -239,6 +246,25 @@ T2 开工只需要这四个值，其余都在后台里：
 | **App Groups 没在 App ID 上启用** | 带 Widget 的构建签不出来；CI 用 `CODE_SIGNING_ALLOWED=NO`，**永远不会提醒你** |
 | `PRO_ENABLED` 提前打开 | 沙盒六条全过之后才置 true |
 | 审核截图用了占位价 | 价格与商店不一致会引起质疑，T2 接通后用真实价格重拍 |
+| **没传过含 BILLING 的包就去 Play 建商品** | 商品页根本不让建。见 §6 开头 |
+
+### 11.1 付费墙是空的 —— 先看 app 自己的诊断
+
+「连不上 RevenueCat / 看不到 offering」的原因有五六种，症状完全一样：价格空、按钮灰。
+T2 因此在代码里加了一层体检（`domain/pro/StoreDiagnosis.kt`），**它会直接说断在哪一环**：
+
+| `StoreDiagnosis` | 含义 | 去哪修 |
+| :--- | :--- | :--- |
+| `NOT_CONFIGURED` | key 为空或前缀不对（两端粘反了） | 本文 §10 的 key；`PurchasesConfig` |
+| `NO_OFFERINGS` | 后台一个 offering 都没有 | §7 |
+| `OFFERING_MISSING` | 有别的 offering，没有 `default` | §7 |
+| `PACKAGE_MISSING` | offering 里没有 `$rc_lifetime`，或 package 没挂商品 | §7 |
+| `PRODUCT_ID_MISMATCH` | package 挂的商品不是 `glim_plus_lifetime` | §2 |
+| `PRODUCT_UNAVAILABLE` | 商店侧查不到商品（ASC 未过审 / Play 未 Active） | §4、§6 |
+| `CREDENTIALS` | Play 服务账号未满 36 小时，或 ASC 内购密钥没传 | §3、§5 |
+| `NETWORK` / `STORE_PROBLEM` | 与配置无关，重试 | — |
+
+前五种 `isConfigIssue` 为 true —— **这类重试一万次也不会好**，必须回后台改。
 
 ---
 
@@ -246,9 +272,11 @@ T2 开工只需要这四个值，其余都在后台里：
 
 配置之外、但同属「这版开始卖东西」的一揽子：
 
-- [ ] `iosApp/iosApp/PrivacyInfo.xcprivacy` 补购买相关的数据类型声明
+- [x] `iosApp/iosApp/PrivacyInfo.xcprivacy` 补购买相关的数据类型声明
+      （2026-10-21：`NSPrivacyCollectedDataTypePurchaseHistory`，值与 RevenueCat 上游清单一致。
+      必须写在我们自己的清单里 —— SDK 那份随 SPM 分发的清单不会跟着 Kotlin 静态 framework 进包）
 - [ ] Play 数据安全表同步更新
-- [ ] 《提审文案》里「含内购：**否**」翻面
+- [x] 《提审文案》里「含内购：**否**」翻面（2026-10-21）
 - [ ] ASC 的 App ID 启用 **App Groups** 并重建 provisioning profile（Widget 必需）
 - [ ] 商店中文 localization 提交（10-17 拍板时仍未提交）
 

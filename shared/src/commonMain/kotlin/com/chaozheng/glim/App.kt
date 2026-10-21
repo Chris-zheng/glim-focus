@@ -27,6 +27,7 @@ import com.chaozheng.glim.design.GlimTheme
 import com.chaozheng.glim.domain.focus.FocusSessionManager
 import com.chaozheng.glim.domain.beat.FocusPrefill
 import com.chaozheng.glim.domain.InstallDay
+import com.chaozheng.glim.domain.pro.ProService
 import com.chaozheng.glim.domain.LastSeenDay
 import com.chaozheng.glim.ui.account.AccountScreen
 import com.chaozheng.glim.ui.diary.DiaryScreen
@@ -111,6 +112,12 @@ fun App() {
                 analyticsTrack(AnalyticsEvents.APP_LAUNCH)
                 isFirstLaunch = InstallDay.ensure()
                 LastSeenDay.touch()
+
+                // 购买通道（T2）：启动就 configure 并拉一次权益/价格。
+                // 不能等用户点开付费墙才配 —— offerings 是 configure 之后才开始
+                // 缓存的，那样第一屏必然没有价格。
+                // 同时这是退款/换机后把本地权益镜像纠正回来的时机。
+                ProService.refresh()
 
                 // 灯下信补生成：此前只在"周日完成一次专注"时生成，
                 // 而信的内容是写给那周很少来的人的 —— 他们最不可能周日专注。

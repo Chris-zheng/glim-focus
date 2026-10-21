@@ -405,4 +405,9 @@
     <string name="stats_stamp_hint">One paw a day — the darker it is, the longer it stayed</string>
     <string name="paywall_benefit_widget">Home screen widget</string>
     <string name="paywall_benefit_widget_sub">It stays on your home screen, with today’s minutes in plain sight</string>
+    <!-- Purchase / restore receipts. Say what happened, not why the backend said so -->
+    <string name="paywall_notice_restored">Found it — Glim+ is back.</string>
+    <string name="paywall_notice_nothing_to_restore">No purchase found on this device. If you bought it from a different store, you’ll need the device you bought it on.</string>
+    <string name="paywall_notice_failed">That didn’t go through. You haven’t been charged — try again in a moment.</string>
+    <string name="paywall_notice_store_unavailable">The store isn’t reachable right now. Try again in a moment.</string>
 </resources>

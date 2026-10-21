@@ -43,6 +43,13 @@ kotlin {
     }
 
     sourceSets {
+        // RevenueCat KMP 的 iOS 实现走 cinterop 调原生 StoreKit，需要这个 opt-in。
+        // 放在 sourceSets 级别而不是逐文件 @OptIn：我们自己的代码里并不直接碰
+        // cinterop 类型，是 SDK 的 iOS actual 需要它（A-5 §三 最后一行）。
+        named { it.lowercase().startsWith("ios") }.configureEach {
+            languageSettings { optIn("kotlinx.cinterop.ExperimentalForeignApi") }
+        }
+
         androidMain.dependencies {
             implementation(libs.androidx.appcompat) // Per-app language（API<33 向后兼容）
             implementation(libs.androidx.activity.compose) // 物理/侧滑返回键拦截
@@ -74,6 +81,11 @@ kotlin {
 
             // Room KMP（离线优先本地库，跨端共用）
             implementation(libs.room.runtime)
+
+            // RevenueCat（T2 内购：两端共用一套权益判定）
+            // Android 侧会带入 Play Billing 与 AndroidX App Startup ——
+            // ⚠️ 不要删 androidx.startup.InitializationProvider，SDK 靠它拿 Context（A-5 §六·7）
+            implementation(libs.purchases.kmp.core)
 
             // Supabase（M1 账号 + 跨端同步）
             implementation(libs.supabase.core)

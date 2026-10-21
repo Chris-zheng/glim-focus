@@ -57,6 +57,8 @@ import com.chaozheng.glim.design.cozy.squishyClick
 import com.chaozheng.glim.design.paperDrop
 import com.chaozheng.glim.domain.FeatureFlags
 import com.chaozheng.glim.domain.pro.Entitlements
+import com.chaozheng.glim.domain.pro.ProService
+import com.chaozheng.glim.domain.pro.developerHint
 import com.chaozheng.glim.shared.generated.resources.export_title
 import com.chaozheng.glim.shared.generated.resources.export_json
 import com.chaozheng.glim.shared.generated.resources.export_desc
@@ -65,6 +67,7 @@ import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.ambience_sub
 import com.chaozheng.glim.shared.generated.resources.card_style_title
 import com.chaozheng.glim.shared.generated.resources.paywall_entry_from_share
+import com.chaozheng.glim.shared.generated.resources.paywall_buy
 import com.chaozheng.glim.shared.generated.resources.ambience_title
 import com.chaozheng.glim.shared.generated.resources.account_back
 import com.chaozheng.glim.shared.generated.resources.account_email_label
@@ -190,7 +193,12 @@ fun AccountScreen(
             // v1.1 是买断：只有「已解锁 / 未解锁」两种状态，没有倒计时。
             // 购买入口由 T3 的 Paywall 提供，这里只呈现状态。
             if (FeatureFlags.PRO_ENABLED) {
+                // 订阅商店状态：既为了显示真实价格，也让购买完成后这张卡立刻翻面
+                // （ProService.state 一变就重组，owned 会被重新读一次）
+                val store by ProService.state.collectAsState()
                 val owned = Entitlements.isPro()
+                // 进设置页刷一次：商品可能刚过审，也可能用户换了地区
+                LaunchedEffect(Unit) { ProService.refresh() }
                 SettingSection(title = "Glim+", index = 0) {
                     Text(
                         text = if (owned) {
@@ -207,6 +215,30 @@ fun AccountScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = GlimColors.InkSub,
                     )
+                    if (!owned) {
+                        // 价格由商店给。拿不到就什么都不显示 —— 不编一个数字，
+                        // 也不写「稍后」：空白本身就是"商店没连上"的信号，下面那行会说为什么
+                        store.priceText?.let { price ->
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                text = "${stringResource(Res.string.paywall_buy)} · $price",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = GlimColors.CreamOrangeDark,
+                            )
+                        }
+                        // 商店诊断行。沙盒验收期间常驻（FeatureFlags.STORE_DIAGNOSIS_ROW），
+                        // 之后只在**真的没连上**时出现 —— 那时它是在解释价格为什么是空的。
+                        // 真机上没有日志可看，这行是唯一能分辨「后台没配对」和「代码有 bug」
+                        // 的东西：《双端测试包发布步骤》§5 与《v1.1 沙盒验收清单》§1 对的就是它。
+                        if (FeatureFlags.STORE_DIAGNOSIS_ROW || !store.ready || isDebugBuild) {
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                text = "${store.diagnosis.label()} · ${store.diagnosis.developerHint()}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = GlimColors.InkSub,
+                            )
+                        }
+                    }
                     Spacer(Modifier.height(10.dp))
                     // 三个入口排成一列放在同一张卡里 —— 它们是同一件商品的三个面。
                     // 之前氛围与版式各带一段标题+说明浮在卡片外，看起来像三件不相干的事。

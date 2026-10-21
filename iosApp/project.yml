@@ -1,6 +1,12 @@
 name: iosApp
 options:
   bundleIdPrefix: com.chaozheng
+  # StoreKit 配置的 identifier 是 **SRCROOT 相对**（= iosApp/），不是 scheme 文件相对。
+  # XcodeGen 默认加 "../../" 前缀，Xcode 会解析到 .xcodeproj 里面去、找不到文件，
+  # 然后**静默回退到真实商店** —— 症状是模拟器里弹 Apple ID 登录框。
+  # 同一个坑在 Plume 上踩过一次（2026-08-04），那次也是路径前缀。
+  schemePathPrefix: "."
+
   deploymentTarget:
     iOS: "15.3"
   createIntermediateGroups: true
@@ -71,6 +77,13 @@ targets:
         excludes:
           - Info.plist
           - GlimWidget.entitlements
+    # ⚠️ 这两行不能少（2026-10-21 修）：没有它 $(TEAM_ID) 展开成空串，
+    # 归档报 `Signing for "GlimWidget" requires a development team`，
+    # 而 CI 用 CODE_SIGNING_ALLOWED=NO，永远不会提醒你。
+    # Xcode Cloud 连续发 ARCHIVE FAILED 邮件就是漏在这里。
+    configFiles:
+      Debug: Configuration/Config.xcconfig
+      Release: Configuration/Config.xcconfig
     settings:
       base:
         APPLICATION_EXTENSION_API_ONLY: YES
@@ -94,3 +107,27 @@ targets:
         SKIP_INSTALL: YES
         SWIFT_EMIT_LOC_STRINGS: YES
         TARGETED_DEVICE_FAMILY: "1,2"
+
+# 共享 scheme 必须由这里生成。
+#
+# 坑（2026-10-21）：`xcodegen generate` 会**清空** xcshareddata/xcschemes/ ——
+# 而 Xcode Cloud 只认那个目录里的 scheme。#83 手写的 iosApp.xcscheme
+# 一旦有人按 §1 跑一次生成就会消失，Xcode Cloud 立刻回到「找不到 scheme」。
+# 在这里声明之后，生成出来的仍然是那份共享 scheme。
+schemes:
+  iosApp:
+    build:
+      targets:
+        iosApp: all
+    run:
+      config: Debug
+      # 本地 StoreKit 测试配置（非消耗型 glim_plus_lifetime）
+      storeKitConfiguration: Glim.storekit
+    test:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

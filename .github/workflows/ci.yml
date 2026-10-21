@@ -264,6 +264,12 @@ jobs:
           grep -q 'group.com.chaozheng.glim' iosApp/iosApp/iosApp.entitlements
           grep -q 'group.com.chaozheng.glim' iosApp/GlimWidget/GlimWidget.entitlements
 
+      # 购买标识符一致性：entitlement / 商品 ID 同时活在后台、代码与文档里，
+      # 任何一处漂移都不会编译失败，只会变成线上「买了没反应」。
+      - name: Check billing identifiers
+        if: needs.changes.outputs.code == 'true'
+        run: python3 tools/check_billing_ids.py
+
       # 共享层 iOS 目标：捕获 Room KMP 构造器、Kotlin/Native opt-in、
       # ObjC 扩展属性导入等只在 iOS 编译期暴露的错误
       - name: Compile shared (iOS simulator target)

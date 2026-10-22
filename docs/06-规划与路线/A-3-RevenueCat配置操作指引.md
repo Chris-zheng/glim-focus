@@ -260,10 +260,19 @@ RevenueCat 的 Credentials Validation 把 Google 返回的各种原因**统一�
 
 | 真实原因 | 怎么修 |
 | :--- | :--- |
-| Cloud 项目没链接到 Play 开发者账号 | Play Console → **Setup → API access** 链接该项目 |
+| Cloud 项目没链接到 Play 开发者账号（**多半已不适用**，见下方说明） | Play Console → **Setup → API access** |
 | 服务账号没被邀请，或邮箱填错 | §3 第 2 步（邮箱必须等于 JSON 的 `client_email`） |
 | **App permissions 里没加这个 app** | 同上。缺它时账号权限勾得再全也没用，三项检查会全挂 |
 | 还在 36 小时传播窗口里 | 等，**不要重传 JSON** |
+
+> ⚠️ **关于「项目链接」（2026-10-22 查证后更正）**：Google 现行的
+> [Play Developer API 入门文档](https://developers.google.com/android-publisher/getting_started)
+> 明确写着**已经不需要**把开发者账号链接到 Cloud 项目 —— 现在只要
+> ① 在某个 Cloud 项目里启用 Google Play Android Developer API，
+> ② 把服务账号邮箱邀请进 Play Console。
+> `projectNotLinked` 这个 reason 仍在 API 的错误集合里（老账号/边缘情况会命中），
+> 所以它仍然值得作为一种可能，但**不该当成首要怀疑对象**。
+> 本文此前的措辞（「光邀请服务账号不够，项目本身也要链接」）按旧流程写的，不准确。
 
 症状一样，靠猜只能一个个试。所以绕开 RevenueCat，用同一把密钥**直接打
 androidpublisher 的两个端点**，看 Google 的原始错误（里面有 `reason` 字段，那才是答案）：
@@ -286,7 +295,10 @@ python3 check_play_service_account.py
 读法：
 
 - **两个都 HTTP 200** → 权限是对的，RevenueCat 还报 invalid 就只剩传播窗口，等就行
-- **403 + `reason: projectNotLinked`** → 项目没链接，和权限无关（这一种最容易被误当成漏勾）
+- **403 + `reason: projectNotLinked`** → 项目链接问题，和权限无关。
+  按现行流程这一种本不该出现；真出现了就去 Play Console → Setup → API access 看
+  （对照时注意：那页显示的是**项目编号**，而 JSON 里是 `project_id`，
+  用 `gcloud projects describe <project_id> --format='value(projectNumber)'` 换算）
 - **403 + `permissionDenied` / `PERMISSION_DENIED`** → 权限真的不够，或邀请还没生效
 - **401** → 密钥无效或已被删
 - **404** → 包名写错了

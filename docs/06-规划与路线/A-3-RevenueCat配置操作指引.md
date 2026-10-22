@@ -1,6 +1,6 @@
 # RevenueCat 配置指南（Glim Focus v1.1）
 
-> **版本**：2.0（2026-10-20 全文重写）｜ **性质**：操作手册 —— **在三个后台里点**，不写代码
+> **版本**：2.1（2026-10-22 补 §3 凭证排障）｜ **性质**：操作手册 —— **在三个后台里点**，不写代码
 > **适用**：v1.1 唯一的内购商品 `glim_plus_lifetime`
 >
 > | 本文负责 | 本文不负责 |
@@ -70,17 +70,25 @@ RevenueCat 靠它读 Play 的订单与退款。官方给了两条路，**优先�
      **Google Play Developer Reporting API** → IAM & Admin → Service Accounts 建账号，
      加 **Pub/Sub Editor** 与 **Monitoring Viewer** 两个角色 → Manage Keys → Add Key → JSON
      （若建 Pub/Sub 主题时报权限不足，把角色换成 **Pub/Sub Admin**）
-2. **Play Console → Users and permissions → Invite user** → 填服务账号邮箱
-   （即 JSON 里的 `client_email`，形如 `revenuecat-service-account@<project>.iam.gserviceaccount.com`，
-   **不要填你自己的邮箱**）→ **App permissions** 里加上本 app → **Account permissions** 勾**四项**：
-   - **View app information and download bulk reports (read-only)**
-   - **View financial data, orders, and cancellation survey responses**
-   - **Manage orders and subscriptions**
-   - **Manage store presence**（在 Store presence 分类下）
+   - ⚠️ **API 必须和 JSON 里的 `project_id` 在同一个 Cloud 项目**。开在别的项目会一路红到 36 小时之后才发现白等
+2. **Play Console → Users and permissions → Invite user**，邮箱填 **JSON 里的 `client_email`**
+   （形如 `revenuecat-service-account@<project>.iam.gserviceaccount.com`），**不是自己的 Google 账号**
 
-   > 2026-10-21 更正：本节此前只写了中间两项。少勾任何一项的症状都是
-   > 「凭据看起来传上去了，但读不到数据」—— 退款/撤销读不到正是 §8 那类问题。
-   > 已经邀请过但漏勾的，在 Users and permissions 里编辑该账号补上即可，不用重建。
+   ⚠️ **这一步最容易整个漏掉。** 2026-10-22 我们卡了一天半，原因就是 Cloud 侧建好了账号，
+   但从没在 Play Console 里邀请过 —— 后台看不出任何异常，三条检查一起红。
+
+   - **App permissions**：把本 app 加进去。**没有 app 访问权时，下面四项勾得再全也没用**
+   - **Account permissions**（四项，注意是**账号级**，授在 App permissions 下不算数）：
+
+     | 权限 | 为什么需要 |
+     | :--- | :--- |
+     | View app information and download bulk reports (read-only) | 读 app 与商品目录 |
+     | View financial data, orders, and cancellation survey responses | 校验购买、读订单 |
+     | Manage orders and subscriptions | **购买校验与退款/撤销都要它** —— §8 依赖；它也是三条检查里最后变绿的那条所差的权限 |
+     | Manage store presence（在 Store presence 分类下） | 仅 RC 的 Product Editor 需要；我们商品手工建，可不给 |
+
+   > 本节此前只写了中间两项（2026-10-21 更正）。已经邀请过而漏勾的，
+   > 在 Users and permissions 里编辑该账号补上即可，不用重建。
 3. **RevenueCat → Apps → 你的 Play Store app** → **Service Account Credentials JSON** 上传 JSON → 保存
 4. 点 JSON 下方的状态标签打开 **Credentials Validation Details** → **Check credentials** 重跑校验
 
@@ -303,11 +311,33 @@ python3 check_play_service_account.py
 - **401** → 密钥无效或已被删
 - **404** → 包名写错了
 
-⏳ **最多 36 小时生效。** 期间报 `Invalid Play Store credentials`（503 / 521）**是正常的，不要反复重配**。
+⏳ **最多 36 小时生效。** 期间报 `Invalid Play Store credentials`（503 / 521），或后台三条检查变红，**是正常的，不要反复重配**。
 这 36 小时也是 §8 的前置：不满 36 小时去连 Pub/Sub 会报凭据错误。
 
-> **想催一催**（官方写明不保证有效）：Play Console → **Monetize → Products** →
-> 随便改一个商品的描述 → 保存 → 再改回去。这个动作会触动 Play 侧的缓存。
+**等不及的三招（按这个顺序试）**
+
+1. **手动重跑验证**：RC → Apps → Play Store app → 上传 JSON 那栏下方的状态标签（如 `Credentials need attention`）→ **Credentials Validation Details** → 点 **Check credentials**。
+   这个弹窗同时显示 **Project ID / Private Key ID / Client Email**，正好用来核对上传的是不是那一份 JSON。
+2. **官方加速技巧**（官方文档第 3 步 info 注记）：Play Console → app Dashboard → **Monetize** → **Products** → **Subscriptions / In-app products** → 把**任意一个商品的描述改一下并保存** → 等 3–5 分钟 → 回 RC 点 **Check credentials** → 生效后把描述改回。
+   原理是逼 Google 刷新该开发者账号的 API 授权缓存。官方原文：「不保证成功，但历史上对不少人有效」。
+3. **核对服务账号状态**：Cloud Console → IAM & Admin → Service Accounts，看是否 **Enabled**。Google 检测到密钥泄露会**自动禁用**账号；这种情况官方建议**重新生成** JSON，而不是重新启用。
+
+**判定标准：三条都要绿**
+
+> 本节原来写「只看 in-app product catalog 变绿，另两条订阅检查可能长期红、不是配置错」。
+> **这是错的，2026-10-22 已实测推翻** —— 权限补齐后三条全绿。
+
+`Can validate Google Play subscription purchases` 名字里带 subscription，但
+**RevenueCat 校验一次性商品的购买走的是同一组 Android Publisher 权限**。
+没有它，沙盒里买成功了 RC 也验不了单、权益不会解锁 ——
+它是三条里唯一决定「购买能否生效」的一条，**不能当成可忽略的订阅检查**。
+
+它最后才绿是正常的：三条需要的权限并不相同，而它多依赖一个
+`Manage orders and subscriptions`。补完权限后会看到两条先绿、它后绿。
+把它当成探测端点的噪声忽略掉，只会把真正的配置缺口藏起来。
+
+> 凭证没绿之前，RC 拿不到 Offering → 付费墙不可购买、诊断行显示 `NO_OFFERINGS` / `PRODUCT_UNAVAILABLE`，属预期状态。
+> 这段时间先跑 iOS 侧，Android 只验非购买路径（详见《[v1.1 沙盒验收清单](../04-发布与运维/v1.1-沙盒验收清单.md)》§0.1）。
 
 ---
 
@@ -545,8 +575,9 @@ T2 因此在代码里加了一层体检（`domain/pro/StoreDiagnosis.kt`），**
 
 全部打勾再交给开发：
 
-- [ ] 服务账号 JSON 已传 RevenueCat，且**已过 36 小时**
-- [ ] Play 权限两项都勾了（View financial data / Manage orders）
+- [ ] 服务账号 JSON 已传 RevenueCat，且**已过 36 小时**（或 `Check credentials` 已通过）
+- [ ] Play 权限四项勾在 **Account permissions**，邀请邮箱 = JSON 的 `client_email`
+- [ ] RC 的 `Can read the Google Play in-app product catalog` 已变绿（另两条订阅检查红属预期）
 - [ ] ASC 商品 = Non-Consumable，ID = `glim_plus_lifetime`，中英本地化各一套且显示名 ≠ 描述
 - [ ] ASC 商品已到 Ready to Submit 并提交审核
 - [ ] `.p8` + Issuer ID 已传，RevenueCat 显示 valid
@@ -562,6 +593,7 @@ T2 因此在代码里加了一层体检（`domain/pro/StoreDiagnosis.kt`），**
 
 - [In-App Purchase Key Configuration — RevenueCat](https://www.revenuecat.com/docs/service-credentials/itunesconnect-app-specific-shared-secret/in-app-purchase-key-configuration)
 - [Google Play 服务凭据 — RevenueCat](https://www.revenuecat.com/docs/service-credentials/creating-play-service-credentials)
+- [Play 服务凭据排障 — RevenueCat](https://www.revenuecat.com/docs/service-credentials/creating-play-service-credentials/troubleshooting)
 - [Google 实时开发者通知 — RevenueCat](https://www.revenuecat.com/docs/platform-resources/server-notifications/google-server-notifications)
 - [平台服务器通知总览 — RevenueCat](https://www.revenuecat.com/docs/platform-resources/server-notifications)
 - [识别用户（匿名 ID 的限制）— RevenueCat](https://www.revenuecat.com/docs/customers/identifying-customers)
@@ -571,6 +603,7 @@ T2 因此在代码里加了一层体检（`domain/pro/StoreDiagnosis.kt`），**
 
 ## 15. 修订记录
 
+- **2026-10-22（v2.1）**：补 §3 的凭证排障 —— 官方四项账号级权限（原写「两项」不全）、`client_email` 核对、`Check credentials` 手动重跑、改商品描述刷新授权的官方加速技巧、服务账号被自动禁用的坑，以及「只有 INAPP 时两条订阅检查红属预期」的判定口径。同步进《[v1.1 沙盒验收清单](../04-发布与运维/v1.1-沙盒验收清单.md)》§0.1。
 - **2026-10-20（v2.0）**：全文重写为可以从头走到尾的完整指南。相对初版：
   - 新增 §1 时间表（两处等待决定顺序）、§8 退款通知（初版整节缺失）、
     §12 合规项、§13 核对清单

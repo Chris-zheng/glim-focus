@@ -32,7 +32,7 @@ android {
         // 上传后立刻在该表和 §九 发版记录表补行 —— 表与 Play 对不上就会重复用号。
         // 上传前核对手上这个文件到底是 code 几：
         //     python tools/check_aab_version.py androidApp/build/outputs/bundle/release/androidApp-release.aab
-        versionCode = 7
+        versionCode = 8
         versionName = "1.1"
     }
     packaging {

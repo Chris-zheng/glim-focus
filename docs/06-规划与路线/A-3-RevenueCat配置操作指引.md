@@ -253,6 +253,44 @@ gcloud org-policies delete iam.disableServiceAccountKeyCreation --project="$PROJ
 
 ---
 
+### 3.6 Play 凭据报 invalid：别猜，直接问 Google
+
+RevenueCat 的 Credentials Validation 把 Google 返回的各种原因**统一折叠**成一句
+`The caller does not have permission`。而真实原因至少四种，处理方式完全不同：
+
+| 真实原因 | 怎么修 |
+| :--- | :--- |
+| Cloud 项目没链接到 Play 开发者账号 | Play Console → **Setup → API access** 链接该项目 |
+| 服务账号没被邀请，或邮箱填错 | §3 第 2 步（邮箱必须等于 JSON 的 `client_email`） |
+| **App permissions 里没加这个 app** | 同上。缺它时账号权限勾得再全也没用，三项检查会全挂 |
+| 还在 36 小时传播窗口里 | 等，**不要重传 JSON** |
+
+症状一样，靠猜只能一个个试。所以绕开 RevenueCat，用同一把密钥**直接打
+androidpublisher 的两个端点**，看 Google 的原始错误（里面有 `reason` 字段，那才是答案）：
+
+```bash
+# 在 Cloud Shell 里，revenuecat-key.json 所在目录
+python3 check_play_service_account.py
+```
+
+脚本在仓库里：[`tools/check_play_service_account.py`](../../tools/check_play_service_account.py)
+（上传到 Cloud Shell，或直接把内容粘过去）。它只读密钥文件，不上传、不打印私钥。
+
+两个端点对应 RevenueCat 那两项检查：
+
+| 端点 | 对应 RevenueCat 的检查 | 需要的权限 |
+| :--- | :--- | :--- |
+| `.../applications/<包名>/inappproducts` | Can read the Google Play in-app product catalog | View app information and download bulk reports (read-only) |
+| `.../applications/<包名>/subscriptions` | Can read the Google Play subscription catalog and base plans | View financial data, orders, and cancellation survey responses |
+
+读法：
+
+- **两个都 HTTP 200** → 权限是对的，RevenueCat 还报 invalid 就只剩传播窗口，等就行
+- **403 + `reason: projectNotLinked`** → 项目没链接，和权限无关（这一种最容易被误当成漏勾）
+- **403 + `permissionDenied` / `PERMISSION_DENIED`** → 权限真的不够，或邀请还没生效
+- **401** → 密钥无效或已被删
+- **404** → 包名写错了
+
 ⏳ **最多 36 小时生效。** 期间报 `Invalid Play Store credentials`（503 / 521）**是正常的，不要反复重配**。
 这 36 小时也是 §8 的前置：不满 36 小时去连 Pub/Sub 会报凭据错误。
 

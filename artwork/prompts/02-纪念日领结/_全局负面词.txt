@@ -1,0 +1,6 @@
+cat, animal, character, human, hand, face, text, letters, typography,
+watermark, signature, logo, border, frame, checkerboard background,
+white background, solid background, gradient background, drop shadow,
+3D render, photorealistic, glossy plastic, metallic sheen, neon,
+oversaturated colors, multiple objects, cluttered, busy details,
+low resolution, blurry, jpeg artifacts, cropped edges

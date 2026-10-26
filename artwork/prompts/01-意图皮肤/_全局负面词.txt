@@ -1,0 +1,7 @@
+text, letters, typography, watermark, signature, logo, border, frame,
+human, person, dog, other animal, extra cat, extra tail, extra legs,
+deformed paws, distorted face, crossed eyes, crying, sad expression,
+angry expression, sick, starving, injured, red alarm color, harsh neon,
+oversaturated colors, glossy plastic, 3D render, photorealistic,
+cluttered background, busy details, hard shadow, cropped ears, cropped paws,
+low resolution, blurry, jpeg artifacts

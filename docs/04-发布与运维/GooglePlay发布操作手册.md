@@ -80,6 +80,7 @@ jarsigner -verify androidApp/build/outputs/bundle/release/androidApp-release.aab
 | 5 | 1.0 | 2026-09-14 | Internal testing | 自 code 4 起：倒计时到点结算修复（#23）+ D1–D7 每日节拍（开 D2 / D5 / D7，#27 / #28）+ 引导预告第一封信（#28）+ 节拍修复（D7 保证有信可看、D2 回声按实际时长且只复刻可选时长、D5 按猫咪档案的完成分钟、补生成的信跟随应用语言）。**code 5 已确认被 Play 用掉，不可再传** |
 | 6 | 1.0 | 2026-09-18 | Internal testing | 与 code 5 内容相同，仅递增版本号（code 5 已在 Play 用掉）。含 #23 倒计时到点结算、#27/#28/#29 节拍、#33 提审前加固与审查修复 |
 | 7 | 1.1 | 2026-10-21 | Internal testing（占号） | **v1.1 第一个包**：手账风 UI 改造（D0–D5）+ 邂逅 + 桌面小组件 + 减弱动态效果 / 超大字号退让。⚠️ 这个包的用途是**解锁 Play 的一次性商品创建**（manifest 已声明 `com.android.vending.BILLING`），**不要推到 Production**：此时 `PRO_ENABLED = false`，小组件会显示「解锁 Glim+ 后…」而 app 里没有购买入口 |
+| 8 | 1.1 | 2026-10-22 | Internal testing | **v1.1 测试轨道第二个包**：含 RevenueCat 接入（T2）、PRO_ENABLED 打开、设置页商店诊断行。code 7 已在两端上传过，故从 8 起。⚠️ 仍不推 Production —— 要等《v1.1 沙盒验收清单》跑完，且 `STORE_DIAGNOSIS_ROW` 置回 false |
 
 > ⚠️ **code 5 已确认被 Play 用掉** —— 2026-09 上传时报 `Version code 5 has already been used`。
 > 本表此前把它记为「待上传」并写着「从未上传，号仍可用」，那是**错的**（表落后于 Play 所致）。

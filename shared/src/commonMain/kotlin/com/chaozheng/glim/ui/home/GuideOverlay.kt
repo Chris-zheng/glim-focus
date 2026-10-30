@@ -26,6 +26,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.chaozheng.glim.analytics.AnalyticsEvents
+import com.chaozheng.glim.analytics.analyticsTrack
 import com.chaozheng.glim.design.BreathingGlow
 import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.design.GlimColors
@@ -36,8 +38,10 @@ import com.chaozheng.glim.shared.generated.resources.guide_first_hint
 import com.chaozheng.glim.shared.generated.resources.guide_second_hint
 import com.chaozheng.glim.shared.generated.resources.guide_skip
 import com.chaozheng.glim.shared.generated.resources.guide_start
+import com.chaozheng.glim.domain.activation.ActivationStore
 import com.chaozheng.glim.ui.skins.catDisplayImageRes
 import com.chaozheng.glim.util.prefsGetString
+import com.chaozheng.glim.util.prefsSetString
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -47,6 +51,21 @@ const val KEY_ONBOARDING_DONE = "onboarding_done"
 
 /** 引导是否已完成 */
 fun isOnboardingDone(): Boolean = prefsGetString(KEY_ONBOARDING_DONE) != null
+
+/**
+ * 完成引导（跳过或首轮专注完成都走这里）。
+ *
+ * 只在本地第一次置位时发 `onboarding_done` —— 两个入口（跳过、首轮完成）
+ * 不应该产生两条事件。
+ */
+fun completeOnboarding(source: String) {
+    if (prefsGetString(KEY_ONBOARDING_DONE) != null) return
+    prefsSetString(KEY_ONBOARDING_DONE, "1")
+    analyticsTrack(
+        AnalyticsEvents.ONBOARDING_DONE,
+        mapOf("source" to source) + ActivationStore.commonProps(),
+    )
+}
 
 /**
  * 首次引导卡（v1.0）：启动即景后、首次使用显示。

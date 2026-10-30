@@ -31,6 +31,6 @@ fun WashiTape(
             .height(height)
             .clip(RoundedCornerShape(2.dp))
             .background(color)
-            .border(width = 0.5.dp, color = Color(0x4DFFFFFF), shape = RoundedCornerShape(2.dp)),
+            .border(width = 0.5.dp, color = GlimColors.CardBorderWarm, shape = RoundedCornerShape(2.dp)),
     )
 }

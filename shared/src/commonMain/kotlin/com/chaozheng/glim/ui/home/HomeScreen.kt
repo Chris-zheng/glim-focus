@@ -2,7 +2,7 @@ package com.chaozheng.glim.ui.home
 
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -10,13 +10,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -27,7 +27,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.sp
-import com.chaozheng.glim.design.cozy.CozyCard
 import com.chaozheng.glim.design.cozy.squishyClick
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.chaozheng.glim.data.CatRepository
@@ -51,17 +49,19 @@ import com.chaozheng.glim.data.GuessRow
 import com.chaozheng.glim.design.BreathingGlow
 import com.chaozheng.glim.design.BreathScene
 import com.chaozheng.glim.design.GlimAmbience
-import com.chaozheng.glim.design.catBreath
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.design.readableWidth
 import com.chaozheng.glim.design.GlimIcons
 import com.chaozheng.glim.design.PawPrintOutlineIcon
 import com.chaozheng.glim.design.SparklesOverlay
 import com.chaozheng.glim.domain.FeatureFlags
+import com.chaozheng.glim.domain.activation.ActivationStore
 import com.chaozheng.glim.domain.LastSeenDay
 import com.chaozheng.glim.model.SkinIds
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.account_title
+import com.chaozheng.glim.shared.generated.resources.home_adjust_duration
+import com.chaozheng.glim.shared.generated.resources.diary_title
 import com.chaozheng.glim.shared.generated.resources.echo_coding
 import com.chaozheng.glim.shared.generated.resources.echo_creative
 import com.chaozheng.glim.shared.generated.resources.echo_deep_work
@@ -179,9 +179,20 @@ import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.chaozheng.glim.design.GlimShape
+import com.chaozheng.glim.design.GlimSpacing
+import com.chaozheng.glim.design.drawArtworkContain
+import com.chaozheng.glim.design.rememberCatBreathScale
+import org.jetbrains.compose.resources.imageResource
 
 private const val KEY_TRACE_INTENT = "last_trace_intent"
 private const val KEY_TRACE_DAY = "last_trace_day"
@@ -220,6 +231,9 @@ fun HomeScreen(
     skinRepository: SkinRepository,
     diaryRepository: DiaryRepository,
     isLoggedIn: Boolean,
+    /** 首页主按钮短按：用上次的意图+时长直接开始（首轮 5 分钟） */
+    onQuickStart: () -> Unit,
+    /** 「调整时长」：进设置页，不自动开始 */
     onStartFocus: () -> Unit,
     /** D2 一键「和上次一样」：把上次的意图与时长预填进专注页（仍走既有的开始专注路径） */
     onStartFocusLikeLast: ((FocusPrefill) -> Unit)? = null,
@@ -236,6 +250,18 @@ fun HomeScreen(
     val diaryEntries by diaryRepository.observeAll().collectAsState(initial = emptyList())
     val latestSentence = diaryEntries.firstOrNull()?.sentence
     val todayMinutes by focusRepository.observeTodaySeconds(startOfTodayMillis()).collectAsState(initial = 0L)
+
+    // 结算页没机会发出 first_memory_seen 时（例如结算途中进程被杀），
+    // 首页看到同一句话就算补发一次；markFirstMemorySeen 保证只发一次。
+    LaunchedEffect(latestSentence) {
+        if (latestSentence.isNullOrBlank()) return@LaunchedEffect
+        if (ActivationStore.markFirstMemorySeen()) {
+            analyticsTrack(
+                AnalyticsEvents.FIRST_MEMORY_SEEN,
+                mapOf("surface" to "home") + ActivationStore.commonProps(),
+            )
+        }
+    }
     val form = cat?.formLevel ?: 1
     val awakened = cat?.awakened ?: false
     val darkTheme = isSystemInDarkTheme()
@@ -482,259 +508,316 @@ fun HomeScreen(
     // 把它们的视觉效果锁在 Pro 后面，等于让赚到的人还要再付一次钱 —— 违反「不卖进度」。
     val radiantSkin = skinId == SkinIds.ANGEL || skinId == SkinIds.PHOENIX
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        // 呼吸（T8）：首页的猫此前是完全静止的一张图 —— 一只"陪着你"的猫不应该一动不动。
-        // 最慢最轻的一档，余光里几乎察觉不到；缩放走 graphicsLayer，不触发重新布局。
-        Image(
-            painter = painterResource(displayArt),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize().catBreath(BreathScene.HOME_IDLE),
-            contentScale = ContentScale.Crop,
-        )
+    // —— 日间 A / 夜间 C：猫图整幅作背景，文字用渐变融进画面，不用卡片/边框 ——
+    val night = darkTheme
+    val catLabel = cat?.name?.takeIf { it.isNotBlank() } ?: stringResource(formNameRes(form))
+    val skinLabel = stringResource(skinNameRes(cat?.currentSkinId ?: SkinIds.MAINE_COON))
+    val catImage = imageResource(displayArt)
+    val diaryDesc = stringResource(Res.string.diary_title)
+    val catScale = rememberCatBreathScale(BreathScene.HOME_IDLE)
+    val isGuessShown = guess != null && catLineTap == 0 && catLine == null &&
+        topIntentId == null && traceIntent == null
+
+    // 猫图的白底映射到哪个"纸色"：日间是页面纸，夜间是一层被月光照亮的夜窗
+    // （比页面 paper 略亮一档，猫才不是一团黑；上下渐变会把这块"窗"的边缘化掉）
+    val scenePaper = if (night) Color(0xFF4A4550) else GlimColors.PaperLight
+    val paper = GlimColors.PaperLight
+    // 夜间文字压在暗画面上，给一点柔和投影；日间不用阴影
+    val lineShadow = if (night) {
+        Shadow(color = Color(0x99000000), offset = Offset(0f, 1f), blurRadius = 10f)
+    } else {
+        null
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(paper),
+    ) {
+        // —— 底：整幅猫图铺满宽度，白底化进纸里；呼吸在 DrawScope 内完成 ——
+        Canvas(Modifier.fillMaxSize()) {
+            drawRect(paper)
+            scale(catScale, pivot = center) {
+                drawArtworkContain(catImage, Rect(0f, 0f, size.width, size.height), scenePaper)
+            }
+            if (night) {
+                // C：右上一点月光，再整体压回夜纸
+                drawRect(
+                    Brush.radialGradient(
+                        colors = listOf(GlimColors.CreamOrange.copy(alpha = 0.20f), Color.Transparent),
+                        center = Offset(size.width * 0.62f, size.height * 0.20f),
+                        radius = size.width * 1.1f,
+                    )
+                )
+                drawRect(
+                    Brush.verticalGradient(
+                        listOf(
+                            GlimColors.AmbienceMidnight.copy(alpha = 0.22f),
+                            Color.Transparent,
+                            GlimColors.NightSky.copy(alpha = 0.20f),
+                        ),
+                    )
+                )
+            } else {
+                // A：左上一点暖阳
+                drawRect(
+                    Brush.radialGradient(
+                        colors = listOf(GlimColors.CreamOrange.copy(alpha = 0.20f), Color.Transparent),
+                        center = Offset(size.width * 0.18f, size.height * 0.05f),
+                        radius = size.width,
+                    )
+                )
+            }
+        }
         BreathingGlow(
-            intensity = if (radiantSkin) 0.9f else if (form >= 4) 0.9f else 0.5f,
-            glowColor = if (radiantSkin) GlimColors.GlowDark else GlimAmbience.glow(darkTheme),
+            intensity = if (radiantSkin) 0.7f else if (form >= 4) 0.6f else 0.3f,
+            glowColor = if (radiantSkin) GlimColors.SceneTextGold else GlimAmbience.glow(darkTheme),
             modifier = Modifier.fillMaxSize(),
         )
         if (radiantSkin || encounter == EncounterKind.DUST) {
             SparklesOverlay(color = GlimColors.SceneTextGold, modifier = Modifier.fillMaxSize())
         }
 
-        // 猫咪日记入口（E-01）：右上角爪印书签，随时翻看"它记得"
-        // 配色要融进水彩场景：白色冷底 + 近黑爪印在暖插画上像贴了块黑色补丁。
-        // 换暖奶油半透明底 + 暖金爪印（与全 app 主色 CreamOrangeDark 一致），温柔不抢。
+        // —— 顶部：让状态栏与名字融进画面（不是一条色块，是从纸色渐隐）——
         Box(
             modifier = Modifier
-                .align(Alignment.TopEnd)
-                .statusBarsPadding()
-                .padding(top = 12.dp, end = 20.dp)
-                .clip(CircleShape)
-                .background(GlimColors.CreamOrange.copy(alpha = 0.16f))
-                .clickable(onClick = onOpenDiary)
-                .padding(10.dp),
-        ) {
-            // 实心单色在 20dp 里糊成一团色块，看不出是爪子。
-            // 淡粉填充 + 金边：靠描边把每个垫的边界画回来，形状才立得住。
-            PawPrintOutlineIcon(
-                fillColor = GlimColors.PurrPink.copy(alpha = 0.55f),
-                strokeColor = GlimColors.CreamOrangeDark,
-                modifier = Modifier.size(22.dp),
-            )
-        }
-
-        // 猫言行（触碰猫咪区域：欢迎时回望，平时眯眼；猜你行点击进专注设置）
-        val isGuessShown = guess != null && catLineTap == 0 && catLine == null &&
-            topIntentId == null && traceIntent == null
-        displayLine?.let { line ->
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 114.dp, start = 28.dp, end = 28.dp)
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(GlimColors.CardWarm.copy(alpha = 0.90f))
-                    .border(0.8.dp, GlimColors.CardBorderWarm, RoundedCornerShape(22.dp))
-                    .clickable(onClick = if (isGuessShown) onStartFocus else onCatTap)
-                    .padding(horizontal = 20.dp, vertical = 10.dp),
-            ) {
-                Text(
-                    text = line,
-                    style = MaterialTheme.typography.bodyMedium.copy(letterSpacing = 0.3.sp),
-                    color = GlimColors.Ink,
-                    textAlign = TextAlign.Center,
-                )
-            }
-        }
-
-        // 节拍的"动手"部分：D2 一键复刻 / D6 时间线与分享 / D7 进日记。
-        // 只在这一天有节拍时出现，其余时候界面与现在完全一致。
-        if (beatLine != null) {
-            BeatActionArea(
-                beat = beat,
-                onResume = {
-                    val b = beat
-                    if (b is Beat.ResumeLastBeat) {
-                        analyticsTrack(AnalyticsEvents.BEAT_D2_RESUME_USED)
-                        onStartFocusLikeLast?.invoke(
-                            FocusPrefill(intentId = b.last.intentId, plannedSeconds = b.last.plannedSeconds)
-                        )
-                    }
-                },
-                onShareDay = { text ->
-                    analyticsTrack(AnalyticsEvents.BEAT_D6_SHARED)
-                    shareLogged("beat_d6") { shareText(text) }
-                },
-                onOpenLetter = {
-                    analyticsTrack(AnalyticsEvents.BEAT_D7_DIARY_OPENED)
-                    onOpenDiary()
-                },
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 176.dp, start = 32.dp, end = 32.dp),
-            )
-        }
-        if (catLineTap == 0 && displayLine == null) {
-            // 无猫言时整个中部留作猫咪区，触碰有回响
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(bottom = 180.dp)
-                    .clickable(onClick = onCatTap),
-            )
-        }
-
-        // 底部文字底衬：文字直接压在水彩插画上，小屏（iPhone SE 375pt）尤其不清晰。
-        // 专注页已有同款 scrim（FocusScreen 的墨色渐变），此处补上首页缺的那一层。
-        // 注意用固定浅色而非 colorScheme.background —— 首页文字色是硬编码的深墨 Ink
-        // （插画本身不随主题变化），夜间若渐变到深色会变成深字压深底。
-        Box(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
+                .align(Alignment.TopCenter)
                 .fillMaxWidth()
-                .height(260.dp)
+                .height(180.dp)
                 .background(
                     Brush.verticalGradient(
-                        listOf(
-                            GlimColors.PaperLight.copy(alpha = 0f),
-                            GlimColors.PaperLight.copy(alpha = 0.62f),
-                            GlimColors.PaperLight.copy(alpha = 0.92f),
-                        )
+                        listOf(paper.copy(alpha = 0.96f), paper.copy(alpha = 0.70f), Color.Transparent),
                     )
                 ),
         )
 
-        Column(
+        // —— 底部：文字区的"融合层"，从透明渐到纸色，不画边框 ——
+        Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                // 控件层限宽；上方渐变与猫的插画仍然满幅。
-                // widthIn 必须在 fillMaxWidth 之外，否则 fill 先把宽度撑满
-                .readableWidth()
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 28.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            CozyCard(
-                modifier = Modifier.fillMaxWidth(),
-                cornerRadius = 24.dp,
-                elevation = 2.dp,
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(
-                        text = "${cat?.name?.takeIf { it.isNotBlank() } ?: stringResource(formNameRes(form))} · ${stringResource(skinNameRes(cat?.currentSkinId ?: SkinIds.MAINE_COON))}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = GlimColors.InkSub,
+                .fillMaxHeight(0.52f)
+                .background(
+                    Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        0.34f to paper.copy(alpha = 0.62f),
+                        0.68f to paper.copy(alpha = 0.94f),
+                        1f to paper,
                     )
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = latestSentence ?: stringResource(Res.string.home_sentence_empty),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = GlimColors.Ink,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(Res.string.home_today_minutes, todayMinutes / 60),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = GlimColors.InkSub,
-                    )
-                }
-            }
-            Spacer(Modifier.height(16.dp))
+                ),
+        )
+
+        Column(modifier = Modifier.fillMaxSize()) {
+            // 顶栏：名字 + 今日分钟，右侧爪印直接落在画面上
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier
+                    .statusBarsPadding()
+                    .fillMaxWidth()
+                    .padding(top = GlimSpacing.sm, start = GlimSpacing.gutter, end = GlimSpacing.lg),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(56.dp)
-                        .shadow(
-                            elevation = 2.dp,
-                            shape = CircleShape,
-                            ambientColor = GlimColors.ShadowWarm,
-                            spotColor = GlimColors.ShadowWarm,
-                        )
-                        .clip(CircleShape)
-                        .background(GlimColors.CardWarm)
-                        .border(0.8.dp, GlimColors.CardBorderWarm, CircleShape)
-                        .squishyClick(onClick = onOpenStats),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = GlimIcons.Trophy,
-                        contentDescription = stringResource(Res.string.stats_title),
-                        tint = GlimColors.Ink,
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(56.dp)
-                        .shadow(
-                            elevation = 3.dp,
-                            shape = RoundedCornerShape(28.dp),
-                            ambientColor = GlimColors.ShadowWarm,
-                            spotColor = GlimColors.ShadowWarm,
-                        )
-                        .clip(RoundedCornerShape(28.dp))
-                        .background(GlimColors.CreamOrange)
-                        .squishyClick(onClick = onStartFocus),
-                    contentAlignment = Alignment.Center,
-                ) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(Res.string.home_start_focus),
-                        style = MaterialTheme.typography.titleMedium.copy(letterSpacing = 0.8.sp),
+                        text = catLabel,
+                        style = MaterialTheme.typography.titleMedium.copy(shadow = lineShadow),
                         color = GlimColors.Ink,
                     )
+                    Text(
+                        text = stringResource(Res.string.home_today_minutes, todayMinutes / 60),
+                        style = MaterialTheme.typography.labelSmall.copy(shadow = lineShadow),
+                        color = GlimColors.InkSub,
+                    )
                 }
                 Box(
                     modifier = Modifier
-                        .size(56.dp)
-                        .shadow(
-                            elevation = 2.dp,
-                            shape = CircleShape,
-                            ambientColor = GlimColors.ShadowWarm,
-                            spotColor = GlimColors.ShadowWarm,
-                        )
+                        .size(44.dp)
                         .clip(CircleShape)
-                        .background(GlimColors.CardWarm)
-                        .border(0.8.dp, GlimColors.CardBorderWarm, CircleShape)
-                        .squishyClick(onClick = onOpenAccount),
+                        .clickable(onClick = onOpenDiary)
+                        .semantics { contentDescription = diaryDesc },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(
-                        imageVector = GlimIcons.Settings,
-                        contentDescription = stringResource(Res.string.account_title),
-                        tint = GlimColors.Ink,
+                    PawPrintOutlineIcon(
+                        fillColor = GlimColors.PurrPink.copy(alpha = 0.45f),
+                        strokeColor = GlimColors.CreamOrangeDark,
+                        modifier = Modifier.size(22.dp),
                     )
                 }
             }
-            // v1.0 不展示登录/同步状态（FeatureFlags.ACCOUNTS_ENABLED = false）。
-            // ⚙️ 按钮仍通向设置页 —— 那里承载语言与提醒开关。
-            if (FeatureFlags.ACCOUNTS_ENABLED) {
-                Spacer(Modifier.height(6.dp))
-                if (isLoggedIn) {
-                    Text(
-                        text = stringResource(Res.string.home_synced),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = GlimColors.InkSub,
-                        textAlign = TextAlign.Center,
-                    )
-                } else {
-                    TextButton(onClick = onOpenAccount) {
+
+            // 猫言：直接压在画面上，不用卡片
+            if (displayLine != null) {
+                Text(
+                    text = displayLine,
+                    style = MaterialTheme.typography.titleSmall.copy(shadow = lineShadow),
+                    color = GlimColors.Ink,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = GlimSpacing.xxxl, vertical = GlimSpacing.md)
+                        .clickable(onClick = if (isGuessShown) onStartFocus else onCatTap),
+                )
+            }
+
+            // 猫的中间区域：无论有没有猫言都可以点它（回望 / 眯眼）
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .clickable(onClick = onCatTap),
+            )
+
+            // 节拍动手区（D2 / D6 / D7）
+            if (beatLine != null) {
+                BeatActionArea(
+                    beat = beat,
+                    onResume = {
+                        val b = beat
+                        if (b is Beat.ResumeLastBeat) {
+                            analyticsTrack(AnalyticsEvents.BEAT_D2_RESUME_USED)
+                            onStartFocusLikeLast?.invoke(
+                                FocusPrefill(intentId = b.last.intentId, plannedSeconds = b.last.plannedSeconds)
+                            )
+                        }
+                    },
+                    onShareDay = { text ->
+                        analyticsTrack(AnalyticsEvents.BEAT_D6_SHARED)
+                        shareLogged("beat_d6") { shareText(text) }
+                    },
+                    onOpenLetter = {
+                        analyticsTrack(AnalyticsEvents.BEAT_D7_DIARY_OPENED)
+                        onOpenDiary()
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = GlimSpacing.xxxl),
+                )
+            }
+
+            // —— 底部文字：没有卡片，只有渐变纸 ——
+            Column(
+                modifier = Modifier
+                    .readableWidth()
+                    .fillMaxWidth()
+                    .padding(horizontal = GlimSpacing.gutter)
+                    .padding(top = GlimSpacing.lg, bottom = GlimSpacing.xxl),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = "$catLabel · $skinLabel",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = GlimColors.AccentInk,
+                )
+                Spacer(Modifier.height(GlimSpacing.sm))
+                Text(
+                    text = latestSentence ?: stringResource(Res.string.home_sentence_empty),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = GlimColors.Ink,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(GlimSpacing.lg))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(GlimSpacing.md),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    SceneIconButton(
+                        onClick = onOpenStats,
+                        contentDescription = stringResource(Res.string.stats_title),
+                    ) {
+                        Icon(
+                            imageVector = GlimIcons.Trophy,
+                            contentDescription = null,
+                            tint = GlimColors.Ink,
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(52.dp)
+                            .shadow(
+                                elevation = if (night) 0.dp else 2.dp,
+                                shape = RoundedCornerShape(GlimShape.pill),
+                                ambientColor = GlimColors.ShadowWarm,
+                                spotColor = GlimColors.ShadowWarm,
+                            )
+                            .clip(RoundedCornerShape(GlimShape.pill))
+                            .background(GlimColors.CreamOrange)
+                            .squishyClick(onClick = onQuickStart),
+                        contentAlignment = Alignment.Center,
+                    ) {
                         Text(
-                            text = stringResource(Res.string.home_login_hint),
+                            text = stringResource(Res.string.home_start_focus),
+                            style = MaterialTheme.typography.titleSmall.copy(letterSpacing = 0.8.sp),
+                            color = GlimColors.OnAccent,
+                        )
+                    }
+                    SceneIconButton(
+                        onClick = onOpenAccount,
+                        contentDescription = stringResource(Res.string.account_title),
+                    ) {
+                        Icon(
+                            imageVector = GlimIcons.Settings,
+                            contentDescription = null,
+                            tint = GlimColors.Ink,
+                        )
+                    }
+                }
+                TextButton(
+                    onClick = onStartFocus,
+                    modifier = Modifier.height(32.dp),
+                ) {
+                    Text(
+                        text = stringResource(Res.string.home_adjust_duration),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = GlimColors.InkSub,
+                    )
+                }
+                // v1.0 不展示登录/同步状态（FeatureFlags.ACCOUNTS_ENABLED = false）。
+                if (FeatureFlags.ACCOUNTS_ENABLED) {
+                    Spacer(Modifier.height(GlimSpacing.sm))
+                    if (isLoggedIn) {
+                        Text(
+                            text = stringResource(Res.string.home_synced),
                             style = MaterialTheme.typography.bodySmall,
                             color = GlimColors.InkSub,
                             textAlign = TextAlign.Center,
                         )
+                    } else {
+                        TextButton(onClick = onOpenAccount) {
+                            Text(
+                                text = stringResource(Res.string.home_login_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = GlimColors.InkSub,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
                     }
                 }
             }
         }
+    }
+}
+
+/**
+ * 直接落在画面上的小图标键：无底色、无描边，只有一个 48dp 的点击区。
+ * 首页上所有"方框感"都来自这些容器，文字区已经交给渐变。
+ */
+@Composable
+private fun SceneIconButton(
+    onClick: () -> Unit,
+    contentDescription: String,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .clickable(onClick = onClick)
+            .semantics { this.contentDescription = contentDescription },
+        contentAlignment = Alignment.Center,
+    ) {
+        content()
     }
 }
 

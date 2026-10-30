@@ -65,6 +65,8 @@ data class CatDiaryEntity(
     val sentence: String,           // 生成的日记句（含槽位填充后）
     val sessionId: String?,         // 来源会话 id（可选）
     val updatedAt: Long,
+    /** 用户自己留的一句话（可选）；同一天多次专注时不会被覆盖 */
+    val note: String? = null,
 )
 
 /**

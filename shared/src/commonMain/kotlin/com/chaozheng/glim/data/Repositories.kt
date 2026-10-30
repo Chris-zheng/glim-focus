@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.Flow
 class FocusRepository(private val dao: FocusSessionDao) {
     fun observeSessions(): Flow<List<FocusSessionEntity>> = dao.observeAll()
 
+    suspend fun byId(id: String): FocusSessionEntity? = dao.byId(id)
+
     /** 一次性取全量（导出用；observeAll 已按 startedAt 倒序且排除 tombstone） */
     suspend fun allSessions(): List<FocusSessionEntity> = dao.observeAll().first()
 
@@ -104,6 +106,16 @@ class DiaryRepository(private val dao: CatDiaryDao) {
     suspend fun upsert(entry: CatDiaryEntity) = dao.upsert(entry)
 
     suspend fun latestSentence(): String? = dao.latestSentence()
+
+    suspend fun byDate(date: String): CatDiaryEntity? = dao.byDate(date)
+
+    /** 只改“给今天的话”，不动猫写的那一句；空字符串等于清除 */
+    suspend fun setNote(date: String, note: String?) {
+        dao.updateNote(date, note?.trim()?.takeIf { it.isNotBlank() }, nowMillis())
+    }
+
+    /** 删除某条会话时，如果那天的日记正是它生成的，一并删掉（不要把记忆留给不存在的会话） */
+    suspend fun deleteBySessionId(sessionId: String) = dao.deleteBySessionId(sessionId)
 }
 
 /** 灯下信仓库（E-04）：纯本地，按周倒序 */

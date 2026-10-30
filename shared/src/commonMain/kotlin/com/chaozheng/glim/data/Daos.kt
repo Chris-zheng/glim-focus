@@ -176,6 +176,15 @@ interface CatDiaryDao {
     @Query("SELECT sentence FROM cat_diary ORDER BY date DESC LIMIT 1")
     suspend fun latestSentence(): String?
 
+    @Query("SELECT * FROM cat_diary WHERE date = :date LIMIT 1")
+    suspend fun byDate(date: String): CatDiaryEntity?
+
+    @Query("UPDATE cat_diary SET note = :note, updatedAt = :updatedAt WHERE id = :date")
+    suspend fun updateNote(date: String, note: String?, updatedAt: Long)
+
+    @Query("DELETE FROM cat_diary WHERE sessionId = :sessionId")
+    suspend fun deleteBySessionId(sessionId: String)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entry: CatDiaryEntity)
 

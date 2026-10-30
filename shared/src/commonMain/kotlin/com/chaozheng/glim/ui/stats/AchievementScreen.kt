@@ -45,7 +45,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import com.chaozheng.glim.data.CatRepository
 import com.chaozheng.glim.data.DailyFocusSeconds
+import com.chaozheng.glim.data.DiaryRepository
 import com.chaozheng.glim.data.FocusRepository
+import com.chaozheng.glim.data.LetterRepository
 import com.chaozheng.glim.data.SkinRepository
 import com.chaozheng.glim.design.CatSilhouetteIcon
 import androidx.compose.ui.text.style.TextAlign
@@ -75,12 +77,26 @@ import com.chaozheng.glim.shared.generated.resources.stats_minutes_unit
 import com.chaozheng.glim.shared.generated.resources.stats_stamp_hint
 import com.chaozheng.glim.domain.FeatureFlags
 import com.chaozheng.glim.model.SkinCatalog
-import com.chaozheng.glim.ui.share.rememberShareCardRenderer
+import com.chaozheng.glim.ui.share.MilestoneShareData
+import com.chaozheng.glim.ui.share.ShareFormat
+import com.chaozheng.glim.ui.share.WallpaperShareData
+import com.chaozheng.glim.ui.share.rememberWallpaperShareRenderer
+import com.chaozheng.glim.ui.share.SharePreviewDialog
+import com.chaozheng.glim.ui.share.WeeklyShareData
+import com.chaozheng.glim.ui.share.rememberMilestoneShareRenderer
+import com.chaozheng.glim.ui.share.rememberWeeklyShareRenderer
 import com.chaozheng.glim.ui.skins.catDisplayImageRes
 import com.chaozheng.glim.ui.skins.unlockConditionRes
 import com.chaozheng.glim.model.SkinIds
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.share_week
+import com.chaozheng.glim.shared.generated.resources.share_weekly_kicker
+import com.chaozheng.glim.shared.generated.resources.share_milestone_kicker
+import com.chaozheng.glim.shared.generated.resources.share_milestone_unit
+import com.chaozheng.glim.shared.generated.resources.share_milestone_stats
+import com.chaozheng.glim.shared.generated.resources.share_milestone
+import com.chaozheng.glim.shared.generated.resources.share_wallpaper
+import com.chaozheng.glim.shared.generated.resources.share_wallpaper_title
 import com.chaozheng.glim.shared.generated.resources.skin_progress_inprogress
 import com.chaozheng.glim.shared.generated.resources.stats_back
 import com.chaozheng.glim.shared.generated.resources.stats_heatmap
@@ -108,6 +124,7 @@ import com.chaozheng.glim.util.shareLogged
 import com.chaozheng.glim.util.shareText
 import com.chaozheng.glim.util.DAY_MS
 import com.chaozheng.glim.util.startOfTodayMillis
+import com.chaozheng.glim.util.todayDateString
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.imageResource
@@ -128,6 +145,8 @@ fun AchievementScreen(
     focusRepository: FocusRepository,
     skinRepository: SkinRepository,
     catRepository: CatRepository,
+    diaryRepository: DiaryRepository,
+    letterRepository: LetterRepository,
     onBack: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -148,8 +167,19 @@ fun AchievementScreen(
     var morningDays by remember { mutableStateOf(0) }
     val owned by skinRepository.observeOwned().collectAsState(initial = emptyList())
     val sessions by focusRepository.observeSessions().collectAsState(initial = emptyList())
+    val diaryEntries by diaryRepository.observeAll().collectAsState(initial = emptyList())
+    val latestSentence = diaryEntries.firstOrNull()?.sentence
+    val letters by letterRepository.observeAll().collectAsState(initial = emptyList())
+    val latestLetter = letters.firstOrNull()
 
     val todayKey = startOfTodayMillis() / DAY_MS
+    var showWeekShare by remember { mutableStateOf(false) }
+    var showMilestoneShare by remember { mutableStateOf(false) }
+    var showWallpaperShare by remember { mutableStateOf(false) }
+
+
+
+
 
     LaunchedEffect(Unit) {
         val dayStart = startOfTodayMillis()
@@ -192,10 +222,43 @@ fun AchievementScreen(
     val weekShareCat = imageResource(
         catDisplayImageRes(cat?.formLevel ?: 1, cat?.awakened ?: false, currentSkinId),
     )
-    val weekShareRenderer = rememberShareCardRenderer(
+    val weeklyShareRenderer = rememberWeeklyShareRenderer(
         catImage = weekShareCat,
-        headlineStyle = MaterialTheme.typography.titleLarge,
-        markStyle = MaterialTheme.typography.bodyMedium,
+        titleStyle = MaterialTheme.typography.titleLarge,
+        bodyStyle = MaterialTheme.typography.bodyMedium,
+    )
+    val milestoneShareRenderer = rememberMilestoneShareRenderer(
+        catImage = weekShareCat,
+        titleStyle = MaterialTheme.typography.titleLarge,
+        bodyStyle = MaterialTheme.typography.bodyMedium,
+    )
+    val wallpaperShareRenderer = rememberWallpaperShareRenderer(
+        catImage = weekShareCat,
+        titleStyle = MaterialTheme.typography.titleLarge,
+        bodyStyle = MaterialTheme.typography.bodyMedium,
+    )
+    val weekMarks = (0..6).map { offset ->
+        val key = todayKey - (6 - offset)
+        daily.any { it.day == key && it.seconds > 0 }
+    }
+    val weeklyData = WeeklyShareData(
+        kicker = stringResource(Res.string.share_weekly_kicker),
+        title = weekCardTitle,
+        letter = latestLetter?.content ?: latestSentence,
+        stats = weekCardStats,
+        dayMarks = weekMarks,
+        catName = cat?.name,
+    )
+    val milestoneData = MilestoneShareData(
+        kicker = stringResource(Res.string.share_milestone_kicker),
+        value = activeDays.toString(),
+        unit = stringResource(Res.string.share_milestone_unit),
+        stats = stringResource(
+            Res.string.share_milestone_stats,
+            (totalSeconds / 3600).toInt(),
+            sessions.size,
+        ),
+        catName = cat?.name,
     )
 
     val grain = rememberPaperGrain()
@@ -321,14 +384,26 @@ fun AchievementScreen(
         }
         // 成长日记周卡雏形（v1.0）：一键分享本周陪伴
         Spacer(Modifier.height(14.dp))
-        TextButton(onClick = {
-            shareLogged("week_card") {
-                shareImage(weekShareRenderer.render(weekCardTitle, weekCardStats), weekCardText)
-            }
-        }) {
+        TextButton(onClick = { showWeekShare = true }) {
             Text(
                 text = stringResource(Res.string.share_week),
                 style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        if (activeDays > 0) {
+            TextButton(onClick = { showMilestoneShare = true }) {
+                Text(
+                    text = stringResource(Res.string.share_milestone),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+        TextButton(onClick = { showWallpaperShare = true }) {
+            Text(
+                text = stringResource(Res.string.share_wallpaper),
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.primary,
             )
         }
@@ -397,6 +472,51 @@ fun AchievementScreen(
             }
         }
         Spacer(Modifier.height(32.dp))
+    }
+
+    if (showWeekShare) {
+        SharePreviewDialog(
+            render = { theme, format -> weeklyShareRenderer.render(weeklyData, theme, format) },
+            onShare = { theme, format ->
+                val bitmap = weeklyShareRenderer.render(weeklyData, theme, format)
+                shareLogged("week_card") { shareImage(bitmap, weekCardText) }
+                showWeekShare = false
+            },
+            onDismiss = { showWeekShare = false },
+        )
+    }
+
+    if (showMilestoneShare) {
+        SharePreviewDialog(
+            render = { theme, format -> milestoneShareRenderer.render(milestoneData, theme, format) },
+            onShare = { theme, format ->
+                val bitmap = milestoneShareRenderer.render(milestoneData, theme, format)
+                shareLogged("milestone_card") { shareImage(bitmap, milestoneData.stats) }
+                showMilestoneShare = false
+            },
+            onDismiss = { showMilestoneShare = false },
+        )
+    }
+
+    if (showWallpaperShare) {
+        val wallpaperData = WallpaperShareData(
+            date = todayDateString(),
+            catName = cat?.name,
+        )
+        val wallpaperCaption = stringResource(Res.string.share_wallpaper)
+        SharePreviewDialog(
+            title = stringResource(Res.string.share_wallpaper_title),
+            initialFormat = ShareFormat.STORY_9_16,
+            render = { theme, format ->
+                wallpaperShareRenderer.render(wallpaperData, theme, format)
+            },
+            onShare = { theme, format ->
+                val bitmap = wallpaperShareRenderer.render(wallpaperData, theme, format)
+                shareLogged("wallpaper") { shareImage(bitmap, wallpaperCaption) }
+                showWallpaperShare = false
+            },
+            onDismiss = { showWallpaperShare = false },
+        )
     }
 }
 
@@ -576,18 +696,28 @@ private fun StatCard(
         )
         Spacer(Modifier.height(2.dp))
         Row(verticalAlignment = Alignment.Bottom) {
+            // 四位数（1000+ 分钟）在 1/3 宽卡片里用 28sp 会把 "min" 挤到下一行 ——
+            // 真机截图里出现 "1963 mi / n" 的断行，所以按位数降字号并禁止换行。
+            val numberSize = when {
+                minutes >= 10_000 -> 15.sp
+                minutes >= 1_000 -> if (emphasis) 20.sp else 18.sp
+                emphasis -> 28.sp
+                else -> 22.sp
+            }
             Text(
                 text = minutes.toString(),
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontSize = if (emphasis) 28.sp else 22.sp,
-                ),
+                style = MaterialTheme.typography.titleLarge.copy(fontSize = numberSize),
                 color = if (emphasis) GlimColors.CreamOrangeDark else GlimColors.Ink,
+                maxLines = 1,
+                softWrap = false,
             )
             Spacer(Modifier.width(3.dp))
             Text(
                 text = stringResource(Res.string.stats_minutes_unit),
                 style = MaterialTheme.typography.labelSmall,
                 color = GlimColors.InkSub,
+                maxLines = 1,
+                softWrap = false,
                 modifier = Modifier.padding(bottom = 3.dp),
             )
         }

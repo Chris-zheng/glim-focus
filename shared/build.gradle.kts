@@ -65,6 +65,9 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            // 迁移测试要在真的 SQLite 上跑一遍 ALTER TABLE —— 单测里没有驱动就只能
+            // 断言字符串，而字符串断言抓不到"表名写错""列类型不对"这类真实故障。
+            implementation(libs.sqlite.bundled)
         }
 
         commonMain.dependencies {

@@ -16,6 +16,11 @@ import kotlin.test.assertTrue
  * 字符串断言又抓不到「表名写错」「列类型不对」「列已存在」这些真实故障，
  * 只有让 SQLite 自己执行一遍才算数。
  *
+ * **为什么在 `iosTest` 而不是 `commonTest`**：Android 宿主测试跑在普通 JVM 上，
+ * `sqlite-bundled` 的 android 变体要按 Android 的方式加载 `.so`，宿主 JVM 上会
+ * `ExceptionInInitializerError`（CI 上实测到的）。迁移 SQL 与平台无关，
+ * 在 iOS 目标上验过就够 —— CI 的 `ios-build` 会跑 `iosSimulatorArm64Test`。
+ *
  * 这里刻意**不用** Room 的 `MigrationTestHelper`：它要求 `exportSchema = true`
  * 并把 schema JSON 提交进仓库，而本库是 `exportSchema = false`。
  * 与其为测试改 schema 导出策略，不如手工建出旧版本的表再跑迁移 ——

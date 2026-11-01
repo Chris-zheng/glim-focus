@@ -81,6 +81,7 @@ jarsigner -verify androidApp/build/outputs/bundle/release/androidApp-release.aab
 | 6 | 1.0 | 2026-09-18 | Internal testing | 与 code 5 内容相同，仅递增版本号（code 5 已在 Play 用掉）。含 #23 倒计时到点结算、#27/#28/#29 节拍、#33 提审前加固与审查修复 |
 | 7 | 1.1 | 2026-10-21 | Internal testing（占号） | **v1.1 第一个包**：手账风 UI 改造（D0–D5）+ 邂逅 + 桌面小组件 + 减弱动态效果 / 超大字号退让。⚠️ 这个包的用途是**解锁 Play 的一次性商品创建**（manifest 已声明 `com.android.vending.BILLING`），**不要推到 Production**：此时 `PRO_ENABLED = false`，小组件会显示「解锁 Glim+ 后…」而 app 里没有购买入口 |
 | 8 | 1.1 | 2026-10-22 | Internal testing | **v1.1 测试轨道第二个包**：含 RevenueCat 接入（T2）、PRO_ENABLED 打开、设置页商店诊断行。code 7 已在两端上传过，故从 8 起。⚠️ 仍不推 Production —— 要等《v1.1 沙盒验收清单》跑完，且 `STORE_DIAGNOSIS_ROW` 置回 false |
+| 9 | 1.1 | 2026-11-01 | Internal testing（**占号，未出包**） | **v1.1 测试轨道第三个包，也是沙盒验收真正要用的包**：激活漏斗 + 日记成册（`cat_diary.note`，**DB v8 → v9**）+ 分享模板 + UI v3（PR #95）＋**品牌改版（改名 + 新图标，与 v1.1 同包上）**。code 8 已在内测轨道用掉，故从 9 起。⚠️ **品牌资产换完才归档** —— 换名换图标之后再出包，否则这轮真机测试要重跑一遍。仍不推 Production |
 
 > ⚠️ **code 5 已确认被 Play 用掉** —— 2026-09 上传时报 `Version code 5 has already been used`。
 > 本表此前把它记为「待上传」并写着「从未上传，号仍可用」，那是**错的**（表落后于 Play 所致）。

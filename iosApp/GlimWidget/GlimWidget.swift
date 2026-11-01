@@ -5,6 +5,69 @@ import SwiftUI
 // 支持 .systemSmall (正方形轻量陪伴) 与 .systemMedium (长条陪伴手账)
 // 完全适配 iOS 17+ 纯黑 StandBy 待机红黑夜光模式与桌面自然微光
 
+// MARK: - 文案
+//
+// 小组件原先把中文直接写死在 View 里，英文用户桌面上看到的是中文。
+//
+// 旧的两处 `Locale.current` 判断（`LockedWidgetView.isChinese` 与文件级
+// `galleryIsChinese`）其实一直没生效：扩展 bundle 里**没有任何 .lproj**，
+// effective language 恒等于开发语言 en，于是两处判断永远为 false ——
+// 中文用户反而看到的是英文那一支。现在文案移进 en.lproj / zh-Hans.lproj，
+// 由 bundle 解析，两处判断一并删掉。
+
+/// 小组件全部用户可见文案的唯一出口。
+///
+/// 语言来源有两级：
+///   1. App Group 里的 `appLang` —— 应用内语言选择的结果，由 app 显式写入。
+///      必须这样传：应用内覆盖是往 **app 自己**的 defaults 域写 AppleLanguages
+///      （见 shared 的 AppLanguage.ios.kt），小组件是另一个 bundle、另一个域，
+///      读不到。少了这一步，用户在设置里选了中文、系统是英文时，
+///      app 是中文而桌面上的小组件是英文。
+///   2. 没有（新装、还没同步过）→ 回落到 `Bundle.main`，跟随系统语言。
+///      zh 落 zh-Hans，其余一律落 en。
+enum WidgetCopy {
+    private static let suiteName = "group.com.chaozheng.glim"
+    private static let appLangKey = "appLang"
+
+    /// 应用内选定的语言，归一为 .lproj 的目录名；没有记录（新装、还没同步过）时为 nil。
+    ///
+    /// 刻意每次重新解析，不缓存：扩展进程可能跨一次语言切换继续存活，
+    /// `static let` 缓存下来就会留着上一种语言的文案。
+    /// `Bundle(path:)` 本身由 Foundation 做了缓存，这里不构成开销。
+    private static var chosen: String? {
+        guard let lang = UserDefaults(suiteName: suiteName)?.string(forKey: appLangKey) else {
+            return nil
+        }
+        return lang.hasPrefix("zh") ? "zh-Hans" : "en"
+    }
+
+    private static var bundle: Bundle {
+        guard
+            let code = chosen,
+            let path = Bundle.main.path(forResource: code, ofType: "lproj"),
+            let localized = Bundle(path: path)
+        else { return .main }
+        return localized
+    }
+
+    static func text(_ key: String) -> String {
+        NSLocalizedString(key, bundle: bundle, comment: "")
+    }
+
+    /// 带数量的文案。复数形态交给 .stringsdict，所以必须走格式化这一步 ——
+    /// `NSLocalizedString` 返回的是 `%#@days@` 这样的模板，不是成品。
+    ///
+    /// locale 必须显式传、且与上面取到的 bundle 是同一种语言：复数档位
+    /// （one / other）是按 locale 的语言规则挑的，默认的 `Locale.current` 跟的是
+    /// **系统**语言。两者不一致时会挑错档 —— 系统中文、应用内选英文、
+    /// 刚好第 1 天，中文规则只有 other，取到的就是 "1 days together"。
+    static func count(_ key: String, _ value: Int) -> String {
+        String(format: NSLocalizedString(key, bundle: bundle, comment: ""),
+               locale: chosen.map(Locale.init(identifier:)) ?? .current,
+               value)
+    }
+}
+
 struct GlimWidgetEntry: TimelineEntry {
     let date: Date
     let todayMinutes: Int
@@ -25,9 +88,9 @@ struct GlimTimelineProvider: TimelineProvider {
             date: Date(),
             todayMinutes: 45,
             formLevel: 1,
-            catName: "小满",
+            catName: WidgetCopy.text("widget.placeholder.catName"),
             awakened: true,
-            todaySentence: "今天专注得很好，小猫正靠在你手边打盹。",
+            todaySentence: WidgetCopy.text("widget.placeholder.sentence"),
             activeDays: 7,
             unlocked: true
         )
@@ -54,7 +117,8 @@ struct GlimTimelineProvider: TimelineProvider {
         let formLevel = max(1, userDefaults.integer(forKey: "formLevel"))
         let catName = userDefaults.string(forKey: "catName") ?? ""
         let awakened = userDefaults.bool(forKey: "awakened")
-        let todaySentence = userDefaults.string(forKey: "todaySentence") ?? "安静写字，小猫在看。"
+        let todaySentence = userDefaults.string(forKey: "todaySentence")
+            ?? WidgetCopy.text("widget.fallback.sentence")
         let activeDays = userDefaults.integer(forKey: "activeDays")
         // 未解锁时共享容器里本来就没有真实数据（Kotlin 侧的 widgetSnapshotFor 会整个清空）
         let unlocked = userDefaults.bool(forKey: "unlocked")
@@ -63,7 +127,7 @@ struct GlimTimelineProvider: TimelineProvider {
             date: Date(),
             todayMinutes: todayMinutes,
             formLevel: formLevel,
-            catName: catName.isEmpty ? "小猫" : catName,
+            catName: catName.isEmpty ? WidgetCopy.text("widget.fallback.catName") : catName,
             awakened: awakened,
             todaySentence: todaySentence,
             activeDays: activeDays,
@@ -103,10 +167,6 @@ struct GlimWidgetEntryView: View {
 
 // MARK: - Locked (未解锁 Glim+)
 struct LockedWidgetView: View {
-    private var isChinese: Bool {
-        (Locale.current.language.languageCode?.identifier ?? "en").hasPrefix("zh")
-    }
-
     var body: some View {
         VStack(spacing: 8) {
             Text("🐾")
@@ -115,7 +175,7 @@ struct LockedWidgetView: View {
             Text("Glim+")
                 .font(.system(size: 15, weight: .semibold, design: .serif))
                 .foregroundColor(Color(red: 0.95, green: 0.70, blue: 0.48))
-            Text(isChinese ? "解锁后，它会住进你的桌面" : "Unlock it, and it moves to your home screen")
+            Text(WidgetCopy.text("widget.locked.hint"))
                 .font(.system(size: 10))
                 .multilineTextAlignment(.center)
                 .foregroundColor(Color(red: 0.64, green: 0.59, blue: 0.55))
@@ -154,11 +214,15 @@ struct SmallWidgetView: View {
             Spacer()
 
             VStack(alignment: .leading, spacing: 2) {
+                // 这里的 "min" 两种语言都照原样保留：小尺寸这一行字号 20，
+                // 换成「分钟」有挤出卡片的风险，而它本来就不是写死的中文。
                 Text("\(entry.todayMinutes) min")
                     .font(.system(size: 20, weight: .semibold, design: .rounded))
                     .foregroundColor(Color(red: 0.95, green: 0.70, blue: 0.48))
 
-                Text(entry.activeDays > 0 ? "相伴 \(entry.activeDays) 天" : "今日专注时光")
+                Text(entry.activeDays > 0
+                    ? WidgetCopy.count("widget.small.daysTogether", entry.activeDays)
+                    : WidgetCopy.text("widget.small.today"))
                     .font(.system(size: 10))
                     .foregroundColor(Color(red: 0.64, green: 0.59, blue: 0.55))
             }
@@ -179,7 +243,7 @@ struct MediumWidgetView: View {
                     Text(entry.catName)
                         .font(.system(size: 14, weight: .medium, design: .serif))
                         .foregroundColor(Color(red: 0.94, green: 0.91, blue: 0.86))
-                    Text("· 形态 \(entry.formLevel)")
+                    Text(WidgetCopy.count("widget.medium.form", entry.formLevel))
                         .font(.system(size: 11))
                         .foregroundColor(Color(red: 0.64, green: 0.59, blue: 0.55))
                 }
@@ -190,13 +254,15 @@ struct MediumWidgetView: View {
                     Text("\(entry.todayMinutes)")
                         .font(.system(size: 32, weight: .semibold, design: .rounded))
                         .foregroundColor(Color(red: 0.95, green: 0.70, blue: 0.48))
-                    Text("分钟")
+                    Text(WidgetCopy.text("widget.medium.minutes"))
                         .font(.system(size: 12))
                         .foregroundColor(Color(red: 0.64, green: 0.59, blue: 0.55))
                         .padding(.bottom, 6)
                 }
 
-                Text(entry.activeDays > 0 ? "已相伴 \(entry.activeDays) 天" : "温和专注，不疾不徐")
+                Text(entry.activeDays > 0
+                    ? WidgetCopy.count("widget.medium.daysTogether", entry.activeDays)
+                    : WidgetCopy.text("widget.medium.unhurried"))
                     .font(.system(size: 11))
                     .foregroundColor(Color(red: 0.64, green: 0.59, blue: 0.55))
             }
@@ -207,7 +273,7 @@ struct MediumWidgetView: View {
             // 右侧今日手账暖心语录
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text("今日猫咪手账")
+                    Text(WidgetCopy.text("widget.medium.journalTitle"))
                         .font(.system(size: 11, weight: .medium))
                         .foregroundColor(Color(red: 0.94, green: 0.70, blue: 0.48))
                     Spacer()
@@ -224,7 +290,7 @@ struct MediumWidgetView: View {
 
                 Spacer()
 
-                Text("打开 Glim 继续相伴 ›")
+                Text(WidgetCopy.text("widget.medium.open"))
                     .font(.system(size: 10, weight: .medium))
                     .foregroundColor(Color(red: 0.64, green: 0.59, blue: 0.55))
             }
@@ -235,14 +301,6 @@ struct MediumWidgetView: View {
 
 // MARK: - Widget Definition
 
-/// 小组件库里那一条的语言。
-///
-/// `LockedWidgetView.isChinese` 是 View 里的私有属性，Widget 定义处够不着，
-/// 所以这里放一份同样逻辑的文件级副本 —— 改语言判断记得两处一起改。
-private var galleryIsChinese: Bool {
-    (Locale.current.language.languageCode?.identifier ?? "en").hasPrefix("zh")
-}
-
 @main
 struct GlimWidget: Widget {
     let kind: String = "GlimWidget"
@@ -251,10 +309,10 @@ struct GlimWidget: Widget {
         StaticConfiguration(kind: kind, provider: GlimTimelineProvider()) { entry in
             GlimWidgetEntryView(entry: entry)
         }
-        .configurationDisplayName(galleryIsChinese ? "微光猫" : "Glim Focus")
-        .description(galleryIsChinese
-            ? "静静陪伴在你桌面的水彩小猫，记录每一步温柔时光。"
-            : "A quiet cat on your home screen, keeping today's focus.")
+        // 传 String（不是字面量）走的是 StringProtocol 那个重载，照原样显示，
+        // 不会被再本地化一次 —— WidgetCopy 已经取好了。
+        .configurationDisplayName(WidgetCopy.text("widget.gallery.name"))
+        .description(WidgetCopy.text("widget.gallery.description"))
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

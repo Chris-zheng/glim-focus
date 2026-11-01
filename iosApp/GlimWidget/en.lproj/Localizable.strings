@@ -14,8 +14,8 @@
 /* 中尺寸：猫名后面那一小段形态（1–4） */
 "widget.medium.form" = "· Form %lld";
 
-/* 中尺寸：大数字后面的时间单位 */
-"widget.medium.minutes" = "min";
+/* 两个尺寸共用：大数字后面的时间单位 */
+"widget.unit.minutes" = "min";
 
 /* 中尺寸：还没有任何专注记录时的落款。不催促、不设目标 */
 "widget.medium.unhurried" = "Gently, no hurry";

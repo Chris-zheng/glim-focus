@@ -13,8 +13,8 @@
 /* 中尺寸：猫名后面那一小段形态（1–4） */
 "widget.medium.form" = "· 形态 %lld";
 
-/* 中尺寸：大数字后面的时间单位 */
-"widget.medium.minutes" = "分钟";
+/* 两个尺寸共用：大数字后面的时间单位 */
+"widget.unit.minutes" = "分钟";
 
 /* 中尺寸：还没有任何专注记录时的落款。不催促、不设目标 */
 "widget.medium.unhurried" = "温和专注，不疾不徐";

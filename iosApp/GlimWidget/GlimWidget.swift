@@ -214,11 +214,19 @@ struct SmallWidgetView: View {
             Spacer()
 
             VStack(alignment: .leading, spacing: 2) {
-                // 这里的 "min" 两种语言都照原样保留：小尺寸这一行字号 20，
-                // 换成「分钟」有挤出卡片的风险，而它本来就不是写死的中文。
-                Text("\(entry.todayMinutes) min")
-                    .font(.system(size: 20, weight: .semibold, design: .rounded))
-                    .foregroundColor(Color(red: 0.95, green: 0.70, blue: 0.48))
+                // 单位和中尺寸共用一个键。排版也照中尺寸拆开写：整行 20 号
+                // 顶着「分钟」在 155pt 宽的小卡里会挤，单位降到 11 号既留出余量，
+                // 两个尺寸的口径也终于一致了。
+                HStack(alignment: .bottom, spacing: 3) {
+                    Text("\(entry.todayMinutes)")
+                        .font(.system(size: 20, weight: .semibold, design: .rounded))
+                        .foregroundColor(Color(red: 0.95, green: 0.70, blue: 0.48))
+                    Text(WidgetCopy.text("widget.unit.minutes"))
+                        .font(.system(size: 11))
+                        .foregroundColor(Color(red: 0.64, green: 0.59, blue: 0.55))
+                        .padding(.bottom, 3)
+                }
+                .lineLimit(1)
 
                 Text(entry.activeDays > 0
                     ? WidgetCopy.count("widget.small.daysTogether", entry.activeDays)
@@ -254,7 +262,7 @@ struct MediumWidgetView: View {
                     Text("\(entry.todayMinutes)")
                         .font(.system(size: 32, weight: .semibold, design: .rounded))
                         .foregroundColor(Color(red: 0.95, green: 0.70, blue: 0.48))
-                    Text(WidgetCopy.text("widget.medium.minutes"))
+                    Text(WidgetCopy.text("widget.unit.minutes"))
                         .font(.system(size: 12))
                         .foregroundColor(Color(red: 0.64, green: 0.59, blue: 0.55))
                         .padding(.bottom, 6)

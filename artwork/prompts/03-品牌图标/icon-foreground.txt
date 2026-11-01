@@ -4,6 +4,6 @@ Only the cat (#2D2725), the amber sparkle (#D9955F) and the amber collar remain.
 The pen nib stays as a hole punched through the cat, fully transparent,
 not filled with cream.
 flat vector, single solid color silhouette, no gradient, no shading, no outline,
-subject fully inside the central 66% of the canvas, generous even margin,
+subject fully inside the central 75% of the canvas, generous even margin,
 no background, no checkerboard, no drop shadow, no text, no watermark,
 not photorealistic, not 3D, not glossy

@@ -94,7 +94,7 @@ targets:
         DEVELOPMENT_TEAM: "$(TEAM_ID)"
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: GlimWidget/Info.plist
-        INFOPLIST_KEY_CFBundleDisplayName: Glim
+        INFOPLIST_KEY_CFBundleDisplayName: Glim Focus
         IPHONEOS_DEPLOYMENT_TARGET: "17.0"
         LD_RUNPATH_SEARCH_PATHS:
           - "$(inherited)"

@@ -234,6 +234,15 @@ struct MediumWidgetView: View {
 }
 
 // MARK: - Widget Definition
+
+/// 小组件库里那一条的语言。
+///
+/// `LockedWidgetView.isChinese` 是 View 里的私有属性，Widget 定义处够不着，
+/// 所以这里放一份同样逻辑的文件级副本 —— 改语言判断记得两处一起改。
+private var galleryIsChinese: Bool {
+    (Locale.current.language.languageCode?.identifier ?? "en").hasPrefix("zh")
+}
+
 @main
 struct GlimWidget: Widget {
     let kind: String = "GlimWidget"
@@ -242,8 +251,10 @@ struct GlimWidget: Widget {
         StaticConfiguration(kind: kind, provider: GlimTimelineProvider()) { entry in
             GlimWidgetEntryView(entry: entry)
         }
-        .configurationDisplayName("Glim 专注小猫")
-        .description("静静陪伴在你桌面的水彩小猫，记录每一步温柔时光。")
+        .configurationDisplayName(galleryIsChinese ? "微光猫" : "Glim Focus")
+        .description(galleryIsChinese
+            ? "静静陪伴在你桌面的水彩小猫，记录每一步温柔时光。"
+            : "A quiet cat on your home screen, keeping today's focus.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

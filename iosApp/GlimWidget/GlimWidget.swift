@@ -97,7 +97,11 @@ struct GlimTimelineProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (GlimWidgetEntry) -> Void) {
-        completion(fetchCurrentEntry())
+        // 小组件库的预览走的是这里，不是 placeholder(in:) —— 不看 isPreview 的话，
+        // 上面那套样例数据永远用不上，库里显示的就是真实状态：对还没解锁的人
+        // 来说那是一扇门，而这是他唯一一次看到这个小组件的地方。
+        // 真放到桌面上仍然按真实状态渲染（门还在），只有库里的那张图是样例。
+        completion(context.isPreview ? placeholder(in: context) : fetchCurrentEntry())
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<GlimWidgetEntry>) -> Void) {

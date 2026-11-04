@@ -1,5 +1,7 @@
 import WidgetKit
 import SwiftUI
+import ImageIO
+import UniformTypeIdentifiers
 
 // MARK: - Glim 桌面小组件与 StandBy 待机模式实现
 // 支持 .systemSmall (正方形轻量陪伴) 与 .systemMedium (长条陪伴手账)
@@ -144,6 +146,7 @@ struct GlimTimelineProvider: TimelineProvider {
 struct GlimWidgetEntryView: View {
     var entry: GlimTimelineProvider.Entry
     @Environment(\.widgetFamily) var family
+    @Environment(\.widgetRenderingMode) var renderingMode
 
     var body: some View {
         Group {
@@ -163,9 +166,79 @@ struct GlimWidgetEntryView: View {
             }
         }
         .containerBackground(for: .widget) {
-            // StandBy 模式自动配合系统纯黑背景，日间桌面采用温润深色与棉纸暖光
-            Color(red: 0.11, green: 0.12, blue: 0.15)
+            // 全彩（桌面、StandBy 日间）铺纸；StandBy 夜间与锁屏走 .vibrant，
+            // 系统会把内容转成去饱和单色并自行处理背景，这时给纸色会被当成
+            // 一整块高亮 —— 夜里盯着一张发白的卡片不是「微光」。
+            renderingMode == .fullColor ? Paper.bg : Color.black
         }
+    }
+}
+
+// MARK: - 纸
+//
+// 这张卡原先是深灰底 + 一个 🐾 emoji —— 小组件库里写着「静静陪伴在你桌面的
+// 水彩小猫」，点进去没有猫。现在画真的进来了，而它们全是画在纸上的。
+//
+// 底色是从 12 张展示图四角采样得来的 #FAFAFA（中性近白，不偏暖）。一分不差地
+// 用这个值，是因为差一点点就会在图的边界上留一条可见的矩形缝；一样，画里的纸
+// 和卡片的纸就是同一张纸，猫看起来是落在上面的，不是贴上去的。
+enum Paper {
+    static let bg = Color(red: 0.980, green: 0.980, blue: 0.980)       // 采样值 #FAFAFA
+    static let ink = Color(red: 0.169, green: 0.153, blue: 0.141)      // 猫名等主文字
+    static let inkSoft = Color(red: 0.227, green: 0.204, blue: 0.180)  // 日记正文
+    static let muted = Color(red: 0.431, green: 0.396, blue: 0.361)    // 单位、天数
+    static let accent = Color(red: 0.725, green: 0.408, blue: 0.173)   // 数字与 Glim+
+
+    /// 纸色渐变。因为它和画里的纸是同一个值，看起来不像蒙了一层，
+    /// 而像那块纸本来就空着 —— 字正好站在空处。
+    static func fade(from: UnitPoint, to: UnitPoint, clearAt: Double, solidAt: Double) -> LinearGradient {
+        LinearGradient(
+            stops: [
+                .init(color: bg.opacity(0), location: clearAt),
+                .init(color: bg.opacity(0.88), location: (clearAt + solidAt) / 2),
+                .init(color: bg, location: solidAt),
+            ],
+            startPoint: from,
+            endPoint: to
+        )
+    }
+}
+
+// MARK: - 猫
+//
+// 图不打进扩展，由应用写进 App Group（见 shared 的 WidgetSnapshot.ios.kt）。
+// 这样选的理由是皮肤目录会长：14 款皮肤 × 形态 × 睁眼与否的映射表只该有一份，
+// 在 Kotlin 那边（SkinArt.kt），扩展只负责把文件画出来。打进扩展的话每加一款
+// 皮肤就要改两处、导一次图，漏一处就是用户换了装而桌面上还是旧猫。
+enum WidgetCat {
+    private static let suiteName = "group.com.chaozheng.glim"
+    private static let fileName = "widget-cat.jpg"
+
+    /// 共享容器里的当前这只猫。
+    ///
+    /// **不要**换成 `UIImage(contentsOfFile:)`：原图 1143×2048，解出来约 9MB，
+    /// 而小组件扩展的内存上限在 30MB 上下，两个尺寸一起渲染会被系统直接打死。
+    /// 走 CGImageSource 的缩略图接口，在解码时就按目标尺寸降采样。
+    private static func current(maxPixel: CGFloat) -> Image? {
+        guard
+            let dir = FileManager.default
+                .containerURL(forSecurityApplicationGroupIdentifier: suiteName),
+            let src = CGImageSourceCreateWithURL(
+                dir.appendingPathComponent(fileName) as CFURL, nil),
+            let cg = CGImageSourceCreateThumbnailAtIndex(src, 0, [
+                kCGImageSourceCreateThumbnailFromImageAlways: true,
+                kCGImageSourceCreateThumbnailWithTransform: true,
+                kCGImageSourceThumbnailMaxPixelSize: maxPixel,
+            ] as CFDictionary)
+        else { return nil }
+        return Image(decorative: cg, scale: 1)
+    }
+
+    /// 容器里没有图时的那一张（幼猫，随扩展一起打包，106KB）。
+    /// 小组件库的预览就落在这里：一个从没打开过 app 的人容器里什么都没有，
+    /// 而那恰恰是他唯一一次、也是在决定装不装的那一刻看见这只猫的机会。
+    static func image(maxPixel: CGFloat) -> Image {
+        current(maxPixel: maxPixel) ?? Image("WidgetCatSample")
     }
 }
 
@@ -175,139 +248,117 @@ struct LockedWidgetView: View {
         VStack(spacing: 8) {
             Text("🐾")
                 .font(.system(size: 28))
-                .opacity(0.5)
+                .opacity(0.45)
             Text("Glim+")
                 .font(.system(size: 15, weight: .semibold, design: .serif))
-                .foregroundColor(Color(red: 0.95, green: 0.70, blue: 0.48))
+                .foregroundColor(Paper.accent)
             Text(WidgetCopy.text("widget.locked.hint"))
                 .font(.system(size: 10))
                 .multilineTextAlignment(.center)
-                .foregroundColor(Color(red: 0.64, green: 0.59, blue: 0.55))
+                .foregroundColor(Paper.muted)
         }
-        .padding(12)
+        .padding(16)
     }
 }
 
-// MARK: - Small Widget (微光月亮 + 陪伴小猫 + 今日专注时长)
+// MARK: - Small Widget（整张卡是猫，底部纸上写今天）
 struct SmallWidgetView: View {
     let entry: GlimWidgetEntry
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(entry.catName)
-                    .font(.system(size: 13, weight: .medium, design: .serif))
-                    .foregroundColor(Color(red: 0.94, green: 0.91, blue: 0.86))
-                Spacer()
-                Image(systemName: "moon.stars.fill")
-                    .font(.system(size: 11))
-                    .foregroundColor(Color(red: 0.94, green: 0.70, blue: 0.48))
-            }
+        Color.clear
+            // Color.clear 定住可用区域，猫在 overlay 里铺满再裁 ——
+            // 直接把 scaledToFill 的图放进 ZStack 会让容器被撑成图的尺寸。
+            .overlay { WidgetCat.image(maxPixel: 480).resizable().scaledToFill() }
+            .clipped()
+            .overlay { Paper.fade(from: .top, to: .bottom, clearAt: 0.42, solidAt: 0.74) }
+            .overlay(alignment: .bottomLeading) {
+                VStack(alignment: .leading, spacing: 1) {
+                    HStack(alignment: .bottom, spacing: 3) {
+                        Text("\(entry.todayMinutes)")
+                            .font(.system(size: 22, weight: .semibold, design: .rounded))
+                            .foregroundColor(Paper.accent)
+                        Text(WidgetCopy.text("widget.unit.minutes"))
+                            .font(.system(size: 11))
+                            .foregroundColor(Paper.muted)
+                            .padding(.bottom, 3)
+                    }
+                    .lineLimit(1)
 
-            Spacer()
-
-            // 陪伴猫咪图标与呼吸光
-            HStack {
-                Spacer()
-                Text("🐾")
-                    .font(.system(size: 32))
-                    .shadow(color: Color(red: 0.79, green: 0.55, blue: 0.25).opacity(0.3), radius: 8, x: 0, y: 0)
-                Spacer()
-            }
-
-            Spacer()
-
-            VStack(alignment: .leading, spacing: 2) {
-                // 单位和中尺寸共用一个键。排版也照中尺寸拆开写：整行 20 号
-                // 顶着「分钟」在 155pt 宽的小卡里会挤，单位降到 11 号既留出余量，
-                // 两个尺寸的口径也终于一致了。
-                HStack(alignment: .bottom, spacing: 3) {
-                    Text("\(entry.todayMinutes)")
-                        .font(.system(size: 20, weight: .semibold, design: .rounded))
-                        .foregroundColor(Color(red: 0.95, green: 0.70, blue: 0.48))
-                    Text(WidgetCopy.text("widget.unit.minutes"))
-                        .font(.system(size: 11))
-                        .foregroundColor(Color(red: 0.64, green: 0.59, blue: 0.55))
-                        .padding(.bottom, 3)
+                    Text(entry.activeDays > 0
+                        ? WidgetCopy.count("widget.small.daysTogether", entry.activeDays)
+                        : WidgetCopy.text("widget.small.today"))
+                        .font(.system(size: 10))
+                        .foregroundColor(Paper.muted)
+                        .lineLimit(1)
                 }
-                .lineLimit(1)
-
-                Text(entry.activeDays > 0
-                    ? WidgetCopy.count("widget.small.daysTogether", entry.activeDays)
-                    : WidgetCopy.text("widget.small.today"))
-                    .font(.system(size: 10))
-                    .foregroundColor(Color(red: 0.64, green: 0.59, blue: 0.55))
+                .padding(14)
             }
-        }
-        .padding(12)
     }
 }
 
-// MARK: - Medium Widget (长条手账便签风格)
+// MARK: - Medium Widget（左边是猫，右边是今天这页手账）
 struct MediumWidgetView: View {
     let entry: GlimWidgetEntry
 
     var body: some View {
-        HStack(spacing: 16) {
-            // 左侧小猫与时长
-            VStack(alignment: .leading, spacing: 6) {
+        HStack(spacing: 0) {
+            Color.clear
+                .frame(width: 112)
+                .overlay { WidgetCat.image(maxPixel: 420).resizable().scaledToFill() }
+                .clipped()
+                // 右缘淡出，把猫交给文字那一侧，不留一条硬边
+                .overlay { Paper.fade(from: .leading, to: .trailing, clearAt: 0.72, solidAt: 1.0) }
+
+            VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 4) {
                     Text(entry.catName)
                         .font(.system(size: 14, weight: .medium, design: .serif))
-                        .foregroundColor(Color(red: 0.94, green: 0.91, blue: 0.86))
+                        .foregroundColor(Paper.ink)
                     Text(WidgetCopy.count("widget.medium.form", entry.formLevel))
                         .font(.system(size: 11))
-                        .foregroundColor(Color(red: 0.64, green: 0.59, blue: 0.55))
+                        .foregroundColor(Paper.muted)
                 }
-
-                Spacer()
+                .lineLimit(1)
 
                 HStack(alignment: .bottom, spacing: 4) {
                     Text("\(entry.todayMinutes)")
                         .font(.system(size: 32, weight: .semibold, design: .rounded))
-                        .foregroundColor(Color(red: 0.95, green: 0.70, blue: 0.48))
+                        .foregroundColor(Paper.accent)
                     Text(WidgetCopy.text("widget.unit.minutes"))
                         .font(.system(size: 12))
-                        .foregroundColor(Color(red: 0.64, green: 0.59, blue: 0.55))
+                        .foregroundColor(Paper.muted)
                         .padding(.bottom, 6)
                 }
+                .lineLimit(1)
 
                 Text(entry.activeDays > 0
                     ? WidgetCopy.count("widget.medium.daysTogether", entry.activeDays)
                     : WidgetCopy.text("widget.medium.unhurried"))
                     .font(.system(size: 11))
-                    .foregroundColor(Color(red: 0.64, green: 0.59, blue: 0.55))
-            }
+                    .foregroundColor(Paper.muted)
 
-            Divider()
-                .background(Color.white.opacity(0.1))
+                Spacer(minLength: 4)
 
-            // 右侧今日手账暖心语录
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Text(WidgetCopy.text("widget.medium.journalTitle"))
-                        .font(.system(size: 11, weight: .medium))
-                        .foregroundColor(Color(red: 0.94, green: 0.70, blue: 0.48))
-                    Spacer()
-                    Image(systemName: "sparkles")
-                        .font(.system(size: 10))
-                        .foregroundColor(Color(red: 0.94, green: 0.70, blue: 0.48).opacity(0.8))
-                }
-
+                // 原先这半边还有「今日猫咪手账」标题、一枚 sparkles 和
+                // 「打开 Glim 继续相伴 ›」。都去掉了：标题在只剩一句话时是重复，
+                // 那行提示是伪按钮（整张卡本来就可点），而它们占掉的正是猫的位置。
                 Text(entry.todaySentence)
-                    .font(.system(size: 12, design: .serif))
-                    .foregroundColor(Color(red: 0.88, green: 0.85, blue: 0.80))
-                    .lineSpacing(4)
-                    .lineLimit(3)
-
-                Spacer()
-
-                Text(WidgetCopy.text("widget.medium.open"))
-                    .font(.system(size: 10, weight: .medium))
-                    .foregroundColor(Color(red: 0.64, green: 0.59, blue: 0.55))
+                    .font(.system(size: 11.5, design: .serif))
+                    .foregroundColor(Paper.inkSoft)
+                    .lineSpacing(3)
+                    .lineLimit(2)
+                    // 不加这句的话，上面的 Spacer 会把高度全抢走，两行的句子被压成
+                    // 一行加省略号 —— 日记只剩半句，而那半句正是这张卡的内容。
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .padding(.leading, 12)
+            .padding(.trailing, 16)
+            .padding(.vertical, 16)
+            // 不撑满的话整个 HStack 会按内容宽度居中，猫那一列就离开了卡的左边 ——
+            // 它自己那张纸和卡片的纸之间于是露出一圈看得见的矩形缝。
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
-        .padding(14)
     }
 }
 
@@ -326,5 +377,10 @@ struct GlimWidget: Widget {
         .configurationDisplayName(WidgetCopy.text("widget.gallery.name"))
         .description(WidgetCopy.text("widget.gallery.description"))
         .supportedFamilies([.systemSmall, .systemMedium])
+        // WidgetKit 默认给内容加约 16pt 边距。留着的话猫是"贴"在卡上的一小张图，
+        // 四周露出一圈card 的纸 —— 两张纸白得不完全一样（画是 #F8F8F9~#FBFBFB，
+        // 卡是 #FAFAFA），那一圈就成了一条看得见的矩形缝。关掉它，让画出血到卡边，
+        // 边距改由各个尺寸自己给文字留。
+        .contentMarginsDisabled()
     }
 }

@@ -76,6 +76,7 @@ import com.chaozheng.glim.shared.generated.resources.stats_card_week
 import com.chaozheng.glim.shared.generated.resources.stats_minutes_unit
 import com.chaozheng.glim.shared.generated.resources.stats_stamp_hint
 import com.chaozheng.glim.domain.FeatureFlags
+import com.chaozheng.glim.domain.widget.refreshWidgetFromRepositories
 import com.chaozheng.glim.model.SkinCatalog
 import com.chaozheng.glim.ui.share.MilestoneShareData
 import com.chaozheng.glim.ui.share.ShareFormat
@@ -466,6 +467,9 @@ fun AchievementScreen(
                         scope.launch {
                             val c = catRepository.getOrCreate()
                             catRepository.update(c.copy(currentSkinId = spec.id))
+                            // 桌面上画哪只猫也由 currentSkinId 决定。不在这里同步的话，
+                            // 要等下一次专注结算 —— 换完装回到桌面，猫还是旧的。
+                            refreshWidgetFromRepositories(focusRepository, catRepository, diaryRepository)
                         }
                     },
                 )

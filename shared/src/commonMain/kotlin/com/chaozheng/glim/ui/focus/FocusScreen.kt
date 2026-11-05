@@ -90,6 +90,7 @@ import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.design.readableWidth
 import com.chaozheng.glim.design.GlimIcons
 import com.chaozheng.glim.design.PawPrintIcon
+import com.chaozheng.glim.domain.focus.defaultPlannedSeconds
 import com.chaozheng.glim.domain.focus.FocusResult
 import com.chaozheng.glim.domain.focus.FocusSessionManager
 import com.chaozheng.glim.domain.focus.FocusTimer
@@ -247,20 +248,34 @@ fun FocusScreen(
     var phase by remember { mutableStateOf(FocusPhase.SETUP) }
     // 预填优先于"上次的意图记忆"：D2 的整条价值就是不用再选一遍
     var intentId by remember { mutableStateOf<String?>(prefill?.intentId) }
-    // 默认时长：首轮固定 5 分钟；D2 预填优先；否则用上次真正用过的时长；再否则 25 分钟。
-    // 首页短按会跳过设置页直接开始，所以“上次时长”必须持久化，否则一键开始永远退回 25。
-    val lastPlannedSeconds = prefsGetString(KEY_LAST_PLANNED_SECONDS)?.toLongOrNull()
+    // 默认时长：规则在 defaultPlannedSeconds（纯函数，可单测）。
+    // 首页短按会跳过设置页直接开始，所以"上次时长"必须持久化，否则一键开始永远退回默认值。
+    val prefPlannedSeconds = prefsGetString(KEY_LAST_PLANNED_SECONDS)?.toLongOrNull()
+    // prefs 为空时还要问库（那个键是本版本才加的，老用户一律为空），
+    // 所以这里先给一个不看库的答案，库答复之前 autoStart 不许开表。
     var plannedSeconds by remember {
         mutableStateOf(
-            when {
-                firstRun -> plannedSecondsOf(5L)            // 首轮："陪它坐五分钟"
-                prefill != null -> prefill.plannedSeconds   // D2：和上次一样（含自由计时 0）
-                // 从没开始过（例如跳过引导）：也给 5 分钟，不把一个没出现过的新用户丢进 25 分钟
-                lastPlannedSeconds == null -> plannedSecondsOf(5L)
-                lastPlannedSeconds >= 0 -> lastPlannedSeconds
-                else -> plannedSecondsOf(25L)
-            }
+            defaultPlannedSeconds(
+                firstRun = firstRun,
+                prefillSeconds = prefill?.plannedSeconds,
+                prefSeconds = prefPlannedSeconds,
+                lastSessionSeconds = null,
+            )
         )
+    }
+    var durationResolved by remember {
+        mutableStateOf(firstRun || prefill != null || prefPlannedSeconds != null)
+    }
+    LaunchedEffect(Unit) {
+        if (!durationResolved) {
+            plannedSeconds = defaultPlannedSeconds(
+                firstRun = false,
+                prefillSeconds = null,
+                prefSeconds = null,
+                lastSessionSeconds = focusRepository.lastPlannedSeconds(),
+            )
+            durationResolved = true
+        }
     }
     var result by remember { mutableStateOf<FocusResult?>(null) }
     var showResult by remember { mutableStateOf(false) }
@@ -326,9 +341,10 @@ fun FocusScreen(
         }
     }
 
-    // 一键开始：等首帧组合完成后再启动，避免在 composition 里写计时器状态
-    LaunchedEffect(autoStart) {
-        if (autoStart) startFocus()
+    // 一键开始：等首帧组合完成、且默认时长已经定下来之后再启动。
+    // 前者避免在 composition 里写计时器状态，后者避免拿占位时长开表。
+    LaunchedEffect(autoStart, durationResolved) {
+        if (autoStart && durationResolved) startFocus()
     }
 
     // endedAt：回前台判定给出的应计结束时刻（锁屏期间到点 = 计划终点；切走超时 = 离开时刻）

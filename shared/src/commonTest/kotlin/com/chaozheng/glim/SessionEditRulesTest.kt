@@ -6,6 +6,8 @@ import com.chaozheng.glim.domain.focus.SettleReasons
 import com.chaozheng.glim.model.FocusSessionEntity
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class SessionEditRulesTest {
 
@@ -34,8 +36,39 @@ class SessionEditRulesTest {
         assertEquals(1L, SessionEditRules.sanitizedActualSeconds(plannedSeconds = 900, requestedSeconds = 0))
         assertEquals(900L, SessionEditRules.sanitizedActualSeconds(plannedSeconds = 900, requestedSeconds = 5000))
         assertEquals(300L, SessionEditRules.sanitizedActualSeconds(plannedSeconds = 900, requestedSeconds = 300))
-        // 自由计时没有终点，不封顶
+        // 自由计时没有计划终点，但一次专注也不可能跑一天
         assertEquals(7200L, SessionEditRules.sanitizedActualSeconds(plannedSeconds = 0, requestedSeconds = 7200))
+    }
+
+    @Test
+    fun `自由计时也有硬上限_一个手误不能把形态顶到最高`() {
+        // 编辑框收 5 位数：99999 分钟。曾经不封顶，一次手误就跳过整条成长线与收集线，
+        // 而睁眼与已解锁皮肤都不回退。
+        assertEquals(
+            SessionEditRules.MAX_SESSION_SECONDS,
+            SessionEditRules.sanitizedActualSeconds(plannedSeconds = 0, requestedSeconds = 99999L * 60),
+        )
+        assertEquals(24L * 60 * 60, SessionEditRules.MAX_SESSION_SECONDS)
+        // 上限之内照常原样采用
+        assertEquals(
+            SessionEditRules.MAX_SESSION_SECONDS,
+            SessionEditRules.sanitizedActualSeconds(plannedSeconds = 0, requestedSeconds = SessionEditRules.MAX_SESSION_SECONDS),
+        )
+    }
+
+    @Test
+    fun `改短会让跑满的会话掉出完成_界面据此提前告知`() {
+        val full = session("a", 1, planned = 1500, actual = 1500)
+        // 只差一秒，整条就不再算完成 —— 减掉的是 25 分钟而不是那一秒
+        assertTrue(SessionEditRules.losesCompletion(full, 1499L))
+        assertFalse(SessionEditRules.losesCompletion(full, 1500L))
+        // 本来就没跑满的会话无所谓"丢掉完成"
+        val early = session("b", 2, planned = 1500, actual = 300, reason = SettleReasons.ENDED_EARLY)
+        assertFalse(SessionEditRules.losesCompletion(early, 60L))
+        // 自由计时：跌破 5 分钟门槛同样会掉出完成
+        val free = session("c", 3, planned = 0, actual = FREE_MODE_MIN_COMPLETE_SECONDS)
+        assertTrue(SessionEditRules.losesCompletion(free, FREE_MODE_MIN_COMPLETE_SECONDS - 60))
+        assertFalse(SessionEditRules.losesCompletion(free, FREE_MODE_MIN_COMPLETE_SECONDS + 60))
     }
 
     @Test

@@ -9,6 +9,34 @@ package com.chaozheng.glim.domain.focus
  */
 val SELECTABLE_DURATION_MINUTES: List<Long> = listOf(15L, 25L, 45L, 60L, 90L)
 
+/** 首轮与"真的没专注过"时给的时长（"陪它坐五分钟"）。刻意不在 [SELECTABLE_DURATION_MINUTES] 里。 */
+const val FIRST_RUN_PLANNED_SECONDS: Long = 5L * 60
+
+/**
+ * 设置页进页时的默认计划时长。
+ *
+ * 抽成纯函数是因为这里最容易出的错不是算术，而是**把"prefs 里没有"当成"没专注过"**：
+ * `last_planned_seconds` 这个键是 1.1 才加的，所有老用户升级后都读到 null。
+ * 当成新用户给 5 分钟，等于把一个练了半年 25 分钟的人悄悄改掉 ——
+ * 而首页一键开始还会跳过设置页，他连那个数字都看不见。
+ * 所以 prefs 为空时要看库里的最后一条会话，只有连会话都没有才是新用户。
+ *
+ * @param prefSeconds     prefs 里记的上次时长；null = 这个版本之后还没开始过
+ * @param lastSessionSeconds 库里最后一条有效会话的计划时长；null = 真的从没专注过
+ */
+fun defaultPlannedSeconds(
+    firstRun: Boolean,
+    prefillSeconds: Long?,
+    prefSeconds: Long?,
+    lastSessionSeconds: Long?,
+): Long = when {
+    firstRun -> FIRST_RUN_PLANNED_SECONDS
+    prefillSeconds != null -> prefillSeconds              // D2：和上次一样（含自由计时 0）
+    prefSeconds != null && prefSeconds >= 0 -> prefSeconds
+    lastSessionSeconds != null && lastSessionSeconds >= 0 -> lastSessionSeconds
+    else -> FIRST_RUN_PLANNED_SECONDS
+}
+
 /** 这个计划时长能否在设置页里被选中（整分钟且在 [SELECTABLE_DURATION_MINUTES] 内） */
 fun isSelectableDuration(plannedSeconds: Long): Boolean =
     plannedSeconds > 0L &&

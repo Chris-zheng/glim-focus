@@ -27,6 +27,7 @@
     <string name="session_edit_planned">计划 %1$d 分钟</string>
     <string name="session_edit_minutes">分钟</string>
     <string name="session_edit_growth_hint">保存后会按真实记录重新计算成长值</string>
+    <string name="session_edit_loses_completion">改短之后这一条不再算「完成」，它原本贡献的 %1$d 分钟会一起减掉</string>
     <string name="session_edit_save">保存</string>
     <string name="session_edit_cancel">取消</string>
     <string name="session_edit_delete">删除这条记录</string>

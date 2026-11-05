@@ -133,8 +133,9 @@ fun PaywallScreen(
                     drawArtworkMultiply(
                         image = heroArt,
                         rect = Rect(0f, 0f, size.width, size.height),
-                        // 从上方裁：方图的中部多半是身体，脸在上三分之一
-                        alignTop = false,
+                        // 从上方裁：竖图的中部多半是身体，脸在上三分之一。
+                        // 居中裁出来是一截身子 —— 而这是付费墙，它得先看见那张脸。
+                        alignTop = true,
                     )
                 }
                 // 底部渐隐到纸色，图与文字之间不留硬边

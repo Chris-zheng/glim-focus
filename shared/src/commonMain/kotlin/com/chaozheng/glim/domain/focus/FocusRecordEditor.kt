@@ -47,7 +47,12 @@ class FocusRecordEditor(
         return true
     }
 
-    /** 软删除：保留 tombstone 供未来同步使用；日记只删由这条会话生成的那一条。 */
+    /**
+     * 软删除：保留 tombstone 供未来同步使用。
+     *
+     * 日记只清掉由这条会话生成的那一句；用户自己写的话留着
+     * （见 [com.chaozheng.glim.data.DiaryRepository.forgetSession]）。
+     */
     suspend fun deleteSession(id: String): Boolean {
         val original = focusRepository.byId(id) ?: return false
         focusRepository.recordSession(
@@ -56,7 +61,7 @@ class FocusRecordEditor(
                 updatedAt = nowMillis(),
             )
         )
-        diaryRepository.deleteBySessionId(id)
+        diaryRepository.forgetSession(id)
         recomputeDerivedState()
         return true
     }

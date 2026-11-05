@@ -44,6 +44,15 @@ interface FocusSessionDao {
     @Query("SELECT * FROM focus_sessions WHERE tombstone = 0 ORDER BY startedAt DESC")
     fun observeAll(): Flow<List<FocusSessionEntity>>
 
+    /**
+     * 最近一条有效会话的计划时长。设置页用它恢复"上次用的时长"。
+     *
+     * 存在是因为 prefs 里的那份记录只对本版本之后开始的会话有效 ——
+     * 老用户升级后 prefs 为空，但库里的会话一直都在。null 才是真的没专注过。
+     */
+    @Query("SELECT plannedSeconds FROM focus_sessions WHERE tombstone = 0 ORDER BY startedAt DESC LIMIT 1")
+    suspend fun lastPlannedSeconds(): Long?
+
     /** 某时刻以来的专注秒数（当日统计用 dayStart 参数） */
     @Query("SELECT COALESCE(SUM(actualSeconds), 0) FROM focus_sessions WHERE tombstone = 0 AND endedAt >= :dayStart")
     suspend fun totalSecondsSince(dayStart: Long): Long
@@ -182,8 +191,29 @@ interface CatDiaryDao {
     @Query("UPDATE cat_diary SET note = :note, updatedAt = :updatedAt WHERE id = :date")
     suspend fun updateNote(date: String, note: String?, updatedAt: Long)
 
-    @Query("DELETE FROM cat_diary WHERE sessionId = :sessionId")
-    suspend fun deleteBySessionId(sessionId: String)
+    /**
+     * 删掉由某条会话生成的日记 —— 但只删**纯粹是它生成的**那一行。
+     *
+     * `note` 是用户自己写下的话，不是这条会话生成的内容。连 note 一起删，
+     * 等于用户纠正一个记错的时长，代价是丢掉自己写的东西 ——
+     * 而 upsert 那条路径（见 FocusSessionManager）专门绕开了这件事。
+     * 日记句可以被下一次专注重新生成，用户写的那句话丢了就没了。
+     */
+    @Query("DELETE FROM cat_diary WHERE sessionId = :sessionId AND (note IS NULL OR note = '')")
+    suspend fun deleteGeneratedBySessionId(sessionId: String)
+
+    /**
+     * 用户留过话的那一天：只解除与会话的关联，note 与日记句都留着。
+     *
+     * 与 [deleteGeneratedBySessionId] 的条件互斥，两句一起调用才覆盖全部情况。
+     * 解除关联是为了别再让一条已删除的会话"拥有"这一天 ——
+     * 下一次专注照常覆盖日记句。
+     */
+    @Query(
+        "UPDATE cat_diary SET sessionId = NULL, updatedAt = :updatedAt " +
+            "WHERE sessionId = :sessionId AND note IS NOT NULL AND note != ''"
+    )
+    suspend fun detachSessionKeepingNote(sessionId: String, updatedAt: Long)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(entry: CatDiaryEntity)

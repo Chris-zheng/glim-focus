@@ -121,6 +121,46 @@ fun catDisplayImageRes(form: Int, awakened: Boolean, skinId: String = SkinIds.MA
         else -> formImageRes(form)
     }
 
+/**
+ * [catDisplayImageRes] 的孪生函数：同一只猫，返回它在 composeResources 下的相对路径。
+ *
+ * 为什么非得有两份：`DrawableResource` 取不到自己的文件名（`items` 是 internal API），
+ * 而把图写进小组件共享容器只能走 `Res.readBytes(path)`。两边漂移了不会编译失败，
+ * 只会让桌面上的猫和应用里的那只对不上 —— 所以配了门禁 `tools/check_skin_art.py`
+ * 逐条比对下面这三组 when 块与上面三组。**改一边，记得改另一边。**
+ */
+fun catDisplayImagePath(form: Int, awakened: Boolean, skinId: String = SkinIds.MAINE_COON): String =
+    "drawable/" + catDisplayImageName(form, awakened, skinId) + ".jpg"
+
+private fun catDisplayImageName(form: Int, awakened: Boolean, skinId: String): String =
+    skinImageName(skinId) ?: when {
+        form == 1 && !awakened -> "cat_eyes_closed"
+        else -> formImageName(form)
+    }
+
+private fun formImageName(form: Int): String = when {
+    form >= 3 -> "cat_form_3"
+    form == 2 -> "cat_form_2"
+    else -> "cat_form_1"
+}
+
+private fun skinImageName(skinId: String): String? = when (skinId) {
+    SkinIds.ORANGE -> "skin_orange"
+    SkinIds.AMERICAN_SHORTHAIR -> "skin_american_shorthair"
+    SkinIds.CHINCHILLA -> "skin_chinchilla"
+    SkinIds.COFFEE_MASTER -> "skin_coffee_master"
+    SkinIds.FOCUS_BUDDY -> "skin_focus_buddy"
+    SkinIds.MISTY_NIGHT -> "skin_misty_night"
+    SkinIds.MORNING_GLORY -> "skin_morning_glory"
+    SkinIds.RHYTHM -> "skin_rhythm"
+    SkinIds.DEEP_SEA -> "skin_deep_sea"
+    SkinIds.LIGHTNING -> "skin_lightning"
+    SkinIds.TIME_KEEPER -> "skin_time_keeper"
+    SkinIds.ANGEL -> "skin_angel"
+    SkinIds.PHOENIX -> "skin_phoenix"
+    else -> null
+}
+
 /** 展示用专注态图：已换装 → 皮肤 -focus 图（缺则常态图）；否则按形态 */
 @OptIn(ExperimentalResourceApi::class)
 fun catDisplayFocusImageRes(form: Int, awakened: Boolean, skinId: String = SkinIds.MAINE_COON): DrawableResource =

@@ -37,8 +37,18 @@ const val KEY_APP_LANG = "app_lang"
 fun contentLanguage(): String {
     val chosen = prefsGetString(KEY_APP_LANG)
     val tag = if (chosen.isNullOrBlank() || chosen == LANG_SYSTEM) currentSystemLanguage() else chosen
-    return if (tag.startsWith(LANG_ZH)) LANG_ZH else LANG_EN
+    return normalizeContentLanguage(tag)
 }
+
+/**
+ * 把任意语言标签（"zh-Hans" / "en-US" / [LANG_SYSTEM] …）归一为 "zh" / "en"。
+ *
+ * 单独抽出来，是为了让「还没写进 prefs 就要知道结果」的调用方也能用上同一条规则 ——
+ * iOS 的 [applyAppLanguage] 要在这一刻把语言同步给小组件，不能依赖
+ * 调用方是否已经先写过 prefs。
+ */
+internal fun normalizeContentLanguage(tag: String): String =
+    if (tag.startsWith(LANG_ZH)) LANG_ZH else LANG_EN
 
 /**
  * 应用语言覆盖。

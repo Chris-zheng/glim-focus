@@ -1,5 +1,6 @@
 package com.chaozheng.glim.util
 
+import com.chaozheng.glim.domain.widget.syncWidgetAppLanguage
 import platform.Foundation.NSUserDefaults
 
 /**
@@ -24,6 +25,14 @@ actual fun applyAppLanguage(tag: String): Boolean {
         defaults.setObject(listOf(bcp47), KEY_APPLE_LANGUAGES)
     }
     defaults.synchronize()
+
+    // 小组件扩展读不到上面那个覆盖（另一个 bundle、另一个 defaults 域），
+    // 所以在这里显式把结果同步进 App Group。不走 contentLanguage() 是为了
+    // 不依赖调用方「先写 prefs 再调本函数」的顺序 —— 直接从 tag 算。
+    syncWidgetAppLanguage(
+        normalizeContentLanguage(if (bcp47 == null) currentSystemLanguage() else tag)
+    )
+
     return true // iOS 恒需重启
 }
 

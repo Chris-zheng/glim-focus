@@ -277,6 +277,23 @@ jobs:
         if: needs.changes.outputs.code == 'true'
         run: python3 tools/check_billing_ids.py
 
+      # 小组件文案一致性：键活在 GlimWidget.swift 与两份 .lproj 里，三者漂移
+      # 不会编译失败 —— 症状是用户桌面上露出 `widget.medium.open` 这样的键名，
+      # 或者英文第一天显示「1 days together」。
+      # 下面那步 xcodebuild 只在 main 上跑，小组件在 PR 阶段根本不会被构建，
+      # 更不会被渲染，所以这类问题只能靠这里拦。
+      - name: Check widget strings
+        if: needs.changes.outputs.code == 'true'
+        run: python3 tools/check_widget_strings.py
+
+      # 猫咪美术映射：同一只猫在 SkinArt.kt 里写了两遍（DrawableResource 给应用，
+      # 文件名字符串给小组件 —— 后者只能走 Res.readBytes(path)）。两份漂移同样
+      # 不会编译失败，症状是桌面上的猫和应用里的不是同一只。理由同上：
+      # 小组件在 PR 阶段不会被构建，更不会被渲染。
+      - name: Check skin art mapping
+        if: needs.changes.outputs.code == 'true'
+        run: python3 tools/check_skin_art.py
+
       # 共享层 iOS 目标：捕获 Room KMP 构造器、Kotlin/Native opt-in、
       # ObjC 扩展属性导入等只在 iOS 编译期暴露的错误
       - name: Compile shared (iOS simulator target)
@@ -301,6 +318,10 @@ jobs:
       # 要到合并后才暴露。上方的 :shared 编译 + 单元测试仍逐 PR 执行，
       # 覆盖了绝大多数"只在 iOS 暴露"的错误（缺 import、缺 opt-in、
       # Kotlin/Native 限制、Room KMP 签名等本项目实际踩过的坑）。
+      #
+      # 这个代价里有一块已经被 check_widget_strings.py 补上：小组件在 PR 阶段
+      # 不会被构建、更不会被渲染，文案键漂移因此曾是纯盲区（#97）。
+      # 它查的是源文件本身，不需要构建，所以逐 PR 跑得起。
       - name: Build iOS app (simulator, unsigned)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |

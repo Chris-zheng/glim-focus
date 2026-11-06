@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  带数量的文案走 .stringsdict，不走 Localizable.strings。
+  英文必须区分 "1 day" 与 "7 days"；写成 "%lld days" 会在第一天显示
+  "1 days together"。这两个键**不要**同时出现在 .strings 里。
+
+  activeDays 是「有专注记录的不同天数」，累计、不要求连续 ——
+  所以这里说"相伴了多少天"，不是连续天数，也不做断签提示。
+-->
+<plist version="1.0">
+<dict>
+	<key>widget.small.daysTogether</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>1 day together</string>
+			<key>other</key>
+			<string>%lld days together</string>
+		</dict>
+	</dict>
+	<key>widget.medium.daysTogether</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>one</key>
+			<string>Together for 1 day</string>
+			<key>other</key>
+			<string>Together for %lld days</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

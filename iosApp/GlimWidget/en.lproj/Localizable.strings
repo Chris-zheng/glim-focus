@@ -1,0 +1,42 @@
+/* Glim Focus 桌面小组件文案 · English
+ *
+ * 语气基准：《提审文案》§四 —— 安静、不催促，不出现连续天数、
+ * 不出现任何"你辜负了它"式的愧疚话术。中文是直译不来的，
+ * 这里按同一套语气重写，而不是逐字翻译。
+ */
+
+/* 未解锁 Glim+ 时那扇说明清楚的门 */
+"widget.locked.hint" = "Unlock it, and it moves to your home screen";
+
+/* 小尺寸：还没有任何专注记录时的副标题 */
+"widget.small.today" = "Today's focus";
+
+/* 中尺寸：猫名后面那一小段形态（1–4） */
+"widget.medium.form" = "· Form %lld";
+
+/* 两个尺寸共用：大数字后面的时间单位 */
+"widget.unit.minutes" = "min";
+
+/* 中尺寸：还没有任何专注记录时的落款。不催促、不设目标 */
+"widget.medium.unhurried" = "Gently, no hurry";
+
+/* 中尺寸：右栏标题。猫每次专注后会写一句话，这里是那句话的抬头 */
+"widget.medium.journalTitle" = "Today's note";
+
+/* 中尺寸：右栏底部。刻意写得很轻，不是行动号召 */
+"widget.medium.open" = "Open Glim ›";
+
+/* 小组件库里那一条 */
+"widget.gallery.name" = "Glim Focus";
+"widget.gallery.description" = "A quiet cat on your home screen, keeping today's focus.";
+
+/* 共享容器里还没有猫名时的称呼（猫要到第一次专注结束才由用户命名） */
+"widget.fallback.catName" = "The cat";
+
+/* 共享容器里还没有今日那句话时的落款 */
+"widget.fallback.sentence" = "Writing quietly. The cat is watching.";
+
+/* 小组件库预览用的样例数据 —— 不是真实数据，只为让那张卡片有东西可看。
+ * 猫名取 Luna：小组件上就画着月亮，和中文的「小满」一样是个寻常名字。 */
+"widget.placeholder.catName" = "Luna";
+"widget.placeholder.sentence" = "A good quiet stretch today. The cat is dozing by your hand.";

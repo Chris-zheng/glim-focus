@@ -1,0 +1,34 @@
+/* Glim Focus 桌面小组件文案 · 简体中文
+ *
+ * 这一份是原文。改动时连同 en.lproj 一起改 —— 两边键必须一一对应，
+ * 缺键不会编译失败，只会在真机上露出 key 本身。
+ */
+
+/* 未解锁 Glim+ 时那扇说明清楚的门 */
+"widget.locked.hint" = "解锁后，它会住进你的桌面";
+
+/* 小尺寸：还没有任何专注记录时的副标题 */
+"widget.small.today" = "今日专注时光";
+
+/* 中尺寸：猫名后面那一小段形态（1–4） */
+"widget.medium.form" = "· 形态 %lld";
+
+/* 两个尺寸共用：大数字后面的时间单位 */
+"widget.unit.minutes" = "分钟";
+
+/* 中尺寸：还没有任何专注记录时的落款。不催促、不设目标 */
+"widget.medium.unhurried" = "温和专注，不疾不徐";
+
+/* 小组件库里那一条 */
+"widget.gallery.name" = "微光猫";
+"widget.gallery.description" = "静静陪伴在你桌面的水彩小猫，记录每一步温柔时光。";
+
+/* 共享容器里还没有猫名时的称呼（猫要到第一次专注结束才由用户命名） */
+"widget.fallback.catName" = "小猫";
+
+/* 共享容器里还没有今日那句话时的落款 */
+"widget.fallback.sentence" = "安静写字，小猫在看。";
+
+/* 小组件库预览用的样例数据 —— 不是真实数据，只为让那张卡片有东西可看 */
+"widget.placeholder.catName" = "小满";
+"widget.placeholder.sentence" = "今天专注得很好，小猫正靠在你手边打盹。";

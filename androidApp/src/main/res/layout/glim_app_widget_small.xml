@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 纸色卡片：猫铺满中段，上下是空着的纸，字站在空处。
+     配色与 iOS 侧 GlimWidget.swift 的 Paper 一一对应。 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -18,7 +20,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/widget_name_fallback"
-            android:textColor="#EFEAE0"
+            android:textColor="#2B2724"
             android:textSize="13sp"
             android:textStyle="bold" />
 
@@ -35,11 +37,22 @@
         android:layout_height="0dp"
         android:layout_weight="1">
 
+        <!-- 有猫时显示这张；没有（未解锁 / 还没同步过）时隐藏，露出下面的爪印 -->
+        <ImageView
+            android:id="@+id/widget_cat_image"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:adjustViewBounds="false"
+            android:contentDescription="@string/widget_name_fallback"
+            android:scaleType="centerCrop"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/widget_cat_art"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
+            android:alpha="0.45"
             android:text="🐾"
             android:textSize="32sp" />
     </FrameLayout>
@@ -54,7 +67,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/widget_today_empty"
-            android:textColor="#F0B27A"
+            android:textColor="#B9682C"
             android:textSize="18sp"
             android:textStyle="bold" />
 
@@ -64,7 +77,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:text="@string/widget_quiet_subtitle"
-            android:textColor="#A3978D"
+            android:textColor="#6E655C"
             android:textSize="10sp" />
     </LinearLayout>
 </LinearLayout>

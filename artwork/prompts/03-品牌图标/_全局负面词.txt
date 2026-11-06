@@ -1,0 +1,8 @@
+rounded corner frame, squircle border, icon mockup, multiple icon sizes,
+device screen, drop shadow, inner shadow, gradient, glow, bevel, emboss,
+3D render, photorealistic, glossy, plastic, watercolor, brush texture,
+paw print inside the nib, two nested shapes, busy details,
+plain black cat, generic cat, ear tufts, lynx tips, tufted ears,
+dog, human, hand, text, letters, typography, watermark, signature,
+cropped tail, cropped ears, subject touching the canvas edge,
+low resolution, blurry, jpeg artifacts

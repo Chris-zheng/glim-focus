@@ -73,6 +73,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.chaozheng.glim.analytics.AnalyticsEvents
 import com.chaozheng.glim.analytics.analyticsTrack
+import com.chaozheng.glim.domain.activation.ActivationStore
 import com.chaozheng.glim.data.CatRepository
 import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.data.SkinRepository
@@ -89,6 +90,7 @@ import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.design.readableWidth
 import com.chaozheng.glim.design.GlimIcons
 import com.chaozheng.glim.design.PawPrintIcon
+import com.chaozheng.glim.domain.focus.defaultPlannedSeconds
 import com.chaozheng.glim.domain.focus.FocusResult
 import com.chaozheng.glim.domain.focus.FocusSessionManager
 import com.chaozheng.glim.domain.focus.FocusTimer
@@ -125,7 +127,7 @@ import com.chaozheng.glim.shared.generated.resources.intent_study
 import com.chaozheng.glim.shared.generated.resources.breathe_guide_first
 import com.chaozheng.glim.shared.generated.resources.meditation_breathe
 import com.chaozheng.glim.shared.generated.resources.paw_guide
-import com.chaozheng.glim.ui.home.KEY_ONBOARDING_DONE
+import com.chaozheng.glim.ui.home.completeOnboarding
 import com.chaozheng.glim.ui.home.recordTrace
 import com.chaozheng.glim.ui.skins.catDisplayFocusImageRes
 import com.chaozheng.glim.ui.skins.catDisplayImageRes
@@ -219,10 +221,17 @@ fun FocusScreen(
     letterRepository: com.chaozheng.glim.data.LetterRepository,
     firstRun: Boolean = false,
     /**
-     * 预填（D2 一键「和上次一样」）：只决定进页时选中的意图与时长。
-     * 与计时/结算无关 —— 开始仍然要点 Start，走的是同一条路径。
+     * 预填（D2 一键「和上次一样」）：决定进页时选中的意图与时长。
+     * 有 autoStart 时直接开始；没有时仍停在设置页等 Start。
      */
     prefill: com.chaozheng.glim.domain.beat.FocusPrefill? = null,
+    /**
+     * 一键开始：跳过设置页，直接用当前默认/预填的意图与时长开始。
+     * 由首页主按钮、首次引导、D2「和上次一样」传入。
+     */
+    autoStart: Boolean = false,
+    /** 开始来源，仅用于漏斗：home_quick / guide / d2_repeat / setup */
+    startSource: String = "setup",
     isLoggedIn: Boolean,
     onRequestLogin: () -> Unit,
     /** 解锁弹窗的「去换上」直达成就页；为 null 时该按钮不出现 */
@@ -239,27 +248,34 @@ fun FocusScreen(
     var phase by remember { mutableStateOf(FocusPhase.SETUP) }
     // 预填优先于"上次的意图记忆"：D2 的整条价值就是不用再选一遍
     var intentId by remember { mutableStateOf<String?>(prefill?.intentId) }
-    // 默认时长必须落在当前展示的选项集内。
-    // 首轮只给 5/10/15 并主打"不必很长"，若默认仍是 25 分钟，
-    // 新用户直接点 Start 会拿到一个屏幕上根本没出现过、且比最短项长 5 倍的时长 ——
-    // 引导降低门槛的意图被完全抵消。（实测：首轮点 Start 得到 24:55）
-    //
-    // 预填的时长只有落在选项集里才采用：首轮的 5 分钟、自由计时（0）都不在集合里 ——
-    // 采用了就会出现"屏幕上没有被选中、点开始却用它"的时长。不在集合里就退回默认值；
-    // D2 的「和上次一样」按钮本身也只在可复刻时出现（见 BeatEngine.resumeCandidate）。
-    val prefillMinutes = if (firstRun) {
-        null
-    } else {
-        prefill?.plannedSeconds
-            ?.takeIf { com.chaozheng.glim.domain.focus.isSelectableDuration(it) }
-            ?.div(60L)
-    }
+    // 默认时长：规则在 defaultPlannedSeconds（纯函数，可单测）。
+    // 首页短按会跳过设置页直接开始，所以"上次时长"必须持久化，否则一键开始永远退回默认值。
+    val prefPlannedSeconds = prefsGetString(KEY_LAST_PLANNED_SECONDS)?.toLongOrNull()
+    // prefs 为空时还要问库（那个键是本版本才加的，老用户一律为空），
+    // 所以这里先给一个不看库的答案，库答复之前 autoStart 不许开表。
     var plannedSeconds by remember {
         mutableStateOf(
-            plannedSecondsOf(
-                prefillMinutes ?: if (firstRun) 5L else 25L   // 首轮固定 5 分钟（"陪它坐五分钟"）；之后默认 25
+            defaultPlannedSeconds(
+                firstRun = firstRun,
+                prefillSeconds = prefill?.plannedSeconds,
+                prefSeconds = prefPlannedSeconds,
+                lastSessionSeconds = null,
             )
         )
+    }
+    var durationResolved by remember {
+        mutableStateOf(firstRun || prefill != null || prefPlannedSeconds != null)
+    }
+    LaunchedEffect(Unit) {
+        if (!durationResolved) {
+            plannedSeconds = defaultPlannedSeconds(
+                firstRun = false,
+                prefillSeconds = null,
+                prefSeconds = null,
+                lastSessionSeconds = focusRepository.lastPlannedSeconds(),
+            )
+            durationResolved = true
+        }
     }
     var result by remember { mutableStateOf<FocusResult?>(null) }
     var showResult by remember { mutableStateOf(false) }
@@ -283,6 +299,54 @@ fun FocusScreen(
         }
     }
 
+    /**
+     * 开始专注的唯一入口：设置页的 Start、首页一键开始、首次引导、D2 都走这里。
+     *
+     * 一键开始时 skip 设置页，但计时/落盘/补录旧会话的语义与手动开始完全一致 ——
+     * 不能为了快而绕过 ActiveSessionStore。
+     */
+    val startFocus: () -> Unit = {
+        if (phase == FocusPhase.SETUP) {
+            markPawGuideDone()
+            preForm = cat?.formLevel ?: 1
+            val startIntent = intentId ?: cat?.lastIntentId ?: "study"
+            intentId = startIntent
+
+            val firstStart = ActivationStore.markFirstFocusStart()
+            val baseProps = mapOf(
+                "planned" to plannedSeconds,
+                "source" to startSource,
+                "first" to firstStart,
+                "intent" to startIntent,
+            ) + ActivationStore.commonProps()
+            analyticsTrack(AnalyticsEvents.FOCUS_START, baseProps)
+            if (firstStart) analyticsTrack(AnalyticsEvents.FIRST_FOCUS_START, baseProps)
+
+            prefsSetString(KEY_LAST_PLANNED_SECONDS, plannedSeconds.toString())
+            timer.start(plannedSeconds)
+            // H1 兜底：save() 会把被顶掉的旧记录交还回来。只要它非 null，说明上一次还有一条
+            // 未结算的会话 —— 先补录再继续，否则那一段专注会被这次写入直接覆盖掉、永久丢失。
+            val displaced = com.chaozheng.glim.domain.focus.ActiveSessionStore.shared.save(
+                startedAtMillis = timer.startedAtMillis,
+                plannedSeconds = plannedSeconds,
+                intentId = startIntent,
+            )
+            if (displaced != null) {
+                scope.launch {
+                    manager.recoverActiveSession(displaced, nowMillis())
+                    com.chaozheng.glim.domain.focus.ActiveSessionStore.shared.clearIfMatches(displaced)
+                }
+            }
+            phase = FocusPhase.ACTIVE
+        }
+    }
+
+    // 一键开始：等首帧组合完成、且默认时长已经定下来之后再启动。
+    // 前者避免在 composition 里写计时器状态，后者避免拿占位时长开表。
+    LaunchedEffect(autoStart, durationResolved) {
+        if (autoStart && durationResolved) startFocus()
+    }
+
     // endedAt：回前台判定给出的应计结束时刻（锁屏期间到点 = 计划终点；切走超时 = 离开时刻）
     val settleAt: (String, Long) -> Unit = settle@{ reason, endedAt ->
         // 到点回调、5 秒长按、回前台判定可能先后到达：只有第一个拿到结算权（同时停表）
@@ -293,15 +357,30 @@ fun FocusScreen(
         scope.launch {
             val r = manager.settleAndRecord(started, planned, intent, reason, endedAt)
             // 匿名分析：完成/中断事件（仅秒数与完成态，不含内容）
+            val settleProps = mapOf(
+                "seconds" to r.actualSeconds,
+                "completed" to r.completed,
+                "intent" to (intent ?: "none"),
+                "source" to startSource,
+                "first" to r.isFirstFocus,
+            ) + ActivationStore.commonProps()
             analyticsTrack(
                 if (r.interrupted) AnalyticsEvents.FOCUS_INTERRUPTED else AnalyticsEvents.FOCUS_COMPLETE,
-                mapOf("seconds" to r.actualSeconds, "completed" to r.completed, "intent" to (intent ?: "none")),
+                settleProps,
             )
+            // 首次“完成”（不是首次开始）单独发一个事件：它才是激活漏斗的关键节点。
+            if (r.completed && ActivationStore.markFirstFocusComplete()) {
+                analyticsTrack(
+                    AnalyticsEvents.FIRST_FOCUS_COMPLETE,
+                    mapOf("seconds" to r.actualSeconds, "intent" to (intent ?: "none")) +
+                        ActivationStore.commonProps(),
+                )
+            }
             result = r
             if (r.isFirstFocus) {
                 showEyeOpening = true
-                // 首轮专注完成 → 引导结束，标记完成
-                prefsSetString(KEY_ONBOARDING_DONE, "1")
+                // 首轮专注完成 → 引导结束；completeOnboarding 只在第一次发事件
+                completeOnboarding("first_focus_complete")
             }
             showResult = true
             com.chaozheng.glim.domain.focus.ActiveSessionStore.shared.clear()
@@ -368,32 +447,7 @@ fun FocusScreen(
             pawGuide = !pawGuideShown,
             onPawGuideDone = markPawGuideDone,
             onBack = onFinish,
-            onStart = {
-                markPawGuideDone()
-                preForm = cat?.formLevel ?: 1
-                analyticsTrack(AnalyticsEvents.FOCUS_START, mapOf("planned" to plannedSeconds))
-                timer.start(plannedSeconds)
-                // H1 兜底：save() 会把被顶掉的旧记录交还回来。
-                // 只要它非 null，就说明上一次还有一条未结算的会话 —— 先补录再继续，
-                // 否则那一段专注会被这次写入直接覆盖掉、永久丢失。
-                // （把"交还"做进 save() 而不是先 get() 再 save()：那两步之间有窗口，
-                //  而这里读与写是同一次调用。）
-                val displaced = com.chaozheng.glim.domain.focus.ActiveSessionStore.shared.save(
-                    startedAtMillis = timer.startedAtMillis,
-                    plannedSeconds = plannedSeconds,
-                    intentId = intentId,
-                )
-                if (displaced != null) {
-                    scope.launch {
-                        // 补录是静默的：用户正在开始新的一轮，不该被上一轮的结算页打断
-                        manager.recoverActiveSession(displaced, nowMillis())
-                        // 只清「被顶掉的那一条」。此刻 store 里已经是新会话，
-                        // 无条件 clear() 会把新会话的记录一起抹掉 —— 那样新会话再被杀就补不回来了。
-                        com.chaozheng.glim.domain.focus.ActiveSessionStore.shared.clearIfMatches(displaced)
-                    }
-                }
-                phase = FocusPhase.ACTIVE
-            },
+            onStart = startFocus,
         )
 
         FocusPhase.ACTIVE -> Box(modifier = Modifier.fillMaxSize()) {
@@ -442,6 +496,18 @@ fun FocusScreen(
                     isLoggedIn = isLoggedIn,
                     onRequestLogin = onRequestLogin,
                     onOpenSkins = onOpenSkins,
+                    onSaveNote = { note ->
+                        val date = result?.diaryDate
+                        if (date != null) {
+                            scope.launch {
+                                diaryRepository.setNote(date, note)
+                                analyticsTrack(
+                                    AnalyticsEvents.DIARY_NOTE_SAVED,
+                                    mapOf("length" to note.length) + ActivationStore.commonProps(),
+                                )
+                            }
+                        }
+                    },
                     onFinish = onFinish,
                 )
             }
@@ -527,7 +593,7 @@ private fun FocusPauseDialog(
                         .height(44.dp)
                         .clip(RoundedCornerShape(22.dp))
                         .border(1.dp, GlimColors.CardBorderWarm, RoundedCornerShape(22.dp))
-                        .background(GlimColors.CardWarm)
+                        .background(GlimColors.CardAlt)
                         .squishyClick(onClick = onConfirmSettle),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -561,6 +627,8 @@ private fun SetupContent(
     onStart: () -> Unit,
 ) {
     val darkTheme = isSystemInDarkTheme()
+    // 日间 A：少压暗，保留水彩的亮度，标题用深墨；夜间 C：压成夜窗，标题用暖米白
+    val setupTitleColor = if (darkTheme) GlimColors.SceneText else GlimColors.InkOnLight
 
     Box(modifier = Modifier.fillMaxSize()) {
         // 场景背景：当前形态/皮肤图（压暗）+ 呼吸光晕。
@@ -577,7 +645,15 @@ private fun SetupContent(
             modifier = Modifier
                 .fillMaxSize()
                 .clickable(onClick = onBack)
-                .background(Brush.verticalGradient(listOf(Color(0x4D000000), Color(0xB3000000)))),
+                .background(
+                    if (darkTheme) {
+                        // 夜间：几乎压成夜窗，只留下猫的轮廓
+                        Brush.verticalGradient(listOf(Color(0xB00C0F17), Color(0xD80B0E15)))
+                    } else {
+                        // 日间：轻微压暗到"窗边下午"的亮度，不再灰成一片
+                        Brush.verticalGradient(listOf(Color(0x1A000000), Color(0x8A000000)))
+                    }
+                ),
         )
         BreathingGlow(
             intensity = 0.45f,
@@ -604,7 +680,7 @@ private fun SetupContent(
             Text(
                 text = stringResource(Res.string.focus_title),
                 style = MaterialTheme.typography.headlineMedium,
-                color = Color(0xFFFFF6E9),
+                color = setupTitleColor,
                 modifier = Modifier.align(Alignment.Center),
             )
             // 返回按钮：半透明圆底 + 浅色箭头（压在水彩/深色渐变上都清晰）
@@ -620,7 +696,7 @@ private fun SetupContent(
                 Icon(
                     imageVector = GlimIcons.Back,
                     contentDescription = stringResource(Res.string.focus_back),
-                    tint = Color(0xFFFFF6E9),
+                    tint = setupTitleColor,
                     modifier = Modifier.size(22.dp),
                 )
             }
@@ -964,9 +1040,12 @@ private fun ActiveContent(
     var lastTapToggledMode by remember { mutableStateOf(false) }
 
     // 自适应对比色：专注图顶部近白 → 用深墨色文字 + 柔和阴影（替代生硬色块）
-    val bgLight = focusBackgroundIsLight(form)
-    val timeColor = if (bgLight) GlimColors.Ink else GlimColors.SceneText
-    val subColor = if (bgLight) GlimColors.InkSub else GlimColors.SceneTextSoft
+    // 注意：浅色 artwork 上必须用**固定深墨** InkOnLight —— 夜间主题的 Ink 是暖米白，
+    // 直接用它会在白底插画上变成浅字压白底。
+    // 夜间 C：整幅水彩压成夜色，文字统一走场景暖米白（不再按插画明暗自适应）
+    val bgLight = focusBackgroundIsLight(form) && !darkTheme
+    val timeColor = if (bgLight) GlimColors.InkOnLight else GlimColors.SceneText
+    val subColor = if (bgLight) GlimColors.DayInkSub else GlimColors.SceneTextSoft
     val textShadow = Shadow(color = Color(0x33000000), offset = Offset(0f, 1f), blurRadius = 3f)
 
     BoxWithConstraints(
@@ -1021,6 +1100,18 @@ private fun ActiveContent(
                 },
             contentScale = ContentScale.Crop,
         )
+        // 夜间 C：白底水彩整幅压暗成夜窗，猫仍在，只是被月光罩住
+        if (darkTheme) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color(0x7010141C), Color(0xA80B0E15)),
+                        )
+                    ),
+            )
+        }
 
         // 氛围呼吸光晕（随昼夜，微弱常驻——猫在呼吸）
         BreathingGlow(
@@ -1248,6 +1339,7 @@ private const val HOLD_MS = 5000L
 
 /** 爪印引导已展示标记 key */
 private const val KEY_PAW_GUIDE = "paw_guide_shown"
+private const val KEY_LAST_PLANNED_SECONDS = "last_planned_seconds"
 
 /**
  * 横向可滚动行 + 右侧渐隐。

@@ -33,6 +33,21 @@ fun todayDateString(): String {
     return Clock.System.now().toLocalDateTime(zone).date.toString()
 }
 
+/** 去年今天（yyyy-MM-dd）；闰日按 2 月 28 日处理 */
+fun dateOneYearAgoString(): String {
+    val zone = TimeZone.currentSystemDefault()
+    val today = Clock.System.now().toLocalDateTime(zone).date
+    val y = today.year - 1
+    val m = today.monthNumber
+    val leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0
+    val maxDay = when (m) {
+        2 -> if (leap) 29 else 28
+        4, 6, 9, 11 -> 30
+        else -> 31
+    }
+    return kotlinx.datetime.LocalDate(y, m, minOf(today.dayOfMonth, maxDay)).toString()
+}
+
 /**
  * 本地日历的 epochDay（按天分档 / 每日节拍的天数都用它）。
  * 与 [startOfTodayMillis] 同一口径：先取本地日期再取当天零点，

@@ -13,6 +13,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Canvas as GfxCanvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.Paint
@@ -23,7 +25,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.unit.dp
 import com.chaozheng.glim.design.cozy.CozyCard
 import kotlin.math.max
@@ -126,8 +127,38 @@ fun DrawScope.drawPaperGrain(
  * ⚠️ 底色必须比 artwork 的白**暗**才有意义：深色纸上直接叠底会把整张图压黑，
  * 所以深色版式要先给窗口铺一层浅色"相纸"（见 [drawPhotoPaper]）。
  */
-fun DrawScope.drawArtworkMultiply(image: ImageBitmap, rect: Rect) {
+fun DrawScope.drawArtworkMultiply(image: ImageBitmap, rect: Rect, alignTop: Boolean = false) {
     val scale = max(rect.width / image.width, rect.height / image.height)
+    val dw = image.width * scale
+    val dh = image.height * scale
+    val canvas = drawContext.canvas
+    canvas.save()
+    canvas.clipRect(rect)
+    drawImage(
+        image = image,
+        dstOffset = IntOffset(
+            (rect.left + (rect.width - dw) / 2f).toInt(),
+            if (alignTop) rect.top.toInt() else (rect.top + (rect.height - dh) / 2f).toInt(),
+        ),
+        dstSize = IntSize(dw.toInt(), dh.toInt()),
+        blendMode = BlendMode.Multiply,
+    )
+    canvas.restore()
+}
+
+/**
+ * 同 [drawArtworkMultiply]，但**完整装进**矩形（min scale，不裁切）。
+ *
+ * 首页的猫是 9:16 整幅插画，用 Crop 铺满会把猫裁掉半个身子（见真机走查）。
+ * 首页改用 contain：猫完整地坐在纸上，白底仍被「吃掉」。
+ *
+ * [paperColor]：iOS/Skia 上 `BlendMode.Multiply` 对 `drawImage` 不一定生效
+ * （真机实测：白底原样盖在纸上，出现一块浅色矩形），所以这里改用**颜色矩阵**
+ * 把 artwork 的白点映射到纸色（相当于只对源像素做一次正片叠底）。
+ * 图是不透明白底，结果与真正的叠底在视觉上等价，且不依赖渲染器支持。
+ */
+fun DrawScope.drawArtworkContain(image: ImageBitmap, rect: Rect, paperColor: Color? = null) {
+    val scale = minOf(rect.width / image.width, rect.height / image.height)
     val dw = image.width * scale
     val dh = image.height * scale
     val canvas = drawContext.canvas
@@ -140,9 +171,66 @@ fun DrawScope.drawArtworkMultiply(image: ImageBitmap, rect: Rect) {
             (rect.top + (rect.height - dh) / 2f).toInt(),
         ),
         dstSize = IntSize(dw.toInt(), dh.toInt()),
-        blendMode = BlendMode.Multiply,
+        colorFilter = paperColor?.let { artworkOnPaperFilter(it) },
+        blendMode = if (paperColor == null) BlendMode.Multiply else BlendMode.SrcOver,
     )
     canvas.restore()
+}
+
+/**
+ * 同 [drawArtworkContain]，但**裁切铺满**矩形（max scale）。
+ *
+ * 分享卡的横向/矮窗口需要这个：contain 会把 9:16 的猫缩成一条，
+ * crop 才能让猫在卡片里占得住。白底仍用纸色映射，不依赖 BlendMode。
+ */
+fun DrawScope.drawArtworkCrop(
+    image: ImageBitmap,
+    rect: Rect,
+    paperColor: Color,
+    /** 0 = 顶部对齐，0.5 = 居中，1 = 底部；分享卡用 0.3–0.4 取到猫的脸 */
+    alignY: Float = 0.5f,
+) {
+    val scale = max(rect.width / image.width, rect.height / image.height)
+    val dw = image.width * scale
+    val dh = image.height * scale
+    val canvas = drawContext.canvas
+    canvas.save()
+    canvas.clipRect(rect)
+    drawImage(
+        image = image,
+        dstOffset = IntOffset(
+            (rect.left + (rect.width - dw) / 2f).toInt(),
+            (rect.top + (rect.height - dh) * alignY).toInt(),
+        ),
+        dstSize = IntSize(dw.toInt(), dh.toInt()),
+        colorFilter = artworkOnPaperFilter(paperColor),
+        blendMode = BlendMode.SrcOver,
+    )
+    canvas.restore()
+}
+
+/**
+ * 把 artwork 的白点映射到纸色。
+ *
+ * 等价于对源像素做正片叠底（白 × 纸 = 纸），但用颜色矩阵在 CPU/GPU 的颜色管线里完成，
+ * 不依赖 `drawImage` 的 blendMode 是否被平台实现支持。
+ */
+private fun artworkOnPaperFilter(paper: Color): ColorFilter {
+    // 这批水彩的白点是 250 左右（JPEG 采样 248–253），以它为白平衡基准
+    val white = 250f
+    val r = (paper.red * 255f / white).coerceIn(0f, 1f)
+    val g = (paper.green * 255f / white).coerceIn(0f, 1f)
+    val b = (paper.blue * 255f / white).coerceIn(0f, 1f)
+    return ColorFilter.colorMatrix(
+        ColorMatrix(
+            floatArrayOf(
+                r, 0f, 0f, 0f, 0f,
+                0f, g, 0f, 0f, 0f,
+                0f, 0f, b, 0f, 0f,
+                0f, 0f, 0f, 1f, 0f,
+            )
+        )
+    )
 }
 
 /** 相纸：照片窗口自己的底色。浅色版式下≈卡片纸色（无缝），深色版式下像一张贴上去的相片 */
@@ -240,26 +328,24 @@ fun DrawScope.drawPressedFrame(rect: Rect, color: Color, inset: Float = 4f, stro
 @Composable
 fun PaperCard(
     modifier: Modifier = Modifier,
-    corner: Dp = 18.dp,
+    corner: Dp = GlimShape.card,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     CozyCard(modifier = modifier, cornerRadius = corner) {
-        Column(modifier = Modifier.padding(16.dp), content = content)
+        Column(modifier = Modifier.padding(GlimSpacing.cardPadding), content = content)
     }
 }
 
-/** 纸质层次用到的几个颜色。色值统一取自手账风重构那套 token，不再自己定义一份 */
+/** 纸质层次用到的几个颜色。色值统一取自 [GlimColors]，不再自己定义一份 */
 object GlimPaper {
     @Composable
-    fun cardFill(): Color =
-        if (isSystemInDarkTheme()) GlimColors.CardWarmDark else GlimColors.CardWarm
+    fun cardFill(): Color = GlimColors.CardWarm
 
     @Composable
-    fun cardShadow(): Color =
-        if (isSystemInDarkTheme()) GlimColors.ShadowWarmDark else GlimColors.ShadowWarm
+    fun cardShadow(): Color = GlimColors.ShadowWarm
 
     /** 压痕/车缝用的淡墨 */
     @Composable
     fun hairline(): Color =
-        if (isSystemInDarkTheme()) Color(0x33FFFFFF) else Color(0x1A3A3630)
+        if (GlimColors.isNight) Color(0x33FFFFFF) else Color(0x1A3A3630)
 }

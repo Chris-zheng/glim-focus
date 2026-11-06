@@ -153,7 +153,7 @@ fun PastedPhoto(
     Canvas(modifier = modifier) {
         val pad = size.minDimension * 0.06f
         val rect = Rect(pad, pad, size.width - pad, size.height - pad)
-        drawPhotoPaper(rect, Color(0xFFFBF7F0))
+        drawPhotoPaper(rect, GlimColors.PhotoSurface)
         drawPaperGrain(grain, rect = rect, alpha = 0.6f)
         drawArtworkMultiply(image, rect)
         drawPressedFrame(rect, Color(0x1A3A3630), inset = 2f, strokeWidth = 1.5f)

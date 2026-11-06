@@ -50,3 +50,6 @@ artwork/store/preview_*.png
 
 # 邮件订阅名单导出（用户数据，绝不入库）
 glim-subs*.csv
+
+# UI 走查/设计实验产物：单次约 190MB 截图，本地可复现，不入库
+tools/design-spike/

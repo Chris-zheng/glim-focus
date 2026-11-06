@@ -1,6 +1,7 @@
 package com.chaozheng.glim.ui.paywall
 
-import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,7 +29,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -36,10 +39,12 @@ import com.chaozheng.glim.analytics.AnalyticsEvents
 import com.chaozheng.glim.analytics.analyticsTrack
 import com.chaozheng.glim.design.BreathScene
 import com.chaozheng.glim.design.GlimColors
-import com.chaozheng.glim.design.catBreath
+import com.chaozheng.glim.domain.activation.ActivationStore
+import com.chaozheng.glim.design.drawArtworkMultiply
 import com.chaozheng.glim.design.cozy.CozyCard
 import com.chaozheng.glim.design.paperDrop
 import com.chaozheng.glim.design.drawPawPrint
+import org.jetbrains.compose.resources.imageResource
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.paywall_benefit_ambience
 import com.chaozheng.glim.shared.generated.resources.paywall_benefit_ambience_sub
@@ -95,7 +100,17 @@ fun PaywallScreen(
     onClose: () -> Unit,
 ) {
     LaunchedEffect(surface) {
-        analyticsTrack(AnalyticsEvents.PAYWALL_VIEW, mapOf("surface" to surface))
+        val first = ActivationStore.markFirstPaywallView()
+        analyticsTrack(
+            AnalyticsEvents.PAYWALL_VIEW,
+            mapOf("surface" to surface, "first" to first) + ActivationStore.commonProps(),
+        )
+        if (first) {
+            analyticsTrack(
+                AnalyticsEvents.FIRST_PAYWALL_VIEW,
+                mapOf("surface" to surface) + ActivationStore.commonProps(),
+            )
+        }
     }
 
     Box(modifier = Modifier.fillMaxSize().background(GlimColors.PaperLight)) {
@@ -105,16 +120,24 @@ fun PaywallScreen(
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            // 顶部整幅猫图：付费墙上也要有猫在呼吸 —— 卖的是这份陪伴的环境，不是一张功能清单
+            // 顶部整幅猫图：付费墙上也要有猫在呼吸 —— 卖的是这份陪伴的环境，不是一张功能清单。
+            // 用相纸 + 正片叠底把白底化掉；夜间主题则是一张被暖光照亮的照片，而不是整块白。
+            val heroArt = imageResource(catDisplayImageRes(form, awakened, skinId))
             Box(modifier = Modifier.fillMaxWidth().height(260.dp)) {
-                Image(
-                    painter = painterResource(catDisplayImageRes(form, awakened, skinId)),
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize().catBreath(BreathScene.HOME_IDLE),
-                    contentScale = ContentScale.Crop,
-                    // 从上方裁：方图的中部多半是身体，脸在上三分之一
-                    alignment = Alignment.TopCenter,
-                )
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen),
+                ) {
+                    drawRect(GlimColors.palette.photoPaper)
+                    drawArtworkMultiply(
+                        image = heroArt,
+                        rect = Rect(0f, 0f, size.width, size.height),
+                        // 从上方裁：竖图的中部多半是身体，脸在上三分之一。
+                        // 居中裁出来是一截身子 —— 而这是付费墙，它得先看见那张脸。
+                        alignTop = true,
+                    )
+                }
                 // 底部渐隐到纸色，图与文字之间不留硬边
                 // 羽化：两段渐变而不是一刀切 —— 单段渐变在 0.55 处有明显的起始线（D4）
                 Box(
@@ -249,7 +272,8 @@ fun PaywallScreen(
                 .statusBarsPadding()
                 .padding(12.dp)
                 .clip(RoundedCornerShape(18.dp))
-                .background(GlimColors.PaperLight.copy(alpha = 0.82f)),
+                .background(GlimColors.CardWarm.copy(alpha = 0.96f))
+                .border(0.8.dp, GlimColors.CardBorderWarm, RoundedCornerShape(18.dp)),
         ) {
             TextButton(onClick = onClose) {
                 Text(

@@ -3,6 +3,7 @@ package com.chaozheng.glim.util
 import androidx.compose.ui.graphics.ImageBitmap
 import com.chaozheng.glim.analytics.AnalyticsEvents
 import com.chaozheng.glim.analytics.analyticsTrack
+import com.chaozheng.glim.domain.activation.ActivationStore
 
 /** 系统分享（文本）——跨端 */
 expect fun shareText(text: String)
@@ -27,8 +28,15 @@ expect fun shareImage(bitmap: ImageBitmap, caption: String)
  */
 fun shareLogged(surface: String, action: () -> Unit) {
     val ok = runCatching(action).isSuccess
+    val first = if (ok) ActivationStore.markFirstShareOpen() else false
     analyticsTrack(
         if (ok) AnalyticsEvents.SHARE_OPENED else AnalyticsEvents.SHARE_FAILED,
-        mapOf("surface" to surface),
+        mapOf("surface" to surface, "first" to first) + ActivationStore.commonProps(),
     )
+    if (ok && first) {
+        analyticsTrack(
+            AnalyticsEvents.FIRST_SHARE_OPEN,
+            mapOf("surface" to surface) + ActivationStore.commonProps(),
+        )
+    }
 }

@@ -13,8 +13,13 @@ import kotlinx.coroutines.flow.Flow
 class FocusRepository(private val dao: FocusSessionDao) {
     fun observeSessions(): Flow<List<FocusSessionEntity>> = dao.observeAll()
 
+    suspend fun byId(id: String): FocusSessionEntity? = dao.byId(id)
+
     /** 一次性取全量（导出用；observeAll 已按 startedAt 倒序且排除 tombstone） */
     suspend fun allSessions(): List<FocusSessionEntity> = dao.observeAll().first()
+
+    /** 最近一条有效会话的计划时长；null = 从没专注过（设置页据此区分新用户与老用户） */
+    suspend fun lastPlannedSeconds(): Long? = dao.lastPlannedSeconds()
 
     /** 今日专注分钟（流式） */
     fun observeTodaySeconds(dayStart: Long): Flow<Long> = dao.observeTotalSecondsSince(dayStart)
@@ -104,6 +109,26 @@ class DiaryRepository(private val dao: CatDiaryDao) {
     suspend fun upsert(entry: CatDiaryEntity) = dao.upsert(entry)
 
     suspend fun latestSentence(): String? = dao.latestSentence()
+
+    suspend fun byDate(date: String): CatDiaryEntity? = dao.byDate(date)
+
+    /** 只改“给今天的话”，不动猫写的那一句；空字符串等于清除 */
+    suspend fun setNote(date: String, note: String?) {
+        dao.updateNote(date, note?.trim()?.takeIf { it.isNotBlank() }, nowMillis())
+    }
+
+    /**
+     * 某条会话被删除时，把它在日记里留下的痕迹清掉 —— 但不碰用户写的话。
+     *
+     * 分两句是因为这一行里混着两种东西：猫生成的 `sentence` 属于那条会话，
+     * 用户写的 `note` 不属于。整行删掉省事，代价是用户纠正一个记错的时长就丢了
+     * 自己写的那句话 —— 而删除确认只说了"由它生成的日记会一起修正"。
+     * 所以：没留话的那天整行删掉，留过话的那天只解除关联。
+     */
+    suspend fun forgetSession(sessionId: String) {
+        dao.detachSessionKeepingNote(sessionId, nowMillis())
+        dao.deleteGeneratedBySessionId(sessionId)
+    }
 }
 
 /** 灯下信仓库（E-04）：纯本地，按周倒序 */

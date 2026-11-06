@@ -14,19 +14,20 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.chaozheng.glim.design.GlimColors
+import com.chaozheng.glim.design.GlimShape
 
 /**
  * 手账风温润卡片容器：
- * 采用大弧度超椭圆/圆角、温暖纯净的燕麦烤奶白底色、微光暖白/暖金描边与暖金漫反射微阴影。
- * 彻底告别生硬工业方块与冷黑数码阴影。
+ * 采用大弧度圆角、温暖纯净的烤奶白底色、微光暖白/暖金描边与暖金漫反射微阴影。
+ * 日间 A 圆角 18dp，夜间 C 圆角 22dp —— 由 [GlimShape.card] 跟着主题走。
  */
 @Composable
 fun CozyCard(
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 22.dp,
-    backgroundColor: Color = GlimColors.CardWarm,
+    cornerRadius: Dp = GlimShape.card,
+    backgroundColor: Color = GlimColors.CardAlt,
     borderColor: Color = GlimColors.CardBorderWarm,
-    elevation: Dp = 1.dp,
+    elevation: Dp = if (GlimColors.isNight) 0.dp else 1.dp,
     shape: Shape = RoundedCornerShape(cornerRadius),
     content: @Composable BoxScope.() -> Unit,
 ) {

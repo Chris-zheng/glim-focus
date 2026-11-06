@@ -33,7 +33,28 @@ object AnalyticsEvents {
     const val FOCUS_INTERRUPTED = "focus_interrupted"
     const val ONBOARDING_DONE = "onboarding_done"
     const val DIARY_VIEW = "diary_view"
+    const val LETTER_OPEN = "letter_open"
+    /** 用户给今天留了一句话（只记长度，不记内容） */
+    const val DIARY_NOTE_SAVED = "diary_note_saved"
+    /** 用户修正/删除一条误记会话（只带时长，不带内容） */
+    const val SESSION_UPDATED = "session_updated"
+    const val SESSION_DELETED = "session_deleted"
     const val SETTINGS_OPEN = "settings_open"
+
+    // ---------------- 激活漏斗（Stage 0） ----------------
+    //
+    // 每个 first_* 只在本地第一次发生时发一次；普通事件同时带 first=true/false，
+    // 这样既能看“第一次有没有发生”，也能看“第 N 次还回不回来”。
+    // 所有激活事件都带 days_since_install。
+
+    const val FIRST_FOCUS_START = "first_focus_start"
+    const val FIRST_FOCUS_COMPLETE = "first_focus_complete"
+    /** 第一次在屏幕上读到猫为这次专注写下的那句话（结算或首页） */
+    const val FIRST_MEMORY_SEEN = "first_memory_seen"
+    const val FIRST_DIARY_VIEW = "first_diary_view"
+    const val FIRST_LETTER_OPEN = "first_letter_open"
+    const val FIRST_SHARE_OPEN = "first_share_open"
+    const val FIRST_PAYWALL_VIEW = "first_paywall_view"
 
     /**
      * 分享是这个 app 唯一的零成本获客回路，此前完全没有埋点 ——

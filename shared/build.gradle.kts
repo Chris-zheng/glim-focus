@@ -66,6 +66,16 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }
+        iosTest.dependencies {
+            // 迁移测试要在真的 SQLite 上跑一遍 ALTER TABLE —— 只断言 SQL 字符串
+            // 抓不到"表名写错""列类型不对"这类真实故障。
+            //
+            // 放 iosTest 而不是 commonTest：Android 宿主测试跑在普通 JVM 上，
+            // sqlite-bundled 的 android 变体要靠 Android 的方式加载 .so，
+            // 在宿主 JVM 上会 ExceptionInInitializerError（CI 上实测）。
+            // 迁移 SQL 与平台无关，在 iOS 目标上验过即可。
+            implementation(libs.sqlite.bundled)
+        }
 
         commonMain.dependencies {
             implementation(libs.compose.runtime)

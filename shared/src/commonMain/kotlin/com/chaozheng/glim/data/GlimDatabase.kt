@@ -19,7 +19,7 @@ import com.chaozheng.glim.model.SkinOwnershipEntity
         CatDiaryEntity::class,
         CatLetterEntity::class,
     ],
-    version = 8, // v8: 新增 cat_letter（灯下信 E-04）
+    version = 9, // v9: cat_diary 新增 note（用户“给今天的话”）
     exportSchema = false,
 )
 @ConstructedBy(GlimDatabaseConstructor::class)
@@ -67,6 +67,13 @@ abstract class GlimDatabase : RoomDatabase() {
             }
         }
 
+        /** v8 → v9：cat_diary 新增 note 列（可空，旧数据为 NULL） */
+        val MIGRATION_8_9 = object : androidx.room.migration.Migration(8, 9) {
+            override fun migrate(connection: androidx.sqlite.SQLiteConnection) {
+                connection.execSQL("ALTER TABLE cat_diary ADD COLUMN note TEXT")
+            }
+        }
+
         /**
          * 正式迁移注册中心（R-06）：
          * Release 构建禁止破坏性重建（fallback 仅 Debug 允许），任何 schema 变更必须在
@@ -76,6 +83,7 @@ abstract class GlimDatabase : RoomDatabase() {
             MIGRATION_5_6,
             MIGRATION_6_7,
             MIGRATION_7_8,
+            MIGRATION_8_9,
         )
     }
 }

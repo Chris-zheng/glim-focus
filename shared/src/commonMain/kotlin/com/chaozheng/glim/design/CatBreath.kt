@@ -114,3 +114,28 @@ fun Modifier.catBreath(spec: BreathSpec): Modifier {
         scaleY = scale
     }
 }
+
+/**
+ * 呼吸缩放值，供 **Canvas 绘制**使用。
+ *
+ * 为什么不直接用 [catBreath]：`graphicsLayer` 会把内容渲染进一张透明离屏层，
+ * 层里没有纸色，`BlendMode.Multiply` 就等于对着透明底叠底 —— 白底不会被吃掉，
+ * 首页会出现一块明显的浅色矩形（真机实测）。把缩放放进 DrawScope 里，
+ * 正片叠底仍作用于屏幕上的纸色，白底才会真正消失。
+ */
+@Composable
+fun rememberCatBreathScale(scene: BreathScene): Float {
+    val spec = breathSpecFor(scene)
+    val amplitude = MotionPolicy.breathAmplitude(spec.amplitude, LocalReduceMotion.current)
+    val transition = rememberInfiniteTransition(label = "catBreathDraw")
+    val scale by transition.animateFloat(
+        initialValue = 1f,
+        targetValue = 1f + amplitude,
+        animationSpec = infiniteRepeatable(
+            animation = tween(spec.halfCycleMs.toInt(), easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "catBreathDrawScale",
+    )
+    return scale
+}

@@ -34,11 +34,11 @@ import com.chaozheng.glim.ui.diary.DiaryScreen
 import com.chaozheng.glim.ui.focus.FocusScreen
 import com.chaozheng.glim.ui.home.GuideOverlay
 import com.chaozheng.glim.ui.home.HomeScreen
-import com.chaozheng.glim.ui.home.KEY_ONBOARDING_DONE
 import com.chaozheng.glim.ui.home.KEY_SPLASH_LAST_DAY
 import com.chaozheng.glim.ui.home.SplashLayer
 import com.chaozheng.glim.ui.home.shouldShowSplash
 import com.chaozheng.glim.ui.home.isOnboardingDone
+import com.chaozheng.glim.ui.home.completeOnboarding
 import com.chaozheng.glim.ui.stats.AchievementScreen
 import com.chaozheng.glim.util.KEY_APP_LANG
 import com.chaozheng.glim.util.applyAppLanguage
@@ -76,8 +76,9 @@ fun App() {
             val loggedIn by authRepository.sessionStatus.collectAsState(initial = false)
 
             var showFocus by remember { mutableStateOf(false) }
-    // D2 一键「和上次一样」的预填：只影响进专注页时选中的意图与时长
     var focusPrefill by remember { mutableStateOf<FocusPrefill?>(null) }
+    var focusAutoStart by remember { mutableStateOf(false) }
+    var focusStartSource by remember { mutableStateOf("setup") }
             var showAccount by remember { mutableStateOf(false) }
             var showStats by remember { mutableStateOf(false) }
             var showDiary by remember { mutableStateOf(false) }
@@ -109,8 +110,11 @@ fun App() {
             LaunchedEffect(Unit) {
                 analyticsSetEnabled(prefsGetString("analytics_enabled") != "0")
                 analyticsInit()
-                analyticsTrack(AnalyticsEvents.APP_LAUNCH)
                 isFirstLaunch = InstallDay.ensure()
+                analyticsTrack(
+                    AnalyticsEvents.APP_LAUNCH,
+                    mapOf("first_launch" to isFirstLaunch, "days_since_install" to InstallDay.dayCount()),
+                )
                 LastSeenDay.touch()
 
                 // 购买通道（T2）：启动就 configure 并拉一次权益/价格。
@@ -158,9 +162,7 @@ fun App() {
             // 首次引导（v1.0）：未完成时启动即景后显示；跳过或首轮专注完成即标记完成
             var showGuide by remember { mutableStateOf(isOnboardingDone().not()) }
             val markOnboardingDone: () -> Unit = {
-                if (!isOnboardingDone()) {
-                    prefsSetString(KEY_ONBOARDING_DONE, "1")
-                }
+                completeOnboarding("guide_skip")
                 showGuide = false
             }
 
@@ -178,6 +180,8 @@ fun App() {
                         if (!sessionInProgress) {
                             showFocus = false
                             focusPrefill = null
+                            focusAutoStart = false
+                            focusStartSource = "setup"
                         }
                     }
                     showStats -> showStats = false
@@ -208,18 +212,29 @@ fun App() {
                         letterRepository = letterRepository,
                         firstRun = !isOnboardingDone(),
                         prefill = focusPrefill,
+                        autoStart = focusAutoStart,
+                        startSource = focusStartSource,
                         isLoggedIn = loggedIn,
                         onRequestLogin = {
                             showFocus = false
+                            focusAutoStart = false
+                            focusStartSource = "setup"
                             showAccount = true
                         },
                         onOpenSkins = {
                             showFocus = false
+                            focusAutoStart = false
+                            focusStartSource = "setup"
                             showStats = true
                         },
                         onFinish = {
                             showFocus = false
                             focusPrefill = null
+                            focusAutoStart = false
+                            focusStartSource = "setup"
+                            // 首轮专注完成会在 FocusScreen 里置位 onboarding_done；
+                            // 回到首页时重新读一次，避免引导卡再次盖上来。
+                            showGuide = !isOnboardingDone()
                         },
                     )
 
@@ -237,6 +252,8 @@ fun App() {
                         focusRepository = focusRepository,
                         skinRepository = skinRepository,
                         catRepository = catRepository,
+                        diaryRepository = diaryRepository,
+                        letterRepository = letterRepository,
                         onBack = { showStats = false },
                     )
 
@@ -267,13 +284,25 @@ fun App() {
                                 letterRepository = letterRepository,
                             ).ensureFirstLetter(com.chaozheng.glim.util.contentLanguage())
                         },
-                        onStartFocus = {
+                        // 首页主按钮短按：用上次的意图+时长直接开始（首轮 5 分钟）
+                        onQuickStart = {
                             focusPrefill = null
+                            focusAutoStart = true
+                            focusStartSource = "home_quick"
                             showFocus = true
                         },
-                        // D2 一键「和上次一样」：预填意图与时长后仍走同一条开始专注路径
+                        // 首页「调整时长」：进设置页，不自动开始
+                        onStartFocus = {
+                            focusPrefill = null
+                            focusAutoStart = false
+                            focusStartSource = "setup"
+                            showFocus = true
+                        },
+                        // D2 一键「和上次一样」：预填后直接开始
                         onStartFocusLikeLast = { prefill ->
                             focusPrefill = prefill
+                            focusAutoStart = true
+                            focusStartSource = "d2_repeat"
                             showFocus = true
                         },
                         onOpenStats = { showStats = true },
@@ -305,6 +334,9 @@ fun App() {
                         skinId = cat?.currentSkinId ?: com.chaozheng.glim.model.SkinIds.MAINE_COON,
                         onStart = {
                             showGuide = false
+                            focusPrefill = null
+                            focusAutoStart = true
+                            focusStartSource = "guide"
                             showFocus = true
                         },
                         onSkip = markOnboardingDone,

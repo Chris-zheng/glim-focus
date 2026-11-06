@@ -35,6 +35,10 @@ data class FocusResult(
     val isFirstFocus: Boolean = false,   // 首次专注完成 → 触发睁眼时刻
     val interrupted: Boolean = false,    // 被见证：离开超时结算
     val interruptedToday: Int = 0,       // 当日中断次数（≥3 → 蹭手）
+    /** 本次猫写下的那句话（已落进日记）；结算页与分享卡用它，而不是通用标语 */
+    val sentence: String? = null,
+    /** 这句话对应的日记日期（yyyy-MM-dd）；用户给今天留言时用它定位 */
+    val diaryDate: String? = null,
 )
 
 /** 自由正计时判定为"完成"的最低时长（秒）。调整此值即可整体收紧/放宽成长与仪式门槛。 */
@@ -118,14 +122,19 @@ class FocusSessionManager(
             isRecord = isRecord,
             lang = lang,
         )
+        val diaryDate = todayDateString()
         if (sentence != null) {
+            // 同一天第二次专注会覆盖 sentence，但必须保留用户自己写的 note ——
+            // 用户的那句话不能被猫的下一句话冲掉。
+            val existingNote = diaryRepository.byDate(diaryDate)?.note
             diaryRepository.upsert(
                 com.chaozheng.glim.model.CatDiaryEntity(
-                    id = todayDateString(),
-                    date = todayDateString(),
+                    id = diaryDate,
+                    date = diaryDate,
                     sentence = sentence,
                     sessionId = sessionId,
                     updatedAt = endedAt,
+                    note = existingNote,
                 )
             )
         }
@@ -189,6 +198,8 @@ class FocusSessionManager(
             isFirstFocus = isFirstFocus,
             interrupted = interrupted,
             interruptedToday = interruptedToday,
+            sentence = sentence,
+            diaryDate = if (sentence != null) diaryDate else null,
         )
     }
 

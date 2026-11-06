@@ -5,7 +5,7 @@ import com.chaozheng.glim.data.DiaryRepository
 import com.chaozheng.glim.data.FocusRepository
 import com.chaozheng.glim.domain.pro.Entitlements
 import com.chaozheng.glim.domain.widget.WidgetSnapshot
-import com.chaozheng.glim.domain.widget.syncWidgetSnapshot
+import com.chaozheng.glim.domain.widget.syncWidget
 import com.chaozheng.glim.domain.widget.widgetSnapshotFor
 import com.chaozheng.glim.model.SkinCatalog
 import com.chaozheng.glim.util.nowMillis
@@ -47,7 +47,12 @@ class FocusRecordEditor(
         return true
     }
 
-    /** 软删除：保留 tombstone 供未来同步使用；日记只删由这条会话生成的那一条。 */
+    /**
+     * 软删除：保留 tombstone 供未来同步使用。
+     *
+     * 日记只清掉由这条会话生成的那一句；用户自己写的话留着
+     * （见 [com.chaozheng.glim.data.DiaryRepository.forgetSession]）。
+     */
     suspend fun deleteSession(id: String): Boolean {
         val original = focusRepository.byId(id) ?: return false
         focusRepository.recordSession(
@@ -56,7 +61,7 @@ class FocusRecordEditor(
                 updatedAt = nowMillis(),
             )
         )
-        diaryRepository.deleteBySessionId(id)
+        diaryRepository.forgetSession(id)
         recomputeDerivedState()
         return true
     }
@@ -82,7 +87,7 @@ class FocusRecordEditor(
 
         // 小组件可能正显示“今天的分钟数/形态”，改删后必须同步，否则桌面比 App 慢一拍
         val now = nowMillis()
-        syncWidgetSnapshot(
+        syncWidget(
             widgetSnapshotFor(
                 WidgetSnapshot(
                     todayMinutes = (focusRepository.todaySeconds(startOfTodayMillis()) / 60).toInt(),
@@ -93,6 +98,7 @@ class FocusRecordEditor(
                     activeDays = focusRepository.activeDays(),
                     lastUpdatedMillis = now,
                     snapshotEpochDay = todayEpochDay(),
+                    skinId = updated.currentSkinId,
                 ),
                 isPro = isPro(),
             )

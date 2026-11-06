@@ -286,6 +286,14 @@ jobs:
         if: needs.changes.outputs.code == 'true'
         run: python3 tools/check_widget_strings.py
 
+      # 猫咪美术映射：同一只猫在 SkinArt.kt 里写了两遍（DrawableResource 给应用，
+      # 文件名字符串给小组件 —— 后者只能走 Res.readBytes(path)）。两份漂移同样
+      # 不会编译失败，症状是桌面上的猫和应用里的不是同一只。理由同上：
+      # 小组件在 PR 阶段不会被构建，更不会被渲染。
+      - name: Check skin art mapping
+        if: needs.changes.outputs.code == 'true'
+        run: python3 tools/check_skin_art.py
+
       # 共享层 iOS 目标：捕获 Room KMP 构造器、Kotlin/Native opt-in、
       # ObjC 扩展属性导入等只在 iOS 编译期暴露的错误
       - name: Compile shared (iOS simulator target)

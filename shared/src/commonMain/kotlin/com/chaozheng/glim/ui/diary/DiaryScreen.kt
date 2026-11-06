@@ -35,6 +35,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.window.Dialog
 import com.chaozheng.glim.domain.focus.FocusRecordEditor
+import com.chaozheng.glim.domain.focus.SessionEditRules
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -103,6 +104,7 @@ import com.chaozheng.glim.shared.generated.resources.session_edit_title
 import com.chaozheng.glim.shared.generated.resources.session_edit_planned
 import com.chaozheng.glim.shared.generated.resources.session_edit_minutes
 import com.chaozheng.glim.shared.generated.resources.session_edit_growth_hint
+import com.chaozheng.glim.shared.generated.resources.session_edit_loses_completion
 import com.chaozheng.glim.shared.generated.resources.session_edit_save
 import com.chaozheng.glim.shared.generated.resources.session_edit_cancel
 import com.chaozheng.glim.shared.generated.resources.session_edit_delete
@@ -212,7 +214,11 @@ fun DiaryScreen(
 
         // 激活漏斗：打开日记 = 第一次“回看它写了什么”的机会
         val first = ActivationStore.markFirstDiaryView()
-        val props = mapOf("first" to first, "has_letter" to (latestLetter != null)) +
+        // has_letter 必须问库，不能看 latestLetter：那是 collectAsState(initial = emptyList())
+        // 的初值，这个 effect 跑在首帧、Room 还没发出第一次数据的时候 ——
+        // 读它的结果是所有人都 has_letter=false，漏斗上永远看不到"有信可读的人回看得更多"。
+        val hasLetter = letterRepository.hasAny()
+        val props = mapOf("first" to first, "has_letter" to hasLetter) +
             ActivationStore.commonProps()
         analyticsTrack(AnalyticsEvents.DIARY_VIEW, props)
         if (first) analyticsTrack(AnalyticsEvents.FIRST_DIARY_VIEW, props)
@@ -536,6 +542,10 @@ private fun SessionEditDialog(
     var confirmingDelete by remember(session.id) { mutableStateOf(false) }
     val parsed = minutes.toLongOrNull()
     val canSave = parsed != null && parsed > 0
+    // 改短可能让这一条整条掉出"完成"，减掉的是它全部的分钟而不是改掉的那几分钟。
+    // 不提前说，用户保存完看到猫变小只会以为是 bug。
+    val losesCompletion = parsed != null &&
+        SessionEditRules.losesCompletion(session, parsed * 60L)
 
     Dialog(onDismissRequest = onDismiss) {
         CozyCard(
@@ -603,6 +613,17 @@ private fun SessionEditDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = GlimColors.InkMuted,
                 )
+                if (losesCompletion) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(
+                            Res.string.session_edit_loses_completion,
+                            (session.actualSeconds / 60).toInt(),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = GlimColors.AccentInk,
+                    )
+                }
                 Spacer(Modifier.height(12.dp))
 
                 if (confirmingDelete) {

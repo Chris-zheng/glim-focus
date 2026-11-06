@@ -19,12 +19,6 @@
 /* 中尺寸：还没有任何专注记录时的落款。不催促、不设目标 */
 "widget.medium.unhurried" = "温和专注，不疾不徐";
 
-/* 中尺寸：右栏标题。猫每次专注后会写一句话，这里是那句话的抬头 */
-"widget.medium.journalTitle" = "今日猫咪手账";
-
-/* 中尺寸：右栏底部。刻意写得很轻，不是行动号召 */
-"widget.medium.open" = "打开 Glim 继续相伴 ›";
-
 /* 小组件库里那一条 */
 "widget.gallery.name" = "微光猫";
 "widget.gallery.description" = "静静陪伴在你桌面的水彩小猫，记录每一步温柔时光。";

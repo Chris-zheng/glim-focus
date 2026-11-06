@@ -2,6 +2,7 @@ package com.chaozheng.glim
 
 import com.chaozheng.glim.domain.widget.WidgetSnapshot
 import com.chaozheng.glim.domain.widget.widgetSnapshotFor
+import com.chaozheng.glim.model.SkinIds
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -24,6 +25,7 @@ class WidgetEntitlementTest {
         todaySentence = "它在门口坐了一会儿。",
         activeDays = 12,
         lastUpdatedMillis = 1_760_000_000_000L,
+        skinId = SkinIds.PHOENIX,
     )
 
     @Test
@@ -33,6 +35,7 @@ class WidgetEntitlementTest {
         assertEquals(48, out.todayMinutes)
         assertEquals("小满", out.catName)
         assertEquals(12, out.activeDays)
+        assertEquals(SkinIds.PHOENIX, out.skinId)
     }
 
     @Test
@@ -44,6 +47,9 @@ class WidgetEntitlementTest {
         assertEquals("", out.todaySentence)
         assertEquals(0, out.activeDays)
         assertEquals(0L, out.lastUpdatedMillis)
+        // 穿的是哪款皮肤同样是真实数据：它决定桌面上画哪只猫。
+        // 漏了这一条，退款的人桌面上还留着他那只凤凰。
+        assertEquals(SkinIds.MAINE_COON, out.skinId)
     }
 
     @Test
@@ -61,5 +67,8 @@ class WidgetEntitlementTest {
     fun 默认构造是锁着的() {
         // 共享容器被清空 / 首次安装读不到值时，缺省必须是"锁着"，不能默认放行
         assertFalse(WidgetSnapshot().unlocked)
+        // 皮肤的缺省也必须是本体形态：读不到值时画默认缅因猫，
+        // 而不是随便落到某一款没解锁的皮肤上
+        assertEquals(SkinIds.MAINE_COON, WidgetSnapshot().skinId)
     }
 }

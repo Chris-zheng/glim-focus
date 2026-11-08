@@ -91,6 +91,7 @@ import com.chaozheng.glim.design.readableWidth
 import com.chaozheng.glim.design.GlimIcons
 import com.chaozheng.glim.design.PawPrintIcon
 import com.chaozheng.glim.domain.focus.defaultPlannedSeconds
+import com.chaozheng.glim.domain.focus.durationOptionMinutes
 import com.chaozheng.glim.domain.focus.FocusResult
 import com.chaozheng.glim.domain.focus.FocusSessionManager
 import com.chaozheng.glim.domain.focus.FocusTimer
@@ -209,8 +210,6 @@ internal fun tapOutcome(
     )
 }
 
-/** 可选时长（分钟）；"自由"= 0 → 正计时。唯一来源在 domain/focus/FocusDurations.kt */
-private val durationOptionsMinutes = com.chaozheng.glim.domain.focus.SELECTABLE_DURATION_MINUTES
 
 @Composable
 fun FocusScreen(
@@ -266,6 +265,9 @@ fun FocusScreen(
     var durationResolved by remember {
         mutableStateOf(firstRun || prefill != null || prefPlannedSeconds != null)
     }
+    // 时长档位按**进页时**生效的那个值补档（见 durationOptionMinutes），之后不跟着用户点选变。
+    // 跟着变的话，补出来的那一档会在他切走的瞬间从列表里消失 —— 列表抖一下，而且他再也回不去。
+    var durationOptionSeconds by remember { mutableStateOf(plannedSeconds) }
     LaunchedEffect(Unit) {
         if (!durationResolved) {
             plannedSeconds = defaultPlannedSeconds(
@@ -274,6 +276,7 @@ fun FocusScreen(
                 prefSeconds = null,
                 lastSessionSeconds = focusRepository.lastPlannedSeconds(),
             )
+            durationOptionSeconds = plannedSeconds
             durationResolved = true
         }
     }
@@ -443,6 +446,7 @@ fun FocusScreen(
             selectedIntentId = intentId,
             onIntentSelected = { intentId = it },
             selectedPlannedSeconds = plannedSeconds,
+            durationOptionSeconds = durationOptionSeconds,
             onDurationSelected = { plannedSeconds = it },
             pawGuide = !pawGuideShown,
             onPawGuideDone = markPawGuideDone,
@@ -620,6 +624,8 @@ private fun SetupContent(
     selectedIntentId: String?,
     onIntentSelected: (String) -> Unit,
     selectedPlannedSeconds: Long,
+    /** 补档依据：进页时生效的时长，不随点选变化 */
+    durationOptionSeconds: Long,
     onDurationSelected: (Long) -> Unit,
     pawGuide: Boolean,
     onPawGuideDone: () -> Unit,
@@ -747,8 +753,11 @@ private fun SetupContent(
             }
             Spacer(Modifier.height(20.dp))
 
+            // 首轮仍然**推荐** 5 分钟（"陪它坐五分钟"叙事锚点），但不再把时长选择整段藏掉：
+            // 到得了这个页面，说明用户走的是首页的「调整时长」或猫言那一跳 ——
+            // 他是明确开口要挑时长的，摆一句"第一轮，就五分钟。"然后什么都不给，是一条死路。
+            // 首页主按钮「开始专注」仍然一键直开、不经过这里，摩擦没有变。
             if (firstRun) {
-                // 首轮固定 5 分钟（"陪它坐五分钟"叙事锚点，无选择摩擦，完成率最高）
                 Text(
                     text = stringResource(Res.string.first_run_hint),
                     style = MaterialTheme.typography.titleSmall,
@@ -760,21 +769,21 @@ private fun SetupContent(
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                 )
-                Spacer(Modifier.height(10.dp))
-                FadingScrollRow {
-                    durationOptionsMinutes.forEach { minutes ->
-                        DurationPill(
-                            text = "$minutes",
-                            selected = plannedSecondsOf(minutes) == selectedPlannedSeconds,
-                            onClick = { onDurationSelected(plannedSecondsOf(minutes)) },
-                        )
-                    }
+            }
+            Spacer(Modifier.height(10.dp))
+            FadingScrollRow {
+                durationOptionMinutes(durationOptionSeconds).forEach { minutes ->
                     DurationPill(
-                        text = stringResource(Res.string.focus_free),
-                        selected = selectedPlannedSeconds == 0L,
-                        onClick = { onDurationSelected(0L) },
+                        text = "$minutes",
+                        selected = plannedSecondsOf(minutes) == selectedPlannedSeconds,
+                        onClick = { onDurationSelected(plannedSecondsOf(minutes)) },
                     )
                 }
+                DurationPill(
+                    text = stringResource(Res.string.focus_free),
+                    selected = selectedPlannedSeconds == 0L,
+                    onClick = { onDurationSelected(0L) },
+                )
             }
             Spacer(Modifier.height(24.dp))
 

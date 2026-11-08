@@ -92,13 +92,21 @@ LETTER = {
  "zh": "又到周日了。\n\n这周你来了 14 次。\n这周最久的一次专注，你坐了 60 分钟。我一直趴在旁边。\n昨天有只鸟停在窗外，我看了很久，它飞走了。\n\n你慢慢来。\n—— 胡椒",
  "en": "It's Sunday again.\n\nYou came by 14 times this week.\nYour longest session this week — 60 minutes. I stayed right beside you.\nA bird landed outside yesterday. I watched a long time. Then it left.\n\nTake your time.\n—— Pepper",
 }
-ws = today - datetime.timedelta(days=today.weekday() + 7)
-cur.execute("INSERT INTO cat_letter (id, weekStart, content, updatedAt)"
-            " VALUES (?,?,?,?)",
-            (ws.isoformat(), ws.isoformat(), LETTER[lang], now))
+# 灯下信是**每周一封**。账号跨了 8 周，就该有 8 封 ——
+# 原先只种一封，日记页顶上写的是"1 封信 / 1 letters"：既不像一个用了两个月的人，
+# 也让"往期信件"那个折叠区在截图里完全看不见。
+# （顺带躲开一个英文文案 bug：diary_book_subtitle 的 letters 没有做单复数，
+#  真有 1 封的时候会写成 "1 letters"。那是文案的问题，不该靠假数据遮住，
+#  这里只是把演示账号做对 —— bug 另说。）
+WEEKS = 8
+for w in range(WEEKS):
+    ws = today - datetime.timedelta(days=today.weekday() + 7 * (w + 1))
+    cur.execute("INSERT INTO cat_letter (id, weekStart, content, updatedAt)"
+                " VALUES (?,?,?,?)",
+                (ws.isoformat(), ws.isoformat(), LETTER[lang], now - w * 7 * DAY))
 
 con.commit()
 cur.execute("SELECT COUNT(*), SUM(actualSeconds)/3600 FROM focus_sessions")
 n, hrs = cur.fetchone()
-print(f"  会话 {n} 次 · 累计 {hrs} 小时 · 完成 {total_completed_min} 分钟 · 皮肤 7/12 · 语言 {lang}")
+print(f"  会话 {n} 次 · 累计 {hrs} 小时 · 完成 {total_completed_min} 分钟 · 皮肤 7/12 · 灯下信 {WEEKS} 封 · 语言 {lang}")
 con.close()

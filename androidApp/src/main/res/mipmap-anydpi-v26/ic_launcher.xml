@@ -1,12 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  背景层承载完整构图，前景层留空。
-  原因：本图标是连续光晕渐变，硬 alpha 拆分会在环内留下灰绿残影与硬边
-  （实测抠图后环内区域被误判为前景）。整幅放背景层可保证遮罩后
-  与设计稿完全一致，代价是没有视差动效 —— 这是可接受的取舍。
-  构图已验证：主体半径占画布 65.8%，圆形遮罩(66.7%)下不被裁切。
+  正常的前景/背景分层：背景是满幅平涂纸色，前景是猫 + 笔尖负形 + 星芒。
+  （换图标之前这里是「整幅放背景层、前景留空」—— 那是旧图标的连续光晕渐变
+  逼出来的取舍：硬 alpha 拆分会在环内留下灰绿残影与硬边。新图标是平涂矢量，
+  抠得干净，于是把分层和视差动效一起拿回来了。）
+
+  前景层的尺寸不是手调的，是 tools/make_app_icons.py 算的：母图主体最远点
+  落在画布半边的 71.5%，圆形遮罩只留到 66.7%，照原大小放进去尾巴尖会被削。
+  脚本按**最小包围圆**（不是 bbox 中心 —— 尾巴在左、脸在右，bbox 中心会偏，
+  按它缩要多缩 7 个点）定心缩放到 66.0%，并在导出后复验最远半径。
+
+  monochrome 是 Android 13+ 的主题图标层：整只猫压成纯白，项圈一并并进去
+  （主题图标只有一个颜色），笔尖负形仍然真的透空。
 -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@mipmap/ic_launcher_bg" />
     <foreground android:drawable="@mipmap/ic_launcher_fg" />
+    <monochrome android:drawable="@mipmap/ic_launcher_monochrome" />
 </adaptive-icon>

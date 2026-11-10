@@ -1,5 +1,18 @@
 # Glim Focus · Changelog
 
+## 未发布 · 商店与工具链收口（2026-11-11）
+
+- **Play 商店列表图标**：`tools/make_app_icons.py` 现在多导 `store-icon-512.png`，
+  产物落在 `artwork/store/play-icon-512.png`（512²、RGB、全不透明、直角）。
+  这张图**不在安装包里**，要在 Play Console → 商店设置单独上传 —— 换图标时最容易漏。
+- **iOS 商店语言声明**：`Info.plist` 补 `CFBundleLocalizations = [en, zh-Hans]`。
+  在此之前商店页的「语言」栏只列英语，中文用户会以为这个 App 没有中文。
+  要等下一个上传的包才会生效；`.lproj` 仍是真正提供译文的资源。
+- **六个工具的 Windows 崩溃**：`check_skin_art` / `check_billing_ids` / `check_widget_strings` /
+  `check_xcode_signing` / `content_audit/audit` / `make_app_icons` 会打印中文或 `✓`，
+  在 cp1252 控制台上 `UnicodeEncodeError` 直接退出 1 —— 本地跑守卫脚本全是"失败"，
+  CI（ubuntu）却一直绿。统一在入口把 stdout/stderr 重设为 UTF-8，与 `check_aab_version.py` 一致。
+
 ## 未发布 · 桌面名按语言分（2026-11-10）
 
 - 桌面显示名不再两端两语都是 `Glim Focus`：**中文设备 `微光猫`、英文设备 `Glim Focus`**，

@@ -27,6 +27,11 @@ from dataclasses import dataclass, asdict
 from pathlib import Path
 from typing import Iterable
 
+# Windows 控制台默认 cp1252：打印中文会 UnicodeEncodeError 直接退出 1
+# （CI 在 ubuntu 上无感，只有本地会踩）。与 tools/check_aab_version.py 的处理一致。
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 ROOT = Path(__file__).resolve().parents[2]
 AUDIT_DIR = ROOT / "tools" / "content_audit"
 OUT_DIR = ROOT / "build" / "content-audit"

@@ -3,7 +3,7 @@ package com.chaozheng.glim.domain.focus
 /**
  * 专注设置页可选的固定时长（分钟）。"自由"= 0 → 正计时，不在此列。
  *
- * 首轮的 5 分钟**不在其中**：首轮不展示时长选项，之后的设置页只有这五档。
+ * 首轮的 5 分钟**不在其中**：它是首轮的推荐值，由 [durationOptionMinutes] 按当前值补档。
  * 任何要"预填一个时长"的地方（例如 D2 一键「和上次一样」）都必须落在这张表里，
  * 否则设置页会出现一个没有被选中的时长 —— 屏幕上看不到，点开始却会用它。
  */
@@ -35,6 +35,31 @@ fun defaultPlannedSeconds(
     prefSeconds != null && prefSeconds >= 0 -> prefSeconds
     lastSessionSeconds != null && lastSessionSeconds >= 0 -> lastSessionSeconds
     else -> FIRST_RUN_PLANNED_SECONDS
+}
+
+/**
+ * 设置页要摆出来的时长档位（分钟）：常规五档，外加**当前真正生效的那一档**（如果它不在五档里）。
+ *
+ * 为什么不是一张固定表 —— 这个文件开头记着的那个坑，在三个地方都会踩到：
+ *
+ * 1. **首轮**。默认 5 分钟，原先首轮干脆把时长选择整段藏掉（"零摩擦、完成率最高"）。
+ *    可首页的「调整时长」是用户**明确开口要挑时长**，点进来只有一句"第一轮，就五分钟。"、
+ *    一个档位都没有 —— 那是死路，不是零摩擦。
+ * 2. **跳过引导、又从没专注过**。`firstRun` 已经是 false，[defaultPlannedSeconds] 仍然给 5 分钟，
+ *    于是页面摆出五档、**一个都不亮**，真正会走表的 5 分钟不在屏幕上。
+ * 3. **老版本留下的时长**（比如库里最后一条是 30 分钟）。同样是摆五档、一个不亮。
+ *
+ * 三种都是同一个病：**摆出来的档位里没有当前值**。所以这里不按"是不是首轮"分叉，
+ * 直接按当前值补档 —— 屏幕上永远有一个亮着的胶囊，而它就是点"开始"会用的那个数字。
+ *
+ * 自由计时（0）不在此列：它在设置页有自己的"自由"胶囊。
+ * 非整分钟的脏数据也不补 —— 补出来的胶囊标不出一个诚实的数字。
+ */
+fun durationOptionMinutes(plannedSeconds: Long): List<Long> {
+    if (plannedSeconds <= 0L || plannedSeconds % 60L != 0L) return SELECTABLE_DURATION_MINUTES
+    val minutes = plannedSeconds / 60L
+    if (minutes in SELECTABLE_DURATION_MINUTES) return SELECTABLE_DURATION_MINUTES
+    return (SELECTABLE_DURATION_MINUTES + minutes).sorted()
 }
 
 /** 这个计划时长能否在设置页里被选中（整分钟且在 [SELECTABLE_DURATION_MINUTES] 内） */

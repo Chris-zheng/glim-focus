@@ -1,9 +1,12 @@
 package com.chaozheng.glim
 
 import com.chaozheng.glim.domain.focus.FIRST_RUN_PLANNED_SECONDS
+import com.chaozheng.glim.domain.focus.SELECTABLE_DURATION_MINUTES
 import com.chaozheng.glim.domain.focus.defaultPlannedSeconds
+import com.chaozheng.glim.domain.focus.durationOptionMinutes
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * 设置页默认时长。
@@ -126,5 +129,62 @@ class FocusDefaultDurationTest {
                 lastSessionSeconds = -1L,
             ),
         )
+    }
+
+    @Test
+    fun `档位表里一定有当前生效的时长_否则屏幕上没有一个被选中`() {
+        // FocusDurations.kt 开头记着这个坑：生效的时长不在档位表里，
+        // 五个胶囊一个都不亮，用户看不到真正会用的数字，点开始却按它走表。
+        // 三条真实路径都会落到这里 —— 首轮（5 分钟）、跳过引导又没专注过（也是 5 分钟）、
+        // 老版本留下的 30 分钟。
+        for (seconds in listOf(FIRST_RUN_PLANNED_SECONDS, 30L * 60, 25L * 60, 90L * 60)) {
+            assertTrue(
+                seconds / 60 in durationOptionMinutes(seconds),
+                "$seconds 秒不在档位表 ${durationOptionMinutes(seconds)} 里",
+            )
+        }
+    }
+
+    @Test
+    fun `首轮的 5 分钟补在最前面_常规五档一个不少`() {
+        val options = durationOptionMinutes(FIRST_RUN_PLANNED_SECONDS)
+        assertEquals(listOf(5L) + SELECTABLE_DURATION_MINUTES, options)
+    }
+
+    @Test
+    fun `老版本的 30 分钟补在 25 和 45 之间_不是甩到末尾`() {
+        // 顺序乱了用户得满列表找，而档位行是横向滚动的，补在末尾等于看不见
+        assertEquals(listOf(15L, 25L, 30L, 45L, 60L, 90L), durationOptionMinutes(30L * 60))
+    }
+
+    @Test
+    fun `当前值本来就在五档里就不补_不出现重复胶囊`() {
+        assertEquals(SELECTABLE_DURATION_MINUTES, durationOptionMinutes(25L * 60))
+    }
+
+    @Test
+    fun `自由计时与脏数据不补档_它们标不出一个诚实的数字`() {
+        // 自由计时在设置页有自己的"自由"胶囊
+        assertEquals(SELECTABLE_DURATION_MINUTES, durationOptionMinutes(0L))
+        assertEquals(SELECTABLE_DURATION_MINUTES, durationOptionMinutes(-60L))
+        // 非整分钟：补出来的胶囊写不出一个对得上的数字
+        assertEquals(SELECTABLE_DURATION_MINUTES, durationOptionMinutes(90L))
+    }
+
+    @Test
+    fun `默认时长在任何入口下都是可选中的`() {
+        // defaultPlannedSeconds 的每条分支都要能在设置页上被看见
+        val cases = listOf(
+            defaultPlannedSeconds(true, null, null, null),            // 首轮
+            defaultPlannedSeconds(false, null, null, null),           // 跳过引导、没专注过
+            defaultPlannedSeconds(false, null, null, 30L * 60),       // 老版本的 30 分钟
+            defaultPlannedSeconds(false, null, 25L * 60, null),       // prefs 记着 25
+        )
+        for (planned in cases) {
+            assertTrue(
+                planned / 60 in durationOptionMinutes(planned),
+                "默认时长 ${planned / 60} 分钟不在档位表 ${durationOptionMinutes(planned)} 里",
+            )
+        }
     }
 }

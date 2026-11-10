@@ -91,6 +91,8 @@ import com.chaozheng.glim.design.readableWidth
 import com.chaozheng.glim.design.GlimIcons
 import com.chaozheng.glim.design.PawPrintIcon
 import com.chaozheng.glim.domain.focus.defaultPlannedSeconds
+import com.chaozheng.glim.domain.focus.FIRST_RUN_PLANNED_SECONDS
+import com.chaozheng.glim.domain.focus.durationOptionMinutes
 import com.chaozheng.glim.domain.focus.FocusResult
 import com.chaozheng.glim.domain.focus.FocusSessionManager
 import com.chaozheng.glim.domain.focus.FocusTimer
@@ -209,8 +211,6 @@ internal fun tapOutcome(
     )
 }
 
-/** 可选时长（分钟）；"自由"= 0 → 正计时。唯一来源在 domain/focus/FocusDurations.kt */
-private val durationOptionsMinutes = com.chaozheng.glim.domain.focus.SELECTABLE_DURATION_MINUTES
 
 @Composable
 fun FocusScreen(
@@ -248,35 +248,21 @@ fun FocusScreen(
     var phase by remember { mutableStateOf(FocusPhase.SETUP) }
     // 预填优先于"上次的意图记忆"：D2 的整条价值就是不用再选一遍
     var intentId by remember { mutableStateOf<String?>(prefill?.intentId) }
-    // 默认时长：规则在 defaultPlannedSeconds（纯函数，可单测）。
-    // 首页短按会跳过设置页直接开始，所以"上次时长"必须持久化，否则一键开始永远退回默认值。
-    val prefPlannedSeconds = prefsGetString(KEY_LAST_PLANNED_SECONDS)?.toLongOrNull()
-    // prefs 为空时还要问库（那个键是本版本才加的，老用户一律为空），
-    // 所以这里先给一个不看库的答案，库答复之前 autoStart 不许开表。
-    var plannedSeconds by remember {
-        mutableStateOf(
-            defaultPlannedSeconds(
-                firstRun = firstRun,
-                prefillSeconds = prefill?.plannedSeconds,
-                prefSeconds = prefPlannedSeconds,
-                lastSessionSeconds = null,
-            )
-        )
-    }
-    var durationResolved by remember {
-        mutableStateOf(firstRun || prefill != null || prefPlannedSeconds != null)
-    }
-    LaunchedEffect(Unit) {
-        if (!durationResolved) {
-            plannedSeconds = defaultPlannedSeconds(
-                firstRun = false,
-                prefillSeconds = null,
-                prefSeconds = null,
-                lastSessionSeconds = focusRepository.lastPlannedSeconds(),
-            )
-            durationResolved = true
-        }
-    }
+    // 进页时生效的时长。解析规则与首页主按钮**共用同一个挂件** —— 两处各写一遍的话，
+    // 迟早有一处忘了"prefs 为空要回头问库"，于是按钮上印着 5 分钟、进来却从 25:00 走表。
+    // null = 还在问库；这一会儿 autoStart 不许开表，否则会按一个还没定的数字起跑。
+    val resolvedPlannedSeconds = rememberPlannedSeconds(
+        focusRepository = focusRepository,
+        firstRun = firstRun,
+        prefillSeconds = prefill?.plannedSeconds,
+    )
+    val durationResolved = resolvedPlannedSeconds != null
+    // 用户在设置页点过的档位优先；没点过就跟着解析结果走。
+    var pickedSeconds by remember { mutableStateOf<Long?>(null) }
+    val plannedSeconds = pickedSeconds ?: resolvedPlannedSeconds ?: FIRST_RUN_PLANNED_SECONDS
+    // 时长档位按**进页时**生效的那个值补档（见 durationOptionMinutes），不跟着用户点选变：
+    // 跟着变的话，补出来的那一档会在他切走的瞬间从列表里消失 —— 列表抖一下，而且他再也回不去。
+    val durationOptionSeconds = resolvedPlannedSeconds ?: FIRST_RUN_PLANNED_SECONDS
     var result by remember { mutableStateOf<FocusResult?>(null) }
     var showResult by remember { mutableStateOf(false) }
     var showEyeOpening by remember { mutableStateOf(false) }
@@ -443,7 +429,8 @@ fun FocusScreen(
             selectedIntentId = intentId,
             onIntentSelected = { intentId = it },
             selectedPlannedSeconds = plannedSeconds,
-            onDurationSelected = { plannedSeconds = it },
+            durationOptionSeconds = durationOptionSeconds,
+            onDurationSelected = { pickedSeconds = it },
             pawGuide = !pawGuideShown,
             onPawGuideDone = markPawGuideDone,
             onBack = onFinish,
@@ -620,6 +607,8 @@ private fun SetupContent(
     selectedIntentId: String?,
     onIntentSelected: (String) -> Unit,
     selectedPlannedSeconds: Long,
+    /** 补档依据：进页时生效的时长，不随点选变化 */
+    durationOptionSeconds: Long,
     onDurationSelected: (Long) -> Unit,
     pawGuide: Boolean,
     onPawGuideDone: () -> Unit,
@@ -747,8 +736,11 @@ private fun SetupContent(
             }
             Spacer(Modifier.height(20.dp))
 
+            // 首轮仍然**推荐** 5 分钟（"陪它坐五分钟"叙事锚点），但不再把时长选择整段藏掉：
+            // 到得了这个页面，说明用户走的是首页的「调整时长」或猫言那一跳 ——
+            // 他是明确开口要挑时长的，摆一句"第一轮，就五分钟。"然后什么都不给，是一条死路。
+            // 首页主按钮「开始专注」仍然一键直开、不经过这里，摩擦没有变。
             if (firstRun) {
-                // 首轮固定 5 分钟（"陪它坐五分钟"叙事锚点，无选择摩擦，完成率最高）
                 Text(
                     text = stringResource(Res.string.first_run_hint),
                     style = MaterialTheme.typography.titleSmall,
@@ -760,21 +752,21 @@ private fun SetupContent(
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                 )
-                Spacer(Modifier.height(10.dp))
-                FadingScrollRow {
-                    durationOptionsMinutes.forEach { minutes ->
-                        DurationPill(
-                            text = "$minutes",
-                            selected = plannedSecondsOf(minutes) == selectedPlannedSeconds,
-                            onClick = { onDurationSelected(plannedSecondsOf(minutes)) },
-                        )
-                    }
+            }
+            Spacer(Modifier.height(10.dp))
+            FadingScrollRow {
+                durationOptionMinutes(durationOptionSeconds).forEach { minutes ->
                     DurationPill(
-                        text = stringResource(Res.string.focus_free),
-                        selected = selectedPlannedSeconds == 0L,
-                        onClick = { onDurationSelected(0L) },
+                        text = "$minutes",
+                        selected = plannedSecondsOf(minutes) == selectedPlannedSeconds,
+                        onClick = { onDurationSelected(plannedSecondsOf(minutes)) },
                     )
                 }
+                DurationPill(
+                    text = stringResource(Res.string.focus_free),
+                    selected = selectedPlannedSeconds == 0L,
+                    onClick = { onDurationSelected(0L) },
+                )
             }
             Spacer(Modifier.height(24.dp))
 
@@ -1339,7 +1331,6 @@ private const val HOLD_MS = 5000L
 
 /** 爪印引导已展示标记 key */
 private const val KEY_PAW_GUIDE = "paw_guide_shown"
-private const val KEY_LAST_PLANNED_SECONDS = "last_planned_seconds"
 
 /**
  * 横向可滚动行 + 右侧渐隐。

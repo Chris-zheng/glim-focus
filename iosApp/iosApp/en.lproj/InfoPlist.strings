@@ -1,0 +1,2 @@
+/* 桌面显示名（英文设备）。CFBundleName 仍是 Glim Focus —— 那是 .app 的包名，不是桌面名。 */
+"CFBundleDisplayName" = "Glim Focus";

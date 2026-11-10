@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Glim Focus</string>
+
     <string name="widget_name_fallback">Glim cat</string>
     <string name="widget_minutes">%1$d min</string>
     <string name="widget_locked_title">Glim+</string>

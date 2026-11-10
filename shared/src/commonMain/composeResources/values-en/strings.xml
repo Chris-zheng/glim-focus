@@ -6,6 +6,8 @@
     <string name="home_today_minutes">Sat together for %1$d min today</string>
     <string name="home_sentence_empty">Sit down today, and it will write a line.</string>
     <string name="home_start_focus">Start Focus</string>
+    <string name="home_start_focus_minutes">Start Focus · %1$d min</string>
+    <string name="home_start_focus_free">Start Focus · Free</string>
     <string name="home_adjust_duration">Adjust time</string>
     <string name="settlement_note_cta">Leave a line for today</string>
     <string name="settlement_note_saved">Saved · write another</string>

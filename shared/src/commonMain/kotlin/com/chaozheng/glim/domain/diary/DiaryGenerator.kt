@@ -39,27 +39,32 @@ object DiaryGenerator {
         isRecord: Boolean,
         lang: String,
         random: Random = Random.Default,
+        // 测试用：固定时区与历史存储，才能把"某一次"输出钉成 golden。
+        // 生产调用不传，行为与之前完全一致。
+        timeZone: TimeZone = TimeZone.currentSystemDefault(),
+        historyStore: RecentPicker.HistoryStore = RecentPicker.Prefs,
     ): String? {
         val category = when {
             isFirstIntent && intentId != null -> "first_$intentId"
             !completed && !interrupted -> "incomplete"
             interrupted -> "interrupted"
             isRecord && actualSeconds >= RECORD_MIN_SECONDS -> "record_long"
-            else -> timeOfDayCategory(startedAt)
+            else -> timeOfDayCategory(startedAt, timeZone)
         }
         val main = RecentPicker.pick(
             pool = DiaryTemplates.mainPool(category, lang),
             historyKey = "diary_main_$category",
             random = random,
+            store = historyStore,
         ) ?: return null
 
         val codaPool = DiaryTemplates.codaPool(category, lang)
         val coda = if (codaPool.isNotEmpty() && random.nextFloat() < CODA_CHANCE) {
-            RecentPicker.pick(codaPool, "diary_coda_$category", random)
+            RecentPicker.pick(codaPool, "diary_coda_$category", random, historyStore)
         } else null
 
         val text = compose(main, coda, lang == "zh")
-        return fill(text, startedAt, endedAt, actualSeconds, intentId, lang)
+        return fill(text, startedAt, endedAt, actualSeconds, intentId, lang, timeZone)
     }
 
     /**
@@ -86,11 +91,12 @@ object DiaryGenerator {
         actualSeconds: Long,
         intentId: String?,
         lang: String,
+        timeZone: TimeZone = TimeZone.currentSystemDefault(),
     ): String {
-        val period = timeOfDayName(startedAt, lang)
+        val period = timeOfDayName(startedAt, lang, timeZone)
         val duration = durationText(actualSeconds, lang)
         val intent = intentName(intentId, lang)
-        val endTime = endTimeText(endedAt, lang)
+        val endTime = endTimeText(endedAt, lang, timeZone)
         return template
             .replace("{时段}", period).replace("{period}", period)
             .replace("{时长}", duration).replace("{duration}", duration)
@@ -100,8 +106,8 @@ object DiaryGenerator {
 
     // ---------------- 槽位值 ----------------
 
-    private fun timeOfDayCategory(startedAt: Long): String {
-        val h = hourOf(startedAt)
+    private fun timeOfDayCategory(startedAt: Long, timeZone: TimeZone): String {
+        val h = hourOf(startedAt, timeZone)
         return when {
             h in 5..11 -> "morning"
             h in 12..16 -> "afternoon"
@@ -110,7 +116,8 @@ object DiaryGenerator {
         }
     }
 
-    private fun timeOfDayName(startedAt: Long, lang: String): String = when (timeOfDayCategory(startedAt)) {
+    private fun timeOfDayName(startedAt: Long, lang: String, timeZone: TimeZone): String =
+        when (timeOfDayCategory(startedAt, timeZone)) {
         "morning" -> if (lang == "zh") "清晨" else "in the morning"
         "afternoon" -> if (lang == "zh") "午后" else "in the afternoon"
         "evening" -> if (lang == "zh") "傍晚" else "in the evening"
@@ -133,9 +140,9 @@ object DiaryGenerator {
     }
 
     /** 结束时刻：中文转"二十一点零七分"，英文 12 小时制 "9:07 PM" */
-    private fun endTimeText(endedAt: Long, lang: String): String {
+    private fun endTimeText(endedAt: Long, lang: String, timeZone: TimeZone): String {
         val dt = Instant.fromEpochMilliseconds(endedAt)
-            .toLocalDateTime(TimeZone.currentSystemDefault())
+            .toLocalDateTime(timeZone)
         val h = dt.hour
         val m = dt.minute
         return if (lang == "zh") {
@@ -168,7 +175,7 @@ object DiaryGenerator {
     private fun cnNumberPadded(n: Int): String =
         if (n < 10) "零" + cnNumber(n) else cnNumber(n)
 
-    private fun hourOf(epochMillis: Long): Int =
+    private fun hourOf(epochMillis: Long, timeZone: TimeZone): Int =
         Instant.fromEpochMilliseconds(epochMillis)
-            .toLocalDateTime(TimeZone.currentSystemDefault()).hour
+            .toLocalDateTime(timeZone).hour
 }

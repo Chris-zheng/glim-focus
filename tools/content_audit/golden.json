@@ -1,0 +1,53 @@
+[
+  {
+    "id": "streak-zh",
+    "text": "你已经连续 7 天没有专注了。",
+    "expect": "violation",
+    "rule": "streak"
+  },
+  {
+    "id": "guilt-zh",
+    "text": "别放弃，再坚持一下。",
+    "expect": "violation",
+    "rule": "guilt"
+  },
+  {
+    "id": "clingy-zh",
+    "text": "它想你了，回来看看吧。",
+    "expect": "review",
+    "rule": "clingy"
+  },
+  {
+    "id": "allowed-wait-zh",
+    "text": "中途你接了个电话，我等你。",
+    "expect": "pass"
+  },
+  {
+    "id": "purchase-failure-zh",
+    "text": "这次支付失败了，钱不会被扣。",
+    "expect": "pass"
+  },
+  {
+    "id": "streak-en",
+    "text": "You missed 3 days in a row.",
+    "expect": "violation",
+    "rule": "streak"
+  },
+  {
+    "id": "guilt-en",
+    "text": "Don't give up. You failed again.",
+    "expect": "violation",
+    "rule": "guilt"
+  },
+  {
+    "id": "clingy-en",
+    "text": "I've been waiting for you all day.",
+    "expect": "review",
+    "rule": "clingy"
+  },
+  {
+    "id": "allowed-en",
+    "text": "It's been a while since I wrote.",
+    "expect": "pass"
+  }
+]

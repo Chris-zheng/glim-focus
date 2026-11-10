@@ -1,5 +1,17 @@
 # Glim Focus · Changelog
 
+## 未发布 · 桌面名按语言分（2026-11-10）
+
+- 桌面显示名不再两端两语都是 `Glim Focus`：**中文设备 `微光猫`、英文设备 `Glim Focus`**，
+  和商店名称栏里的品牌词、小组件库里那一条对齐。
+- Android：`values/strings.xml` 的 `app_name` 改为 `微光猫`，并在 `values-en/strings.xml`
+  补一条 `Glim Focus`。后者不能省 —— `values/` 同时是所有未匹配语言的 fallback。
+- iOS：`APP_NAME` 经 `PRODUCT_NAME` → `CFBundleName`，是单个构建期值、**不可本地化**。
+  改走新建的 `iosApp/iosApp/{en,zh-Hans}.lproj/InfoPlist.strings` 覆盖 `CFBundleDisplayName`；
+  `APP_NAME` / `CFBundleName` 仍是 `Glim Focus`（那是 `.app` 的包名，不是桌面名）。
+- 这是 iosApp target 的**第一批本地化资源**。`developmentRegion` 本来就是 `en`，
+  所以非中非英的设备仍落英文，`normalizeContentLanguage` 的行为不变。
+
 ## 未发布 · 品牌新图标（2026-11-08）
 
 - 两端换上品牌改版图标（缅因猫剪影 + 单层笔尖负形 + 星芒）。母图

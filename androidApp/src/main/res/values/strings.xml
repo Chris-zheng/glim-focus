@@ -2,8 +2,12 @@
 <resources>
     <!-- app_name 是 AndroidManifest 的 android:label 引用的那一条。
          076df5e 重写本文件时把它覆盖掉了，Android 构建随即 AAPT 报错
-         "resource string/app_name not found" —— 加回来。 -->
-    <string name="app_name">Glim Focus</string>
+         "resource string/app_name not found" —— 加回来。
+
+         2026-11-10 品牌改版：桌面名按语言分，中文「微光猫」/ 英文 Glim Focus。
+         values/ 既是中文档也是**所有未匹配语言的 fallback**，所以 values-en/
+         里那一条不能省 —— 少了它，英文设备会跟着这里显示中文名。 -->
+    <string name="app_name">微光猫</string>
 
     <string name="widget_name_fallback">Glim 专注猫</string>
     <string name="widget_minutes">%1$d 分钟</string>

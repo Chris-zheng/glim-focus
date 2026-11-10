@@ -1,0 +1,64 @@
+{
+  "rules": [
+    {
+      "id": "streak",
+      "severity": "violation",
+      "label": "连续/打卡语义",
+      "message": "Glim 不计算连续天数，也不制造断签压力。",
+      "patterns": [
+        "连续\\s*\\d+\\s*天",
+        "连续打卡",
+        "断签",
+        "\\b\\d+\\s*days?\\s+in\\s+a\\s+row\\b",
+        "\\bstreak\\b",
+        "don't break the chain",
+        "连续天数",
+        "打卡"
+      ]
+    },
+    {
+      "id": "guilt",
+      "severity": "violation",
+      "label": "内疚/惩罚语气",
+      "message": "不用失败、放弃、懒惰、惩罚来推动用户。",
+      "patterns": [
+        "再坚持",
+        "坚持一下",
+        "别放弃",
+        "不要放弃",
+        "你失败了",
+        "又失败了",
+        "你又没来",
+        "它白等",
+        "辜负",
+        "惩罚",
+        "懒惰",
+        "拖延",
+        "\\byou failed\\b",
+        "\\bfailed again\\b",
+        "\\bdon'?t give up\\b",
+        "\\blazy\\b",
+        "\\bpunish(?:ed|ment)?\\b",
+        "\\bguilt(?:y)?\\b"
+      ]
+    },
+    {
+      "id": "clingy",
+      "severity": "review",
+      "label": "依恋/催促表达",
+      "message": "猫可以想念，但不能用离开、等待来制造亏欠感。",
+      "patterns": [
+        "它想你了",
+        "一直在等你",
+        "等你回来",
+        "别走",
+        "不要走",
+        "不能没有你",
+        "\\bmiss you\\b",
+        "\\bwaiting for you\\b",
+        "\\bdon'?t leave\\b",
+        "\\bneed you\\b"
+      ]
+    }
+  ]
+}

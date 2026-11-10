@@ -94,6 +94,8 @@ import com.chaozheng.glim.shared.generated.resources.echo_reading
 import com.chaozheng.glim.shared.generated.resources.echo_study
 import com.chaozheng.glim.shared.generated.resources.home_login_hint
 import com.chaozheng.glim.shared.generated.resources.home_start_focus
+import com.chaozheng.glim.shared.generated.resources.home_start_focus_free
+import com.chaozheng.glim.shared.generated.resources.home_start_focus_minutes
 import com.chaozheng.glim.shared.generated.resources.home_sentence_empty
 import com.chaozheng.glim.shared.generated.resources.home_synced
 import com.chaozheng.glim.shared.generated.resources.home_today_minutes
@@ -141,6 +143,7 @@ import com.chaozheng.glim.shared.generated.resources.welcome_4_d
 import com.chaozheng.glim.shared.generated.resources.welcome_4_e
 import com.chaozheng.glim.ui.skins.catDisplayImageRes
 import com.chaozheng.glim.ui.focus.intentNameRes
+import com.chaozheng.glim.ui.focus.rememberPlannedSeconds
 import com.chaozheng.glim.ui.skins.formNameRes
 import com.chaozheng.glim.ui.skins.skinNameRes
 import com.chaozheng.glim.domain.diary.RecentPicker
@@ -250,6 +253,14 @@ fun HomeScreen(
     val diaryEntries by diaryRepository.observeAll().collectAsState(initial = emptyList())
     val latestSentence = diaryEntries.firstOrNull()?.sentence
     val todayMinutes by focusRepository.observeTodaySeconds(startOfTodayMillis()).collectAsState(initial = 0L)
+    // 主按钮短按会跳过设置页直接开表，所以把它**将要用的那个时长**印在按钮上 ——
+    // 否则用户按下去之前根本不知道这一轮是 5 分钟还是 90 分钟。
+    // 解析与专注页共用 rememberPlannedSeconds，不另写一份（见那个文件的说明）。
+    // null = 还在问库：那一会儿按钮就印原来的「开始专注」，宁可不写，也不写一个会变的数字。
+    val quickStartSeconds = rememberPlannedSeconds(
+        focusRepository = focusRepository,
+        firstRun = !isOnboardingDone(),
+    )
 
     // 结算页没机会发出 first_memory_seen 时（例如结算途中进程被杀），
     // 首页看到同一句话就算补发一次；markFirstMemorySeen 保证只发一次。
@@ -747,9 +758,19 @@ fun HomeScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = stringResource(Res.string.home_start_focus),
+                            text = when {
+                                quickStartSeconds == null ->
+                                    stringResource(Res.string.home_start_focus)
+                                quickStartSeconds == 0L ->
+                                    stringResource(Res.string.home_start_focus_free)
+                                else -> stringResource(
+                                    Res.string.home_start_focus_minutes,
+                                    (quickStartSeconds / 60).toInt(),
+                                )
+                            },
                             style = MaterialTheme.typography.titleSmall.copy(letterSpacing = 0.8.sp),
                             color = GlimColors.OnAccent,
+                            maxLines = 1,
                         )
                     }
                     SceneIconButton(

@@ -11,6 +11,10 @@
 * **iOS** 满幅方图，系统套的是 squircle，主体按原大小不缩；
 * **Android** 前景层必须留出 1/3 的余量，主体缩进中心 66%。
 
+另外导一张 **Play 商店列表图标（512×512）**：它不在安装包里，要在 Play Console
+「商店设置 → 应用图标」单独上传，换图标时最容易漏。Play 自己切圆角，所以这里出的
+必须是**不透明、直角**的方图 —— 带 alpha 会被拒。
+
 把"主体"定心用的是**最小包围圆**，不是 bbox 中心 —— 尾巴在左、脸在右，
 bbox 中心会偏，按它缩放要多缩 7 个点。
 
@@ -24,6 +28,11 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+# Windows 控制台默认 cp1252：打印中文会 UnicodeEncodeError 直接退出 1
+# （CI 在 ubuntu 上无感，只有本地会踩）。与 tools/check_aab_version.py 的处理一致。
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
 try:
     import numpy as np
     from PIL import Image
@@ -31,6 +40,7 @@ except ImportError:  # pragma: no cover
     sys.exit("需要 numpy 与 Pillow：python3 -m pip install numpy pillow")
 
 TARGET = 1024          # 两端的导出边长
+STORE = 512            # Play 商店列表图标
 SAFE = 0.66            # Android 前景层的安全区（遮罩 66.7%，留一点余量）
 MASK = 0.667           # 圆形遮罩
 
@@ -86,6 +96,10 @@ def main() -> int:
 
     # ── iOS：满幅、不缩、无 alpha
     im.resize((TARGET, TARGET), Image.LANCZOS).save(out / "app-icon-1024.png")
+
+    # ── Play 商店列表图标：满幅、不透明、直角（Play 会自己切圆角；带 alpha 会被拒）
+    im.resize((STORE, STORE), Image.LANCZOS).convert("RGB").save(
+        out / "store-icon-512.png", optimize=True)
 
     # ── Android：主体缩进中心 66%，笔尖负形真的透空
     scale = (SAFE * TARGET / 2) / radius

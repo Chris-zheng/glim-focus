@@ -12,6 +12,14 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<!-- 支持的语言：显式声明，商店「语言」栏与系统选词都看这里。
+	     .lproj 才是真正生效的资源（iosApp/{en,zh-Hans}.lproj/InfoPlist.strings），
+	     这个键不写时商店只列英语 —— 中文用户会以为没有中文（2026-11-06 核查）。 -->
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>zh-Hans</string>
+	</array>
 	<key>CFBundleDisplayName</key>
 	<string>Glim Focus</string>
 	<key>CFBundleName</key>

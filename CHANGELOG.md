@@ -1,5 +1,16 @@
 # Glim Focus · Changelog
 
+## 未发布 · 内容审计与复核队列（2026-11-05）
+
+- 新增 `tools/content_audit/`：零依赖的文案审计，覆盖中英文 `strings.xml`、
+  iOS Widget 本地化、日记/灯下信模板，以及 Kotlin/Swift 源码里的用户可见字符串。
+- 规则分三层：连续/打卡、内疚/惩罚为阻断；依恋/催促表达与源码硬编码进入复核队列。
+- 新增 `golden.json` 反例集，先验证审计规则本身不会误判/漏判，再扫描全量文案。
+- 新增 `DiaryGoldenSetTest`：固定 UTC 时区、随机种子和内存历史，把日记生成输出钉成快照；
+  `DiaryGenerator` 因此向测试开放了 `timeZone` / `historyStore` 注入，生产默认行为不变。
+- CI 新增 `content-audit` job：每次 PR/push 跑 `--check`，并上传可打开的
+  `content-audit-report`（违规 + 待复核 + Golden 自测结果）。
+
 ## 未发布 · 界面走查修复（2026-10-29）
 
 - 分享卡：所有猫窗改为 **contain（完整猫，不裁切）**；窗口边缘向卡纸色渐隐，

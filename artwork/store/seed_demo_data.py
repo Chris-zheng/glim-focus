@@ -2,6 +2,12 @@
 """给模拟器的 glim.db 播种一份"用了两个月的账号"，供商店截图使用。
 
 不改 app 代码：截图用的假数据不该有机会混进发布包。
+
+**每条 INSERT 都写死列名**，不要图省事写 `INSERT INTO t VALUES (?,...)`。
+2026-11-08 这个脚本就是这么坏掉的：v8→v9 迁移给 `cat_diary` 加了 `note` 列，
+位置参数当场对不上（"table cat_diary has 6 columns but 5 values were supplied"），
+而它只在出商店截图那天才会跑一次，坏了几个月也没人知道。
+写上列名，以后加列它照样跑，新列取默认值。
 """
 import sqlite3, sys, time, random, datetime
 
@@ -43,10 +49,15 @@ for d in range(56, -1, -1):
             total_completed_min += actual // 60
         rows.append((f"s{sid}", started, ended, planned, actual, intent,
                      max(1, actual // 300), ended, 0, "completed" if done else "manual"))
-cur.executemany("INSERT INTO focus_sessions VALUES (?,?,?,?,?,?,?,?,?,?)", rows)
+cur.executemany(
+    "INSERT INTO focus_sessions (id, startedAt, endedAt, plannedSeconds, actualSeconds,"
+    " intentId, expEarned, updatedAt, tombstone, settleReason)"
+    " VALUES (?,?,?,?,?,?,?,?,?,?)", rows)
 
 # —— 猫：灵猫（≥600 完成分钟）——
-cur.execute("INSERT INTO cat_profile VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+cur.execute("INSERT INTO cat_profile (id, exp, formLevel, currentSkinId, name, namedAt,"
+            " awakened, completedMinutes, lastIntentId, updatedAt, tombstone)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?,?)",
             ("default", total_completed_min * 3, 3, "maine_coon",
              "Pepper" if lang == "en" else "胡椒", now - 40 * DAY, 1,
              total_completed_min, "deep_work", now, 0))
@@ -54,7 +65,8 @@ cur.execute("INSERT INTO cat_profile VALUES (?,?,?,?,?,?,?,?,?,?,?)",
 # —— 皮肤：解锁 7 款，留 5 款锁着（图鉴要同时展示"已得"和"可追"）——
 for i, s in enumerate(["maine_coon", "orange", "american_shorthair", "chinchilla",
                        "coffee_master", "focus_buddy", "rhythm"]):
-    cur.execute("INSERT INTO skin_ownership VALUES (?,?,?,?)",
+    cur.execute("INSERT INTO skin_ownership (skinId, unlockedAt, updatedAt, tombstone)"
+                " VALUES (?,?,?,?)",
                 (s, now - (30 - i * 4) * DAY, now, 0))
 
 # —— 日记：直接用线上模板的真实产出，不另造文案 ——
@@ -72,19 +84,29 @@ DIARY = {
 }
 for i, sen in enumerate(DIARY[lang]):
     d = today - datetime.timedelta(days=i)
-    cur.execute("INSERT INTO cat_diary VALUES (?,?,?,?,?)",
+    cur.execute("INSERT INTO cat_diary (id, date, sentence, sessionId, updatedAt)"
+                " VALUES (?,?,?,?,?)",
                 (d.isoformat(), d.isoformat(), sen, None, now - i * DAY))
 
 LETTER = {
  "zh": "又到周日了。\n\n这周你来了 14 次。\n这周最久的一次专注，你坐了 60 分钟。我一直趴在旁边。\n昨天有只鸟停在窗外，我看了很久，它飞走了。\n\n你慢慢来。\n—— 胡椒",
  "en": "It's Sunday again.\n\nYou came by 14 times this week.\nYour longest session this week — 60 minutes. I stayed right beside you.\nA bird landed outside yesterday. I watched a long time. Then it left.\n\nTake your time.\n—— Pepper",
 }
-ws = today - datetime.timedelta(days=today.weekday() + 7)
-cur.execute("INSERT INTO cat_letter VALUES (?,?,?,?)",
-            (ws.isoformat(), ws.isoformat(), LETTER[lang], now))
+# 灯下信是**每周一封**。账号跨了 8 周，就该有 8 封 ——
+# 原先只种一封，日记页顶上写的是"1 封信 / 1 letters"：既不像一个用了两个月的人，
+# 也让"往期信件"那个折叠区在截图里完全看不见。
+# （顺带躲开一个英文文案 bug：diary_book_subtitle 的 letters 没有做单复数，
+#  真有 1 封的时候会写成 "1 letters"。那是文案的问题，不该靠假数据遮住，
+#  这里只是把演示账号做对 —— bug 另说。）
+WEEKS = 8
+for w in range(WEEKS):
+    ws = today - datetime.timedelta(days=today.weekday() + 7 * (w + 1))
+    cur.execute("INSERT INTO cat_letter (id, weekStart, content, updatedAt)"
+                " VALUES (?,?,?,?)",
+                (ws.isoformat(), ws.isoformat(), LETTER[lang], now - w * 7 * DAY))
 
 con.commit()
 cur.execute("SELECT COUNT(*), SUM(actualSeconds)/3600 FROM focus_sessions")
 n, hrs = cur.fetchone()
-print(f"  会话 {n} 次 · 累计 {hrs} 小时 · 完成 {total_completed_min} 分钟 · 皮肤 7/12 · 语言 {lang}")
+print(f"  会话 {n} 次 · 累计 {hrs} 小时 · 完成 {total_completed_min} 分钟 · 皮肤 7/12 · 灯下信 {WEEKS} 封 · 语言 {lang}")
 con.close()

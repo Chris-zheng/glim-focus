@@ -32,7 +32,11 @@ android {
         // 上传后立刻在该表和 §九 发版记录表补行 —— 表与 Play 对不上就会重复用号。
         // 上传前核对手上这个文件到底是 code 几：
         //     python tools/check_aab_version.py androidApp/build/outputs/bundle/release/androidApp-release.aab
-        versionCode = 9
+        //
+        // code 9 已于 2026-11-11 之前被上传过（Play 报 "Version code 9 has already
+        // been used"），故这一轮从 10 起 —— 那次上传发生在 §二 表的记录之外，
+        // 正是"表与 Play 对不上"的范例。
+        versionCode = 10
         versionName = "1.1"
     }
     packaging {

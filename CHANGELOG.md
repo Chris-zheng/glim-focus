@@ -1,5 +1,17 @@
 # Glim Focus · Changelog
 
+## 未发布 · 版本号跳到 10（2026-11-11）
+
+- 上传 AAB 时 Play 报 `Version code 9 has already been used`：《Google Play 发布操作手册》§二
+  把 9 记成「占号，未出包」，实际号已被用掉 —— 与 2026-09 的 code 5 是同一个坑，
+  只是这次连"谁传的、传到哪条轨道"都没记录。规矩改成：**写进表的号一律当作可能已用**，
+  下一版 +1，不再回头复用「占号但没出包」的号。
+- `androidApp/build.gradle.kts` → `versionCode = 10`；iOS 的 `project.yml` 与 pbxproj 四处
+  `CURRENT_PROJECT_VERSION` → `10`（iOS 的 9 从未上传 TestFlight，跳号不浪费什么，
+  两端同号更便于对表）。`versionName` / `MARKETING_VERSION` 仍是 `1.1`。
+- 重出 AAB：`28,327,443` 字节、`versionCode 10` / `versionName 1.1`、`jar verified.`，
+  日志 `.tools/aab-build-v11-build10.log`。
+
 ## 未发布 · 商店与工具链收口（2026-11-11）
 
 - **Play 商店列表图标**：`tools/make_app_icons.py` 现在多导 `store-icon-512.png`，

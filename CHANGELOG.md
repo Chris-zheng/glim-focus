@@ -17,6 +17,9 @@
 - 专注页删掉 `preForm` 这个记忆状态，改为直接读 `r.formAdvanced` / `r.formLevel`。
 - 回归钉：`GrowthAdvanceTest`（9 例）覆盖成猫档内继续攒分钟不揭晓、跨 90/600/1800 揭晓、
   中断不揭晓、编辑回退不揭晓。走查清单 §3.7 记了五条实机检查。
+- 按修完的 main 重出 AAB：`28,328,212` 字节、`versionCode 10` / `versionName 1.1`、
+  `jar verified.`，日志 `.tools/aab-build-v11-build10-fix.log`。code 10 从未上传，重出同号不撞号；
+  **内测要装 11-29 这个包**，11-11 那个没有这次修复。iOS 侧同样需在 Mac 归档 build 10。
 
 ## 未发布 · 版本号跳到 10（2026-11-11）
 

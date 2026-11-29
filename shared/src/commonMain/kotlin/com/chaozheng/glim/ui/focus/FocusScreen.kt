@@ -266,7 +266,6 @@ fun FocusScreen(
     var result by remember { mutableStateOf<FocusResult?>(null) }
     var showResult by remember { mutableStateOf(false) }
     var showEyeOpening by remember { mutableStateOf(false) }
-    var preForm by remember { mutableStateOf(1) }
 
     // 意图记忆：上次选择的意图自动预选；无记录默认"学习"
     LaunchedEffect(cat?.lastIntentId) {
@@ -294,7 +293,6 @@ fun FocusScreen(
     val startFocus: () -> Unit = {
         if (phase == FocusPhase.SETUP) {
             markPawGuideDone()
-            preForm = cat?.formLevel ?: 1
             val startIntent = intentId ?: cat?.lastIntentId ?: "study"
             intentId = startIntent
 
@@ -463,7 +461,6 @@ fun FocusScreen(
 
     result?.let { r ->
         if (showResult) {
-            val currentForm = cat?.formLevel ?: 1
             if (r.isFirstFocus && showEyeOpening) {
                 // 睁眼时刻：首次专注仪式（3 秒动画 + 命名）→ 完成后再进入结算仪式页
                 EyeOpeningScreen(
@@ -471,12 +468,14 @@ fun FocusScreen(
                     onFinish = { showEyeOpening = false },
                 )
             } else {
-                // 结算全屏仪式页（C3）：进化/解锁揭晓 + 猫咪心得，替代弹窗
+                // 结算全屏仪式页（C3）：进化/解锁揭晓 + 猫咪心得，替代弹窗。
+                // 形态档位与「是否长大」都取结算算好的值（r.formLevel / r.formAdvanced）：
+                // cat 的 Flow 在这里可能还没刷到新值，用它比大小会让「长大」每次都成立。
                 SettlementScreen(
                     result = r,
-                    form = currentForm,
+                    form = r.formLevel,
                     skinId = cat?.currentSkinId ?: SkinIds.MAINE_COON,
-                    formAdvanced = currentForm > preForm,
+                    formAdvanced = r.formAdvanced,
                     awakened = cat?.awakened ?: false,
                     interrupted = r.interrupted,
                     interruptedToday = r.interruptedToday,

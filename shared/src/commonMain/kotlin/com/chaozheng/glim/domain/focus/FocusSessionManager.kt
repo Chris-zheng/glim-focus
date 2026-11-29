@@ -35,6 +35,17 @@ data class FocusResult(
     val isFirstFocus: Boolean = false,   // 首次专注完成 → 触发睁眼时刻
     val interrupted: Boolean = false,    // 被见证：离开超时结算
     val interruptedToday: Int = 0,       // 当日中断次数（≥3 → 蹭手）
+    /**
+     * 本次是否把猫推过了形态档位 —— 结算页的全屏「它长大了」揭晓只认它。
+     *
+     * 必须由结算自己算（那时 before/after 完成分钟数都在手上），不能在 UI 侧
+     * 用「开表时记下的档位」跟「现在的档位」比：一键开始的路径上，开表发生在
+     * cat 的 Flow 首次发射之前，记下的那个值恒为 1，于是每次结算都判成长大了。
+     * 见 [GrowthAdvance]。
+     */
+    val formAdvanced: Boolean = false,
+    /** 结算后的形态档位。结算场景与过渡图用它，避免 UI 侧 cat 尚未刷新时画成上一档 */
+    val formLevel: Int = 1,
     /** 本次猫写下的那句话（已落进日记）；结算页与分享卡用它，而不是通用标语 */
     val sentence: String? = null,
     /** 这句话对应的日记日期（yyyy-MM-dd）；用户给今天留言时用它定位 */
@@ -153,11 +164,14 @@ class FocusSessionManager(
         } else {
             cat.completedMinutes
         }
+        val newFormLevel = SkinCatalog.formFromCompletedMinutes(newCompletedMinutes)
+        // 「它长大了吗」在此判定：before / after 完成分钟数都在手上，不经过 Compose 时序。
+        val formAdvanced = GrowthAdvance.advanced(cat.completedMinutes, newCompletedMinutes)
         catRepository.update(
             cat.copy(
                 exp = newExp,
                 completedMinutes = newCompletedMinutes,
-                formLevel = SkinCatalog.formFromCompletedMinutes(newCompletedMinutes),
+                formLevel = newFormLevel,
                 awakened = cat.awakened || completed, // 首次完成 → 睁眼
                 lastIntentId = intentId,              // 记忆上次意图
                 updatedAt = endedAt,
@@ -178,7 +192,7 @@ class FocusSessionManager(
             com.chaozheng.glim.domain.widget.widgetSnapshotFor(
                 data = com.chaozheng.glim.domain.widget.WidgetSnapshot(
                     todayMinutes = (focusRepository.todaySeconds(startOfDayMillis(endedAt)) / 60).toInt(),
-                    formLevel = SkinCatalog.formFromCompletedMinutes(newCompletedMinutes),
+                    formLevel = newFormLevel,
                     catName = cat.name.orEmpty(),
                     awakened = cat.awakened || completed,
                     todaySentence = sentence.orEmpty(),
@@ -199,6 +213,8 @@ class FocusSessionManager(
             isFirstFocus = isFirstFocus,
             interrupted = interrupted,
             interruptedToday = interruptedToday,
+            formAdvanced = formAdvanced,
+            formLevel = newFormLevel,
             sentence = sentence,
             diaryDate = if (sentence != null) diaryDate else null,
         )

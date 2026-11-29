@@ -347,8 +347,15 @@ jobs:
       # 这个代价里有一块已经被 check_widget_strings.py 补上：小组件在 PR 阶段
       # 不会被构建、更不会被渲染，文案键漂移因此曾是纯盲区（#97）。
       # 它查的是源文件本身，不需要构建，所以逐 PR 跑得起。
+      #
+      # ⚠️ 本 job 里**每一个**步骤都必须带上 `needs.changes.outputs.code == 'true'`：
+      # 纯文档/素材改动时这个 job 跑在 ubuntu-latest（见上面 runs-on 的三目），
+      # 那里没有 xcodebuild / macOS SDK。少了这个门，CI 会在 ubuntu 上报
+      # `xcodebuild: command not found`（exit 127）—— 2026-11-29 正是这样红的：
+      # 本步骤此前只写了 `github.event_name == 'push' && ref == main`，
+      # PR 阶段因为 event 不是 push 而侥幸跳过，一旦「只有文档」的 PR 合进 main 就必失败。
       - name: Build iOS app (simulator, unsigned)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: needs.changes.outputs.code == 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           xcodebuild -project iosApp/iosApp.xcodeproj \
             -scheme iosApp \

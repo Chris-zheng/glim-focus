@@ -14,6 +14,7 @@
 | 5 | **版本号/构建号先占号再构建**，表与后台对不上必然撞号 | Android code 撞号、iOS build 5/6 错位 |
 | 6 | **状态落盘的顺序决定丢不丢数据**：先落库后清记录，永远不要反过来 | 冷启动补录险些丢整段专注 |
 | 7 | **「这次发生了什么」不能靠 UI 里「记下的旧值 vs 现在的值」比大小**：旧值在首帧可能还没加载（Flow 首份数据是异步的），比较永远成立 | 每次结算都弹「它长大了」（2026-11-29 内测） |
+| 8 | **按条件挑机器时，步骤门控必须与挑机器用同一个条件**：只写一半，就会在"省钱的机器"上执行只有另一台机器才有的命令 | `ios-build` 在纯文档改动后必红（2026-11-29，第三次） |
 
 ## v1.1 内测（2026-11-29）
 
@@ -64,6 +65,7 @@
 
 | 日期 | 症状 | 根因 / 修复 |
 | :--- | :--- | :--- |
+| 11-29 | **只有文档的改动合进 main 后 `ios-build` 必红**：日志里 `xcodebuild: command not found`（exit 127），而 PR 阶段同样的树是绿的 | `ios` job 按 `changes.outputs.code` 挑机器：有代码 → 自托管 `glim-mac`，纯文档 → `ubuntu-latest`（省 10 倍计费）。job 里**每一步**都写了 `if: needs.changes.outputs.code == 'true'`，唯独最后那步「Build iOS app」只写了 `github.event_name == 'push' && ref == main` —— 于是纯文档改动跑在 ubuntu 上时，跳过通知打完之后它照跑，`xcodebuild` 不存在。PR 阶段因为 event 不是 `push` 而侥幸跳过，所以只在「文档 PR 合并后」暴露：10-11 `9ed8fb2`、11-29 `0cc83aa` / `4a4e4df`，三次。修：补上 `code == 'true'`，并在该步上方写清"本 job 每一步都必须带这个门" |
 | 09-17 | android job 稳定失败，发生在任何 gradle 步骤之前 | `setup-android` 默认装的 `tools` 包已被 Google 下架 → 显式 `packages: 'platform-tools'` |
 | 09-15 | Xcode Cloud `PhaseScriptExecution failed` | 镜像无 JDK，`./gradlew` 起不来 → 新增 `iosApp/ci_scripts/ci_post_clone.sh` 装 Temurin 并校验 SHA-256 |
 | 09-15 | 归档报「Signing requires a development team」 | 在 Signing & Capabilities 里动过 Team，Xcode 把 `DEVELOPMENT_TEAM` 写成空串覆盖了 xcconfig → 恢复 `${TEAM_ID}`，**永远不要在该页面改 Team** |

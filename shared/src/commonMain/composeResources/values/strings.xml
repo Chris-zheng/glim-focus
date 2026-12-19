@@ -487,4 +487,22 @@
     <string name="unlock_cond_coding_15">完成 15 次编程专注</string>
     <string name="unlock_cond_creative_15">完成 15 次创作专注</string>
     <string name="unlock_cond_meditation_15">完成 15 次冥想专注</string>
+    <!-- 房间声景、轻音乐与轻触微音效（Phase 2B） -->
+    <string name="sound_section_title">房间声景与轻音乐</string>
+    <string name="sound_master_toggle">专注时播放环境声</string>
+    <string name="sound_master_sub">默认静音；仅在前台播放，尊重静音键并可与你的音乐共存</string>
+    <string name="sound_track_auto">随房间天气</string>
+    <string name="sound_track_rain">隔窗细雨</string>
+    <string name="sound_track_study">书房静谧</string>
+    <string name="sound_track_snow">雪夜微风</string>
+    <string name="sound_track_courtyard">夏夜庭院</string>
+    <string name="sound_track_fireplace">壁炉柴火</string>
+    <string name="sound_volume_ambience">环境声量</string>
+    <string name="sound_bgm_toggle">舒缓毛毡钢琴</string>
+    <string name="sound_bgm_sub">极轻柔的慢拍钢琴伴奏，可与环境声自由叠放</string>
+    <string name="sound_volume_bgm">音乐声量</string>
+    <string name="sound_sfx_toggle">轻触呼噜与结算风铃</string>
+    <string name="sound_sfx_sub">摸猫时的轻呼噜声与专注结束时的轻铃声</string>
+    <string name="sound_focus_mute">静音</string>
+    <string name="sound_focus_unmute">声音</string>
 </resources>

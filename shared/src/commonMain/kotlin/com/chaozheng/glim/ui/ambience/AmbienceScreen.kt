@@ -63,7 +63,36 @@ import com.chaozheng.glim.domain.room.RoomSpec
 import com.chaozheng.glim.domain.room.RoomStore
 import com.chaozheng.glim.domain.room.canSelectRoom
 import com.chaozheng.glim.domain.room.resolveEffectiveWeather
+import com.chaozheng.glim.domain.sound.BgmIds
+import com.chaozheng.glim.domain.sound.SoundCatalog
+import com.chaozheng.glim.domain.sound.SoundStore
+import com.chaozheng.glim.domain.sound.SoundscapeIds
+import com.chaozheng.glim.domain.sound.canSelectBgm
+import com.chaozheng.glim.domain.sound.canSelectSoundscape
+import com.chaozheng.glim.domain.sound.resolveSoundscapeId
 import com.chaozheng.glim.model.SkinIds
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.chaozheng.glim.ui.sound.SyncDualTrackSoundscape
+import com.chaozheng.glim.shared.generated.resources.sound_bgm_sub
+import com.chaozheng.glim.shared.generated.resources.sound_bgm_toggle
+import com.chaozheng.glim.shared.generated.resources.sound_master_sub
+import com.chaozheng.glim.shared.generated.resources.sound_master_toggle
+import com.chaozheng.glim.shared.generated.resources.sound_section_title
+import com.chaozheng.glim.shared.generated.resources.sound_sfx_sub
+import com.chaozheng.glim.shared.generated.resources.sound_sfx_toggle
+import com.chaozheng.glim.shared.generated.resources.sound_track_auto
+import com.chaozheng.glim.shared.generated.resources.sound_track_courtyard
+import com.chaozheng.glim.shared.generated.resources.sound_track_fireplace
+import com.chaozheng.glim.shared.generated.resources.sound_track_rain
+import com.chaozheng.glim.shared.generated.resources.sound_track_snow
+import com.chaozheng.glim.shared.generated.resources.sound_track_study
+import com.chaozheng.glim.shared.generated.resources.sound_volume_ambience
+import com.chaozheng.glim.shared.generated.resources.sound_volume_bgm
 import com.chaozheng.glim.shared.generated.resources.Res
 import com.chaozheng.glim.shared.generated.resources.account_back
 import com.chaozheng.glim.shared.generated.resources.ambience_current
@@ -141,8 +170,36 @@ fun AmbienceScreen(
     var previewAmbienceId by remember { mutableStateOf(selectedAmbienceId) }
     var previewNight by remember { mutableStateOf(systemDark) }
 
+    val initialSound = remember { SoundStore.load() }
+    var soundEnabled by remember { mutableStateOf(initialSound.enabled) }
+    var previewSoundscapeId by remember { mutableStateOf(initialSound.soundscapeId) }
+    var ambienceVolume by remember { mutableStateOf(initialSound.ambienceVolume) }
+    var previewBgmId by remember { mutableStateOf(initialSound.bgmId) }
+    var bgmVolume by remember { mutableStateOf(initialSound.bgmVolume) }
+    var sfxEnabled by remember { mutableStateOf(initialSound.sfxEnabled) }
+    var isForeground by remember { mutableStateOf(true) }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { isForeground = true }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { isForeground = false }
+
     val previewRoom = RoomCatalog.byId(previewRoomId) ?: RoomCatalog.defaultRoom
     val previewPack = AmbienceCatalog.byId(previewAmbienceId) ?: AmbienceCatalog.none
+    val previewWeather = resolveEffectiveWeather(previewRoom, previewPack)
+    // 装扮页实时试听：允许未解锁 Glim+ 音轨在当前页免费试听，切走不落盘
+    val effectivePreviewSoundscape = resolveSoundscapeId(
+        enabled = soundEnabled,
+        savedId = previewSoundscapeId,
+        room = previewRoom,
+        weather = previewWeather,
+        isPro = true,
+    )
+    SyncDualTrackSoundscape(
+        enabled = soundEnabled && isForeground,
+        soundscapeId = effectivePreviewSoundscape,
+        ambienceVolume = ambienceVolume,
+        bgmId = if (soundEnabled) previewBgmId else BgmIds.OFF,
+        bgmVolume = bgmVolume,
+    )
 
     Column(
         modifier = Modifier
@@ -318,6 +375,93 @@ fun AmbienceScreen(
             )
             Spacer(Modifier.height(8.dp))
         }
+
+        // —— 四、房间声景与轻音乐（Phase 2B 前台双轨混音） ——
+        Spacer(Modifier.height(18.dp))
+        SectionHeader(stringResource(Res.string.sound_section_title))
+        Spacer(Modifier.height(8.dp))
+
+        SoundToggleCard(
+            title = stringResource(Res.string.sound_master_toggle),
+            subtitle = stringResource(Res.string.sound_master_sub),
+            checked = soundEnabled,
+            onCheckedChange = { next ->
+                soundEnabled = next
+                SoundStore.setEnabled(next)
+            },
+        )
+        Spacer(Modifier.height(10.dp))
+
+        if (soundEnabled) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                SoundCatalog.soundscapes.forEach { spec ->
+                    val unlocked = canSelectSoundscape(spec, isPro)
+                    DecorToggleChip(
+                        label = stringResource(soundscapeNameOf(spec.id)),
+                        selected = previewSoundscapeId == spec.id,
+                        locked = !unlocked,
+                        onClick = {
+                            previewSoundscapeId = spec.id
+                            if (unlocked) {
+                                SoundStore.setSoundscapeId(spec.id)
+                            }
+                        },
+                    )
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            VolumeSliderRow(
+                label = stringResource(Res.string.sound_volume_ambience),
+                value = ambienceVolume,
+                onValueChange = { vol ->
+                    ambienceVolume = vol
+                    SoundStore.setAmbienceVolume(vol)
+                },
+            )
+            Spacer(Modifier.height(10.dp))
+
+            val feltPiano = SoundCatalog.bgmById(BgmIds.FELT_PIANO)
+            val bgmUnlocked = feltPiano?.let { canSelectBgm(it, isPro) } ?: false
+            SoundToggleCard(
+                title = stringResource(Res.string.sound_bgm_toggle),
+                subtitle = stringResource(Res.string.sound_bgm_sub),
+                checked = previewBgmId == BgmIds.FELT_PIANO,
+                badge = if (!bgmUnlocked) "Glim+" else null,
+                onCheckedChange = { next ->
+                    val nextId = if (next) BgmIds.FELT_PIANO else BgmIds.OFF
+                    previewBgmId = nextId
+                    if (bgmUnlocked || nextId == BgmIds.OFF) {
+                        SoundStore.setBgmId(nextId)
+                    }
+                },
+            )
+            if (previewBgmId == BgmIds.FELT_PIANO) {
+                Spacer(Modifier.height(8.dp))
+                VolumeSliderRow(
+                    label = stringResource(Res.string.sound_volume_bgm),
+                    value = bgmVolume,
+                    onValueChange = { vol ->
+                        bgmVolume = vol
+                        SoundStore.setBgmVolume(vol)
+                    },
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+        }
+
+        SoundToggleCard(
+            title = stringResource(Res.string.sound_sfx_toggle),
+            subtitle = stringResource(Res.string.sound_sfx_sub),
+            checked = sfxEnabled,
+            onCheckedChange = { next ->
+                sfxEnabled = next
+                SoundStore.setSfxEnabled(next)
+            },
+        )
+        Spacer(Modifier.height(12.dp))
 
         if (!isPro) {
             Spacer(Modifier.height(4.dp))
@@ -542,4 +686,108 @@ private fun subOf(id: String): StringResource = when (id) {
     AmbienceIds.FIREFLIES -> Res.string.ambience_fireflies_sub
     AmbienceIds.FIREPLACE -> Res.string.ambience_fireplace_sub
     else -> Res.string.ambience_none_sub
+}
+
+private fun soundscapeNameOf(id: String): StringResource = when (id) {
+    SoundscapeIds.RAIN_WINDOW -> Res.string.sound_track_rain
+    SoundscapeIds.STUDY_QUIET -> Res.string.sound_track_study
+    SoundscapeIds.SNOW_WIND -> Res.string.sound_track_snow
+    SoundscapeIds.NIGHT_COURTYARD -> Res.string.sound_track_courtyard
+    SoundscapeIds.FIREPLACE -> Res.string.sound_track_fireplace
+    else -> Res.string.sound_track_auto
+}
+
+@Composable
+private fun SoundToggleCard(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    badge: String? = null,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(GlimPaper.cardFill())
+            .border(1.dp, GlimColors.CardBorderWarm, RoundedCornerShape(16.dp))
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                if (badge != null) {
+                    Text(
+                        text = badge,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
+                    )
+                }
+            }
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
+            )
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = GlimColors.PaperLight,
+                checkedTrackColor = GlimColors.CreamOrangeDark,
+            ),
+        )
+    }
+}
+
+@Composable
+private fun VolumeSliderRow(
+    label: String,
+    value: Float,
+    onValueChange: (Float) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(GlimPaper.cardFill())
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f),
+            )
+            Text(
+                text = "${(value * 100).toInt()}%",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.55f),
+            )
+        }
+        Slider(
+            value = value,
+            onValueChange = onValueChange,
+            valueRange = 0f..1f,
+            colors = SliderDefaults.colors(
+                thumbColor = GlimColors.CreamOrangeDark,
+                activeTrackColor = GlimColors.CreamOrangeDark,
+                inactiveTrackColor = GlimColors.CardBorderWarm,
+            ),
+        )
+    }
 }

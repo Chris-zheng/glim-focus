@@ -86,11 +86,19 @@ import com.chaozheng.glim.design.breathSpecFor
 import com.chaozheng.glim.design.catBreath
 import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.domain.ambience.AmbienceStore
+import com.chaozheng.glim.domain.pro.Entitlements
 import com.chaozheng.glim.domain.room.RoomStore
 import com.chaozheng.glim.domain.room.resolveEffectiveWeather
+import com.chaozheng.glim.domain.sound.SoundStore
+import com.chaozheng.glim.domain.sound.resolveBgmId
+import com.chaozheng.glim.domain.sound.resolveSoundscapeId
 import com.chaozheng.glim.ui.room.GlimRoomBackdrop
 import com.chaozheng.glim.ui.skins.layeredCatAssetForFocus
 import com.chaozheng.glim.ui.skins.layeredCatAssetForHome
+import com.chaozheng.glim.ui.sound.SoundAssets
+import com.chaozheng.glim.ui.sound.SyncDualTrackSoundscape
+import com.chaozheng.glim.shared.generated.resources.sound_focus_mute
+import com.chaozheng.glim.shared.generated.resources.sound_focus_unmute
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.design.readableWidth
 import com.chaozheng.glim.design.GlimIcons
@@ -340,6 +348,7 @@ fun FocusScreen(
     val settleAt: (String, Long) -> Unit = settle@{ reason, endedAt ->
         // 到点回调、5 秒长按、回前台判定可能先后到达：只有第一个拿到结算权（同时停表）
         if (!timer.claimSettlement()) return@settle
+        SoundAssets.playSettleChime(scope)
         val started = timer.startedAtMillis
         val planned = timer.plannedSeconds
         val intent = intentId
@@ -389,7 +398,9 @@ fun FocusScreen(
 
     // 离开规则：熄屏 / 锁屏不算离开，倒计时照走、到点回来直接进结算（按计划时长）；
     // 切到别的 app 才走 20 秒宽容 —— 超时返回按中断结算，时长计到离开那一刻
+    var isForeground by remember { mutableStateOf(true) }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        isForeground = false
         if (timer.isRunning) {
             timer.onBackgrounded()
             com.chaozheng.glim.util.beginLockWatch()
@@ -405,6 +416,7 @@ fun FocusScreen(
         }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        isForeground = true
         val locked = com.chaozheng.glim.util.consumeLockedWhileAway()
         if (timer.isRunning) {
             when (val d = timer.onForegrounded(locked)) {
@@ -448,6 +460,7 @@ fun FocusScreen(
                 awakened = cat?.awakened ?: false,
                 skinId = cat?.currentSkinId ?: SkinIds.MAINE_COON,
                 firstRun = firstRun,
+                soundActive = isForeground && !showResult,
                 // 5 秒长按触发反内疚非警告温情弹窗
                 onSettle = { showPauseDialog = true },
             )
@@ -953,6 +966,7 @@ private fun ActiveContent(
     awakened: Boolean,
     skinId: String,
     firstRun: Boolean = false,
+    soundActive: Boolean = true,
     onSettle: () -> Unit,
 ) {
     val darkTheme = isSystemInDarkTheme()
@@ -1113,6 +1127,28 @@ private fun ActiveContent(
         val roomDecor = remember { RoomStore.decorConfig() }
         val activeAmbience = remember { AmbienceStore.activePack() }
         val effectiveWeather = resolveEffectiveWeather(activeRoom, activeAmbience)
+        val soundPrefs = remember { SoundStore.load() }
+        val isPro = remember { Entitlements.isPro() }
+        var sessionMuted by remember { mutableStateOf(false) }
+        val effectiveSoundscapeId = resolveSoundscapeId(
+            enabled = soundPrefs.enabled,
+            savedId = soundPrefs.soundscapeId,
+            room = activeRoom,
+            weather = effectiveWeather,
+            isPro = isPro,
+        )
+        val effectiveBgmId = resolveBgmId(
+            enabled = soundPrefs.enabled,
+            savedId = soundPrefs.bgmId,
+            isPro = isPro,
+        )
+        SyncDualTrackSoundscape(
+            enabled = soundActive && soundPrefs.enabled && !sessionMuted,
+            soundscapeId = effectiveSoundscapeId,
+            ambienceVolume = soundPrefs.ambienceVolume,
+            bgmId = effectiveBgmId,
+            bgmVolume = soundPrefs.bgmVolume,
+        )
         val focusBreathScene = when {
             intentId == "meditation" -> BreathScene.FOCUS_MEDITATION
             firstRun -> BreathScene.FOCUS_FIRST
@@ -1314,6 +1350,39 @@ private fun ActiveContent(
                 Text(
                     text = stringResource(Res.string.focus_hold_hint),
                     style = MaterialTheme.typography.bodySmall.copy(color = subColor, shadow = textShadow),
+                )
+            }
+        }
+
+        // 右上角一键静音胶囊（仅开启房间声景且 UI 可见时显示，消费自身点击不触发全屏手势）
+        if (soundPrefs.enabled && uiVisible) {
+            Row(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .statusBarsPadding()
+                    .padding(top = 18.dp, end = 16.dp)
+                    .alpha(uiAlpha)
+                    .clip(RoundedCornerShape(50))
+                    .background(Color(0x52000000))
+                    .clickable { sessionMuted = !sessionMuted }
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Icon(
+                    imageVector = if (sessionMuted) GlimIcons.VolumeOff else GlimIcons.VolumeUp,
+                    contentDescription = stringResource(
+                        if (sessionMuted) Res.string.sound_focus_mute else Res.string.sound_focus_unmute
+                    ),
+                    tint = GlimColors.SceneText,
+                    modifier = Modifier.size(16.dp),
+                )
+                Text(
+                    text = stringResource(
+                        if (sessionMuted) Res.string.sound_focus_mute else Res.string.sound_focus_unmute
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = GlimColors.SceneText,
                 )
             }
         }

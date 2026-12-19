@@ -66,6 +66,7 @@ import com.chaozheng.glim.domain.wearable.AnniversaryWearableStore
 import com.chaozheng.glim.domain.wearable.resolveDisplayedBowtie
 import com.chaozheng.glim.ui.room.GlimRoomBackdrop
 import com.chaozheng.glim.ui.skins.layeredCatAssetForHome
+import com.chaozheng.glim.ui.sound.SoundAssets
 import com.chaozheng.glim.domain.activation.ActivationStore
 import com.chaozheng.glim.domain.LastSeenDay
 import com.chaozheng.glim.model.SkinIds
@@ -308,6 +309,7 @@ fun HomeScreen(
     val poseApplicable = form == 1 && (cat?.currentSkinId ?: SkinIds.MAINE_COON) == SkinIds.MAINE_COON
     val onCatTap: () -> Unit = {
         playCatPurrHaptic()
+        SoundAssets.playCatPurr(scope)
         catLineTap++
         // 全形态/全皮肤统一轻触微弹 + 短暂微光尘反馈
         tapSquish = true

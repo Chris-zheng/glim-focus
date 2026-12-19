@@ -496,4 +496,22 @@
     <string name="unlock_cond_coding_15">Finish 15 coding sessions</string>
     <string name="unlock_cond_creative_15">Finish 15 creative sessions</string>
     <string name="unlock_cond_meditation_15">Finish 15 meditation sessions</string>
+    <!-- Room soundscapes, gentle music, and micro-SFX (Phase 2B) -->
+    <string name="sound_section_title">Room Soundscape &amp; Music</string>
+    <string name="sound_master_toggle">Play soundscape while focusing</string>
+    <string name="sound_master_sub">Silent by default. Foreground only, respects mute switch, and mixes gently with your music</string>
+    <string name="sound_track_auto">Match weather</string>
+    <string name="sound_track_rain">Window Rain</string>
+    <string name="sound_track_study">Quiet Study</string>
+    <string name="sound_track_snow">Snowy Wind</string>
+    <string name="sound_track_courtyard">Night Courtyard</string>
+    <string name="sound_track_fireplace">Hearth Crackle</string>
+    <string name="sound_volume_ambience">Ambience volume</string>
+    <string name="sound_bgm_toggle">Felt Piano Music</string>
+    <string name="sound_bgm_sub">Soft slow-tempo felt piano that blends smoothly with room ambience</string>
+    <string name="sound_volume_bgm">Music volume</string>
+    <string name="sound_sfx_toggle">Cat purr &amp; settle chime</string>
+    <string name="sound_sfx_sub">Gentle purr when petting your cat and soft chime when a session ends</string>
+    <string name="sound_focus_mute">Muted</string>
+    <string name="sound_focus_unmute">Sound</string>
 </resources>

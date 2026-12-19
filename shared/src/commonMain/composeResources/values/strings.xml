@@ -391,8 +391,8 @@
     </plurals>
     <string name="pro_owned">Glim+ 已解锁，永久有效</string>
     <string name="pro_locked">Glim+ 尚未解锁</string>
-    <string name="ambience_title">氛围</string>
-    <string name="ambience_sub">给房间换个天气。只换环境，小猫还是那只。</string>
+    <string name="ambience_title">房间与氛围</string>
+    <string name="ambience_sub">给它换个窗边和天气。只换环境，小猫还是那只。</string>
     <string name="ambience_none">跟随昼夜</string>
     <string name="ambience_none_sub">清晨到烛光，光跟着时间走</string>
     <string name="ambience_rain">雨</string>
@@ -450,4 +450,28 @@
     <string name="paywall_notice_nothing_to_restore">这台设备上没有找到购买记录。如果当时是在另一个商店买的，要用原来那台设备才能恢复。</string>
     <string name="paywall_notice_failed">这次没能完成，钱不会被扣。稍后再试一次。</string>
     <string name="paywall_notice_store_unavailable">商店暂时连不上，稍后再试。</string>
+    <!-- 房间主题与室内配饰 -->
+    <string name="room_section_themes">房间场景</string>
+    <string name="room_section_decor">室内配饰</string>
+    <string name="room_section_weather">窗外天气</string>
+    <string name="room_preview_day">日间预览</string>
+    <string name="room_preview_night">夜间预览</string>
+    <string name="room_sunlit_study">暖阳窗边书房</string>
+    <string name="room_sunlit_study_sub">木窗、书架与洒在地板上的光</string>
+    <string name="room_pure_paper">纯纸手账</string>
+    <string name="room_pure_paper_sub">极简留白水彩纸，不摆家具</string>
+    <string name="room_rainy_window">雨天窗台</string>
+    <string name="room_rainy_window_sub">窗外细雨滑过玻璃，屋里暖而安静</string>
+    <string name="room_snowy_attic">雪夜阁楼</string>
+    <string name="room_snowy_attic_sub">清冷雪光落在窗框，台灯亮在角落</string>
+    <string name="room_firefly_courtyard">夏夜萤火庭院</string>
+    <string name="room_firefly_courtyard_sub">微风吹过廊台，光点在身边明灭</string>
+    <string name="room_fireplace_cabin">壁炉暖冬木屋</string>
+    <string name="room_fireplace_cabin_sub">火光轻晃，整间屋子泛着暖橙</string>
+    <string name="room_prop_wall_plant">窗沿垂吊绿植</string>
+    <string name="room_prop_corner_lamp">角落复古台灯</string>
+    <string name="room_prop_flat_rug">编织圆毯</string>
+    <string name="room_prop_cushion">奶油软垫（端坐适配）</string>
+    <string name="room_prop_trace">昨日留痕小物</string>
+    <string name="room_prop_floor_none">纯木地板</string>
 </resources>

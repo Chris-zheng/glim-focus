@@ -400,8 +400,8 @@
     </plurals>
     <string name="pro_owned">Glim+ is yours, for good</string>
     <string name="pro_locked">Glim+ is not unlocked yet</string>
-    <string name="ambience_title">Ambience</string>
-    <string name="ambience_sub">Change the weather in the room. The room changes; the cat is still the same cat.</string>
+    <string name="ambience_title">Room &amp; Ambience</string>
+    <string name="ambience_sub">Change the room and the weather outside. The room changes; the cat stays the same.</string>
     <string name="ambience_none">Follow the day</string>
     <string name="ambience_none_sub">From dawn to candlelight, the light follows the hour</string>
     <string name="ambience_rain">Rain</string>
@@ -459,4 +459,28 @@
     <string name="paywall_notice_nothing_to_restore">No purchase found on this device. If you bought it from a different store, you’ll need the device you bought it on.</string>
     <string name="paywall_notice_failed">That didn’t go through. You haven’t been charged — try again in a moment.</string>
     <string name="paywall_notice_store_unavailable">The store isn’t reachable right now. Try again in a moment.</string>
+    <!-- Room themes and modular decor -->
+    <string name="room_section_themes">Room scene</string>
+    <string name="room_section_decor">Room decor</string>
+    <string name="room_section_weather">Window weather</string>
+    <string name="room_preview_day">Day view</string>
+    <string name="room_preview_night">Night view</string>
+    <string name="room_sunlit_study">Sunlit Window Study</string>
+    <string name="room_sunlit_study_sub">Wooden window, bookshelves, and sunlight on oak</string>
+    <string name="room_pure_paper">Pure Watercolor Paper</string>
+    <string name="room_pure_paper_sub">Minimal paper backdrop with no furniture</string>
+    <string name="room_rainy_window">Rainy Window</string>
+    <string name="room_rainy_window_sub">Rain streaks down the glass while inside stays warm</string>
+    <string name="room_snowy_attic">Snowy Attic</string>
+    <string name="room_snowy_attic_sub">Quiet winter snow outside, warm lamp in the corner</string>
+    <string name="room_firefly_courtyard">Firefly Veranda</string>
+    <string name="room_firefly_courtyard_sub">Warm fireflies drifting softly around the veranda</string>
+    <string name="room_fireplace_cabin">Fireplace Cabin</string>
+    <string name="room_fireplace_cabin_sub">Gentle hearth glow warming the wooden study</string>
+    <string name="room_prop_wall_plant">Hanging Ivy</string>
+    <string name="room_prop_corner_lamp">Corner Lamp</string>
+    <string name="room_prop_flat_rug">Braided Rug</string>
+    <string name="room_prop_cushion">Cream Cushion</string>
+    <string name="room_prop_trace">Yesterday’s Keepsake</string>
+    <string name="room_prop_floor_none">Bare Oak Floor</string>
 </resources>

@@ -1,6 +1,9 @@
 package com.chaozheng.glim.ui.home
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.foundation.clickable
@@ -55,6 +58,11 @@ import com.chaozheng.glim.design.GlimIcons
 import com.chaozheng.glim.design.PawPrintOutlineIcon
 import com.chaozheng.glim.design.SparklesOverlay
 import com.chaozheng.glim.domain.FeatureFlags
+import com.chaozheng.glim.domain.ambience.AmbienceStore
+import com.chaozheng.glim.domain.room.RoomStore
+import com.chaozheng.glim.domain.room.resolveEffectiveWeather
+import com.chaozheng.glim.ui.room.GlimRoomBackdrop
+import com.chaozheng.glim.ui.skins.layeredCatAssetForHome
 import com.chaozheng.glim.domain.activation.ActivationStore
 import com.chaozheng.glim.domain.LastSeenDay
 import com.chaozheng.glim.model.SkinIds
@@ -285,12 +293,28 @@ fun HomeScreen(
     var catLineTap by remember { mutableIntStateOf(0) }            // 触碰计数（切换"它想你了"）
     var poseStage by remember { mutableIntStateOf(0) }   // 0 正常, 1 背对（欢迎）, 2 回望
     var squintActive by remember { mutableStateOf(false) } // 眯眼（点击互动）
+    var tapSquish by remember { mutableStateOf(false) }    // 全形态/全皮肤通用轻触微弹反馈
+    var tapSparkle by remember { mutableStateOf(false) }
+    val tapScaleMultiplier by animateFloatAsState(
+        targetValue = if (tapSquish) 0.965f else 1f,
+        animationSpec = spring(dampingRatio = 0.45f, stiffness = 420f),
+        label = "catTapSquish",
+    )
     // 偶遇（T11）：打开 app 时 2% 概率撞见它在做一件小事。不给任何东西，一天至多一次。
     var encounter by remember { mutableStateOf<EncounterKind?>(null) }
     val poseApplicable = form == 1 && (cat?.currentSkinId ?: SkinIds.MAINE_COON) == SkinIds.MAINE_COON
     val onCatTap: () -> Unit = {
         playCatPurrHaptic()
         catLineTap++
+        // 全形态/全皮肤统一轻触微弹 + 短暂微光尘反馈
+        tapSquish = true
+        tapSparkle = true
+        scope.launch {
+            delay(150)
+            tapSquish = false
+            delay(950)
+            tapSparkle = false
+        }
         if (poseApplicable) {
             if (poseStage == 1) {
                 poseStage = 2
@@ -302,6 +326,12 @@ fun HomeScreen(
                 }
             }
         }
+    }
+    val poseOverrideKey: String? = when {
+        poseApplicable && (squintActive || encounter == EncounterKind.PLAY) -> "pose_squint"
+        poseApplicable && poseStage == 2 -> "pose_back_rear"
+        poseApplicable && poseStage == 1 -> "pose_back"
+        else -> null
     }
     val displayArt: DrawableResource = when {
         poseApplicable && (squintActive || encounter == EncounterKind.PLAY) -> Res.drawable.pose_squint
@@ -540,44 +570,68 @@ fun HomeScreen(
         null
     }
 
+    // —— 6 层水彩房间模式 vs 极简纯纸手账模式 ——
+    val activeRoom = remember { RoomStore.activeRoom() }
+    val roomDecor = remember { RoomStore.decorConfig() }
+    val activeAmbience = remember { AmbienceStore.activePack() }
+    val effectiveWeather = resolveEffectiveWeather(activeRoom, activeAmbience)
+    val layeredCat = layeredCatAssetForHome(
+        form = form,
+        awakened = awakened,
+        skinId = cat?.currentSkinId ?: SkinIds.MAINE_COON,
+        poseOverride = poseOverrideKey,
+    )
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(paper),
     ) {
-        // —— 底：整幅猫图铺满宽度，白底化进纸里；呼吸在 DrawScope 内完成 ——
-        Canvas(Modifier.fillMaxSize()) {
-            drawRect(paper)
-            scale(catScale, pivot = center) {
-                drawArtworkContain(catImage, Rect(0f, 0f, size.width, size.height), scenePaper)
-            }
-            if (night) {
-                // C：右上一点月光，再整体压回夜纸
-                drawRect(
-                    Brush.radialGradient(
-                        colors = listOf(GlimColors.CreamOrange.copy(alpha = 0.20f), Color.Transparent),
-                        center = Offset(size.width * 0.62f, size.height * 0.20f),
-                        radius = size.width * 1.1f,
+        if (!activeRoom.isPurePaper) {
+            GlimRoomBackdrop(
+                roomSpec = activeRoom,
+                decor = roomDecor,
+                catAsset = layeredCat,
+                night = night,
+                weather = effectiveWeather,
+                showTraceProp = traceIntent != null || diaryEntries.isNotEmpty(),
+                breathScene = BreathScene.HOME_IDLE,
+                tapScaleMultiplier = tapScaleMultiplier,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            // 极简纯纸模式：沿用原版 UI v3 白底水彩正片叠底
+            Canvas(Modifier.fillMaxSize()) {
+                drawRect(paper)
+                scale(catScale * tapScaleMultiplier, pivot = center) {
+                    drawArtworkContain(catImage, Rect(0f, 0f, size.width, size.height), scenePaper)
+                }
+                if (night) {
+                    drawRect(
+                        Brush.radialGradient(
+                            colors = listOf(GlimColors.CreamOrange.copy(alpha = 0.20f), Color.Transparent),
+                            center = Offset(size.width * 0.62f, size.height * 0.20f),
+                            radius = size.width * 1.1f,
+                        )
                     )
-                )
-                drawRect(
-                    Brush.verticalGradient(
-                        listOf(
-                            GlimColors.AmbienceMidnight.copy(alpha = 0.22f),
-                            Color.Transparent,
-                            GlimColors.NightSky.copy(alpha = 0.20f),
-                        ),
+                    drawRect(
+                        Brush.verticalGradient(
+                            listOf(
+                                GlimColors.AmbienceMidnight.copy(alpha = 0.22f),
+                                Color.Transparent,
+                                GlimColors.NightSky.copy(alpha = 0.20f),
+                            ),
+                        )
                     )
-                )
-            } else {
-                // A：左上一点暖阳
-                drawRect(
-                    Brush.radialGradient(
-                        colors = listOf(GlimColors.CreamOrange.copy(alpha = 0.20f), Color.Transparent),
-                        center = Offset(size.width * 0.18f, size.height * 0.05f),
-                        radius = size.width,
+                } else {
+                    drawRect(
+                        Brush.radialGradient(
+                            colors = listOf(GlimColors.CreamOrange.copy(alpha = 0.20f), Color.Transparent),
+                            center = Offset(size.width * 0.18f, size.height * 0.05f),
+                            radius = size.width,
+                        )
                     )
-                )
+                }
             }
         }
         BreathingGlow(
@@ -585,7 +639,7 @@ fun HomeScreen(
             glowColor = if (radiantSkin) GlimColors.SceneTextGold else GlimAmbience.glow(darkTheme),
             modifier = Modifier.fillMaxSize(),
         )
-        if (radiantSkin || encounter == EncounterKind.DUST) {
+        if (radiantSkin || encounter == EncounterKind.DUST || tapSparkle) {
             SparklesOverlay(color = GlimColors.SceneTextGold, modifier = Modifier.fillMaxSize())
         }
 
@@ -717,6 +771,8 @@ fun HomeScreen(
                     text = "$catLabel · $skinLabel",
                     style = MaterialTheme.typography.labelSmall,
                     color = GlimColors.AccentInk,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(GlimSpacing.sm))
                 Text(
@@ -745,7 +801,7 @@ fun HomeScreen(
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(52.dp)
+                            .heightIn(min = 52.dp)
                             .shadow(
                                 elevation = if (night) 0.dp else 2.dp,
                                 shape = RoundedCornerShape(GlimShape.pill),
@@ -754,7 +810,8 @@ fun HomeScreen(
                             )
                             .clip(RoundedCornerShape(GlimShape.pill))
                             .background(GlimColors.CreamOrange)
-                            .squishyClick(onClick = onQuickStart),
+                            .squishyClick(onClick = onQuickStart)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
@@ -770,7 +827,8 @@ fun HomeScreen(
                             },
                             style = MaterialTheme.typography.titleSmall.copy(letterSpacing = 0.8.sp),
                             color = GlimColors.OnAccent,
-                            maxLines = 1,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
                         )
                     }
                     SceneIconButton(

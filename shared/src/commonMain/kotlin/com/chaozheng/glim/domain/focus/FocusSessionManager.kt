@@ -259,6 +259,12 @@ class FocusSessionManager(
                 SkinIds.MISTY_NIGHT -> focusRepository.nightSecondsSince(0L, 20, 6) >= 20 * 3600
                 SkinIds.MORNING_GLORY -> focusRepository.morningDaysSince(0L, 6, 9) >= 15
                 SkinIds.RHYTHM -> activeDays >= 7
+                SkinIds.SCHOLAR -> focusRepository.countCompletedByIntent("study") >= 15
+                SkinIds.MASTER -> focusRepository.countCompletedByIntent("deep_work") >= 30
+                SkinIds.BOOKISH -> focusRepository.countCompletedByIntent("reading") >= 15
+                SkinIds.GEEK -> focusRepository.countCompletedByIntent("coding") >= 15
+                SkinIds.MUSE -> focusRepository.countCompletedByIntent("creative") >= 15
+                SkinIds.ZEN -> focusRepository.countCompletedByIntent("meditation") >= 15
                 SkinIds.DEEP_SEA -> focusRepository.totalSeconds() >= 100 * 3600
                 SkinIds.LIGHTNING -> focusRepository.todaySeconds(now - 7L * DAY_MS) >= 35 * 3600
                 SkinIds.TIME_KEEPER -> activeDays >= 30

@@ -21,6 +21,8 @@ import com.chaozheng.glim.shared.generated.resources.layer_skin_american_shortha
 import com.chaozheng.glim.shared.generated.resources.layer_skin_american_shorthair_focus
 import com.chaozheng.glim.shared.generated.resources.layer_skin_angel
 import com.chaozheng.glim.shared.generated.resources.layer_skin_angel_focus
+import com.chaozheng.glim.shared.generated.resources.layer_skin_bookish
+import com.chaozheng.glim.shared.generated.resources.layer_skin_bookish_focus
 import com.chaozheng.glim.shared.generated.resources.layer_skin_chinchilla
 import com.chaozheng.glim.shared.generated.resources.layer_skin_chinchilla_focus
 import com.chaozheng.glim.shared.generated.resources.layer_skin_coffee_master
@@ -28,18 +30,28 @@ import com.chaozheng.glim.shared.generated.resources.layer_skin_coffee_master_fo
 import com.chaozheng.glim.shared.generated.resources.layer_skin_deep_sea
 import com.chaozheng.glim.shared.generated.resources.layer_skin_focus_buddy
 import com.chaozheng.glim.shared.generated.resources.layer_skin_focus_buddy_focus
+import com.chaozheng.glim.shared.generated.resources.layer_skin_geek
+import com.chaozheng.glim.shared.generated.resources.layer_skin_geek_focus
 import com.chaozheng.glim.shared.generated.resources.layer_skin_lightning
+import com.chaozheng.glim.shared.generated.resources.layer_skin_master
+import com.chaozheng.glim.shared.generated.resources.layer_skin_master_focus
 import com.chaozheng.glim.shared.generated.resources.layer_skin_misty_night
 import com.chaozheng.glim.shared.generated.resources.layer_skin_misty_night_focus
 import com.chaozheng.glim.shared.generated.resources.layer_skin_morning_glory
 import com.chaozheng.glim.shared.generated.resources.layer_skin_morning_glory_focus
+import com.chaozheng.glim.shared.generated.resources.layer_skin_muse
+import com.chaozheng.glim.shared.generated.resources.layer_skin_muse_focus
 import com.chaozheng.glim.shared.generated.resources.layer_skin_orange
 import com.chaozheng.glim.shared.generated.resources.layer_skin_orange_focus
 import com.chaozheng.glim.shared.generated.resources.layer_skin_orange_playing
 import com.chaozheng.glim.shared.generated.resources.layer_skin_phoenix
 import com.chaozheng.glim.shared.generated.resources.layer_skin_rhythm
 import com.chaozheng.glim.shared.generated.resources.layer_skin_rhythm_focus
+import com.chaozheng.glim.shared.generated.resources.layer_skin_scholar
+import com.chaozheng.glim.shared.generated.resources.layer_skin_scholar_focus
 import com.chaozheng.glim.shared.generated.resources.layer_skin_time_keeper
+import com.chaozheng.glim.shared.generated.resources.layer_skin_zen
+import com.chaozheng.glim.shared.generated.resources.layer_skin_zen_focus
 import com.chaozheng.glim.shared.generated.resources.skin_deep_sea_focus
 import com.chaozheng.glim.shared.generated.resources.skin_lightning_focus
 import com.chaozheng.glim.shared.generated.resources.skin_phoenix_focus
@@ -47,7 +59,7 @@ import com.chaozheng.glim.shared.generated.resources.skin_time_keeper_focus
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 
-/** 透明分层猫咪资产与舞台锚点元数据（由 tools/build_layered_assets.py 生成）。 */
+/** 透明分层猫咪资产与舞台锚点元数据（全量 20 款皮肤 + 4 成长形态）。 */
 data class LayeredCatAsset(
     val drawable: DrawableResource,
     val profile: CatStageProfile,
@@ -55,7 +67,6 @@ data class LayeredCatAsset(
     val neckOccupied: Boolean,
 )
 
-/** 首页/常态分层猫咪解析（支持姿态包覆盖与全部 14+ 款皮肤 + 形态 4 天界神猫）。 */
 @OptIn(ExperimentalResourceApi::class)
 fun layeredCatAssetForHome(
     form: Int,
@@ -71,7 +82,6 @@ fun layeredCatAssetForHome(
     return registry[key] ?: registry.getValue("cat_form_1")
 }
 
-/** 专注页分层猫咪解析（自动识别 D 族景深虚化卧具与 E 族满幅传说意境）。 */
 @OptIn(ExperimentalResourceApi::class)
 fun layeredCatAssetForFocus(
     form: Int,
@@ -102,6 +112,12 @@ private fun skinLayerKey(skinId: String, focus: Boolean): String? = when (skinId
     SkinIds.MISTY_NIGHT -> if (focus) "skin_misty_night_focus" else "skin_misty_night"
     SkinIds.MORNING_GLORY -> if (focus) "skin_morning_glory_focus" else "skin_morning_glory"
     SkinIds.RHYTHM -> if (focus) "skin_rhythm_focus" else "skin_rhythm"
+    SkinIds.SCHOLAR -> if (focus) "skin_scholar_focus" else "skin_scholar"
+    SkinIds.MASTER -> if (focus) "skin_master_focus" else "skin_master"
+    SkinIds.BOOKISH -> if (focus) "skin_bookish_focus" else "skin_bookish"
+    SkinIds.GEEK -> if (focus) "skin_geek_focus" else "skin_geek"
+    SkinIds.MUSE -> if (focus) "skin_muse_focus" else "skin_muse"
+    SkinIds.ZEN -> if (focus) "skin_zen_focus" else "skin_zen"
     SkinIds.DEEP_SEA -> if (focus) "skin_deep_sea_focus" else "skin_deep_sea"
     SkinIds.LIGHTNING -> if (focus) "skin_lightning_focus" else "skin_lightning"
     SkinIds.TIME_KEEPER -> if (focus) "skin_time_keeper_focus" else "skin_time_keeper"
@@ -146,6 +162,18 @@ private val registry: Map<String, LayeredCatAsset> = mapOf(
     "skin_angel_focus" to LayeredCatAsset(drawable = Res.drawable.layer_skin_angel_focus, profile = CatStageProfile(poseFamily = CatPoseFamily.SELF_CONTAINED_BED, safeSide = PropSafeSide.NONE, placement = StageSpriteSpec(widthFraction = 0.76f, stageX = 0.5f, stageY = 0.56f, spriteAnchorX = 0.4791f, spriteAnchorY = 0.5f), neckAnchorX = null, neckAnchorY = null), neckOccupied = true),
     "skin_phoenix" to LayeredCatAsset(drawable = Res.drawable.layer_skin_phoenix, profile = CatStageProfile(poseFamily = CatPoseFamily.MAJESTIC_SEATED, safeSide = PropSafeSide.NONE, placement = StageSpriteSpec(widthFraction = 0.58f, stageX = 0.5f, stageY = 0.75f, spriteAnchorX = 0.5093f, spriteAnchorY = 0.9254f), neckAnchorX = null, neckAnchorY = null), neckOccupied = true),
     "cat_form_4" to LayeredCatAsset(drawable = Res.drawable.layer_cat_form_4, profile = CatStageProfile(poseFamily = CatPoseFamily.MAJESTIC_SEATED, safeSide = PropSafeSide.BOTH, placement = StageSpriteSpec(widthFraction = 0.54f, stageX = 0.5f, stageY = 0.75f, spriteAnchorX = 0.4605f, spriteAnchorY = 0.9289f), neckAnchorX = null, neckAnchorY = null), neckOccupied = true),
+    "skin_scholar" to LayeredCatAsset(drawable = Res.drawable.layer_skin_scholar, profile = CatStageProfile(poseFamily = CatPoseFamily.MAJESTIC_SEATED, safeSide = PropSafeSide.BOTH, placement = StageSpriteSpec(widthFraction = 0.5f, stageX = 0.5f, stageY = 0.75f, spriteAnchorX = 0.463f, spriteAnchorY = 0.9301f), neckAnchorX = null, neckAnchorY = null), neckOccupied = true),
+    "skin_scholar_focus" to LayeredCatAsset(drawable = Res.drawable.layer_skin_scholar_focus, profile = CatStageProfile(poseFamily = CatPoseFamily.MAJESTIC_SEATED, safeSide = PropSafeSide.BOTH, placement = StageSpriteSpec(widthFraction = 0.52f, stageX = 0.5f, stageY = 0.75f, spriteAnchorX = 0.4678f, spriteAnchorY = 0.9015f), neckAnchorX = null, neckAnchorY = null), neckOccupied = true),
+    "skin_master" to LayeredCatAsset(drawable = Res.drawable.layer_skin_master, profile = CatStageProfile(poseFamily = CatPoseFamily.MAJESTIC_SEATED, safeSide = PropSafeSide.BOTH, placement = StageSpriteSpec(widthFraction = 0.5f, stageX = 0.5f, stageY = 0.75f, spriteAnchorX = 0.4649f, spriteAnchorY = 0.929f), neckAnchorX = null, neckAnchorY = null), neckOccupied = true),
+    "skin_master_focus" to LayeredCatAsset(drawable = Res.drawable.layer_skin_master_focus, profile = CatStageProfile(poseFamily = CatPoseFamily.MAJESTIC_SEATED, safeSide = PropSafeSide.BOTH, placement = StageSpriteSpec(widthFraction = 0.52f, stageX = 0.5f, stageY = 0.75f, spriteAnchorX = 0.467f, spriteAnchorY = 0.8878f), neckAnchorX = null, neckAnchorY = null), neckOccupied = true),
+    "skin_bookish" to LayeredCatAsset(drawable = Res.drawable.layer_skin_bookish, profile = CatStageProfile(poseFamily = CatPoseFamily.MAJESTIC_SEATED, safeSide = PropSafeSide.BOTH, placement = StageSpriteSpec(widthFraction = 0.5f, stageX = 0.5f, stageY = 0.75f, spriteAnchorX = 0.4603f, spriteAnchorY = 0.9289f), neckAnchorX = null, neckAnchorY = null), neckOccupied = true),
+    "skin_bookish_focus" to LayeredCatAsset(drawable = Res.drawable.layer_skin_bookish_focus, profile = CatStageProfile(poseFamily = CatPoseFamily.MAJESTIC_SEATED, safeSide = PropSafeSide.BOTH, placement = StageSpriteSpec(widthFraction = 0.52f, stageX = 0.5f, stageY = 0.75f, spriteAnchorX = 0.4689f, spriteAnchorY = 0.8845f), neckAnchorX = null, neckAnchorY = null), neckOccupied = true),
+    "skin_geek" to LayeredCatAsset(drawable = Res.drawable.layer_skin_geek, profile = CatStageProfile(poseFamily = CatPoseFamily.MAJESTIC_SEATED, safeSide = PropSafeSide.BOTH, placement = StageSpriteSpec(widthFraction = 0.5f, stageX = 0.5f, stageY = 0.75f, spriteAnchorX = 0.465f, spriteAnchorY = 0.929f), neckAnchorX = null, neckAnchorY = null), neckOccupied = true),
+    "skin_geek_focus" to LayeredCatAsset(drawable = Res.drawable.layer_skin_geek_focus, profile = CatStageProfile(poseFamily = CatPoseFamily.MAJESTIC_SEATED, safeSide = PropSafeSide.BOTH, placement = StageSpriteSpec(widthFraction = 0.52f, stageX = 0.5f, stageY = 0.75f, spriteAnchorX = 0.4706f, spriteAnchorY = 0.897f), neckAnchorX = null, neckAnchorY = null), neckOccupied = true),
+    "skin_muse" to LayeredCatAsset(drawable = Res.drawable.layer_skin_muse, profile = CatStageProfile(poseFamily = CatPoseFamily.MAJESTIC_SEATED, safeSide = PropSafeSide.BOTH, placement = StageSpriteSpec(widthFraction = 0.5f, stageX = 0.5f, stageY = 0.75f, spriteAnchorX = 0.4627f, spriteAnchorY = 0.9256f), neckAnchorX = null, neckAnchorY = null), neckOccupied = true),
+    "skin_muse_focus" to LayeredCatAsset(drawable = Res.drawable.layer_skin_muse_focus, profile = CatStageProfile(poseFamily = CatPoseFamily.MAJESTIC_SEATED, safeSide = PropSafeSide.BOTH, placement = StageSpriteSpec(widthFraction = 0.52f, stageX = 0.5f, stageY = 0.75f, spriteAnchorX = 0.4668f, spriteAnchorY = 0.8766f), neckAnchorX = null, neckAnchorY = null), neckOccupied = true),
+    "skin_zen" to LayeredCatAsset(drawable = Res.drawable.layer_skin_zen, profile = CatStageProfile(poseFamily = CatPoseFamily.MAJESTIC_SEATED, safeSide = PropSafeSide.BOTH, placement = StageSpriteSpec(widthFraction = 0.5f, stageX = 0.5f, stageY = 0.75f, spriteAnchorX = 0.4602f, spriteAnchorY = 0.9289f), neckAnchorX = null, neckAnchorY = null), neckOccupied = true),
+    "skin_zen_focus" to LayeredCatAsset(drawable = Res.drawable.layer_skin_zen_focus, profile = CatStageProfile(poseFamily = CatPoseFamily.MAJESTIC_SEATED, safeSide = PropSafeSide.BOTH, placement = StageSpriteSpec(widthFraction = 0.52f, stageX = 0.5f, stageY = 0.75f, spriteAnchorX = 0.4664f, spriteAnchorY = 0.9006f), neckAnchorX = null, neckAnchorY = null), neckOccupied = true),
     "skin_deep_sea_focus" to LayeredCatAsset(drawable = Res.drawable.skin_deep_sea_focus, profile = CatStageProfile(poseFamily = CatPoseFamily.FULL_BLEED_IMMERSIVE, safeSide = PropSafeSide.NONE, placement = StageSpriteSpec(widthFraction = 1f, stageX = 0.5f, stageY = 0.5f, spriteAnchorX = 0.5f, spriteAnchorY = 0.5f)), neckOccupied = true),
     "skin_lightning_focus" to LayeredCatAsset(drawable = Res.drawable.skin_lightning_focus, profile = CatStageProfile(poseFamily = CatPoseFamily.FULL_BLEED_IMMERSIVE, safeSide = PropSafeSide.NONE, placement = StageSpriteSpec(widthFraction = 1f, stageX = 0.5f, stageY = 0.5f, spriteAnchorX = 0.5f, spriteAnchorY = 0.5f)), neckOccupied = true),
     "skin_phoenix_focus" to LayeredCatAsset(drawable = Res.drawable.skin_phoenix_focus, profile = CatStageProfile(poseFamily = CatPoseFamily.FULL_BLEED_IMMERSIVE, safeSide = PropSafeSide.NONE, placement = StageSpriteSpec(widthFraction = 1f, stageX = 0.5f, stageY = 0.5f, spriteAnchorX = 0.5f, spriteAnchorY = 0.5f)), neckOccupied = true),

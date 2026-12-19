@@ -58,9 +58,12 @@ import com.chaozheng.glim.design.GlimIcons
 import com.chaozheng.glim.design.PawPrintOutlineIcon
 import com.chaozheng.glim.design.SparklesOverlay
 import com.chaozheng.glim.domain.FeatureFlags
+import com.chaozheng.glim.domain.InstallDay
 import com.chaozheng.glim.domain.ambience.AmbienceStore
 import com.chaozheng.glim.domain.room.RoomStore
 import com.chaozheng.glim.domain.room.resolveEffectiveWeather
+import com.chaozheng.glim.domain.wearable.AnniversaryWearableStore
+import com.chaozheng.glim.domain.wearable.resolveDisplayedBowtie
 import com.chaozheng.glim.ui.room.GlimRoomBackdrop
 import com.chaozheng.glim.ui.skins.layeredCatAssetForHome
 import com.chaozheng.glim.domain.activation.ActivationStore
@@ -345,6 +348,7 @@ fun HomeScreen(
     var guess by remember { mutableStateOf<GuessRow?>(null) }      // 猜你（E-03）
     var topIntentId by remember { mutableStateOf<String?>(null) }
     var traceIntent by remember { mutableStateOf<String?>(null) }  // 昨日留痕意图
+    var activeDaysCount by remember { mutableIntStateOf(0) }
     // 4 档问候（《沉浸感构想》A-3：按离开天数分档，离开越久越温柔）
     val welcome1 = listOf(
         stringResource(Res.string.welcome_1_a), stringResource(Res.string.welcome_1_b), stringResource(Res.string.welcome_1_c), stringResource(Res.string.welcome_1_d), stringResource(Res.string.welcome_1_e),
@@ -418,6 +422,7 @@ fun HomeScreen(
         }
         // 意图回声（本周主意图）
         topIntentId = focusRepository.topIntentSince(startOfTodayMillis() - 6L * DAY_MS)?.intentId
+        activeDaysCount = focusRepository.activeDays()
         // 猜你（E-03）：10+ 完成会话后，按当前时段猜常用 意图×时长
         if (focusRepository.countCompleted() >= 10) {
             val h = kotlinx.datetime.Clock.System.now()
@@ -581,6 +586,12 @@ fun HomeScreen(
         skinId = cat?.currentSkinId ?: SkinIds.MAINE_COON,
         poseOverride = poseOverrideKey,
     )
+    val displayedBowtie = resolveDisplayedBowtie(
+        daysSinceInstall = InstallDay.dayCount().toLong(),
+        activeDays = activeDaysCount,
+        prefMode = remember { AnniversaryWearableStore.mode() },
+        neckOccupied = layeredCat.neckOccupied,
+    )
 
     Box(
         modifier = Modifier
@@ -594,6 +605,7 @@ fun HomeScreen(
                 catAsset = layeredCat,
                 night = night,
                 weather = effectiveWeather,
+                wearableBowtie = displayedBowtie,
                 showTraceProp = traceIntent != null || diaryEntries.isNotEmpty(),
                 breathScene = BreathScene.HOME_IDLE,
                 tapScaleMultiplier = tapScaleMultiplier,

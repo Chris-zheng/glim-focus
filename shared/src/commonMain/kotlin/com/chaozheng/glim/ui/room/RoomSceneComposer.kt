@@ -15,7 +15,10 @@ import com.chaozheng.glim.domain.ambience.AmbienceKind
 import com.chaozheng.glim.domain.room.RoomDecorConfig
 import com.chaozheng.glim.domain.room.RoomPropIds
 import com.chaozheng.glim.domain.room.RoomSpec
+import com.chaozheng.glim.domain.wearable.BowtieTier
 import com.chaozheng.glim.shared.generated.resources.Res
+import com.chaozheng.glim.shared.generated.resources.bowtie_100
+import com.chaozheng.glim.shared.generated.resources.bowtie_365
 import com.chaozheng.glim.shared.generated.resources.prop_cushion_cream
 import com.chaozheng.glim.shared.generated.resources.prop_flat_rug_woven
 import com.chaozheng.glim.shared.generated.resources.prop_plant_lamp
@@ -148,6 +151,13 @@ fun roomBackgroundDrawable(roomSpec: RoomSpec, night: Boolean): DrawableResource
     if (night) Res.drawable.room_sunlit_night else Res.drawable.room_sunlit_day
 
 @OptIn(ExperimentalResourceApi::class)
+fun bowtieDrawable(tier: BowtieTier?): DrawableResource? = when (tier) {
+    BowtieTier.DAY_100 -> Res.drawable.bowtie_100
+    BowtieTier.DAY_365 -> Res.drawable.bowtie_365
+    null -> null
+}
+
+@OptIn(ExperimentalResourceApi::class)
 @Composable
 fun GlimRoomBackdrop(
     roomSpec: RoomSpec,
@@ -155,6 +165,7 @@ fun GlimRoomBackdrop(
     catAsset: LayeredCatAsset,
     night: Boolean,
     weather: AmbienceKind,
+    wearableBowtie: BowtieTier? = null,
     showTraceProp: Boolean = true,
     weatherIntensity: Float = 1f,
     breathScene: BreathScene = BreathScene.HOME_IDLE,
@@ -173,6 +184,7 @@ fun GlimRoomBackdrop(
         roomSpec = roomSpec,
         weather = weather,
         weatherIntensity = weatherIntensity,
+        wearableOverlay = if (catAsset.neckOccupied) null else bowtieDrawable(wearableBowtie),
         breathScene = breathScene,
         tapScaleMultiplier = tapScaleMultiplier,
         parallaxEnabled = parallaxEnabled,

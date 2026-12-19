@@ -10,6 +10,12 @@ object SkinIds {
     const val MISTY_NIGHT = "misty_night"          // 迷雾之夜（20h 夜间）
     const val MORNING_GLORY = "morning_glory"      // 朝颜晨光（15 天晨间）
     const val RHYTHM = "rhythm"                    // 律动（累计来过 7 天）
+    const val SCHOLAR = "scholar"                  // 学霸猫（15 次学习）
+    const val MASTER = "master"                    // 大师猫（30 次深度工作）
+    const val BOOKISH = "bookish"                  // 书卷猫（15 次阅读）
+    const val GEEK = "geek"                        // 极客猫（15 次编程）
+    const val MUSE = "muse"                        // 灵感猫（15 次创作）
+    const val ZEN = "zen"                          // 禅猫（15 次冥想）
     const val DEEP_SEA = "deep_sea"                // 深海守护（累计 100h）
     const val LIGHTNING = "lightning"              // 流光（7 天 35h）
     const val TIME_KEEPER = "time_keeper"          // 时之守护（累计来过 30 天）
@@ -41,6 +47,13 @@ object SkinCatalog {
         SkinSpec(SkinIds.MISTY_NIGHT, "skin_misty_night", Rarity.RARE, "20-rare-misty-night", unlockKey = "unlock_night_20h"),
         SkinSpec(SkinIds.MORNING_GLORY, "skin_morning_glory", Rarity.RARE, "20-rare-morning-glory", unlockKey = "unlock_morning_15d"),
         SkinSpec(SkinIds.RHYTHM, "skin_rhythm", Rarity.RARE, "20-rare-rhythm", unlockKey = "unlock_active_7d"),
+        // 6 款意图成就皮肤（T12）：全部免费、只能靠对应意图的真实专注次数赚取
+        SkinSpec(SkinIds.SCHOLAR, "skin_scholar", Rarity.RARE, "50-scholar", unlockKey = "unlock_study_15"),
+        SkinSpec(SkinIds.MASTER, "skin_master", Rarity.RARE, "50-master", unlockKey = "unlock_deep_work_30"),
+        SkinSpec(SkinIds.BOOKISH, "skin_bookish", Rarity.RARE, "50-bookish", unlockKey = "unlock_reading_15"),
+        SkinSpec(SkinIds.GEEK, "skin_geek", Rarity.RARE, "50-geek", unlockKey = "unlock_coding_15"),
+        SkinSpec(SkinIds.MUSE, "skin_muse", Rarity.RARE, "50-muse", unlockKey = "unlock_creative_15"),
+        SkinSpec(SkinIds.ZEN, "skin_zen", Rarity.RARE, "50-zen", unlockKey = "unlock_meditation_15"),
         SkinSpec(SkinIds.DEEP_SEA, "skin_deep_sea", Rarity.LEGEND, "30-legend-deep-sea", unlockKey = "unlock_100h"),
         SkinSpec(SkinIds.LIGHTNING, "skin_lightning", Rarity.LEGEND, "30-legend-lighting", unlockKey = "unlock_35h_7d"),
         SkinSpec(SkinIds.TIME_KEEPER, "skin_time_keeper", Rarity.LEGEND, "30-legend-time", unlockKey = "unlock_active_30d"),

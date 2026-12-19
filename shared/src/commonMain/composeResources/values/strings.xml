@@ -474,4 +474,17 @@
     <string name="room_prop_cushion">奶油软垫（端坐适配）</string>
     <string name="room_prop_trace">昨日留痕小物</string>
     <string name="room_prop_floor_none">纯木地板</string>
+    <!-- 6 款意图成就皮肤（T12） -->
+    <string name="skin_scholar">学霸猫</string>
+    <string name="skin_master">大师猫</string>
+    <string name="skin_bookish">书卷猫</string>
+    <string name="skin_geek">极客猫</string>
+    <string name="skin_muse">灵感猫</string>
+    <string name="skin_zen">禅猫</string>
+    <string name="unlock_cond_study_15">完成 15 次学习专注</string>
+    <string name="unlock_cond_deep_work_30">完成 30 次深度工作</string>
+    <string name="unlock_cond_reading_15">完成 15 次阅读专注</string>
+    <string name="unlock_cond_coding_15">完成 15 次编程专注</string>
+    <string name="unlock_cond_creative_15">完成 15 次创作专注</string>
+    <string name="unlock_cond_meditation_15">完成 15 次冥想专注</string>
 </resources>

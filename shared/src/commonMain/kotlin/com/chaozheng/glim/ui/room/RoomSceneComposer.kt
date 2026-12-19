@@ -13,6 +13,7 @@ import com.chaozheng.glim.design.RoomScene
 import com.chaozheng.glim.design.StageSpriteSpec
 import com.chaozheng.glim.domain.ambience.AmbienceKind
 import com.chaozheng.glim.domain.room.RoomDecorConfig
+import com.chaozheng.glim.domain.room.RoomIds
 import com.chaozheng.glim.domain.room.RoomPropIds
 import com.chaozheng.glim.domain.room.RoomSpec
 import com.chaozheng.glim.domain.wearable.BowtieTier
@@ -23,7 +24,16 @@ import com.chaozheng.glim.shared.generated.resources.prop_cushion_cream
 import com.chaozheng.glim.shared.generated.resources.prop_flat_rug_woven
 import com.chaozheng.glim.shared.generated.resources.prop_plant_lamp
 import com.chaozheng.glim.shared.generated.resources.prop_trace_book_tea
+import com.chaozheng.glim.shared.generated.resources.prop_trace_coding
+import com.chaozheng.glim.shared.generated.resources.prop_trace_creative
+import com.chaozheng.glim.shared.generated.resources.prop_trace_deep_work
+import com.chaozheng.glim.shared.generated.resources.prop_trace_meditation
+import com.chaozheng.glim.shared.generated.resources.prop_trace_study
 import com.chaozheng.glim.shared.generated.resources.prop_wall_hanging_plant
+import com.chaozheng.glim.shared.generated.resources.room_firefly_courtyard
+import com.chaozheng.glim.shared.generated.resources.room_fireplace_cabin
+import com.chaozheng.glim.shared.generated.resources.room_rainy_window
+import com.chaozheng.glim.shared.generated.resources.room_snowy_attic
 import com.chaozheng.glim.shared.generated.resources.room_sunlit_day
 import com.chaozheng.glim.shared.generated.resources.room_sunlit_night
 import com.chaozheng.glim.ui.skins.LayeredCatAsset
@@ -36,10 +46,21 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
  * 首页、专注页、房间装扮预览页与图鉴预览共用此唯一入口，保证全 App 空间尺度、光影与配饰规则完全一致。
  */
 @OptIn(ExperimentalResourceApi::class)
+fun tracePropDrawable(intentId: String?): DrawableResource = when (intentId) {
+    "study" -> Res.drawable.prop_trace_study
+    "deep_work" -> Res.drawable.prop_trace_deep_work
+    "coding" -> Res.drawable.prop_trace_coding
+    "creative" -> Res.drawable.prop_trace_creative
+    "meditation" -> Res.drawable.prop_trace_meditation
+    else -> Res.drawable.prop_trace_book_tea
+}
+
+@OptIn(ExperimentalResourceApi::class)
 fun buildRoomPropLayers(
     decor: RoomDecorConfig,
     poseFamily: CatPoseFamily,
     showTrace: Boolean,
+    traceIntentId: String? = null,
 ): List<RoomPropLayer> = buildList {
     // 槽位 1：窗沿/墙面垂吊绿植（零冲突黄金区）
     if (decor.wallPropId == RoomPropIds.WALL_HANGING_PLANT) {
@@ -125,13 +146,13 @@ fun buildRoomPropLayers(
         )
     }
 
-    // 槽位 4：昨日留痕小物（书本茶杯 —— 具体放左还是放右由 RoomScene 按 CatStageProfile.safeSide 自动避让）
+    // 槽位 4：昨日留痕小物（按 6 种专注意图对应专属手绘小物 —— 具体放左还是放右由 RoomScene 自动避让）
     if (decor.showTraceProp && showTrace) {
         add(
             RoomPropLayer(
                 id = RoomPropIds.TRACE_BOOK_TEA,
                 slot = RoomPropSlot.TRACE_FOREGROUND,
-                drawable = Res.drawable.prop_trace_book_tea,
+                drawable = tracePropDrawable(traceIntentId),
                 placement = StageSpriteSpec(
                     widthFraction = 0.23f,
                     stageX = 0.79f,
@@ -147,8 +168,13 @@ fun buildRoomPropLayers(
 }
 
 @OptIn(ExperimentalResourceApi::class)
-fun roomBackgroundDrawable(roomSpec: RoomSpec, night: Boolean): DrawableResource =
-    if (night) Res.drawable.room_sunlit_night else Res.drawable.room_sunlit_day
+fun roomBackgroundDrawable(roomSpec: RoomSpec, night: Boolean): DrawableResource = when (roomSpec.id) {
+    RoomIds.RAINY_WINDOW -> Res.drawable.room_rainy_window
+    RoomIds.SNOWY_ATTIC -> Res.drawable.room_snowy_attic
+    RoomIds.FIREFLY_COURTYARD -> Res.drawable.room_firefly_courtyard
+    RoomIds.FIREPLACE_CABIN -> Res.drawable.room_fireplace_cabin
+    else -> if (night) Res.drawable.room_sunlit_night else Res.drawable.room_sunlit_day
+}
 
 @OptIn(ExperimentalResourceApi::class)
 fun bowtieDrawable(tier: BowtieTier?): DrawableResource? = when (tier) {
@@ -167,6 +193,7 @@ fun GlimRoomBackdrop(
     weather: AmbienceKind,
     wearableBowtie: BowtieTier? = null,
     showTraceProp: Boolean = true,
+    traceIntentId: String? = null,
     weatherIntensity: Float = 1f,
     breathScene: BreathScene = BreathScene.HOME_IDLE,
     tapScaleMultiplier: Float = 1f,
@@ -179,7 +206,7 @@ fun GlimRoomBackdrop(
         roomBackground = roomBackgroundDrawable(roomSpec, night),
         catLayer = catAsset.drawable,
         catProfile = catAsset.profile,
-        props = buildRoomPropLayers(decor, catAsset.profile.poseFamily, showTraceProp),
+        props = buildRoomPropLayers(decor, catAsset.profile.poseFamily, showTraceProp, traceIntentId),
         night = night,
         roomSpec = roomSpec,
         weather = weather,

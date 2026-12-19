@@ -36,6 +36,7 @@ import com.chaozheng.glim.domain.ambience.AmbienceCatalog
 import com.chaozheng.glim.domain.ambience.AmbienceIds
 import com.chaozheng.glim.domain.ambience.AmbienceKind
 import com.chaozheng.glim.domain.room.RoomCatalog
+import com.chaozheng.glim.domain.room.RoomIds
 import com.chaozheng.glim.domain.room.RoomLightingSpec
 import com.chaozheng.glim.domain.room.RoomSpec
 import org.jetbrains.compose.resources.DrawableResource
@@ -319,7 +320,43 @@ fun RoomScene(
             },
         )
 
-        // L1：窗玻璃半透明镂空的水彩室内房间 + 房间空气氛围微染 + D 族景深虚化
+        // L1：窗玻璃半透明镂空的水彩室内房间 + 专属房间夜间色温压暗滤镜 + D 族景深虚化
+        val roomNightFilter = if (night && roomSpec.id != RoomIds.SUNLIT_STUDY) {
+            when (roomSpec.id) {
+                RoomIds.FIREPLACE_CABIN -> ColorFilter.colorMatrix(
+                    ColorMatrix(
+                        floatArrayOf(
+                            0.74f, 0f, 0f, 0f, 6f,
+                            0f, 0.62f, 0f, 0f, 0f,
+                            0f, 0f, 0.56f, 0f, 0f,
+                            0f, 0f, 0f, 1f, 0f,
+                        ),
+                    ),
+                )
+                RoomIds.FIREFLY_COURTYARD -> ColorFilter.colorMatrix(
+                    ColorMatrix(
+                        floatArrayOf(
+                            0.58f, 0f, 0f, 0f, 0f,
+                            0f, 0.66f, 0f, 0f, 4f,
+                            0f, 0f, 0.72f, 0f, 8f,
+                            0f, 0f, 0f, 1f, 0f,
+                        ),
+                    ),
+                )
+                else -> ColorFilter.colorMatrix(
+                    ColorMatrix(
+                        floatArrayOf(
+                            0.60f, 0f, 0f, 0f, 0f,
+                            0f, 0.64f, 0f, 0f, 2f,
+                            0f, 0f, 0.76f, 0f, 10f,
+                            0f, 0f, 0f, 1f, 0f,
+                        ),
+                    ),
+                )
+            }
+        } else {
+            null
+        }
         add(
             ParallaxLayer(depth = 0.18f) { m ->
                 Box(m) {
@@ -327,6 +364,7 @@ fun RoomScene(
                         painter = painterResource(roomBackground),
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
+                        colorFilter = roomNightFilter,
                         modifier = if (bgBlur > 0.dp) Modifier.fillMaxSize().blur(bgBlur) else Modifier.fillMaxSize(),
                     )
                     if (roomTint.alpha > 0.005f) {

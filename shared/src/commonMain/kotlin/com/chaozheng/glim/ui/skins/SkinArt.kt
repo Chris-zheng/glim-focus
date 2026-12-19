@@ -10,6 +10,7 @@ import com.chaozheng.glim.shared.generated.resources.cat_form_2_focus
 import com.chaozheng.glim.shared.generated.resources.cat_form_3
 import com.chaozheng.glim.shared.generated.resources.cat_form_3_focus
 import com.chaozheng.glim.shared.generated.resources.cat_form_4
+import com.chaozheng.glim.shared.generated.resources.cat_form_4_focus
 import com.chaozheng.glim.shared.generated.resources.cat_transition_1
 import com.chaozheng.glim.shared.generated.resources.cat_transition_2
 import com.chaozheng.glim.shared.generated.resources.cat_transition_3
@@ -76,7 +77,7 @@ fun formImageRes(form: Int): DrawableResource = when {
 /** 形态对应的专注态（-focus）artwork：专注页整幅背景 */
 @OptIn(ExperimentalResourceApi::class)
 fun formFocusImageRes(form: Int): DrawableResource = when {
-    form >= 4 -> Res.drawable.cat_form_4
+    form >= 4 -> Res.drawable.cat_form_4_focus
     form == 3 -> Res.drawable.cat_form_3_focus
     form == 2 -> Res.drawable.cat_form_2_focus
     else -> Res.drawable.cat_form_1_focus

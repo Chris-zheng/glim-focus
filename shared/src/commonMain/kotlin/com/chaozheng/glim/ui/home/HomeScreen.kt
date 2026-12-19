@@ -609,6 +609,7 @@ fun HomeScreen(
                 weather = effectiveWeather,
                 wearableBowtie = displayedBowtie,
                 showTraceProp = traceIntent != null || diaryEntries.isNotEmpty(),
+                traceIntentId = traceIntent ?: topIntentId,
                 breathScene = BreathScene.HOME_IDLE,
                 tapScaleMultiplier = tapScaleMultiplier,
                 modifier = Modifier.fillMaxSize(),

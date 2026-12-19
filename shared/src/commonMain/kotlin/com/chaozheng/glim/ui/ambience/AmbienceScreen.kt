@@ -230,6 +230,7 @@ fun AmbienceScreen(
             form = form,
             awakened = awakened,
             skinId = skinId,
+            traceIntentId = cat?.lastIntentId,
             night = previewNight,
             onToggleNight = { previewNight = !previewNight },
         )
@@ -484,6 +485,7 @@ private fun RoomStagePreviewCard(
     form: Int,
     awakened: Boolean,
     skinId: String,
+    traceIntentId: String?,
     night: Boolean,
     onToggleNight: () -> Unit,
 ) {
@@ -503,6 +505,7 @@ private fun RoomStagePreviewCard(
                 night = night,
                 weather = weather,
                 showTraceProp = true,
+                traceIntentId = traceIntentId,
                 breathScene = BreathScene.HOME_IDLE,
                 maxShift = 10.dp,
                 modifier = Modifier.fillMaxSize(),

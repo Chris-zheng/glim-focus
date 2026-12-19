@@ -14,6 +14,7 @@ import com.chaozheng.glim.shared.generated.resources.layer_cat_form_2_focus
 import com.chaozheng.glim.shared.generated.resources.layer_cat_form_3
 import com.chaozheng.glim.shared.generated.resources.layer_cat_form_3_focus
 import com.chaozheng.glim.shared.generated.resources.layer_cat_form_4
+import com.chaozheng.glim.shared.generated.resources.layer_cat_form_4_focus
 import com.chaozheng.glim.shared.generated.resources.layer_pose_back
 import com.chaozheng.glim.shared.generated.resources.layer_pose_back_rear
 import com.chaozheng.glim.shared.generated.resources.layer_pose_squint
@@ -97,7 +98,7 @@ fun layeredCatAssetForFocus(
 
 private fun formLayerKey(form: Int, awakened: Boolean, focus: Boolean): String = when {
     form == 1 && !awakened -> "cat_eyes_closed"
-    form >= 4 -> "cat_form_4"
+    form >= 4 -> if (focus) "cat_form_4_focus" else "cat_form_4"
     form == 3 -> if (focus) "cat_form_3_focus" else "cat_form_3"
     form == 2 -> if (focus) "cat_form_2_focus" else "cat_form_2"
     else -> if (focus) "cat_form_1_focus" else "cat_form_1"
@@ -162,6 +163,7 @@ private val registry: Map<String, LayeredCatAsset> = mapOf(
     "skin_angel_focus" to LayeredCatAsset(drawable = Res.drawable.layer_skin_angel_focus, profile = CatStageProfile(poseFamily = CatPoseFamily.SELF_CONTAINED_BED, safeSide = PropSafeSide.NONE, placement = StageSpriteSpec(widthFraction = 0.76f, stageX = 0.5f, stageY = 0.56f, spriteAnchorX = 0.4791f, spriteAnchorY = 0.5f), neckAnchorX = null, neckAnchorY = null), neckOccupied = true),
     "skin_phoenix" to LayeredCatAsset(drawable = Res.drawable.layer_skin_phoenix, profile = CatStageProfile(poseFamily = CatPoseFamily.MAJESTIC_SEATED, safeSide = PropSafeSide.NONE, placement = StageSpriteSpec(widthFraction = 0.58f, stageX = 0.5f, stageY = 0.75f, spriteAnchorX = 0.5093f, spriteAnchorY = 0.9254f), neckAnchorX = null, neckAnchorY = null), neckOccupied = true),
     "cat_form_4" to LayeredCatAsset(drawable = Res.drawable.layer_cat_form_4, profile = CatStageProfile(poseFamily = CatPoseFamily.MAJESTIC_SEATED, safeSide = PropSafeSide.BOTH, placement = StageSpriteSpec(widthFraction = 0.54f, stageX = 0.5f, stageY = 0.75f, spriteAnchorX = 0.4605f, spriteAnchorY = 0.9289f), neckAnchorX = null, neckAnchorY = null), neckOccupied = true),
+    "cat_form_4_focus" to LayeredCatAsset(drawable = Res.drawable.layer_cat_form_4_focus, profile = CatStageProfile(poseFamily = CatPoseFamily.SELF_CONTAINED_BED, safeSide = PropSafeSide.NONE, placement = StageSpriteSpec(widthFraction = 0.76f, stageX = 0.5f, stageY = 0.56f, spriteAnchorX = 0.4783f, spriteAnchorY = 0.5f), neckAnchorX = null, neckAnchorY = null), neckOccupied = true),
     "skin_scholar" to LayeredCatAsset(drawable = Res.drawable.layer_skin_scholar, profile = CatStageProfile(poseFamily = CatPoseFamily.MAJESTIC_SEATED, safeSide = PropSafeSide.BOTH, placement = StageSpriteSpec(widthFraction = 0.5f, stageX = 0.5f, stageY = 0.75f, spriteAnchorX = 0.463f, spriteAnchorY = 0.9301f), neckAnchorX = null, neckAnchorY = null), neckOccupied = true),
     "skin_scholar_focus" to LayeredCatAsset(drawable = Res.drawable.layer_skin_scholar_focus, profile = CatStageProfile(poseFamily = CatPoseFamily.MAJESTIC_SEATED, safeSide = PropSafeSide.BOTH, placement = StageSpriteSpec(widthFraction = 0.52f, stageX = 0.5f, stageY = 0.75f, spriteAnchorX = 0.4678f, spriteAnchorY = 0.9015f), neckAnchorX = null, neckAnchorY = null), neckOccupied = true),
     "skin_master" to LayeredCatAsset(drawable = Res.drawable.layer_skin_master, profile = CatStageProfile(poseFamily = CatPoseFamily.MAJESTIC_SEATED, safeSide = PropSafeSide.BOTH, placement = StageSpriteSpec(widthFraction = 0.5f, stageX = 0.5f, stageY = 0.75f, spriteAnchorX = 0.4649f, spriteAnchorY = 0.929f), neckAnchorX = null, neckAnchorY = null), neckOccupied = true),

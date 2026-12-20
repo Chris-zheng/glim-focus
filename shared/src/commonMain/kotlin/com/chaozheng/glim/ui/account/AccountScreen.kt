@@ -523,7 +523,10 @@ fun AccountScreen(
         }
 
         if (showAmbience) {
-            com.chaozheng.glim.ui.ambience.AmbienceScreen(onBack = { showAmbience = false })
+            com.chaozheng.glim.ui.ambience.AmbienceScreen(
+                onBack = { showAmbience = false },
+                catRepository = catRepository,
+            )
         }
 
         if (showDesignSpike) {

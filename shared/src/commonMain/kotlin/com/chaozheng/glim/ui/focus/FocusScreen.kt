@@ -86,6 +86,19 @@ import com.chaozheng.glim.design.breathSpecFor
 import com.chaozheng.glim.design.catBreath
 import com.chaozheng.glim.design.GlimAmbience
 import com.chaozheng.glim.domain.ambience.AmbienceStore
+import com.chaozheng.glim.domain.pro.Entitlements
+import com.chaozheng.glim.domain.room.RoomStore
+import com.chaozheng.glim.domain.room.resolveEffectiveWeather
+import com.chaozheng.glim.domain.sound.SoundStore
+import com.chaozheng.glim.domain.sound.resolveBgmId
+import com.chaozheng.glim.domain.sound.resolveSoundscapeId
+import com.chaozheng.glim.ui.room.GlimRoomBackdrop
+import com.chaozheng.glim.ui.skins.layeredCatAssetForFocus
+import com.chaozheng.glim.ui.skins.layeredCatAssetForHome
+import com.chaozheng.glim.ui.sound.SoundAssets
+import com.chaozheng.glim.ui.sound.SyncDualTrackSoundscape
+import com.chaozheng.glim.shared.generated.resources.sound_focus_mute
+import com.chaozheng.glim.shared.generated.resources.sound_focus_unmute
 import com.chaozheng.glim.design.GlimColors
 import com.chaozheng.glim.design.readableWidth
 import com.chaozheng.glim.design.GlimIcons
@@ -335,6 +348,7 @@ fun FocusScreen(
     val settleAt: (String, Long) -> Unit = settle@{ reason, endedAt ->
         // 到点回调、5 秒长按、回前台判定可能先后到达：只有第一个拿到结算权（同时停表）
         if (!timer.claimSettlement()) return@settle
+        SoundAssets.playSettleChime(scope)
         val started = timer.startedAtMillis
         val planned = timer.plannedSeconds
         val intent = intentId
@@ -384,7 +398,9 @@ fun FocusScreen(
 
     // 离开规则：熄屏 / 锁屏不算离开，倒计时照走、到点回来直接进结算（按计划时长）；
     // 切到别的 app 才走 20 秒宽容 —— 超时返回按中断结算，时长计到离开那一刻
+    var isForeground by remember { mutableStateOf(true) }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
+        isForeground = false
         if (timer.isRunning) {
             timer.onBackgrounded()
             com.chaozheng.glim.util.beginLockWatch()
@@ -400,6 +416,7 @@ fun FocusScreen(
         }
     }
     LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        isForeground = true
         val locked = com.chaozheng.glim.util.consumeLockedWhileAway()
         if (timer.isRunning) {
             when (val d = timer.onForegrounded(locked)) {
@@ -443,6 +460,7 @@ fun FocusScreen(
                 awakened = cat?.awakened ?: false,
                 skinId = cat?.currentSkinId ?: SkinIds.MAINE_COON,
                 firstRun = firstRun,
+                soundActive = isForeground && !showResult,
                 // 5 秒长按触发反内疚非警告温情弹窗
                 onSettle = { showPauseDialog = true },
             )
@@ -618,42 +636,67 @@ private fun SetupContent(
     // 日间 A：少压暗，保留水彩的亮度，标题用深墨；夜间 C：压成夜窗，标题用暖米白
     val setupTitleColor = if (darkTheme) GlimColors.SceneText else GlimColors.InkOnLight
 
+    val activeRoom = remember { RoomStore.activeRoom() }
+    val roomDecor = remember { RoomStore.decorConfig() }
+    val activeAmbience = remember { AmbienceStore.activePack() }
+    val effectiveWeather = resolveEffectiveWeather(activeRoom, activeAmbience)
+
     Box(modifier = Modifier.fillMaxSize()) {
-        // 场景背景：当前形态/皮肤图（压暗）+ 呼吸光晕。
-        // 房间里的猫也呼吸（T8），比首页略明显一点 —— 暗示"它准备好了"
-        Image(
-            painter = painterResource(catDisplayImageRes(backdropForm, awakened, skinId)),
-            contentDescription = null,
-            modifier = Modifier.fillMaxSize().catBreath(BreathScene.ROOM_SETUP),
-            contentScale = ContentScale.Crop,
-        )
-        // 压暗层同时承载"点击面板外 = 返回"：底部面板声明在后（z 序更高）自行消费点击，
-        // 面板以外的场景区域点击统一回到上一屏。
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .clickable(onClick = onBack)
-                .background(
-                    if (darkTheme) {
-                        // 夜间：几乎压成夜窗，只留下猫的轮廓
-                        Brush.verticalGradient(listOf(Color(0xB00C0F17), Color(0xD80B0E15)))
-                    } else {
-                        // 日间：轻微压暗到"窗边下午"的亮度，不再灰成一片
-                        Brush.verticalGradient(listOf(Color(0x1A000000), Color(0x8A000000)))
-                    }
-                ),
-        )
+        if (!activeRoom.isPurePaper) {
+            GlimRoomBackdrop(
+                roomSpec = activeRoom,
+                decor = roomDecor,
+                catAsset = layeredCatAssetForHome(backdropForm, awakened, skinId),
+                night = darkTheme,
+                weather = effectiveWeather,
+                showTraceProp = false,
+                weatherIntensity = 0.85f,
+                breathScene = BreathScene.ROOM_SETUP,
+                parallaxEnabled = false,
+                modifier = Modifier.fillMaxSize(),
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clickable(onClick = onBack)
+                    .background(
+                        if (darkTheme) {
+                            Brush.verticalGradient(listOf(Color(0x550C0F17), Color(0x880B0E15)))
+                        } else {
+                            Brush.verticalGradient(listOf(Color(0x10000000), Color(0x48000000)))
+                        }
+                    ),
+            )
+        } else {
+            // 极简纯纸模式：沿用原版场景图 + 呼吸光晕 + 粒子层
+            Image(
+                painter = painterResource(catDisplayImageRes(backdropForm, awakened, skinId)),
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize().catBreath(BreathScene.ROOM_SETUP),
+                contentScale = ContentScale.Crop,
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clickable(onClick = onBack)
+                    .background(
+                        if (darkTheme) {
+                            Brush.verticalGradient(listOf(Color(0xB00C0F17), Color(0xD80B0E15)))
+                        } else {
+                            Brush.verticalGradient(listOf(Color(0x1A000000), Color(0x8A000000)))
+                        }
+                    ),
+            )
+            AmbiencePackLayer(
+                pack = activeAmbience,
+                modifier = Modifier.fillMaxSize(),
+                intensity = 0.8f,
+            )
+        }
         BreathingGlow(
             intensity = 0.45f,
             glowColor = GlimAmbience.glow(darkTheme),
             modifier = Modifier.fillMaxSize(),
-        )
-        // 氛围包（Glim+）：进专注前的房间就能看到今天的天气。
-        // 未购买时 activePack() 返回"跟随昼夜"，本层什么都不画。
-        AmbiencePackLayer(
-            pack = remember { AmbienceStore.activePack() },
-            modifier = Modifier.fillMaxSize(),
-            intensity = 0.8f,
         )
 
         // 顶部栏：返回（左上）+ 标题（居中）—— 场景之上，独立于底部面板。
@@ -923,6 +966,7 @@ private fun ActiveContent(
     awakened: Boolean,
     skinId: String,
     firstRun: Boolean = false,
+    soundActive: Boolean = true,
     onSettle: () -> Unit,
 ) {
     val darkTheme = isSystemInDarkTheme()
@@ -1079,28 +1123,81 @@ private fun ActiveContent(
     ) {
         val isLandscape = maxWidth > maxHeight
 
-        // 背景：当前形态专注态（-focus）整幅猫咪，腹部锚点拟真生理呼吸
-        Image(
-            painter = painterResource(catDisplayFocusImageRes(form, awakened, skinId)),
-            contentDescription = null,
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    scaleX = breathScaleX
-                    scaleY = breathScaleY
-                },
-            contentScale = ContentScale.Crop,
+        val activeRoom = remember { RoomStore.activeRoom() }
+        val roomDecor = remember { RoomStore.decorConfig() }
+        val activeAmbience = remember { AmbienceStore.activePack() }
+        val effectiveWeather = resolveEffectiveWeather(activeRoom, activeAmbience)
+        val soundPrefs = remember { SoundStore.load() }
+        val isPro = remember { Entitlements.isPro() }
+        var sessionMuted by remember { mutableStateOf(false) }
+        val effectiveSoundscapeId = resolveSoundscapeId(
+            enabled = soundPrefs.enabled,
+            savedId = soundPrefs.soundscapeId,
+            room = activeRoom,
+            weather = effectiveWeather,
+            isPro = isPro,
         )
-        // 夜间 C：白底水彩整幅压暗成夜窗，猫仍在，只是被月光罩住
-        if (darkTheme) {
-            Box(
+        val effectiveBgmId = resolveBgmId(
+            enabled = soundPrefs.enabled,
+            savedId = soundPrefs.bgmId,
+            isPro = isPro,
+        )
+        SyncDualTrackSoundscape(
+            enabled = soundActive && soundPrefs.enabled && !sessionMuted,
+            soundscapeId = effectiveSoundscapeId,
+            ambienceVolume = soundPrefs.ambienceVolume,
+            bgmId = effectiveBgmId,
+            bgmVolume = soundPrefs.bgmVolume,
+        )
+        val focusBreathScene = when {
+            intentId == "meditation" -> BreathScene.FOCUS_MEDITATION
+            firstRun -> BreathScene.FOCUS_FIRST
+            else -> BreathScene.FOCUS_REST
+        }
+
+        if (!activeRoom.isPurePaper) {
+            // 6 层水彩房间专注态：D 族自带卧具自动开启 12dp 景深虚化，E 族传说皮肤全画幅沉浸；
+            // 专注期间关闭拖动视差（parallaxEnabled = false），确保单击/双击/5秒长按手势零冲突且省电。
+            GlimRoomBackdrop(
+                roomSpec = activeRoom,
+                decor = roomDecor,
+                catAsset = layeredCatAssetForFocus(form, awakened, skinId),
+                night = darkTheme,
+                weather = effectiveWeather,
+                showTraceProp = false,
+                weatherIntensity = if (uiVisible) 1f else 0.5f,
+                breathScene = focusBreathScene,
+                parallaxEnabled = false,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            // 极简纯纸模式：沿用原版专注页渲染
+            Image(
+                painter = painterResource(catDisplayFocusImageRes(form, awakened, skinId)),
+                contentDescription = null,
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(Color(0x7010141C), Color(0xA80B0E15)),
-                        )
-                    ),
+                    .graphicsLayer {
+                        scaleX = breathScaleX
+                        scaleY = breathScaleY
+                    },
+                contentScale = ContentScale.Crop,
+            )
+            if (darkTheme) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(Color(0x7010141C), Color(0xA80B0E15)),
+                            )
+                        ),
+                )
+            }
+            AmbiencePackLayer(
+                pack = activeAmbience,
+                modifier = Modifier.fillMaxSize(),
+                intensity = if (uiVisible) 1f else 0.5f,
             )
         }
 
@@ -1110,16 +1207,6 @@ private fun ActiveContent(
             glowColor = GlimAmbience.glow(darkTheme),
             modifier = Modifier.fillMaxSize(),
             periodMs = breathPeriod, // 与猫同一节奏，避免两套速率互相打拍
-        )
-
-        // 氛围包（Glim+）：天气层。画在猫与呼吸光之上、边缘光之下 ——
-        // 边缘光携带进度信息，不能被雨雪盖住。
-        // 本层不接任何手势：单击/双击/长按照原样穿过去，氛围包不动主流程。
-        AmbiencePackLayer(
-            pack = remember { AmbienceStore.activePack() },
-            modifier = Modifier.fillMaxSize(),
-            // UI 隐去（微光模式）时一起调低：省电，也更安静
-            intensity = if (uiVisible) 1f else 0.5f,
         )
 
         // 边缘氛围光：亮弧沿边框行进，走完一圈 = 一次会话。
@@ -1263,6 +1350,39 @@ private fun ActiveContent(
                 Text(
                     text = stringResource(Res.string.focus_hold_hint),
                     style = MaterialTheme.typography.bodySmall.copy(color = subColor, shadow = textShadow),
+                )
+            }
+        }
+
+        // 右上角一键静音胶囊（仅开启房间声景且 UI 可见时显示，消费自身点击不触发全屏手势）
+        if (soundPrefs.enabled && uiVisible) {
+            Row(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .statusBarsPadding()
+                    .padding(top = 18.dp, end = 16.dp)
+                    .alpha(uiAlpha)
+                    .clip(RoundedCornerShape(50))
+                    .background(Color(0x52000000))
+                    .clickable { sessionMuted = !sessionMuted }
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+            ) {
+                Icon(
+                    imageVector = if (sessionMuted) GlimIcons.VolumeOff else GlimIcons.VolumeUp,
+                    contentDescription = stringResource(
+                        if (sessionMuted) Res.string.sound_focus_mute else Res.string.sound_focus_unmute
+                    ),
+                    tint = GlimColors.SceneText,
+                    modifier = Modifier.size(16.dp),
+                )
+                Text(
+                    text = stringResource(
+                        if (sessionMuted) Res.string.sound_focus_mute else Res.string.sound_focus_unmute
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = GlimColors.SceneText,
                 )
             }
         }

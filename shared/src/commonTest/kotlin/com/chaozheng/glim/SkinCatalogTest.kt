@@ -40,7 +40,10 @@ class SkinCatalogTest {
         // 天使与凤凰已改为可赚取（200 小时 / 集齐其余全部）。
         val behaviourUnlocked = setOf(
             SkinIds.COFFEE_MASTER, SkinIds.FOCUS_BUDDY, SkinIds.MISTY_NIGHT,
-            SkinIds.MORNING_GLORY, SkinIds.RHYTHM, SkinIds.DEEP_SEA,
+            SkinIds.MORNING_GLORY, SkinIds.RHYTHM,
+            SkinIds.SCHOLAR, SkinIds.MASTER, SkinIds.BOOKISH,
+            SkinIds.GEEK, SkinIds.MUSE, SkinIds.ZEN,
+            SkinIds.DEEP_SEA,
             SkinIds.LIGHTNING, SkinIds.TIME_KEEPER,
             SkinIds.ANGEL, SkinIds.PHOENIX,
         )

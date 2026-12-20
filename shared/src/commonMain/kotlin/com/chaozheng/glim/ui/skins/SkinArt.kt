@@ -9,6 +9,8 @@ import com.chaozheng.glim.shared.generated.resources.cat_form_2
 import com.chaozheng.glim.shared.generated.resources.cat_form_2_focus
 import com.chaozheng.glim.shared.generated.resources.cat_form_3
 import com.chaozheng.glim.shared.generated.resources.cat_form_3_focus
+import com.chaozheng.glim.shared.generated.resources.cat_form_4
+import com.chaozheng.glim.shared.generated.resources.cat_form_4_focus
 import com.chaozheng.glim.shared.generated.resources.cat_transition_1
 import com.chaozheng.glim.shared.generated.resources.cat_transition_2
 import com.chaozheng.glim.shared.generated.resources.cat_transition_3
@@ -20,6 +22,8 @@ import com.chaozheng.glim.shared.generated.resources.skin_american_shorthair
 import com.chaozheng.glim.shared.generated.resources.skin_american_shorthair_focus
 import com.chaozheng.glim.shared.generated.resources.skin_angel
 import com.chaozheng.glim.shared.generated.resources.skin_angel_focus
+import com.chaozheng.glim.shared.generated.resources.skin_bookish
+import com.chaozheng.glim.shared.generated.resources.skin_bookish_focus
 import com.chaozheng.glim.shared.generated.resources.skin_chinchilla
 import com.chaozheng.glim.shared.generated.resources.skin_chinchilla_focus
 import com.chaozheng.glim.shared.generated.resources.skin_coffee_master
@@ -28,12 +32,18 @@ import com.chaozheng.glim.shared.generated.resources.skin_deep_sea
 import com.chaozheng.glim.shared.generated.resources.skin_deep_sea_focus
 import com.chaozheng.glim.shared.generated.resources.skin_focus_buddy
 import com.chaozheng.glim.shared.generated.resources.skin_focus_buddy_focus
+import com.chaozheng.glim.shared.generated.resources.skin_geek
+import com.chaozheng.glim.shared.generated.resources.skin_geek_focus
 import com.chaozheng.glim.shared.generated.resources.skin_lightning
 import com.chaozheng.glim.shared.generated.resources.skin_lightning_focus
+import com.chaozheng.glim.shared.generated.resources.skin_master
+import com.chaozheng.glim.shared.generated.resources.skin_master_focus
 import com.chaozheng.glim.shared.generated.resources.skin_misty_night
 import com.chaozheng.glim.shared.generated.resources.skin_misty_night_focus
 import com.chaozheng.glim.shared.generated.resources.skin_morning_glory
 import com.chaozheng.glim.shared.generated.resources.skin_morning_glory_focus
+import com.chaozheng.glim.shared.generated.resources.skin_muse
+import com.chaozheng.glim.shared.generated.resources.skin_muse_focus
 import com.chaozheng.glim.shared.generated.resources.skin_orange
 import com.chaozheng.glim.shared.generated.resources.skin_orange_focus
 import com.chaozheng.glim.shared.generated.resources.skin_orange_playing
@@ -41,8 +51,12 @@ import com.chaozheng.glim.shared.generated.resources.skin_phoenix
 import com.chaozheng.glim.shared.generated.resources.skin_phoenix_focus
 import com.chaozheng.glim.shared.generated.resources.skin_rhythm
 import com.chaozheng.glim.shared.generated.resources.skin_rhythm_focus
+import com.chaozheng.glim.shared.generated.resources.skin_scholar
+import com.chaozheng.glim.shared.generated.resources.skin_scholar_focus
 import com.chaozheng.glim.shared.generated.resources.skin_time_keeper
 import com.chaozheng.glim.shared.generated.resources.skin_time_keeper_focus
+import com.chaozheng.glim.shared.generated.resources.skin_zen
+import com.chaozheng.glim.shared.generated.resources.skin_zen_focus
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.StringResource
@@ -54,11 +68,8 @@ import org.jetbrains.compose.resources.StringResource
  */
 @OptIn(ExperimentalResourceApi::class)
 fun formImageRes(form: Int): DrawableResource = when {
-    // 形态 4（天界神猫）目前没有独立美术，只有 1~3 三套。
-    // 原先写成 when(form) { 3 -> ...; 2 -> ...; else -> form_1 }，
-    // 于是最高形态落进 else，玩到顶的用户反而被显示成幼猫 —— 越努力越倒退。
-    // 在 form_4 素材到位前，一律向下取最高可用的那套。
-    form >= 3 -> Res.drawable.cat_form_3
+    form >= 4 -> Res.drawable.cat_form_4
+    form == 3 -> Res.drawable.cat_form_3
     form == 2 -> Res.drawable.cat_form_2
     else -> Res.drawable.cat_form_1
 }
@@ -66,8 +77,8 @@ fun formImageRes(form: Int): DrawableResource = when {
 /** 形态对应的专注态（-focus）artwork：专注页整幅背景 */
 @OptIn(ExperimentalResourceApi::class)
 fun formFocusImageRes(form: Int): DrawableResource = when {
-    // 同 formImageRes：形态 4 无素材，向下取 3，不能掉回幼猫
-    form >= 3 -> Res.drawable.cat_form_3_focus
+    form >= 4 -> Res.drawable.cat_form_4_focus
+    form == 3 -> Res.drawable.cat_form_3_focus
     form == 2 -> Res.drawable.cat_form_2_focus
     else -> Res.drawable.cat_form_1_focus
 }
@@ -83,6 +94,12 @@ fun skinImageRes(skinId: String): DrawableResource? = when (skinId) {
     SkinIds.MISTY_NIGHT -> Res.drawable.skin_misty_night
     SkinIds.MORNING_GLORY -> Res.drawable.skin_morning_glory
     SkinIds.RHYTHM -> Res.drawable.skin_rhythm
+    SkinIds.SCHOLAR -> Res.drawable.skin_scholar
+    SkinIds.MASTER -> Res.drawable.skin_master
+    SkinIds.BOOKISH -> Res.drawable.skin_bookish
+    SkinIds.GEEK -> Res.drawable.skin_geek
+    SkinIds.MUSE -> Res.drawable.skin_muse
+    SkinIds.ZEN -> Res.drawable.skin_zen
     SkinIds.DEEP_SEA -> Res.drawable.skin_deep_sea
     SkinIds.LIGHTNING -> Res.drawable.skin_lightning
     SkinIds.TIME_KEEPER -> Res.drawable.skin_time_keeper
@@ -102,6 +119,12 @@ fun skinFocusImageRes(skinId: String): DrawableResource? = when (skinId) {
     SkinIds.MISTY_NIGHT -> Res.drawable.skin_misty_night_focus
     SkinIds.MORNING_GLORY -> Res.drawable.skin_morning_glory_focus
     SkinIds.RHYTHM -> Res.drawable.skin_rhythm_focus
+    SkinIds.SCHOLAR -> Res.drawable.skin_scholar_focus
+    SkinIds.MASTER -> Res.drawable.skin_master_focus
+    SkinIds.BOOKISH -> Res.drawable.skin_bookish_focus
+    SkinIds.GEEK -> Res.drawable.skin_geek_focus
+    SkinIds.MUSE -> Res.drawable.skin_muse_focus
+    SkinIds.ZEN -> Res.drawable.skin_zen_focus
     SkinIds.DEEP_SEA -> Res.drawable.skin_deep_sea_focus
     SkinIds.LIGHTNING -> Res.drawable.skin_lightning_focus
     SkinIds.TIME_KEEPER -> Res.drawable.skin_time_keeper_focus
@@ -139,7 +162,8 @@ private fun catDisplayImageName(form: Int, awakened: Boolean, skinId: String): S
     }
 
 private fun formImageName(form: Int): String = when {
-    form >= 3 -> "cat_form_3"
+    form >= 4 -> "cat_form_4"
+    form == 3 -> "cat_form_3"
     form == 2 -> "cat_form_2"
     else -> "cat_form_1"
 }
@@ -153,6 +177,12 @@ private fun skinImageName(skinId: String): String? = when (skinId) {
     SkinIds.MISTY_NIGHT -> "skin_misty_night"
     SkinIds.MORNING_GLORY -> "skin_morning_glory"
     SkinIds.RHYTHM -> "skin_rhythm"
+    SkinIds.SCHOLAR -> "skin_scholar"
+    SkinIds.MASTER -> "skin_master"
+    SkinIds.BOOKISH -> "skin_bookish"
+    SkinIds.GEEK -> "skin_geek"
+    SkinIds.MUSE -> "skin_muse"
+    SkinIds.ZEN -> "skin_zen"
     SkinIds.DEEP_SEA -> "skin_deep_sea"
     SkinIds.LIGHTNING -> "skin_lightning"
     SkinIds.TIME_KEEPER -> "skin_time_keeper"

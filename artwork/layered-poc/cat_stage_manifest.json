@@ -734,5 +734,21 @@
       544
     ],
     "bytes": 109955
+  },
+  "cat_form_4_focus": {
+    "drawable": "layer_cat_form_4_focus",
+    "poseFamily": "SELF_CONTAINED_BED",
+    "safeSide": "NONE",
+    "widthFraction": 0.76,
+    "cropCenterX": 0.4783,
+    "cropFootY": 0.5,
+    "cropNeckY": 0.35,
+    "cropHeadY": 0.25,
+    "neckOccupied": true,
+    "size": [
+      751,
+      636
+    ],
+    "bytes": 133804
   }
 }

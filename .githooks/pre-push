@@ -61,6 +61,10 @@ fi
 # ---- 4. 共享层单测：有 Android SDK 才跑（宿主 JVM，与 CI 同一批 commonTest） ----
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}"
 if [ -d "$SDK" ]; then
+  # 光是目录存在还不够：Gradle 认的是 ANDROID_HOME 或 local.properties 的 sdk.dir。
+  # 2026-12-21：SDK 装上之后这里开始必挂 —— 检测通过、Gradle 仍报
+  # "SDK location not found"，于是每次 push 都被拦下。导出一下就好。
+  export ANDROID_HOME="$SDK"
   echo "[pre-push] 跑共享层单测（Android 宿主 JVM）…"
   if ! ./gradlew --quiet :shared:testAndroidHostTest; then
     echo "[pre-push] 单测失败。" >&2

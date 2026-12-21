@@ -119,6 +119,7 @@ import com.chaozheng.glim.shared.generated.resources.encounter_dust_2
 import com.chaozheng.glim.shared.generated.resources.encounter_play_1
 import com.chaozheng.glim.shared.generated.resources.encounter_play_2
 import com.chaozheng.glim.shared.generated.resources.pose_squint
+import com.chaozheng.glim.shared.generated.resources.skin_orange_playing
 import com.chaozheng.glim.shared.generated.resources.stats_title
 import com.chaozheng.glim.shared.generated.resources.tap_cat_hint
 import com.chaozheng.glim.shared.generated.resources.tip_every_second
@@ -307,6 +308,7 @@ fun HomeScreen(
     // 偶遇（T11）：打开 app 时 2% 概率撞见它在做一件小事。不给任何东西，一天至多一次。
     var encounter by remember { mutableStateOf<EncounterKind?>(null) }
     val poseApplicable = form == 1 && (cat?.currentSkinId ?: SkinIds.MAINE_COON) == SkinIds.MAINE_COON
+    val orangePlayApplicable = (cat?.currentSkinId ?: SkinIds.MAINE_COON) == SkinIds.ORANGE
     val onCatTap: () -> Unit = {
         playCatPurrHaptic()
         SoundAssets.playCatPurr(scope)
@@ -333,12 +335,14 @@ fun HomeScreen(
         }
     }
     val poseOverrideKey: String? = when {
+        orangePlayApplicable && encounter == EncounterKind.PLAY -> "skin_orange_playing"
         poseApplicable && (squintActive || encounter == EncounterKind.PLAY) -> "pose_squint"
         poseApplicable && poseStage == 2 -> "pose_back_rear"
         poseApplicable && poseStage == 1 -> "pose_back"
         else -> null
     }
     val displayArt: DrawableResource = when {
+        orangePlayApplicable && encounter == EncounterKind.PLAY -> Res.drawable.skin_orange_playing
         poseApplicable && (squintActive || encounter == EncounterKind.PLAY) -> Res.drawable.pose_squint
         poseApplicable && poseStage == 2 -> Res.drawable.pose_back_rear
         poseApplicable && poseStage == 1 -> Res.drawable.pose_back
@@ -407,7 +411,10 @@ fun HomeScreen(
                 today = today,
             )
         ) {
-            val kind = pickEncounterKind(playFrameAvailable = poseApplicable, roll = Random.nextFloat())
+            val kind = pickEncounterKind(
+                playFrameAvailable = poseApplicable || orangePlayApplicable,
+                roll = Random.nextFloat(),
+            )
             encounter = kind
             catLine = RecentPicker.pick(
                 if (kind == EncounterKind.PLAY) encounterPlayLines else encounterDustLines,

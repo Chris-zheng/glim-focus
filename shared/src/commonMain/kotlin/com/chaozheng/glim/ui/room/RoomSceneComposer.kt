@@ -167,12 +167,23 @@ fun buildRoomPropLayers(
     }
 }
 
+/**
+ * 房间背景图。**纯纸房间返回 null** —— 它没有背景图，画的是调用方自己的纸底。
+ *
+ * 返回值可空是有意的：这个函数曾经不可空，纯纸落进 `else ->` 拿到阳光书房的图。
+ * 当时没出事，只因为 5 个调用点都在外面用 `isPurePaper` 提前分流了 —— 也就是说
+ * 正确性全靠调用方记得守，函数本身既不报错也不拦，谁哪天直接调用就会拿到错图。
+ * 改成可空后，这个约束落到类型上，编译器会逼调用方处理。
+ */
 @OptIn(ExperimentalResourceApi::class)
-fun roomBackgroundDrawable(roomSpec: RoomSpec, night: Boolean): DrawableResource = when (roomSpec.id) {
+fun roomBackgroundDrawable(roomSpec: RoomSpec, night: Boolean): DrawableResource? = when (roomSpec.id) {
+    RoomIds.PURE_PAPER -> null
     RoomIds.RAINY_WINDOW -> Res.drawable.room_rainy_window
     RoomIds.SNOWY_ATTIC -> Res.drawable.room_snowy_attic
     RoomIds.FIREFLY_COURTYARD -> Res.drawable.room_firefly_courtyard
     RoomIds.FIREPLACE_CABIN -> Res.drawable.room_fireplace_cabin
+    RoomIds.SUNLIT_STUDY -> if (night) Res.drawable.room_sunlit_night else Res.drawable.room_sunlit_day
+    // 未知 id：回落阳光书房，与 resolveRoomId 的回落保持一致
     else -> if (night) Res.drawable.room_sunlit_night else Res.drawable.room_sunlit_day
 }
 
@@ -202,8 +213,10 @@ fun GlimRoomBackdrop(
     modifier: Modifier = Modifier,
     foregroundOverlay: @Composable BoxScope.() -> Unit = {},
 ) {
+    // 纯纸没有背景图：此时整个房间场景都不该画，纸底由调用方铺。
+    val roomBackground = roomBackgroundDrawable(roomSpec, night) ?: return
     RoomScene(
-        roomBackground = roomBackgroundDrawable(roomSpec, night),
+        roomBackground = roomBackground,
         catLayer = catAsset.drawable,
         catProfile = catAsset.profile,
         props = buildRoomPropLayers(decor, catAsset.profile.poseFamily, showTraceProp, traceIntentId),

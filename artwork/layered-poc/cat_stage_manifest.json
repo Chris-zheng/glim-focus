@@ -1,0 +1,738 @@
+{
+  "cat_eyes_closed": {
+    "drawable": "layer_cat_eyes_closed",
+    "poseFamily": "SELF_CONTAINED_BED",
+    "safeSide": "NONE",
+    "widthFraction": 0.72,
+    "cropCenterX": 0.4704,
+    "cropFootY": 0.9252,
+    "cropNeckY": 0.4881,
+    "cropHeadY": 0.3071,
+    "neckOccupied": true,
+    "size": [
+      771,
+      762
+    ],
+    "bytes": 120467
+  },
+  "cat_form_1": {
+    "drawable": "layer_cat_form_1",
+    "poseFamily": "FLOOR_PLAYING",
+    "safeSide": "LEFT",
+    "widthFraction": 0.49,
+    "cropCenterX": 0.4673,
+    "cropFootY": 0.9046,
+    "cropNeckY": 0.4884,
+    "cropHeadY": 0.3469,
+    "neckOccupied": false,
+    "size": [
+      720,
+      880
+    ],
+    "bytes": 125495
+  },
+  "cat_form_1_focus": {
+    "drawable": "layer_cat_form_1_focus",
+    "poseFamily": "SELF_CONTAINED_BED",
+    "safeSide": "NONE",
+    "widthFraction": 0.7,
+    "cropCenterX": 0.5144,
+    "cropFootY": 0.9318,
+    "cropNeckY": 0.5796,
+    "cropHeadY": 0.2682,
+    "neckOccupied": true,
+    "size": [
+      779,
+      880
+    ],
+    "bytes": 123238
+  },
+  "cat_form_2": {
+    "drawable": "layer_cat_form_2",
+    "poseFamily": "FLOOR_PLAYING",
+    "safeSide": "LEFT",
+    "widthFraction": 0.56,
+    "cropCenterX": 0.6228,
+    "cropFootY": 0.9528,
+    "cropNeckY": 0.5366,
+    "cropHeadY": 0.2698,
+    "neckOccupied": false,
+    "size": [
+      654,
+      880
+    ],
+    "bytes": 129897
+  },
+  "cat_form_2_focus": {
+    "drawable": "layer_cat_form_2_focus",
+    "poseFamily": "SELF_CONTAINED_BED",
+    "safeSide": "NONE",
+    "widthFraction": 0.72,
+    "cropCenterX": 0.5025,
+    "cropFootY": 0.9172,
+    "cropNeckY": 0.4538,
+    "cropHeadY": 0.2437,
+    "neckOccupied": true,
+    "size": [
+      755,
+      833
+    ],
+    "bytes": 159873
+  },
+  "cat_form_3": {
+    "drawable": "layer_cat_form_3",
+    "poseFamily": "FLOOR_WALKING",
+    "safeSide": "RIGHT",
+    "widthFraction": 0.62,
+    "cropCenterX": 0.5229,
+    "cropFootY": 0.8409,
+    "cropNeckY": 0.3405,
+    "cropHeadY": 0.2067,
+    "neckOccupied": false,
+    "size": [
+      696,
+      880
+    ],
+    "bytes": 135751
+  },
+  "cat_form_3_focus": {
+    "drawable": "layer_cat_form_3_focus",
+    "poseFamily": "SELF_CONTAINED_BED",
+    "safeSide": "NONE",
+    "widthFraction": 0.78,
+    "cropCenterX": 0.5155,
+    "cropFootY": 0.9273,
+    "cropNeckY": 0.5119,
+    "cropHeadY": 0.3132,
+    "neckOccupied": true,
+    "size": [
+      495,
+      880
+    ],
+    "bytes": 122179
+  },
+  "pose_back": {
+    "drawable": "layer_pose_back",
+    "poseFamily": "FLOOR_PLAYING",
+    "safeSide": "LEFT",
+    "widthFraction": 0.49,
+    "cropCenterX": 0.4285,
+    "cropFootY": 0.9253,
+    "cropNeckY": 0.4116,
+    "cropHeadY": 0.1814,
+    "neckOccupied": true,
+    "size": [
+      766,
+      843
+    ],
+    "bytes": 154509
+  },
+  "pose_back_rear": {
+    "drawable": "layer_pose_back_rear",
+    "poseFamily": "FLOOR_PLAYING",
+    "safeSide": "LEFT",
+    "widthFraction": 0.49,
+    "cropCenterX": 0.4271,
+    "cropFootY": 0.9327,
+    "cropNeckY": 0.4582,
+    "cropHeadY": 0.2258,
+    "neckOccupied": false,
+    "size": [
+      732,
+      880
+    ],
+    "bytes": 150281
+  },
+  "pose_squint": {
+    "drawable": "layer_pose_squint",
+    "poseFamily": "FLOOR_PLAYING",
+    "safeSide": "LEFT",
+    "widthFraction": 0.49,
+    "cropCenterX": 0.4471,
+    "cropFootY": 0.9128,
+    "cropNeckY": 0.4537,
+    "cropHeadY": 0.2731,
+    "neckOccupied": false,
+    "size": [
+      776,
+      880
+    ],
+    "bytes": 182646
+  },
+  "skin_orange": {
+    "drawable": "layer_skin_orange",
+    "poseFamily": "FLOOR_WALKING",
+    "safeSide": "RIGHT",
+    "widthFraction": 0.62,
+    "cropCenterX": 0.5299,
+    "cropFootY": 0.8598,
+    "cropNeckY": 0.3917,
+    "cropHeadY": 0.2189,
+    "neckOccupied": false,
+    "size": [
+      769,
+      827
+    ],
+    "bytes": 163483
+  },
+  "skin_orange_focus": {
+    "drawable": "layer_skin_orange_focus",
+    "poseFamily": "SELF_CONTAINED_BED",
+    "safeSide": "NONE",
+    "widthFraction": 0.76,
+    "cropCenterX": 0.6124,
+    "cropFootY": 0.923,
+    "cropNeckY": 0.5052,
+    "cropHeadY": 0.3656,
+    "neckOccupied": true,
+    "size": [
+      545,
+      880
+    ],
+    "bytes": 113817
+  },
+  "skin_orange_playing": {
+    "drawable": "layer_skin_orange_playing",
+    "poseFamily": "FLOOR_PLAYING",
+    "safeSide": "BOTH",
+    "widthFraction": 0.58,
+    "cropCenterX": 0.5466,
+    "cropFootY": 0.8753,
+    "cropNeckY": 0.4285,
+    "cropHeadY": 0.2376,
+    "neckOccupied": false,
+    "size": [
+      640,
+      880
+    ],
+    "bytes": 155560
+  },
+  "skin_american_shorthair": {
+    "drawable": "layer_skin_american_shorthair",
+    "poseFamily": "FLOOR_WALKING",
+    "safeSide": "RIGHT",
+    "widthFraction": 0.62,
+    "cropCenterX": 0.5254,
+    "cropFootY": 0.9318,
+    "cropNeckY": 0.4159,
+    "cropHeadY": 0.2531,
+    "neckOccupied": false,
+    "size": [
+      750,
+      880
+    ],
+    "bytes": 176305
+  },
+  "skin_american_shorthair_focus": {
+    "drawable": "layer_skin_american_shorthair_focus",
+    "poseFamily": "SELF_CONTAINED_BED",
+    "safeSide": "NONE",
+    "widthFraction": 0.74,
+    "cropCenterX": 0.5198,
+    "cropFootY": 0.8296,
+    "cropNeckY": 0.4151,
+    "cropHeadY": 0.2231,
+    "neckOccupied": true,
+    "size": [
+      532,
+      880
+    ],
+    "bytes": 128375
+  },
+  "skin_chinchilla": {
+    "drawable": "layer_skin_chinchilla",
+    "poseFamily": "FLOOR_WALKING",
+    "safeSide": "RIGHT",
+    "widthFraction": 0.62,
+    "cropCenterX": 0.4875,
+    "cropFootY": 0.9049,
+    "cropNeckY": 0.4086,
+    "cropHeadY": 0.2379,
+    "neckOccupied": false,
+    "size": [
+      743,
+      880
+    ],
+    "bytes": 151920
+  },
+  "skin_chinchilla_focus": {
+    "drawable": "layer_skin_chinchilla_focus",
+    "poseFamily": "SELF_CONTAINED_BED",
+    "safeSide": "NONE",
+    "widthFraction": 0.76,
+    "cropCenterX": 0.5678,
+    "cropFootY": 0.7744,
+    "cropNeckY": 0.3519,
+    "cropHeadY": 0.1847,
+    "neckOccupied": true,
+    "size": [
+      599,
+      880
+    ],
+    "bytes": 112976
+  },
+  "skin_coffee_master": {
+    "drawable": "layer_skin_coffee_master",
+    "poseFamily": "FLOOR_WALKING",
+    "safeSide": "RIGHT",
+    "widthFraction": 0.62,
+    "cropCenterX": 0.5191,
+    "cropFootY": 0.8588,
+    "cropNeckY": 0.395,
+    "cropHeadY": 0.2452,
+    "neckOccupied": true,
+    "size": [
+      740,
+      828
+    ],
+    "bytes": 154531
+  },
+  "skin_coffee_master_focus": {
+    "drawable": "layer_skin_coffee_master_focus",
+    "poseFamily": "SELF_CONTAINED_BED",
+    "safeSide": "NONE",
+    "widthFraction": 0.74,
+    "cropCenterX": 0.5255,
+    "cropFootY": 0.8914,
+    "cropNeckY": 0.4323,
+    "cropHeadY": 0.2448,
+    "neckOccupied": true,
+    "size": [
+      511,
+      880
+    ],
+    "bytes": 128179
+  },
+  "skin_focus_buddy": {
+    "drawable": "layer_skin_focus_buddy",
+    "poseFamily": "FLOOR_WALKING",
+    "safeSide": "RIGHT",
+    "widthFraction": 0.62,
+    "cropCenterX": 0.5123,
+    "cropFootY": 0.8625,
+    "cropNeckY": 0.3773,
+    "cropHeadY": 0.2307,
+    "neckOccupied": true,
+    "size": [
+      733,
+      880
+    ],
+    "bytes": 151793
+  },
+  "skin_focus_buddy_focus": {
+    "drawable": "layer_skin_focus_buddy_focus",
+    "poseFamily": "SELF_CONTAINED_BED",
+    "safeSide": "NONE",
+    "widthFraction": 0.78,
+    "cropCenterX": 0.5076,
+    "cropFootY": 0.9691,
+    "cropNeckY": 0.5213,
+    "cropHeadY": 0.3159,
+    "neckOccupied": true,
+    "size": [
+      543,
+      880
+    ],
+    "bytes": 186972
+  },
+  "skin_misty_night": {
+    "drawable": "layer_skin_misty_night",
+    "poseFamily": "FLOOR_WALKING",
+    "safeSide": "RIGHT",
+    "widthFraction": 0.62,
+    "cropCenterX": 0.5178,
+    "cropFootY": 0.8994,
+    "cropNeckY": 0.3889,
+    "cropHeadY": 0.2274,
+    "neckOccupied": true,
+    "size": [
+      706,
+      880
+    ],
+    "bytes": 180478
+  },
+  "skin_misty_night_focus": {
+    "drawable": "layer_skin_misty_night_focus",
+    "poseFamily": "SELF_CONTAINED_BED",
+    "safeSide": "NONE",
+    "widthFraction": 0.74,
+    "cropCenterX": 0.4987,
+    "cropFootY": 0.7947,
+    "cropNeckY": 0.3653,
+    "cropHeadY": 0.1687,
+    "neckOccupied": true,
+    "size": [
+      545,
+      880
+    ],
+    "bytes": 118621
+  },
+  "skin_morning_glory": {
+    "drawable": "layer_skin_morning_glory",
+    "poseFamily": "FLOOR_WALKING",
+    "safeSide": "RIGHT",
+    "widthFraction": 0.62,
+    "cropCenterX": 0.5226,
+    "cropFootY": 0.8253,
+    "cropNeckY": 0.3464,
+    "cropHeadY": 0.2109,
+    "neckOccupied": true,
+    "size": [
+      690,
+      880
+    ],
+    "bytes": 146158
+  },
+  "skin_morning_glory_focus": {
+    "drawable": "layer_skin_morning_glory_focus",
+    "poseFamily": "SELF_CONTAINED_BED",
+    "safeSide": "NONE",
+    "widthFraction": 0.74,
+    "cropCenterX": 0.4987,
+    "cropFootY": 0.7979,
+    "cropNeckY": 0.4043,
+    "cropHeadY": 0.245,
+    "neckOccupied": true,
+    "size": [
+      491,
+      880
+    ],
+    "bytes": 109150
+  },
+  "skin_rhythm": {
+    "drawable": "layer_skin_rhythm",
+    "poseFamily": "FLOOR_WALKING",
+    "safeSide": "RIGHT",
+    "widthFraction": 0.62,
+    "cropCenterX": 0.5031,
+    "cropFootY": 0.8883,
+    "cropNeckY": 0.3882,
+    "cropHeadY": 0.2357,
+    "neckOccupied": true,
+    "size": [
+      752,
+      880
+    ],
+    "bytes": 161730
+  },
+  "skin_rhythm_focus": {
+    "drawable": "layer_skin_rhythm_focus",
+    "poseFamily": "SELF_CONTAINED_BED",
+    "safeSide": "NONE",
+    "widthFraction": 0.74,
+    "cropCenterX": 0.5047,
+    "cropFootY": 0.9621,
+    "cropNeckY": 0.5429,
+    "cropHeadY": 0.3371,
+    "neckOccupied": true,
+    "size": [
+      491,
+      880
+    ],
+    "bytes": 127349
+  },
+  "skin_deep_sea": {
+    "drawable": "layer_skin_deep_sea",
+    "poseFamily": "MAJESTIC_SEATED",
+    "safeSide": "NONE",
+    "widthFraction": 0.56,
+    "cropCenterX": 0.4618,
+    "cropFootY": 0.924,
+    "cropNeckY": 0.4641,
+    "cropHeadY": 0.2134,
+    "neckOccupied": true,
+    "size": [
+      531,
+      880
+    ],
+    "bytes": 165152
+  },
+  "skin_lightning": {
+    "drawable": "layer_skin_lightning",
+    "poseFamily": "MAJESTIC_SEATED",
+    "safeSide": "NONE",
+    "widthFraction": 0.56,
+    "cropCenterX": 0.4799,
+    "cropFootY": 0.8909,
+    "cropNeckY": 0.453,
+    "cropHeadY": 0.2079,
+    "neckOccupied": true,
+    "size": [
+      530,
+      880
+    ],
+    "bytes": 138102
+  },
+  "skin_time_keeper": {
+    "drawable": "layer_skin_time_keeper",
+    "poseFamily": "MAJESTIC_SEATED",
+    "safeSide": "NONE",
+    "widthFraction": 0.56,
+    "cropCenterX": 0.4894,
+    "cropFootY": 0.9618,
+    "cropNeckY": 0.4738,
+    "cropHeadY": 0.2189,
+    "neckOccupied": true,
+    "size": [
+      532,
+      880
+    ],
+    "bytes": 163123
+  },
+  "skin_angel": {
+    "drawable": "layer_skin_angel",
+    "poseFamily": "MAJESTIC_SEATED",
+    "safeSide": "NONE",
+    "widthFraction": 0.58,
+    "cropCenterX": 0.4971,
+    "cropFootY": 0.9369,
+    "cropNeckY": 0.4211,
+    "cropHeadY": 0.1992,
+    "neckOccupied": true,
+    "size": [
+      534,
+      880
+    ],
+    "bytes": 168426
+  },
+  "skin_angel_focus": {
+    "drawable": "layer_skin_angel_focus",
+    "poseFamily": "SELF_CONTAINED_BED",
+    "safeSide": "NONE",
+    "widthFraction": 0.76,
+    "cropCenterX": 0.4791,
+    "cropFootY": 0.9402,
+    "cropNeckY": 0.4484,
+    "cropHeadY": 0.2074,
+    "neckOccupied": true,
+    "size": [
+      563,
+      880
+    ],
+    "bytes": 133458
+  },
+  "skin_phoenix": {
+    "drawable": "layer_skin_phoenix",
+    "poseFamily": "MAJESTIC_SEATED",
+    "safeSide": "NONE",
+    "widthFraction": 0.58,
+    "cropCenterX": 0.5093,
+    "cropFootY": 0.9254,
+    "cropNeckY": 0.4203,
+    "cropHeadY": 0.2002,
+    "neckOccupied": true,
+    "size": [
+      501,
+      880
+    ],
+    "bytes": 180953
+  },
+  "cat_form_4": {
+    "drawable": "layer_cat_form_4",
+    "poseFamily": "MAJESTIC_SEATED",
+    "safeSide": "BOTH",
+    "widthFraction": 0.54,
+    "cropCenterX": 0.4605,
+    "cropFootY": 0.9289,
+    "cropNeckY": 0.4916,
+    "cropHeadY": 0.2446,
+    "neckOccupied": true,
+    "size": [
+      603,
+      830
+    ],
+    "bytes": 146914
+  },
+  "skin_scholar": {
+    "drawable": "layer_skin_scholar",
+    "poseFamily": "MAJESTIC_SEATED",
+    "safeSide": "BOTH",
+    "widthFraction": 0.5,
+    "cropCenterX": 0.463,
+    "cropFootY": 0.9301,
+    "cropNeckY": 0.4891,
+    "cropHeadY": 0.2433,
+    "neckOccupied": true,
+    "size": [
+      601,
+      830
+    ],
+    "bytes": 148513
+  },
+  "skin_scholar_focus": {
+    "drawable": "layer_skin_scholar_focus",
+    "poseFamily": "MAJESTIC_SEATED",
+    "safeSide": "BOTH",
+    "widthFraction": 0.52,
+    "cropCenterX": 0.4678,
+    "cropFootY": 0.9015,
+    "cropNeckY": 0.5008,
+    "cropHeadY": 0.2969,
+    "neckOccupied": true,
+    "size": [
+      667,
+      549
+    ],
+    "bytes": 113083
+  },
+  "skin_master": {
+    "drawable": "layer_skin_master",
+    "poseFamily": "MAJESTIC_SEATED",
+    "safeSide": "BOTH",
+    "widthFraction": 0.5,
+    "cropCenterX": 0.4649,
+    "cropFootY": 0.929,
+    "cropNeckY": 0.491,
+    "cropHeadY": 0.2442,
+    "neckOccupied": true,
+    "size": [
+      603,
+      831
+    ],
+    "bytes": 148597
+  },
+  "skin_master_focus": {
+    "drawable": "layer_skin_master_focus",
+    "poseFamily": "MAJESTIC_SEATED",
+    "safeSide": "BOTH",
+    "widthFraction": 0.52,
+    "cropCenterX": 0.467,
+    "cropFootY": 0.8878,
+    "cropNeckY": 0.4899,
+    "cropHeadY": 0.2894,
+    "neckOccupied": true,
+    "size": [
+      666,
+      553
+    ],
+    "bytes": 111888
+  },
+  "skin_bookish": {
+    "drawable": "layer_skin_bookish",
+    "poseFamily": "MAJESTIC_SEATED",
+    "safeSide": "BOTH",
+    "widthFraction": 0.5,
+    "cropCenterX": 0.4603,
+    "cropFootY": 0.9289,
+    "cropNeckY": 0.4928,
+    "cropHeadY": 0.2446,
+    "neckOccupied": true,
+    "size": [
+      604,
+      830
+    ],
+    "bytes": 148006
+  },
+  "skin_bookish_focus": {
+    "drawable": "layer_skin_bookish_focus",
+    "poseFamily": "MAJESTIC_SEATED",
+    "safeSide": "BOTH",
+    "widthFraction": 0.52,
+    "cropCenterX": 0.4689,
+    "cropFootY": 0.8845,
+    "cropNeckY": 0.491,
+    "cropHeadY": 0.2889,
+    "neckOccupied": true,
+    "size": [
+      670,
+      554
+    ],
+    "bytes": 112280
+  },
+  "skin_geek": {
+    "drawable": "layer_skin_geek",
+    "poseFamily": "MAJESTIC_SEATED",
+    "safeSide": "BOTH",
+    "widthFraction": 0.5,
+    "cropCenterX": 0.465,
+    "cropFootY": 0.929,
+    "cropNeckY": 0.4897,
+    "cropHeadY": 0.2442,
+    "neckOccupied": true,
+    "size": [
+      605,
+      831
+    ],
+    "bytes": 144336
+  },
+  "skin_geek_focus": {
+    "drawable": "layer_skin_geek_focus",
+    "poseFamily": "MAJESTIC_SEATED",
+    "safeSide": "BOTH",
+    "widthFraction": 0.52,
+    "cropCenterX": 0.4706,
+    "cropFootY": 0.897,
+    "cropNeckY": 0.4919,
+    "cropHeadY": 0.2894,
+    "neckOccupied": true,
+    "size": [
+      668,
+      553
+    ],
+    "bytes": 107210
+  },
+  "skin_muse": {
+    "drawable": "layer_skin_muse",
+    "poseFamily": "MAJESTIC_SEATED",
+    "safeSide": "BOTH",
+    "widthFraction": 0.5,
+    "cropCenterX": 0.4627,
+    "cropFootY": 0.9256,
+    "cropNeckY": 0.4923,
+    "cropHeadY": 0.2492,
+    "neckOccupied": true,
+    "size": [
+      603,
+      847
+    ],
+    "bytes": 144623
+  },
+  "skin_muse_focus": {
+    "drawable": "layer_skin_muse_focus",
+    "poseFamily": "MAJESTIC_SEATED",
+    "safeSide": "BOTH",
+    "widthFraction": 0.52,
+    "cropCenterX": 0.4668,
+    "cropFootY": 0.8766,
+    "cropNeckY": 0.4813,
+    "cropHeadY": 0.2772,
+    "neckOccupied": true,
+    "size": [
+      667,
+      559
+    ],
+    "bytes": 109440
+  },
+  "skin_zen": {
+    "drawable": "layer_skin_zen",
+    "poseFamily": "MAJESTIC_SEATED",
+    "safeSide": "BOTH",
+    "widthFraction": 0.5,
+    "cropCenterX": 0.4602,
+    "cropFootY": 0.9289,
+    "cropNeckY": 0.4796,
+    "cropHeadY": 0.2253,
+    "neckOccupied": true,
+    "size": [
+      604,
+      830
+    ],
+    "bytes": 143893
+  },
+  "skin_zen_focus": {
+    "drawable": "layer_skin_zen_focus",
+    "poseFamily": "MAJESTIC_SEATED",
+    "safeSide": "BOTH",
+    "widthFraction": 0.52,
+    "cropCenterX": 0.4664,
+    "cropFootY": 0.9006,
+    "cropNeckY": 0.489,
+    "cropHeadY": 0.2664,
+    "neckOccupied": true,
+    "size": [
+      671,
+      544
+    ],
+    "bytes": 109955
+  }
+}

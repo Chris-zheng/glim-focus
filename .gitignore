@@ -53,3 +53,8 @@ glim-subs*.csv
 
 # UI 走查/设计实验产物：单次约 190MB 截图，本地可复现，不入库
 tools/design-spike/
+
+# 分层素材 POC 工作区：原图与中间产物不进库（17 MB+），
+# 但锚点 manifest 是 CatStageRegistry.kt 里所有数字的源头，必须跟踪。
+artwork/layered-poc/*
+!artwork/layered-poc/cat_stage_manifest.json

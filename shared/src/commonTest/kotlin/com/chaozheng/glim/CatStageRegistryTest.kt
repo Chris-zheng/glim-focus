@@ -1,5 +1,6 @@
 package com.chaozheng.glim
 
+import com.chaozheng.glim.design.CatPoseFamily
 import com.chaozheng.glim.model.SkinCatalog
 import com.chaozheng.glim.model.SkinIds
 import com.chaozheng.glim.ui.skins.registry
@@ -85,5 +86,50 @@ class CatStageRegistryTest {
             wearable,
             "能戴领结的条目变了。确认是有意的，再改这条期望值",
         )
+    }
+
+    @Test
+    fun 整版自带场景的条目是这十条() {
+        // 这同样是**产品口径**：哪些专注态图「没有可抠的轮廓」。
+        //
+        // 背景（2026-12-22）：976a3b1 把 47 张猫图一次性批量抠了透明层，对真·猫咪有效，
+        // 对整版画无效 —— 这 10 张的母图里，猫连同脚下的纸、阳光、花田、云、咖啡漩涡、
+        // 五线谱一起画死。抠出来的 alpha 是一大团带毛边的色块：
+        // skin_morning_glory_focus 有 800 块孤立碎屑（占 4.13% 不透明像素），
+        // skin_focus_buddy_focus 下边 98% 实心（它就是个矩形）。
+        // 贴到专注页虚化房间上，纸边和碎屑全浮出来 —— 而首页因为用的是另一套干净抠像，没事。
+        //
+        // **新增皮肤时这条会挂**，那时请先看一眼母图再决定：
+        // 主体完整、四周留白 → 当精灵进房间；猫和场景画死在一起 → 走满幅，别抠。
+        val plates = registry
+            .filterValues { it.profile.poseFamily == CatPoseFamily.SELF_CONTAINED_PLATE }
+            .keys.sorted()
+        assertEquals(
+            listOf(
+                "cat_form_3_focus",
+                "skin_american_shorthair_focus", "skin_angel_focus", "skin_chinchilla_focus",
+                "skin_coffee_master_focus", "skin_focus_buddy_focus", "skin_misty_night_focus",
+                "skin_morning_glory_focus", "skin_orange_focus", "skin_rhythm_focus",
+            ),
+            plates,
+            "整版自带场景的条目变了。确认新图确实没有可抠的轮廓，再改这条期望值",
+        )
+    }
+
+    @Test
+    fun 满幅族不带舞台锚点() {
+        // 满幅铺满整屏，widthFraction / stageX / stageY / spriteAnchor* 四个字段统统不参与绘制。
+        // 这条拦的是「从精灵条目复制粘贴过来，顺手把一串旧锚点也带进来」——
+        // 那些数字不会报错、不会生效，只会让下一个读 registry 的人以为它们有意义。
+        for ((key, asset) in registry) {
+            if (!asset.profile.poseFamily.isFullBleed) continue
+            val p = asset.profile.placement
+            assertEquals(1f, p.widthFraction, "$key 是满幅族，widthFraction 必须是 1f")
+            assertEquals(0.5f, p.stageX, "$key 是满幅族，stageX 必须是 0.5f")
+            assertEquals(0.5f, p.stageY, "$key 是满幅族，stageY 必须是 0.5f")
+            assertEquals(0.5f, p.spriteAnchorX, "$key 是满幅族，spriteAnchorX 必须是 0.5f")
+            assertEquals(0.5f, p.spriteAnchorY, "$key 是满幅族，spriteAnchorY 必须是 0.5f")
+            assertTrue(asset.neckOccupied, "$key 是满幅族，画里没有可挂领结的领口")
+        }
     }
 }

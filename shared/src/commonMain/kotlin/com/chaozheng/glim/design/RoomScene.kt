@@ -67,7 +67,27 @@ enum class CatPoseFamily {
     FLOOR_PLAYING,
     MAJESTIC_SEATED,
     SELF_CONTAINED_BED,
+
+    /**
+     * **整版自带场景**：画里连地面、天光、花田、云、五线谱一起画死，没有可抠的轮廓。
+     *
+     * 这一族不是「一只猫」，是「一整幅画」。当精灵贴在舞台上会露出纸的毛边与抠像碎屑
+     * （`skin_morning_glory_focus` 的 alpha 里有 800 块互不相连的孤立小岛，占 4.13% 不透明像素；
+     * `skin_focus_buddy_focus` 下边 98% 实心 —— 它就是个矩形）。首页之所以没事，
+     * 是因为首页用的是另一套干净抠像；专注页把房间虚化 12dp 又盖了层米纸 veil，
+     * 底一平，纸边和碎屑就全浮出来了。
+     *
+     * 所以这一族**满幅铺满**（用不透明原版图，不用抠像图），但仍然套房间的色温与天气 ——
+     * 家具不在猫背后糊着了，房间的「气」还在。与 [FULL_BLEED_IMMERSIVE] 的区别就在这里：
+     * 后者是传说皮肤的自成一宇宙，深海猫头上不该下房间的雪。
+     */
+    SELF_CONTAINED_PLATE,
     FULL_BLEED_IMMERSIVE,
+    ;
+
+    /** 这一族是否铺满整屏 —— 铺满就没有舞台锚点、没有配饰、也不需要底景虚化。 */
+    val isFullBleed: Boolean
+        get() = this == SELF_CONTAINED_PLATE || this == FULL_BLEED_IMMERSIVE
 }
 
 /** 猫图底部哪一侧干净、适合摆放昨日留痕小物。 */
@@ -118,6 +138,7 @@ data class RoomPropLayer(
 /** 成长体型阶梯（宽度占比）：幼猫 → 少年猫 → 成猫，确保与书架/窗户/台灯尺度协调。 */
 fun catStageWidthFraction(formLevel: Int, poseFamily: CatPoseFamily): Float = when (poseFamily) {
     CatPoseFamily.SELF_CONTAINED_BED -> 0.72f
+    CatPoseFamily.SELF_CONTAINED_PLATE -> 1.0f
     CatPoseFamily.FULL_BLEED_IMMERSIVE -> 1.0f
     CatPoseFamily.MAJESTIC_SEATED -> 0.58f
     CatPoseFamily.FLOOR_PLAYING -> when {
@@ -134,7 +155,8 @@ fun resolveHarmoniousProps(
     poseFamily: CatPoseFamily,
     safeSide: PropSafeSide,
 ): List<RoomPropLayer> {
-    if (poseFamily == CatPoseFamily.FULL_BLEED_IMMERSIVE) return emptyList()
+    // 满幅族把配饰整个盖住，自带卧具族脚下已有软垫 —— 两者都不该再摆地面小物
+    if (poseFamily.isFullBleed) return emptyList()
     if (poseFamily == CatPoseFamily.SELF_CONTAINED_BED) return emptyList()
     return props.mapNotNull { prop ->
         when (prop.slot) {
@@ -249,15 +271,47 @@ fun RoomScene(
     modifier: Modifier = Modifier,
     foregroundOverlay: @Composable BoxScope.() -> Unit = {},
 ) {
-    // E 族满幅传说意境：直接全画幅展示，不叠房间家具
-    if (catProfile.poseFamily == CatPoseFamily.FULL_BLEED_IMMERSIVE) {
+    // 满幅两族：都不叠房间家具，区别在要不要让房间的光与天气打到画上。
+    //
+    // - E 族传说意境（[CatPoseFamily.FULL_BLEED_IMMERSIVE]）自成一宇宙：深海猫头上不该下房间的雪，
+    //   所以不套色温、不叠天气，和它上线时一模一样。
+    // - 整版自带场景（[CatPoseFamily.SELF_CONTAINED_PLATE]）是「猫把自己的那幅画带进了你的房间」：
+    //   家具被画盖住了，但房间的光（色温矩阵）、天气（雨/雪/萤火/壁炉）与斜射窗光还在，
+    //   所以同一张美短在阳光书房、雨天窗台、壁炉木屋下是三种光。房间的钱没有白花。
+    if (catProfile.poseFamily.isFullBleed) {
+        val plate = catProfile.poseFamily == CatPoseFamily.SELF_CONTAINED_PLATE
         Box(modifier = modifier) {
             Image(
                 painter = painterResource(catLayer),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
+                colorFilter = if (plate) roomCatColorFilter(roomSpec.lighting, night) else null,
                 modifier = Modifier.fillMaxSize().catBreath(breathScene),
             )
+            if (plate) {
+                // L4 斜射窗光：满幅画也该被房间的光扫过，否则画和房间各说各话
+                val plateBeam = Color(
+                    if (night) roomSpec.lighting.beamNightHex else roomSpec.lighting.beamDayHex,
+                )
+                Canvas(Modifier.fillMaxSize()) {
+                    drawRect(
+                        brush = Brush.linearGradient(
+                            colors = listOf(Color.Transparent, plateBeam, Color.Transparent),
+                            start = Offset(size.width * 0.85f, size.height * 0.10f),
+                            end = Offset(size.width * 0.12f, size.height * 0.88f),
+                        ),
+                    )
+                }
+                if (weatherIntensity > 0f) {
+                    packForKind(weather)?.let { pack ->
+                        AmbiencePackLayer(
+                            pack = pack,
+                            intensity = weatherIntensity,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                }
+            }
             foregroundOverlay()
         }
         return

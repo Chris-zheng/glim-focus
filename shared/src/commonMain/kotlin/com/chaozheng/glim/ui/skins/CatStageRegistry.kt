@@ -6,56 +6,56 @@ import com.chaozheng.glim.design.PropSafeSide
 import com.chaozheng.glim.design.StageSpriteSpec
 import com.chaozheng.glim.model.SkinIds
 import com.chaozheng.glim.shared.generated.resources.Res
+import com.chaozheng.glim.shared.generated.resources.cat_form_3_focus
 import com.chaozheng.glim.shared.generated.resources.layer_cat_eyes_closed
 import com.chaozheng.glim.shared.generated.resources.layer_cat_form_1
 import com.chaozheng.glim.shared.generated.resources.layer_cat_form_1_focus
 import com.chaozheng.glim.shared.generated.resources.layer_cat_form_2
 import com.chaozheng.glim.shared.generated.resources.layer_cat_form_2_focus
 import com.chaozheng.glim.shared.generated.resources.layer_cat_form_3
-import com.chaozheng.glim.shared.generated.resources.layer_cat_form_3_focus
 import com.chaozheng.glim.shared.generated.resources.layer_cat_form_4
 import com.chaozheng.glim.shared.generated.resources.layer_cat_form_4_focus
 import com.chaozheng.glim.shared.generated.resources.layer_pose_back
 import com.chaozheng.glim.shared.generated.resources.layer_pose_back_rear
 import com.chaozheng.glim.shared.generated.resources.layer_pose_squint
 import com.chaozheng.glim.shared.generated.resources.layer_skin_american_shorthair
-import com.chaozheng.glim.shared.generated.resources.layer_skin_american_shorthair_focus
 import com.chaozheng.glim.shared.generated.resources.layer_skin_angel
-import com.chaozheng.glim.shared.generated.resources.layer_skin_angel_focus
 import com.chaozheng.glim.shared.generated.resources.layer_skin_bookish
 import com.chaozheng.glim.shared.generated.resources.layer_skin_bookish_focus
 import com.chaozheng.glim.shared.generated.resources.layer_skin_chinchilla
-import com.chaozheng.glim.shared.generated.resources.layer_skin_chinchilla_focus
 import com.chaozheng.glim.shared.generated.resources.layer_skin_coffee_master
-import com.chaozheng.glim.shared.generated.resources.layer_skin_coffee_master_focus
 import com.chaozheng.glim.shared.generated.resources.layer_skin_deep_sea
 import com.chaozheng.glim.shared.generated.resources.layer_skin_focus_buddy
-import com.chaozheng.glim.shared.generated.resources.layer_skin_focus_buddy_focus
 import com.chaozheng.glim.shared.generated.resources.layer_skin_geek
 import com.chaozheng.glim.shared.generated.resources.layer_skin_geek_focus
 import com.chaozheng.glim.shared.generated.resources.layer_skin_lightning
 import com.chaozheng.glim.shared.generated.resources.layer_skin_master
 import com.chaozheng.glim.shared.generated.resources.layer_skin_master_focus
 import com.chaozheng.glim.shared.generated.resources.layer_skin_misty_night
-import com.chaozheng.glim.shared.generated.resources.layer_skin_misty_night_focus
 import com.chaozheng.glim.shared.generated.resources.layer_skin_morning_glory
-import com.chaozheng.glim.shared.generated.resources.layer_skin_morning_glory_focus
 import com.chaozheng.glim.shared.generated.resources.layer_skin_muse
 import com.chaozheng.glim.shared.generated.resources.layer_skin_muse_focus
 import com.chaozheng.glim.shared.generated.resources.layer_skin_orange
-import com.chaozheng.glim.shared.generated.resources.layer_skin_orange_focus
 import com.chaozheng.glim.shared.generated.resources.layer_skin_orange_playing
 import com.chaozheng.glim.shared.generated.resources.layer_skin_phoenix
 import com.chaozheng.glim.shared.generated.resources.layer_skin_rhythm
-import com.chaozheng.glim.shared.generated.resources.layer_skin_rhythm_focus
 import com.chaozheng.glim.shared.generated.resources.layer_skin_scholar
 import com.chaozheng.glim.shared.generated.resources.layer_skin_scholar_focus
 import com.chaozheng.glim.shared.generated.resources.layer_skin_time_keeper
 import com.chaozheng.glim.shared.generated.resources.layer_skin_zen
 import com.chaozheng.glim.shared.generated.resources.layer_skin_zen_focus
+import com.chaozheng.glim.shared.generated.resources.skin_american_shorthair_focus
+import com.chaozheng.glim.shared.generated.resources.skin_angel_focus
+import com.chaozheng.glim.shared.generated.resources.skin_chinchilla_focus
+import com.chaozheng.glim.shared.generated.resources.skin_coffee_master_focus
 import com.chaozheng.glim.shared.generated.resources.skin_deep_sea_focus
+import com.chaozheng.glim.shared.generated.resources.skin_focus_buddy_focus
 import com.chaozheng.glim.shared.generated.resources.skin_lightning_focus
+import com.chaozheng.glim.shared.generated.resources.skin_misty_night_focus
+import com.chaozheng.glim.shared.generated.resources.skin_morning_glory_focus
+import com.chaozheng.glim.shared.generated.resources.skin_orange_focus
 import com.chaozheng.glim.shared.generated.resources.skin_phoenix_focus
+import com.chaozheng.glim.shared.generated.resources.skin_rhythm_focus
 import com.chaozheng.glim.shared.generated.resources.skin_time_keeper_focus
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -210,11 +210,11 @@ internal val registry: Map<String, LayeredCatAsset> = mapOf(
         neckAnchorX = 0.5229f, neckAnchorY = 0.3405f,
     ),
     "cat_form_3_focus" to catAsset(
-        drawable = Res.drawable.layer_cat_form_3_focus,
-        poseFamily = CatPoseFamily.SELF_CONTAINED_BED,
+        drawable = Res.drawable.cat_form_3_focus,
+        poseFamily = CatPoseFamily.SELF_CONTAINED_PLATE,
         safeSide = PropSafeSide.NONE,
-        widthFraction = 0.78f, stageX = 0.5f, stageY = 0.56f,
-        spriteAnchorX = 0.5155f, spriteAnchorY = 0.5f,
+        widthFraction = 1f, stageX = 0.5f, stageY = 0.5f,
+        spriteAnchorX = 0.5f, spriteAnchorY = 0.5f,
     ),
     "pose_back" to catAsset(
         drawable = Res.drawable.layer_pose_back,
@@ -248,11 +248,11 @@ internal val registry: Map<String, LayeredCatAsset> = mapOf(
         neckAnchorX = 0.5299f, neckAnchorY = 0.3917f,
     ),
     "skin_orange_focus" to catAsset(
-        drawable = Res.drawable.layer_skin_orange_focus,
-        poseFamily = CatPoseFamily.SELF_CONTAINED_BED,
+        drawable = Res.drawable.skin_orange_focus,
+        poseFamily = CatPoseFamily.SELF_CONTAINED_PLATE,
         safeSide = PropSafeSide.NONE,
-        widthFraction = 0.76f, stageX = 0.5f, stageY = 0.56f,
-        spriteAnchorX = 0.6124f, spriteAnchorY = 0.5f,
+        widthFraction = 1f, stageX = 0.5f, stageY = 0.5f,
+        spriteAnchorX = 0.5f, spriteAnchorY = 0.5f,
     ),
     "skin_orange_playing" to catAsset(
         drawable = Res.drawable.layer_skin_orange_playing,
@@ -271,11 +271,11 @@ internal val registry: Map<String, LayeredCatAsset> = mapOf(
         neckAnchorX = 0.5254f, neckAnchorY = 0.4159f,
     ),
     "skin_american_shorthair_focus" to catAsset(
-        drawable = Res.drawable.layer_skin_american_shorthair_focus,
-        poseFamily = CatPoseFamily.SELF_CONTAINED_BED,
+        drawable = Res.drawable.skin_american_shorthair_focus,
+        poseFamily = CatPoseFamily.SELF_CONTAINED_PLATE,
         safeSide = PropSafeSide.NONE,
-        widthFraction = 0.74f, stageX = 0.5f, stageY = 0.56f,
-        spriteAnchorX = 0.5198f, spriteAnchorY = 0.5f,
+        widthFraction = 1f, stageX = 0.5f, stageY = 0.5f,
+        spriteAnchorX = 0.5f, spriteAnchorY = 0.5f,
     ),
     "skin_chinchilla" to catAsset(
         drawable = Res.drawable.layer_skin_chinchilla,
@@ -286,11 +286,11 @@ internal val registry: Map<String, LayeredCatAsset> = mapOf(
         neckAnchorX = 0.4875f, neckAnchorY = 0.4086f,
     ),
     "skin_chinchilla_focus" to catAsset(
-        drawable = Res.drawable.layer_skin_chinchilla_focus,
-        poseFamily = CatPoseFamily.SELF_CONTAINED_BED,
+        drawable = Res.drawable.skin_chinchilla_focus,
+        poseFamily = CatPoseFamily.SELF_CONTAINED_PLATE,
         safeSide = PropSafeSide.NONE,
-        widthFraction = 0.76f, stageX = 0.5f, stageY = 0.56f,
-        spriteAnchorX = 0.5678f, spriteAnchorY = 0.5f,
+        widthFraction = 1f, stageX = 0.5f, stageY = 0.5f,
+        spriteAnchorX = 0.5f, spriteAnchorY = 0.5f,
     ),
     "skin_coffee_master" to catAsset(
         drawable = Res.drawable.layer_skin_coffee_master,
@@ -300,11 +300,11 @@ internal val registry: Map<String, LayeredCatAsset> = mapOf(
         spriteAnchorX = 0.5191f, spriteAnchorY = 0.8588f,
     ),
     "skin_coffee_master_focus" to catAsset(
-        drawable = Res.drawable.layer_skin_coffee_master_focus,
-        poseFamily = CatPoseFamily.SELF_CONTAINED_BED,
+        drawable = Res.drawable.skin_coffee_master_focus,
+        poseFamily = CatPoseFamily.SELF_CONTAINED_PLATE,
         safeSide = PropSafeSide.NONE,
-        widthFraction = 0.74f, stageX = 0.5f, stageY = 0.56f,
-        spriteAnchorX = 0.5255f, spriteAnchorY = 0.5f,
+        widthFraction = 1f, stageX = 0.5f, stageY = 0.5f,
+        spriteAnchorX = 0.5f, spriteAnchorY = 0.5f,
     ),
     "skin_focus_buddy" to catAsset(
         drawable = Res.drawable.layer_skin_focus_buddy,
@@ -314,11 +314,11 @@ internal val registry: Map<String, LayeredCatAsset> = mapOf(
         spriteAnchorX = 0.5123f, spriteAnchorY = 0.8625f,
     ),
     "skin_focus_buddy_focus" to catAsset(
-        drawable = Res.drawable.layer_skin_focus_buddy_focus,
-        poseFamily = CatPoseFamily.SELF_CONTAINED_BED,
+        drawable = Res.drawable.skin_focus_buddy_focus,
+        poseFamily = CatPoseFamily.SELF_CONTAINED_PLATE,
         safeSide = PropSafeSide.NONE,
-        widthFraction = 0.78f, stageX = 0.5f, stageY = 0.56f,
-        spriteAnchorX = 0.5076f, spriteAnchorY = 0.5f,
+        widthFraction = 1f, stageX = 0.5f, stageY = 0.5f,
+        spriteAnchorX = 0.5f, spriteAnchorY = 0.5f,
     ),
     "skin_misty_night" to catAsset(
         drawable = Res.drawable.layer_skin_misty_night,
@@ -328,11 +328,11 @@ internal val registry: Map<String, LayeredCatAsset> = mapOf(
         spriteAnchorX = 0.5178f, spriteAnchorY = 0.8994f,
     ),
     "skin_misty_night_focus" to catAsset(
-        drawable = Res.drawable.layer_skin_misty_night_focus,
-        poseFamily = CatPoseFamily.SELF_CONTAINED_BED,
+        drawable = Res.drawable.skin_misty_night_focus,
+        poseFamily = CatPoseFamily.SELF_CONTAINED_PLATE,
         safeSide = PropSafeSide.NONE,
-        widthFraction = 0.74f, stageX = 0.5f, stageY = 0.56f,
-        spriteAnchorX = 0.4987f, spriteAnchorY = 0.5f,
+        widthFraction = 1f, stageX = 0.5f, stageY = 0.5f,
+        spriteAnchorX = 0.5f, spriteAnchorY = 0.5f,
     ),
     "skin_morning_glory" to catAsset(
         drawable = Res.drawable.layer_skin_morning_glory,
@@ -342,11 +342,11 @@ internal val registry: Map<String, LayeredCatAsset> = mapOf(
         spriteAnchorX = 0.5226f, spriteAnchorY = 0.8253f,
     ),
     "skin_morning_glory_focus" to catAsset(
-        drawable = Res.drawable.layer_skin_morning_glory_focus,
-        poseFamily = CatPoseFamily.SELF_CONTAINED_BED,
+        drawable = Res.drawable.skin_morning_glory_focus,
+        poseFamily = CatPoseFamily.SELF_CONTAINED_PLATE,
         safeSide = PropSafeSide.NONE,
-        widthFraction = 0.74f, stageX = 0.5f, stageY = 0.56f,
-        spriteAnchorX = 0.4987f, spriteAnchorY = 0.5f,
+        widthFraction = 1f, stageX = 0.5f, stageY = 0.5f,
+        spriteAnchorX = 0.5f, spriteAnchorY = 0.5f,
     ),
     "skin_rhythm" to catAsset(
         drawable = Res.drawable.layer_skin_rhythm,
@@ -356,11 +356,11 @@ internal val registry: Map<String, LayeredCatAsset> = mapOf(
         spriteAnchorX = 0.5031f, spriteAnchorY = 0.8883f,
     ),
     "skin_rhythm_focus" to catAsset(
-        drawable = Res.drawable.layer_skin_rhythm_focus,
-        poseFamily = CatPoseFamily.SELF_CONTAINED_BED,
+        drawable = Res.drawable.skin_rhythm_focus,
+        poseFamily = CatPoseFamily.SELF_CONTAINED_PLATE,
         safeSide = PropSafeSide.NONE,
-        widthFraction = 0.74f, stageX = 0.5f, stageY = 0.56f,
-        spriteAnchorX = 0.5047f, spriteAnchorY = 0.5f,
+        widthFraction = 1f, stageX = 0.5f, stageY = 0.5f,
+        spriteAnchorX = 0.5f, spriteAnchorY = 0.5f,
     ),
     "skin_deep_sea" to catAsset(
         drawable = Res.drawable.layer_skin_deep_sea,
@@ -391,11 +391,11 @@ internal val registry: Map<String, LayeredCatAsset> = mapOf(
         spriteAnchorX = 0.4971f, spriteAnchorY = 0.9369f,
     ),
     "skin_angel_focus" to catAsset(
-        drawable = Res.drawable.layer_skin_angel_focus,
-        poseFamily = CatPoseFamily.SELF_CONTAINED_BED,
+        drawable = Res.drawable.skin_angel_focus,
+        poseFamily = CatPoseFamily.SELF_CONTAINED_PLATE,
         safeSide = PropSafeSide.NONE,
-        widthFraction = 0.76f, stageX = 0.5f, stageY = 0.56f,
-        spriteAnchorX = 0.4791f, spriteAnchorY = 0.5f,
+        widthFraction = 1f, stageX = 0.5f, stageY = 0.5f,
+        spriteAnchorX = 0.5f, spriteAnchorY = 0.5f,
     ),
     "skin_phoenix" to catAsset(
         drawable = Res.drawable.layer_skin_phoenix,

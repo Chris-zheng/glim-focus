@@ -110,6 +110,10 @@ class RoomScenePlacementTest {
         // Self-contained focus bed -> hides all floor props to prevent double-cushion/perspective clash
         val forBed = resolveHarmoniousProps(listOf(rug, trace), CatPoseFamily.SELF_CONTAINED_BED, PropSafeSide.BOTH)
         assertTrue(forBed.isEmpty())
+
+        // 整版自带场景铺满整屏，配饰全被盖住 —— 还画就是白费一次绘制
+        val forPlate = resolveHarmoniousProps(listOf(rug, trace), CatPoseFamily.SELF_CONTAINED_PLATE, PropSafeSide.BOTH)
+        assertTrue(forPlate.isEmpty())
     }
 
     @Test
@@ -119,5 +123,7 @@ class RoomScenePlacementTest {
         assertEquals(0.dp, roomBlurRadiusFor(CatPoseFamily.FLOOR_PLAYING))
         assertEquals(0.dp, roomBlurRadiusFor(CatPoseFamily.MAJESTIC_SEATED))
         assertEquals(0.dp, roomBlurRadiusFor(CatPoseFamily.FULL_BLEED_IMMERSIVE))
+        // 满幅族整屏盖住底景，虚化它既看不见也白烧一遍 GPU
+        assertEquals(0.dp, roomBlurRadiusFor(CatPoseFamily.SELF_CONTAINED_PLATE))
     }
 }

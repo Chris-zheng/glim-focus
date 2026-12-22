@@ -95,22 +95,6 @@
     ],
     "bytes": 135751
   },
-  "cat_form_3_focus": {
-    "drawable": "layer_cat_form_3_focus",
-    "poseFamily": "SELF_CONTAINED_BED",
-    "safeSide": "NONE",
-    "widthFraction": 0.78,
-    "cropCenterX": 0.5155,
-    "cropFootY": 0.9273,
-    "cropNeckY": 0.5119,
-    "cropHeadY": 0.3132,
-    "neckOccupied": true,
-    "size": [
-      495,
-      880
-    ],
-    "bytes": 122179
-  },
   "pose_back": {
     "drawable": "layer_pose_back",
     "poseFamily": "FLOOR_PLAYING",
@@ -175,22 +159,6 @@
     ],
     "bytes": 163483
   },
-  "skin_orange_focus": {
-    "drawable": "layer_skin_orange_focus",
-    "poseFamily": "SELF_CONTAINED_BED",
-    "safeSide": "NONE",
-    "widthFraction": 0.76,
-    "cropCenterX": 0.6124,
-    "cropFootY": 0.923,
-    "cropNeckY": 0.5052,
-    "cropHeadY": 0.3656,
-    "neckOccupied": true,
-    "size": [
-      545,
-      880
-    ],
-    "bytes": 113817
-  },
   "skin_orange_playing": {
     "drawable": "layer_skin_orange_playing",
     "poseFamily": "FLOOR_PLAYING",
@@ -223,22 +191,6 @@
     ],
     "bytes": 176305
   },
-  "skin_american_shorthair_focus": {
-    "drawable": "layer_skin_american_shorthair_focus",
-    "poseFamily": "SELF_CONTAINED_BED",
-    "safeSide": "NONE",
-    "widthFraction": 0.74,
-    "cropCenterX": 0.5198,
-    "cropFootY": 0.8296,
-    "cropNeckY": 0.4151,
-    "cropHeadY": 0.2231,
-    "neckOccupied": true,
-    "size": [
-      532,
-      880
-    ],
-    "bytes": 128375
-  },
   "skin_chinchilla": {
     "drawable": "layer_skin_chinchilla",
     "poseFamily": "FLOOR_WALKING",
@@ -254,22 +206,6 @@
       880
     ],
     "bytes": 151920
-  },
-  "skin_chinchilla_focus": {
-    "drawable": "layer_skin_chinchilla_focus",
-    "poseFamily": "SELF_CONTAINED_BED",
-    "safeSide": "NONE",
-    "widthFraction": 0.76,
-    "cropCenterX": 0.5678,
-    "cropFootY": 0.7744,
-    "cropNeckY": 0.3519,
-    "cropHeadY": 0.1847,
-    "neckOccupied": true,
-    "size": [
-      599,
-      880
-    ],
-    "bytes": 112976
   },
   "skin_coffee_master": {
     "drawable": "layer_skin_coffee_master",
@@ -287,22 +223,6 @@
     ],
     "bytes": 154531
   },
-  "skin_coffee_master_focus": {
-    "drawable": "layer_skin_coffee_master_focus",
-    "poseFamily": "SELF_CONTAINED_BED",
-    "safeSide": "NONE",
-    "widthFraction": 0.74,
-    "cropCenterX": 0.5255,
-    "cropFootY": 0.8914,
-    "cropNeckY": 0.4323,
-    "cropHeadY": 0.2448,
-    "neckOccupied": true,
-    "size": [
-      511,
-      880
-    ],
-    "bytes": 128179
-  },
   "skin_focus_buddy": {
     "drawable": "layer_skin_focus_buddy",
     "poseFamily": "FLOOR_WALKING",
@@ -318,22 +238,6 @@
       880
     ],
     "bytes": 151793
-  },
-  "skin_focus_buddy_focus": {
-    "drawable": "layer_skin_focus_buddy_focus",
-    "poseFamily": "SELF_CONTAINED_BED",
-    "safeSide": "NONE",
-    "widthFraction": 0.78,
-    "cropCenterX": 0.5076,
-    "cropFootY": 0.9691,
-    "cropNeckY": 0.5213,
-    "cropHeadY": 0.3159,
-    "neckOccupied": true,
-    "size": [
-      543,
-      880
-    ],
-    "bytes": 186972
   },
   "skin_misty_night": {
     "drawable": "layer_skin_misty_night",
@@ -351,22 +255,6 @@
     ],
     "bytes": 180478
   },
-  "skin_misty_night_focus": {
-    "drawable": "layer_skin_misty_night_focus",
-    "poseFamily": "SELF_CONTAINED_BED",
-    "safeSide": "NONE",
-    "widthFraction": 0.74,
-    "cropCenterX": 0.4987,
-    "cropFootY": 0.7947,
-    "cropNeckY": 0.3653,
-    "cropHeadY": 0.1687,
-    "neckOccupied": true,
-    "size": [
-      545,
-      880
-    ],
-    "bytes": 118621
-  },
   "skin_morning_glory": {
     "drawable": "layer_skin_morning_glory",
     "poseFamily": "FLOOR_WALKING",
@@ -383,22 +271,6 @@
     ],
     "bytes": 146158
   },
-  "skin_morning_glory_focus": {
-    "drawable": "layer_skin_morning_glory_focus",
-    "poseFamily": "SELF_CONTAINED_BED",
-    "safeSide": "NONE",
-    "widthFraction": 0.74,
-    "cropCenterX": 0.4987,
-    "cropFootY": 0.7979,
-    "cropNeckY": 0.4043,
-    "cropHeadY": 0.245,
-    "neckOccupied": true,
-    "size": [
-      491,
-      880
-    ],
-    "bytes": 109150
-  },
   "skin_rhythm": {
     "drawable": "layer_skin_rhythm",
     "poseFamily": "FLOOR_WALKING",
@@ -414,22 +286,6 @@
       880
     ],
     "bytes": 161730
-  },
-  "skin_rhythm_focus": {
-    "drawable": "layer_skin_rhythm_focus",
-    "poseFamily": "SELF_CONTAINED_BED",
-    "safeSide": "NONE",
-    "widthFraction": 0.74,
-    "cropCenterX": 0.5047,
-    "cropFootY": 0.9621,
-    "cropNeckY": 0.5429,
-    "cropHeadY": 0.3371,
-    "neckOccupied": true,
-    "size": [
-      491,
-      880
-    ],
-    "bytes": 127349
   },
   "skin_deep_sea": {
     "drawable": "layer_skin_deep_sea",
@@ -494,22 +350,6 @@
       880
     ],
     "bytes": 168426
-  },
-  "skin_angel_focus": {
-    "drawable": "layer_skin_angel_focus",
-    "poseFamily": "SELF_CONTAINED_BED",
-    "safeSide": "NONE",
-    "widthFraction": 0.76,
-    "cropCenterX": 0.4791,
-    "cropFootY": 0.9402,
-    "cropNeckY": 0.4484,
-    "cropHeadY": 0.2074,
-    "neckOccupied": true,
-    "size": [
-      563,
-      880
-    ],
-    "bytes": 133458
   },
   "skin_phoenix": {
     "drawable": "layer_skin_phoenix",

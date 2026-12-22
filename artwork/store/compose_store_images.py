@@ -129,11 +129,23 @@ def build(path, lang, key, out_path, canvas_size=None):
 # 槽位表。键是文件名标签，值是 (画布尺寸, 裸图前缀)。
 # iPad 之前只能绕过 CLI 手工生成——而 iPad 截图是必交项（设备族 1,2），
 # 少了它 App Store Connect 直接不让保存。
+# 槽位名只是文件名的一段，真正要紧的是尺寸必须逐像素落在 Apple 的受理清单里。
+# 清单见 https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/
+#
+# ⚠️ iPhone63 是**提交门禁**那一档。该页「Required device sizes」原文：
+#     iPhone: At least one screenshot for iPhone with Dynamic Island (medium display).
+# 「中号灵动岛」= iPhone 17 / 16 / 15 Pro 这一档，只收 1179×2556 或 1206×2622。
+# 我们一直在出的 1320×2868 是**大号**灵动岛、1284×2778 是**大号** Face ID ——
+# 两个都在受理清单上，但**都不是页面点名必需的那一档**。所以这里补 1206×2622。
+# （同页另有「缺了就用 Face ID 大号缩放顶上」的回落说明，与上面那句口径不一致；
+#  一张图的成本而已，按严的那条出，不赌。）
 SLOTS = {
-    "iPhone69":    ((1320, 2868), "iphone"),
-    "iPhone65":    ((1284, 2778), "iphone"),
-    "iPhone65alt": ((1242, 2688), "iphone"),
-    "iPad13":      ((2064, 2752), "ipad"),
+    "iPhone69":    ((1320, 2868), "iphone"),   # 灵动岛·大（17 Pro Max / Air…）
+    "iPhone65":    ((1284, 2778), "iphone"),   # Face ID·大（14 Plus / 13 Pro Max…）
+    "iPhone65alt": ((1242, 2688), "iphone"),   # Face ID·大（另一可选）
+    "iPhone63":    ((1206, 2622), "iphone"),   # 灵动岛·中 ← 页面点名必需
+    "iPhone61":    ((1179, 2556), "iphone"),   # 灵动岛·中（另一可选）
+    "iPad13":      ((2064, 2752), "ipad"),     # ← 支持 iPad 则必需
 }
 
 IPHONE_SLOTS = {

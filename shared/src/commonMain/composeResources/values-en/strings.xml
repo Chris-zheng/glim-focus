@@ -435,8 +435,12 @@
     <string name="paywall_title">It was always here. Now you can see it whenever you like.</string>
     <string name="paywall_benefit_ambience">Four ambiences</string>
     <string name="paywall_benefit_ambience_sub">Rain, snow, fireflies, fireplace — same cat, a different world</string>
+    <string name="paywall_benefit_room">Four rooms</string>
+    <string name="paywall_benefit_room_sub">Rainy Window, Snowy Attic, Firefly Veranda, Fireplace Cabin — preview all four for free</string>
     <string name="paywall_benefit_card">Three diary-card styles</string>
     <string name="paywall_benefit_card_sub">Night lamp, kraft, film</string>
+    <string name="paywall_benefit_sound">Three soundscapes and a piano</string>
+    <string name="paywall_benefit_sound_sub">Snowy Wind, Night Courtyard, Hearth Crackle, plus a soft felt piano</string>
     <string name="paywall_benefit_stamp">No mark</string>
     <string name="paywall_benefit_stamp_sub">Your diary cards lose the little Glim stamp</string>
     <string name="paywall_promise">Buy once. Everything added to Glim+ later is included.</string>

@@ -131,6 +131,12 @@ def check_files_exist(names: set) -> None:
     for name in sorted(names):
         if not (DRAWABLE / f"{name}.jpg").exists():
             fail(f"{name} 在 SkinArt.kt 里被引用，但 drawable/{name}.jpg 不存在")
+        # 小组件读的是紧裁剪的透明分层图（见 SkinArt.kt 的 catWidgetImagePath）：
+        # 整版 JPG 填进近乎正方的小组件卡必须裁掉大半，尾巴和前爪会一起没。
+        # 名字共用同一张表，所以这里顺着同一批名字把分层图也查一遍 ——
+        # 少一张的症状是桌面上那只猫直接消失（readBytes 返回空，静默不画）。
+        if not (DRAWABLE / f"layer_{name}.png").exists():
+            fail(f"{name} 被小组件引用，但 drawable/layer_{name}.png 不存在")
 
 
 def check_all_skin_art_wired(mapped: set) -> None:

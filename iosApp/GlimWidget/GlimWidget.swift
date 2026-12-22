@@ -269,7 +269,7 @@ struct SmallWidgetView: View {
         Color.clear
             // Color.clear 定住可用区域，猫在 overlay 里铺满再裁 ——
             // 直接把 scaledToFill 的图放进 ZStack 会让容器被撑成图的尺寸。
-            .overlay { WidgetCat.image(maxPixel: 480).resizable().scaledToFill() }
+            .overlay { WidgetCat.image(maxPixel: 480).resizable().scaledToFit() }
             .clipped()
             .overlay { Paper.fade(from: .top, to: .bottom, clearAt: 0.42, solidAt: 0.74) }
             .overlay(alignment: .bottomLeading) {
@@ -305,7 +305,7 @@ struct MediumWidgetView: View {
         HStack(spacing: 0) {
             Color.clear
                 .frame(width: 112)
-                .overlay { WidgetCat.image(maxPixel: 420).resizable().scaledToFill() }
+                .overlay { WidgetCat.image(maxPixel: 420).resizable().scaledToFit() }
                 .clipped()
                 // 右缘淡出，把猫交给文字那一侧，不留一条硬边
                 .overlay { Paper.fade(from: .leading, to: .trailing, clearAt: 0.72, solidAt: 1.0) }

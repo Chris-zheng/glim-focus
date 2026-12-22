@@ -1,7 +1,7 @@
 package com.chaozheng.glim.domain.widget
 
 import com.chaozheng.glim.shared.generated.resources.Res
-import com.chaozheng.glim.ui.skins.catDisplayImagePath
+import com.chaozheng.glim.ui.skins.catWidgetImagePath
 import com.chaozheng.glim.util.contentLanguage
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -73,7 +73,7 @@ actual suspend fun syncWidgetCatArt(snapshot: WidgetSnapshot) {
             return
         }
 
-        val path = catDisplayImagePath(snapshot.formLevel, snapshot.awakened, snapshot.skinId)
+        val path = catWidgetImagePath(snapshot.formLevel, snapshot.awakened, snapshot.skinId)
         // 还是同一只猫就什么都不做：这些图一张 300~450KB，每次结算都重写一遍
         // 既费电又无意义（文件内容是打包进去的，不会变）。
         if (groupDefaults.stringForKey(KEY_WIDGET_CAT_ART) == path && fm.fileExistsAtPath(file)) return

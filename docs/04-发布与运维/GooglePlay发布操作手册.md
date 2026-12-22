@@ -12,8 +12,8 @@
 ```bash
 # 1. 冻结代码、确认测试通过
 # 2. 递增版本号（androidApp/build.gradle.kts）
-# 3. 构建签名 AAB
-gradlew.bat :androidApp:bundleRelease
+# 3. 构建签名 AAB（只在 Windows；动过资源名/格式就必须带 clean，见 §3.1）
+gradlew.bat :androidApp:clean :androidApp:bundleRelease
 # 4. 验证签名
 jarsigner -verify androidApp/build/outputs/bundle/release/androidApp-release.aab
 # 5. 上传: Play Console → Test and release → Production → Create new release
@@ -83,7 +83,7 @@ jarsigner -verify androidApp/build/outputs/bundle/release/androidApp-release.aab
 | 8 | 1.1 | 2026-10-22 | Internal testing | **v1.1 测试轨道第二个包**：含 RevenueCat 接入（T2）、PRO_ENABLED 打开、设置页商店诊断行。code 7 已在两端上传过，故从 8 起。⚠️ 仍不推 Production —— 要等《v1.1 沙盒验收清单》跑完，且 `STORE_DIAGNOSIS_ROW` 置回 false |
 | 9 | 1.1 | 2026-11-01 | Internal testing（**已用掉，勿再传**） | **v1.1 测试轨道第三个包，也是沙盒验收真正要用的包**：激活漏斗 + 日记成册（`cat_diary.note`，**DB v8 → v9**）+ 分享模板 + UI v3（PR #95）＋**品牌改版（改名 + 新图标，与 v1.1 同包上）**。code 8 已在内测轨道用掉，故从 9 起。改名落在 `app_name`：`values/` 为 `微光猫`、`values-en/` 为 `Glim Focus`，装上去中文机显示中文名、英文机显示英文名。仍不推 Production。⚠️ **2026-11-11 实测报 `Version code 9 has already been used`** —— 这一行原先写「占号，未出包」，实际号已被用掉（谁传的、传到哪条轨道没记录），本表再次落后于 Play |
 | 10 | 1.1 | 2026-11-11 | Internal testing（**待上传，内测用这个**） | **与 code 9 同一份代码**，仅递增版本号（code 9 已在 Play 用掉）：激活漏斗/日记成册（DB v8→v9）/分享模板/UI v3 + 小组件画猫与双语 + 时长档位与新图标 + `CFBundleLocalizations`（iOS 侧）。构建：`28,327,443` 字节、`versionName 1.1`、`jar verified.`，日志 `.tools/aab-build-v11-build10.log`。**iOS 侧同步升到 build 10**（9 未归档，跳过不浪费什么），两端同号便于对表。⚠️ **2026-11-29 已按修完 #111 的 main 重出同一号**（`28,328,212` 字节，日志 `.tools/aab-build-v11-build10-fix.log`）：code 10 从未上传过，重出不会撞号；~~上传请用 11-29 这个包~~ ⚠️ **2026-12-21 作废：这两个包都别传** |
-| 11 | 1.1 | 2026-12-21 | Internal testing（**占号，待出包**） | **内测真正要用的包**。code 10 的两个 AAB（11-11、11-29）都在 #115 之前，装上去**没有房间、没有 20 款皮肤、没有声景** —— 内容变了就必须换号，况且本手册 2026-11-11 立的规矩是「写进表的号一律当作可能已用，下一版 +1」。内容：code 10 的全部 ＋ **#115 Phase 2A/2B**（6 层水彩房间引擎 + 6 套房间（4 套 Glim+）+ 皮肤 14→20 + 形态 4 天界神猫 + 100/365 天纪念日领结 + 前台双轨声景与微音效）。资源净增 73 个文件 / 10.0 MB 原始字节，**出包后重新量一次 AAB 体积**（上一版 28,328,212 字节），填回本行。⚠️ 仍不推 Production |
+| 11 | 1.1 | 2026-12-21 | Internal testing（**占号，待出包**） | **内测真正要用的包**。code 10 的两个 AAB（11-11、11-29）都在 #115 之前，装上去**没有房间、没有 20 款皮肤、没有声景** —— 内容变了就必须换号，况且本手册 2026-11-11 立的规矩是「写进表的号一律当作可能已用，下一版 +1」。内容：code 10 的全部 ＋ **#115 Phase 2A/2B**（6 层水彩房间引擎 + 6 套房间（4 套 Glim+）+ 皮肤 14→20 + 形态 4 天界神猫 + 100/365 天纪念日领结 + 前台双轨声景与微音效）。资源净增 73 个文件 / 10.0 MB 原始字节。**体积：约 40,875,649 字节**（较上一版 28,328,212 增 44%）—— 这是 2026-12-21 在 Mac 上出的**未签名**包实测值，签名只增几 KB，可作估计；**以 Windows 出的签名包为准，上传后回填确值**（Mac 那份已删，见《[双端测试包发布步骤](双端测试包发布步骤.md)》§2.0）。⚠️ 仍不推 Production |
 
 > ⚠️ **code 5 已确认被 Play 用掉** —— 2026-09 上传时报 `Version code 5 has already been used`。
 > 本表此前把它记为「待上传」并写着「从未上传，号仍可用」，那是**错的**（表落后于 Play 所致）。
@@ -154,14 +154,27 @@ Select-String -Path "docs/04-发布与运维/GooglePlay发布操作手册.md" -P
 
 ## 三、构建与签名
 
-### 3.1 构建
+### 3.1 构建（**只在 Windows 这台机器上**）
+
+上传密钥（`.jks` + `keystore.properties`）只在这台机器。Mac 上构建的结果必然是**未签名、不可上传**的包，
+且不能用新建 keystore 顶替（Play App Signing 会报 key mismatch，见 §十）。
+机器分工与边界见《[双端测试包发布步骤](双端测试包发布步骤.md)》§2.0。
+
 ```bash
 cd /d D:\MyProject\Glim
-gradlew.bat :androidApp:bundleRelease
+gradlew.bat :androidApp:clean :androidApp:bundleRelease
 ```
 产物：
 - AAB：`androidApp/build/outputs/bundle/release/androidApp-release.aab`
 - APK（自测用）：`androidApp/build/outputs/apk/release/androidApp-release.apk`
+
+> ⚠️ **`clean` 不是可选的 —— 只要这一轮动过 `composeResources/` 下文件的名字或扩展名**（删除、改名、换格式都算）。
+>
+> `copyAndroidMainComposeResourcesToAndroidAssets` **只复制、不删除**：2026-12-21 实测中，
+> #118 删掉的 6 张 `room_*.png` 仍留在 `shared/build/generated/assets/` 里被打进 AAB，
+> 同一个包里同时装着 `room_sunlit_day.png` 和 `room_sunlit_day.webp`，白白多了 2,060,949 字节。
+> **不报错、不告警、也不会显示错图**（生成的访问器只指向 `.webp`），只能靠列包内文件或比体积发现。
+> 只改图片内容、不动文件名可以不 clean；拿不准就 clean。
 
 ### 3.2 验证签名（每次上传前做，30 秒）
 ```bash
@@ -328,7 +341,7 @@ Production 支持按比例放量，建议：
      「已占用 · 待上传」；然后才改 androidApp/build.gradle.kts 的 versionCode / versionName
 □ 4  若有 DB 变更 → 确认迁移链 + 真机升级验证
 □ 5  核对商店描述承诺与真实一致（数字/功能/隐私）
-□ 6  gradlew :androidApp:bundleRelease
+□ 6  gradlew.bat :androidApp:clean :androidApp:bundleRelease（**在 Windows**；clean 的理由见 §3.1）
 □ 7  jarsigner -verify 验证签名
 □ 8  上传 AAB → 核对 versionCode + 密钥匹配
 □ 9  填 release notes（中/英）
@@ -371,7 +384,9 @@ Production 支持按比例放量，建议：
 | 现象 | 原因 | 处理 |
 | :--- | :--- | :--- |
 | Play 报 "Version code X has already been used" | versionCode 未递增 | 改大后重建重建包上传 |
-| 上传提示 key mismatch | 用了别的 .jks 签名 | 核对 keystore.properties，用同一密钥重建 |
+| 上传提示 key mismatch | 用了别的 .jks 签名 | 核对 keystore.properties，用同一密钥重建。**不要为了在 Mac 上出包而新建 keystore** —— 结果就是这一行 |
+| `jarsigner -verify` 报 `jar is unsigned`，但 Gradle 显示 BUILD SUCCESSFUL | 这台机器没有 `keystore.properties`，release 签名配置压根没注册（`androidApp/build.gradle.kts:49-51`） | 换到有密钥的 Windows 机器重出（§3.1）。构建成功≠包可用，§3.2 是唯一拦截点 |
+| AAB 比预期大 1~3 MB，包内同一张图有两种扩展名 | 改过资源文件名/格式却没 `clean` | 带 `clean` 重出（§3.1）。无报错、无告警、不显示错图，只能靠列包内文件或比体积发现 |
 | Start rollout 灰掉 | Dashboard 必填项未完成 | 补齐 App content / Store listing / Countries |
 | 用户看不到新版本 | rollout 是 Draft / 未 Publish | 检查状态是否 Available |
 | 审核被拒"数据安全不一致" | 申报与实际不符 | 按实际更新 Data safety + 隐私政策后重传 |

@@ -489,12 +489,10 @@ fun FocusScreen(
                 // 结算全屏仪式页（C3）：进化/解锁揭晓 + 猫咪心得，替代弹窗。
                 // 形态档位与「是否长大」都取结算算好的值（r.formLevel / r.formAdvanced）：
                 // cat 的 Flow 在这里可能还没刷到新值，用它比大小会让「长大」每次都成立。
+                // 画哪只猫已经由 FocusResult 自己说了算，这里不再传形态/皮肤/睁眼 ——
+                // 见 SettlementScreen 开头那段注释。
                 SettlementScreen(
                     result = r,
-                    form = r.formLevel,
-                    skinId = cat?.currentSkinId ?: SkinIds.MAINE_COON,
-                    formAdvanced = r.formAdvanced,
-                    awakened = cat?.awakened ?: false,
                     interrupted = r.interrupted,
                     interruptedToday = r.interruptedToday,
                     isLoggedIn = isLoggedIn,

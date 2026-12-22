@@ -62,12 +62,26 @@ cur.execute("INSERT INTO cat_profile (id, exp, formLevel, currentSkinId, name, n
              "Pepper" if lang == "en" else "胡椒", now - 40 * DAY, 1,
              total_completed_min, "deep_work", now, 0))
 
-# —— 皮肤：解锁 7 款，留 5 款锁着（图鉴要同时展示"已得"和"可追"）——
-for i, s in enumerate(["maine_coon", "orange", "american_shorthair", "chinchilla",
-                       "coffee_master", "focus_buddy", "rhythm"]):
+# —— 皮肤：解锁 12 款，留 8 款锁着（图鉴要同时展示"已得"和"可追"）——
+#
+# 2026-12-22 从 7/12 改到 12/20：#115 把 T12 的六款意图成就皮肤补齐，
+# 目录从 12 款变成 20 款（SkinCatalog 实测 20 条、isPro = true 为 0 条）。
+# 原来的 7 款在 20 格的图鉴里只填三分之一，看着像个新账号，
+# 而商店截图的标题是"二十款水彩皮肤"——图文对不上。
+#
+# 这 12 款是故意挑的，要让图鉴一眼讲出三件事：
+#   · 时长线走完了（橘猫 3h / 美短 10h / 金吉拉 30h 全解锁）
+#   · 习惯线在路上（咖啡大师、晨光、迷雾夜、节奏——深夜与清晨的猫都有）
+#   · 意图线刚起步（学者/书虫/极客 已得，大师/缪斯/禅 还锁着，
+#     正好对应描述里那句"想集齐就得真的去做那件事"）
+# 传说与超传说(深海/闪电/时间守望者/天使/凤凰)一律留锁——它们是长期目标。
+UNLOCKED = ["maine_coon", "orange", "american_shorthair", "chinchilla",
+            "coffee_master", "focus_buddy", "rhythm", "misty_night", "morning_glory",
+            "scholar", "bookish", "geek"]
+for i, s in enumerate(UNLOCKED):
     cur.execute("INSERT INTO skin_ownership (skinId, unlockedAt, updatedAt, tombstone)"
                 " VALUES (?,?,?,?)",
-                (s, now - (30 - i * 4) * DAY, now, 0))
+                (s, now - (44 - i * 3) * DAY, now, 0))
 
 # —— 日记：直接用线上模板的真实产出，不另造文案 ——
 DIARY = {
@@ -108,5 +122,6 @@ for w in range(WEEKS):
 con.commit()
 cur.execute("SELECT COUNT(*), SUM(actualSeconds)/3600 FROM focus_sessions")
 n, hrs = cur.fetchone()
-print(f"  会话 {n} 次 · 累计 {hrs} 小时 · 完成 {total_completed_min} 分钟 · 皮肤 7/12 · 灯下信 {WEEKS} 封 · 语言 {lang}")
+print(f"  会话 {n} 次 · 累计 {hrs} 小时 · 完成 {total_completed_min} 分钟 · "
+      f"皮肤 {len(UNLOCKED)}/20 · 灯下信 {WEEKS} 封 · 语言 {lang}")
 con.close()

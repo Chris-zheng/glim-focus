@@ -21,18 +21,22 @@ CAPTIONS = {
   "6_focus": ("时间会走，它不催你",  "双击藏起数字，边缘的爪印替你数着"),
   "4_diary": ("专注结束后，它写下一句关于你的话", "它记得你来过"),
   "2_stats": ("你的专注指纹",        "热力图、连续天数，和只属于你的形状"),
-  "3_skins": ("十四款水彩皮肤",      "养大它，再慢慢收集"),
+  "3_skins": ("二十款水彩皮肤，一款都不卖", "养大它，再慢慢收集"),
   "5_setup": ("先说说，想做什么",    "六种意图，五档时长"),
   "7_settle": ("不看你坐了多久",     "只看你有没有陪它到最后"),
+  "8_room":  ("它住在一个房间里",    "暖阳书房随昼夜变化，另四套随 Glim+ 解锁"),
+  "9_widget": ("它也在桌面上",       "今天专注了多久，它此刻在做什么"),
  },
  "en": {
   "1_home":  ("It lives in your phone",     "While you focus, it stays beside you"),
   "6_focus": ("Time passes. It won't rush you", "Hide the numbers — the paw prints keep count"),
   "4_diary": ("After each focus session, it writes a line about you", "It remembers you came"),
   "2_stats": ("Your focus fingerprint",     "Heatmap, streaks, and a shape that's yours"),
-  "3_skins": ("Fourteen watercolour coats",  "Raise it first, then collect"),
+  "3_skins": ("Twenty watercolour coats, none for sale", "Raise it first, then collect"),
   "5_setup": ("Tell it what you're up to",  "Six intents, five durations"),
   "7_settle": ("Not how long you sat",      "Only whether you stayed till the end"),
+  "8_room":  ("It lives in a room",        "The study shifts with the day; four more with Glim+"),
+  "9_widget": ("It's on your Home Screen too", "Today's minutes, and what it's doing right now"),
  },
 }
 
@@ -40,10 +44,14 @@ CAPTIONS = {
 # 第一张图的转化权重最大，而首页的水彩猫放在几十个猫番茄钟旁边看不出区别；
 # 唯一别人没有的是日记那一屏。依据《市场策略 v2》§五、《提审文案》§十三 A-8。
 # 输出文件名按此顺序编号，上传时照文件名顺序传即可。
-ORDER = ["4_diary", "1_home", "6_focus", "3_skins", "2_stats", "7_settle", "5_setup"]
+# v1.1（2026-12-22）：房间装扮进第 2 位、桌面小组件进第 5 位，挤掉「成就与指纹」与
+# 「专注设置」—— 前者对转化没贡献，后者是流程中间态。房间是本版最直观的卖点，
+# 必须早于首页出现。依据《v1.1 提交素材包》§9。
+ORDER = ["4_diary", "8_room", "1_home", "6_focus", "9_widget", "3_skins", "7_settle"]
 SLUG = {
     "4_diary": "remember", "1_home": "home", "6_focus": "focus", "3_skins": "skins",
     "2_stats": "stats", "7_settle": "settle", "5_setup": "setup",
+    "8_room": "room", "9_widget": "widget",
 }
 
 def rounded(im, r):

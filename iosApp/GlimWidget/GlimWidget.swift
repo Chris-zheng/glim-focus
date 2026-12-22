@@ -347,7 +347,10 @@ struct MediumWidgetView: View {
                     .font(.system(size: 11.5, design: .serif))
                     .foregroundColor(Paper.inkSoft)
                     .lineSpacing(3)
-                    .lineLimit(2)
+                    // 3 行，不是 2 行。同一句话英文比中文长约六成：中文两行塞得下，
+                    // 英文就被截成「…The light drift…」。而这张卡的日记上方本来就空着
+                    // 一块（Spacer 把它全吃了），够放第三行，不必动任何尺寸。
+                    .lineLimit(3)
                     // 不加这句的话，上面的 Spacer 会把高度全抢走，两行的句子被压成
                     // 一行加省略号 —— 日记只剩半句，而那半句正是这张卡的内容。
                     .fixedSize(horizontal: false, vertical: true)

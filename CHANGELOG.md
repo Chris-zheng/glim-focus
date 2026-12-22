@@ -1,5 +1,15 @@
 # Glim Focus · Changelog
 
+## 未发布 · build 11 的 Android 包出好了（2026-12-22）
+
+- Windows clean 构建（`:androidApp:clean :androidApp:bundleRelease`，日志 `.tools/aab-build-v11-build11.log`）：
+  `40,896,061` 字节、`versionCode 11` / `versionName 1.1`、`jar verified.`；签名证书 SHA-256 与
+  `keystore.properties` 指向上传密钥一致。
+- 包内核对：6 张 `room_*.webp`（无 `#118` 之前残留的 `room_*.png`）、8 条音频、20 款皮肤。
+  单测 **331** 例全绿（`GrowthAdvanceTest` 9 例仍在，`#119` 新增 3 例房间背景约定）。
+- 同步时合并了 PR #119（纯纸房间背景显式 `null` + 两份发布文档订正）。
+- **待上传 Play Internal testing**；iOS build 11 已 12-21 归档导出签名 IPA，待传 TestFlight。
+
 ## 未发布 · 分层房间、20 款皮肤与前台声景（2026-12-20，#115）
 
 - **目的是扩展性**：把猫从整幅画拆成透明分层，往后加背景、饰品、房间小物就只是加图 + 加一行锚点，

@@ -168,6 +168,9 @@
     <string name="stats_active_days">Sat together %1$d days</string>
     <string name="stats_intent">Top intent: %1$s</string>
     <string name="stats_back">‹ Back</string>
+    <string name="wardrobe_back">‹ Back</string>
+    <string name="wardrobe_title">Wardrobe</string>
+    <string name="wardrobe_hint">Tap one to wear it — the cat above changes right away</string>
     <string name="stats_skins">Unlocked skins</string>
     <string name="stats_skins_locked">Locked</string>
 
@@ -329,7 +332,7 @@
     <string name="skins_locked_until_adult">Once it grows up, you can start collecting skins</string>
     <string name="skin_default_badge">The original</string>
     <string name="unlock_dialog_title">New skin unlocked</string>
-    <string name="unlock_dialog_where">Find it in Achievements to put it on</string>
+    <string name="unlock_dialog_where">Find it in the wardrobe to put it on</string>
     <string name="unlock_dialog_ok">Got it</string>
     <string name="unlock_dialog_go">Wear it</string>
 

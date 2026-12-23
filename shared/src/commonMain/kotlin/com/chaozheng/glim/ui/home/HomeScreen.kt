@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -261,6 +262,12 @@ fun HomeScreen(
     onOpenStats: () -> Unit,
     onOpenAccount: () -> Unit,
     onOpenDiary: () -> Unit,
+    /**
+     * 换装页入口。挂在「胡椒 · 缅因猫」那行字上 —— 它本来就写着当前皮肤的名字，
+     * 点那个写着皮肤名字的东西去换皮肤，不需要教，也不必在底栏再加一个控件。
+     * （点猫本身已经被撸猫反馈占用，不能挪用。）
+     */
+    onOpenWardrobe: () -> Unit = {},
 ) {
     val cat by catRepository.observeCat().collectAsState(initial = null)
     val diaryEntries by diaryRepository.observeAll().collectAsState(initial = emptyList())
@@ -790,11 +797,20 @@ fun HomeScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = "$catLabel · $skinLabel",
+                    text = "$catLabel · $skinLabel  ›",
                     style = MaterialTheme.typography.labelSmall,
                     color = GlimColors.AccentInk,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        // 整行可点，不只是那几个字：这行本来就居中且很窄，
+                        // 只让文字可点的话命中区域不足一根手指。
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = onOpenWardrobe,
+                        )
+                        .padding(vertical = 4.dp),
                 )
                 Spacer(Modifier.height(GlimSpacing.sm))
                 Text(

@@ -46,6 +46,25 @@ data class FocusResult(
     val formAdvanced: Boolean = false,
     /** 结算后的形态档位。结算场景与过渡图用它，避免 UI 侧 cat 尚未刷新时画成上一档 */
     val formLevel: Int = 1,
+    /**
+     * 结算后猫的外观 —— 当前皮肤与是否已睁眼。
+     *
+     * 和 [formLevel] 同一个理由，而且是同一个坑的另外一半（2026-12-22 补）：
+     * 结算页画哪只猫由 (formLevel, awakened, skinId) 三者共同决定，此前只有
+     * formLevel 走结算结果，另外两个在 UI 侧读 `catRepository.observeCat()`。
+     * 那个 Flow 的类型是 `Flow<CatProfileEntity?>` —— 档案行还没建、或首次发射
+     * 尚未到达时它给的就是 null，于是 UI 侧 `cat?.currentSkinId ?: MAINE_COON`
+     * 与 `cat?.awakened ?: false` **一起**退回默认值。
+     *
+     * 后果：用户明明穿着某款皮肤，结算页却画出月亮上那只闭眼小猫
+     * （`skinId` 认不出 → 回落形态图，`awakened` 又是 false → `cat_eyes_closed`），
+     * 而首页因为是另一处独立收集、早就发射过了，显示完全正常。
+     *
+     * 三个值必须同源。结算时 `catRepository.getOrCreate()` 手上就是权威的那一份，
+     * 在这里带出去，UI 侧不再有机会猜。
+     */
+    val skinId: String = SkinIds.MAINE_COON,
+    val awakened: Boolean = false,
     /** 本次猫写下的那句话（已落进日记）；结算页与分享卡用它，而不是通用标语 */
     val sentence: String? = null,
     /** 这句话对应的日记日期（yyyy-MM-dd）；用户给今天留言时用它定位 */
@@ -167,13 +186,15 @@ class FocusSessionManager(
         val newFormLevel = SkinCatalog.formFromCompletedMinutes(newCompletedMinutes)
         // 「它长大了吗」在此判定：before / after 完成分钟数都在手上，不经过 Compose 时序。
         val formAdvanced = GrowthAdvance.advanced(cat.completedMinutes, newCompletedMinutes)
+        // 结算后的外观，和 formLevel 同源带给 UI —— 理由见 FocusResult.skinId
+        val newAwakened = cat.awakened || completed
         catRepository.update(
             cat.copy(
                 exp = newExp,
                 completedMinutes = newCompletedMinutes,
                 formLevel = newFormLevel,
-                awakened = cat.awakened || completed, // 首次完成 → 睁眼
-                lastIntentId = intentId,              // 记忆上次意图
+                awakened = newAwakened,  // 首次完成 → 睁眼
+                lastIntentId = intentId, // 记忆上次意图
                 updatedAt = endedAt,
             )
         )
@@ -194,7 +215,7 @@ class FocusSessionManager(
                     todayMinutes = (focusRepository.todaySeconds(startOfDayMillis(endedAt)) / 60).toInt(),
                     formLevel = newFormLevel,
                     catName = cat.name.orEmpty(),
-                    awakened = cat.awakened || completed,
+                    awakened = newAwakened,
                     todaySentence = sentence.orEmpty(),
                     activeDays = focusRepository.activeDays(),
                     lastUpdatedMillis = endedAt,
@@ -215,6 +236,8 @@ class FocusSessionManager(
             interruptedToday = interruptedToday,
             formAdvanced = formAdvanced,
             formLevel = newFormLevel,
+            skinId = cat.currentSkinId,
+            awakened = newAwakened,
             sentence = sentence,
             diaryDate = if (sentence != null) diaryDate else null,
         )

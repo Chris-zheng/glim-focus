@@ -132,10 +132,6 @@ private const val KEY_PAYWALL_AFTER_SHARE = "paywall_after_share_v1"
 @Composable
 fun SettlementScreen(
     result: FocusResult,
-    form: Int,
-    skinId: String = com.chaozheng.glim.model.SkinIds.MAINE_COON,
-    formAdvanced: Boolean,
-    awakened: Boolean,
     interrupted: Boolean = false,
     interruptedToday: Int = 0,
     isLoggedIn: Boolean = true,
@@ -146,6 +142,21 @@ fun SettlementScreen(
     onSaveNote: (String) -> Unit = {},
     onFinish: () -> Unit,
 ) {
+    // 画哪只猫，三个值一律从 [FocusResult] 里取，**不接受调用方传入**。
+    //
+    // 它们曾经是三个独立参数，专注页用 `cat?.currentSkinId ?: MAINE_COON`
+    // 和 `cat?.awakened ?: false` 填进来。`observeCat()` 的类型是
+    // `Flow<CatProfileEntity?>`，首次发射到达之前这两个会**一起**退回默认值，
+    // 于是穿着皮肤的猫在结算页变成月亮上那只闭眼小猫
+    // （认不出皮肤 → 回落形态图；awakened 又是 false → cat_eyes_closed）。
+    // 首页是另一处独立收集、早就发射过，所以只有这一屏错。
+    //
+    // 现在参数没了，调用方**无从传错** —— 这比再加一条测试更难退化。
+    val form = result.formLevel
+    val skinId = result.skinId
+    val awakened = result.awakened
+    val formAdvanced = result.formAdvanced
+
     val darkTheme = isSystemInDarkTheme()
     val shareCaption = stringResource(Res.string.share_caption)
     // 屏幕上显示的那句心得，同时也是卡片上写的那一句 ——

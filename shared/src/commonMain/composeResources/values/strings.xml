@@ -168,6 +168,9 @@
     <string name="stats_active_days">一起坐过 %1$d 天</string>
     <string name="stats_intent">主意图：%1$s</string>
     <string name="stats_back">‹ 返回</string>
+    <string name="wardrobe_back">‹ 返回</string>
+    <string name="wardrobe_title">换装</string>
+    <string name="wardrobe_hint">点一款就换上，上面那只会当场变</string>
     <string name="stats_skins">已解锁皮肤</string>
     <string name="stats_skins_locked">未解锁</string>
 
@@ -329,7 +332,7 @@
     <string name="skins_locked_until_adult">等它长成成猫，就可以开始收集皮肤了</string>
     <string name="skin_default_badge">本体</string>
     <string name="unlock_dialog_title">解锁新皮肤</string>
-    <string name="unlock_dialog_where">在「成就」页点它，就能换上</string>
+    <string name="unlock_dialog_where">在「换装」里点它，就能换上</string>
     <string name="unlock_dialog_ok">知道了</string>
     <string name="unlock_dialog_go">去换上</string>
 

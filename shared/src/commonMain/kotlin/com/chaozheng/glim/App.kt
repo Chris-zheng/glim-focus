@@ -81,6 +81,7 @@ fun App() {
     var focusStartSource by remember { mutableStateOf("setup") }
             var showAccount by remember { mutableStateOf(false) }
             var showStats by remember { mutableStateOf(false) }
+            var showWardrobe by remember { mutableStateOf(false) }
             var showDiary by remember { mutableStateOf(false) }
 
             // 语言设置：持久化 + 真正应用到平台层。
@@ -167,7 +168,7 @@ fun App() {
             }
 
             // Android 物理与手势侧滑返回拦截（P1-1）：退回主页而非直接杀退出 App
-            val hasActiveSubScreen = showFocus || showStats || showDiary || showAccount
+            val hasActiveSubScreen = showFocus || showStats || showDiary || showAccount || showWardrobe
             com.chaozheng.glim.util.AppBackHandler(enabled = hasActiveSubScreen) {
                 when {
                     showFocus -> {
@@ -184,6 +185,7 @@ fun App() {
                             focusStartSource = "setup"
                         }
                     }
+                    showWardrobe -> showWardrobe = false
                     showStats -> showStats = false
                     showDiary -> showDiary = false
                     showAccount -> showAccount = false
@@ -194,6 +196,7 @@ fun App() {
                 // 屏幕埋点（匿名，仅事件名 + 屏名）
                 val currentScreen = when {
                     showFocus -> "focus"
+                    showWardrobe -> "wardrobe"
                     showStats -> "stats"
                     showAccount -> "settings"
                     showDiary -> "diary"
@@ -225,7 +228,9 @@ fun App() {
                             showFocus = false
                             focusAutoStart = false
                             focusStartSource = "setup"
-                            showStats = true
+                            // 解锁弹窗的「去换装」—— 原先落在成就页，用户还得自己
+                            // 往下滚 1.2 屏去找皮肤那一块。现在直达换装页。
+                            showWardrobe = true
                         },
                         onFinish = {
                             showFocus = false
@@ -246,6 +251,14 @@ fun App() {
                         // 我这边原本多传的三个参数因此是多余的，去掉
                         catRepository = catRepository,
                         onBack = { showDiary = false },
+                    )
+
+                    showWardrobe -> com.chaozheng.glim.ui.skins.SkinWardrobeScreen(
+                        focusRepository = focusRepository,
+                        skinRepository = skinRepository,
+                        catRepository = catRepository,
+                        diaryRepository = diaryRepository,
+                        onBack = { showWardrobe = false },
                     )
 
                     showStats -> AchievementScreen(
@@ -308,6 +321,7 @@ fun App() {
                         onOpenStats = { showStats = true },
                         onOpenAccount = { showAccount = true },
                         onOpenDiary = { showDiary = true },
+                        onOpenWardrobe = { showWardrobe = true },
                     )
                 }
 

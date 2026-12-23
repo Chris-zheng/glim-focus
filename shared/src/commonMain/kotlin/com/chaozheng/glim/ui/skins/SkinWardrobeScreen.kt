@@ -48,6 +48,7 @@ import com.chaozheng.glim.design.GlimSpacing
 import com.chaozheng.glim.design.paperGrain
 import com.chaozheng.glim.design.rememberPaperGrain
 import com.chaozheng.glim.domain.FeatureFlags
+import com.chaozheng.glim.model.FocusIntents
 import com.chaozheng.glim.model.SkinCatalog
 import com.chaozheng.glim.model.SkinIds
 import com.chaozheng.glim.model.SkinSpec
@@ -109,7 +110,7 @@ fun SkinWardrobeScreen(
     // 解锁进度的统计量。与成就页读的是同一批 repository 方法，
     // 口径一致才能保证「进度条满 = 一定解锁」。
     var totalSeconds by remember { mutableLongStateOf(0L) }
-    var deepWorkCount by remember { mutableIntStateOf(0) }
+    var intentCounts by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var completedCount by remember { mutableIntStateOf(0) }
     var activeDays by remember { mutableIntStateOf(0) }
     var nightSeconds by remember { mutableLongStateOf(0L) }
@@ -118,7 +119,9 @@ fun SkinWardrobeScreen(
     LaunchedEffect(Unit) {
         val dayStart = startOfTodayMillis()
         totalSeconds = focusRepository.totalSeconds()
-        deepWorkCount = focusRepository.countCompletedByIntent("deep_work")
+        // 六个意图一次性全查。逐个硬编码 intentId 的写法已经漏过一次
+        // （只查了 deep_work），遍历 FocusIntents 则加意图自动跟上。
+        intentCounts = FocusIntents.all.associate { it.id to focusRepository.countCompletedByIntent(it.id) }
         completedCount = focusRepository.countCompleted()
         activeDays = focusRepository.activeDays()
         nightSeconds = focusRepository.nightSecondsSince(0L, 20, 6)
@@ -127,7 +130,7 @@ fun SkinWardrobeScreen(
     }
     val progressData = SkinProgressData(
         totalSeconds = totalSeconds,
-        deepWorkCount = deepWorkCount,
+        intentCounts = intentCounts,
         completedCount = completedCount,
         activeDays = activeDays,
         nightSeconds = nightSeconds,
@@ -255,13 +258,25 @@ private const val WARDROBE_PREVIEW_WIDTH_DP = 150f
 /** 皮肤解锁进度输入（与 FocusSessionManager.unlockRareAndLegend 共用同一批统计） */
 internal data class SkinProgressData(
     val totalSeconds: Long,
-    val deepWorkCount: Int,
+    /**
+     * 各意图的已完成次数，键是 [com.chaozheng.glim.model.FocusIntents] 的 id。
+     *
+     * 原先这里只有一个 `deepWorkCount`，而 `deep_work` 不过是六个意图之一 ——
+     * `FocusSessionManager` 判定这六款皮肤用的是**同一个**
+     * `countCompletedByIntent(intentId)`。两种写法并存的结果就是：
+     * 深度工作那两档有进度条，另外五款（学习/阅读/编码/创作/冥想）只有一行条件，
+     * 用户看不出自己离它们还有多远 —— 而这五款恰恰是最可行动的目标。
+     * 统一成一张表之后，加意图不必再改这个数据类。
+     */
+    val intentCounts: Map<String, Int>,
     val completedCount: Int,
     val activeDays: Int,
     val nightSeconds: Long,
     val morningDays: Int,
     val weekSeconds: Long,
-)
+) {
+    fun intent(id: String): Long = (intentCounts[id] ?: 0).toLong()
+}
 
 /**
  * 皮肤解锁进度（0..1），返回 null 时不显示进度条、只显示条件文案。
@@ -279,8 +294,13 @@ internal fun skinProgress(spec: SkinSpec, d: SkinProgressData): Float? {
         "unlock_30h" -> d.totalSeconds to 30L * 3600
         "unlock_100h" -> d.totalSeconds to 100L * 3600
         "unlock_200h" -> d.totalSeconds to 200L * 3600
-        "unlock_deep_work_20" -> d.deepWorkCount.toLong() to 20L
-        "unlock_deep_work_30" -> d.deepWorkCount.toLong() to 30L
+        "unlock_deep_work_20" -> d.intent("deep_work") to 20L
+        "unlock_deep_work_30" -> d.intent("deep_work") to 30L
+        "unlock_study_15" -> d.intent("study") to 15L
+        "unlock_reading_15" -> d.intent("reading") to 15L
+        "unlock_coding_15" -> d.intent("coding") to 15L
+        "unlock_creative_15" -> d.intent("creative") to 15L
+        "unlock_meditation_15" -> d.intent("meditation") to 15L
         "unlock_sessions_50" -> d.completedCount.toLong() to 50L
         "unlock_night_20h" -> d.nightSeconds to 20L * 3600
         "unlock_morning_15d" -> d.morningDays.toLong() to 15L
@@ -409,24 +429,18 @@ internal fun SkinChip(
 internal const val SKIN_CHIP_ART_WIDTH_DP = 64f
 
 /**
- * 明知故犯：这些解锁条件**目前不画进度条**，只显示条件文案。
+ * 明知故犯：这些解锁条件**不画进度条**，只显示条件文案。
  *
  * - `unlock_default`：缅因猫是猫自己，恒为已拥有，没有「进度」可言。
- * - `unlock_collection`：涅槃凤凰要求集齐其余全部，进度应为「已拥有数 / 总数」，
- *   但那需要把 ownedIds 传进这个纯函数，改签名。留着。
- * - 五个 `unlock_*_15`（study / reading / creative / meditation / coding）：
- *   各需一次 `focusRepository.countCompletedByIntent(intent)`，
- *   数据拿得到，只是本轮没加。**这五款恰恰是最可行动的目标**
- *   （「再做 N 次创作就能拿到」），没有进度条是实打实的缺口。
+ * - `unlock_collection`：涅槃凤凰要求集齐其余全部。进度应为「已拥有数 / 应得数」，
+ *   但那要把 ownedIds 传进这个纯函数。它与其余条件不同类 ——
+ *   别的都是「再做多少」，它是「别的都拿到」，给个百分比反而会让人以为
+ *   还差一点点就能靠专注拿到。留着不画。
  *
- * 登记在这里不是为了合理化，是为了让缺口有名字、能被测试看见。
+ * 登记在这里不是为了合理化，是为了让缺口有名字、能被测试看见：
+ * 新增皮肤带来新 key 而两边都没登记，`SkinWardrobeTest` 会红。
  */
 internal val PROGRESSLESS_UNLOCK_KEYS = setOf(
     "unlock_default",
     "unlock_collection",
-    "unlock_study_15",
-    "unlock_reading_15",
-    "unlock_creative_15",
-    "unlock_meditation_15",
-    "unlock_coding_15",
 )

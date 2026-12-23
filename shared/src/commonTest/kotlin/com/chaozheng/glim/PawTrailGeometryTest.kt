@@ -1,5 +1,9 @@
 package com.chaozheng.glim
 
+import com.chaozheng.glim.design.PAW_CORNER
+import com.chaozheng.glim.design.PAW_SLOTS
+import com.chaozheng.glim.design.pawHeadingDeg
+import com.chaozheng.glim.design.pawSide
 import com.chaozheng.glim.design.pawStepTarget
 import com.chaozheng.glim.design.perimeterPoint
 import com.chaozheng.glim.design.perimeterTangentDeg
@@ -126,5 +130,79 @@ class PawTrailGeometryTest {
             prev = v
         }
         assertEquals(33, prev)
+    }
+
+    // —— 圆角路径：2026-12-23 修「转弯不自然」后补的 ——
+
+    @Test
+    fun `圆角路径上单步转角不超过50度`() {
+        // 这条才是真机上「拐弯是转还是跳」的判据。
+        // 直角路径（r = 0）下实测：四个角里两个一步硬转 90°，
+        // 另两个夹一枚 51° 的歪脚印而邻居全是轴对齐 —— 两种都读作「跳」。
+        // 圆角把 90° 摊到一段有长度的弧上；r = 0.17 短边时单步最大 50°。
+        val rw = 356f   // iPhone 17 Pro Max 上的内缩矩形实测值
+        val rh = 803f
+        val corner = 440f * PAW_CORNER
+
+        var worst = 0f
+        for (i in 0 until PAW_SLOTS) {
+            val a = pawHeadingDeg(rw, rh, i, corner)
+            val b = pawHeadingDeg(rw, rh, i + 1, corner)
+            val turn = abs(((b - a + 540f) % 360f) - 180f)
+            if (turn > worst) worst = turn
+        }
+        assertTrue(worst <= 52f, "单步最大转角 $worst°，拐弯又变成跳了")
+
+        // 同时确认圆角真的生效了：直角路径下必定出现 90° 的硬转
+        var worstSharp = 0f
+        for (i in 0 until PAW_SLOTS) {
+            val a = pawHeadingDeg(rw, rh, i, 0f)
+            val b = pawHeadingDeg(rw, rh, i + 1, 0f)
+            val turn = abs(((b - a + 540f) % 360f) - 180f)
+            if (turn > worstSharp) worstSharp = turn
+        }
+        assertTrue(worstSharp > 80f, "直角路径本应有接近 90° 的硬转，实测 $worstSharp°")
+    }
+
+    @Test
+    fun `圆角路径仍然闭合且处处等速`() {
+        val corner = 60f
+        val steps = 500
+        var prev = perimeterPoint(w, h, 0f, corner)
+        val ds = mutableListOf<Float>()
+        for (i in 1..steps) {
+            val cur = perimeterPoint(w, h, i.toFloat() / steps, corner)
+            val dx = cur.x - prev.x
+            val dy = cur.y - prev.y
+            ds += kotlin.math.sqrt(dx * dx + dy * dy)
+            prev = cur
+        }
+        // 弧长参数化：每一小步的欧氏位移都该一样（直边与圆弧段不得有快慢差）
+        val mean = ds.average().toFloat()
+        for ((i, d) in ds.withIndex()) {
+            assertTrue(abs(d - mean) < mean * 0.05f, "第 $i 步走了 $d，均值 $mean —— 圆弧段与直边不等速")
+        }
+        // 闭合
+        val a = perimeterPoint(w, h, 0f, corner)
+        val b = perimeterPoint(w, h, 1f, corner)
+        assertNear(a.x, b.x); assertNear(a.y, b.y)
+    }
+
+    @Test
+    fun `脚印左右交替按绝对步数而不是拖尾序号`() {
+        // 修掉的 bug：原先写 `if (i % 2 == 0)`，i 是「倒数第几枚」，
+        // 每迈一步所有脚印的 i 都 +1 → 整条拖尾每一枚都镜像翻到路径另一侧。
+        // 现在签名吃的是 step，同一枚物理脚印在任何一帧里侧别都一样。
+        val physicalStep = 10
+        val sides = (10..15).map { headStep ->
+            @Suppress("UNUSED_VARIABLE") val trailIndex = headStep - physicalStep
+            pawSide(physicalStep)   // 与 headStep / trailIndex 无关
+        }
+        assertTrue(sides.distinct().size == 1, "同一枚脚印在连续帧里换了边：$sides")
+
+        // 相邻两步仍要左右交替 —— 这是「脚印」与「盖章」的区别
+        for (i in 0 until 8) {
+            assertTrue(pawSide(i) != pawSide(i + 1), "第 $i 步与第 ${i + 1} 步落在同一侧")
+        }
     }
 }

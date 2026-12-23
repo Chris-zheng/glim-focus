@@ -4,7 +4,16 @@ import com.chaozheng.glim.model.FocusIntents
 import com.chaozheng.glim.model.SkinCatalog
 import com.chaozheng.glim.ui.skins.PROGRESSLESS_UNLOCK_KEYS
 import com.chaozheng.glim.ui.skins.SkinProgressData
+import com.chaozheng.glim.ui.skins.SKIN_CHIP_GAP_DP
+import com.chaozheng.glim.ui.skins.WARDROBE_WIDE_COLUMNS
+import com.chaozheng.glim.ui.skins.WARDROBE_WIDE_MIN_DP
+import com.chaozheng.glim.ui.skins.skinArtHeightFor
+import com.chaozheng.glim.ui.skins.skinChipArtWidthDp
+import com.chaozheng.glim.ui.skins.skinChipWidthDp
 import com.chaozheng.glim.ui.skins.skinProgress
+import com.chaozheng.glim.ui.skins.wardrobePreviewWidthDp
+import kotlin.math.abs
+import kotlin.math.floor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -182,5 +191,77 @@ class SkinWardrobeTest {
             used.all { it in known },
             "skinProgress 用到的意图 ${used - known} 不在 FocusIntents 里",
         )
+    }
+
+    // —— 宽屏排布 ——
+
+    @Test
+    fun `手机上的卡片宽度一点没变_仍然是96dp`() {
+        // 这条是护栏：修宽屏不该顺手把手机也改了。
+        // 96dp 配 FlowRow 自动换行，从 iPhone SE 到 Pro Max 都已验证过。
+        listOf(
+            "iPhone SE" to 320f - 48f,
+            "iPhone 17 Pro Max" to 440f - 48f,
+            "窄到极限" to 200f,
+        ).forEach { (name, w) ->
+            assertEquals(96f, skinChipWidthDp(w), "$name（内容宽 ${w}dp）的卡片必须仍是 96dp")
+        }
+    }
+
+    @Test
+    fun `宽屏按列数铺满_不留右侧空档`() {
+        val contentW = 1032f - 48f   // iPad 13" 竖屏
+        val chip = skinChipWidthDp(contentW)
+        val n = WARDROBE_WIDE_COLUMNS
+        val used = chip * n + SKIN_CHIP_GAP_DP * (n - 1)
+        // 必须「放得下」而不是「正好等于」：卡宽是向下取整的，
+        // 否则渲染时每张各自进位，六张就多出几 dp，FlowRow 会挤成五列。
+        assertTrue(used <= contentW, "$n 列共 ${used}dp，超出可用的 ${contentW}dp，会被挤到下一行")
+        assertTrue(
+            contentW - used < n,
+            "剩余 ${contentW - used}dp 太多（每列不该浪费超过 1dp）",
+        )
+        assertEquals(chip, floor(chip), "卡宽必须是整数 dp，实际 $chip")
+        assertTrue(chip > 140f, "iPad 上卡片应明显大于手机的 96dp，实际 ${chip}dp")
+    }
+
+    @Test
+    fun `阈值落在手机与iPad之间的沟里_没有设备会摇摆`() {
+        // 最宽的 iPhone 内容宽约 392dp，最小的 iPad（mini 竖屏）约 696dp。
+        val widestPhone = 440f - 48f
+        val narrowestIpad = 744f - 48f
+        assertTrue(
+            widestPhone < WARDROBE_WIDE_MIN_DP,
+            "最宽的手机 ${widestPhone}dp 必须低于阈值 $WARDROBE_WIDE_MIN_DP",
+        )
+        assertTrue(
+            narrowestIpad > WARDROBE_WIDE_MIN_DP,
+            "最窄的 iPad ${narrowestIpad}dp 必须高于阈值 $WARDROBE_WIDE_MIN_DP",
+        )
+    }
+
+    @Test
+    fun `卡片越宽_里面的立绘也越宽_不会卡在64dp`() {
+        // 原来的毛病就是卡片与立绘都写死：iPad 上 9 列 96dp 的小卡，
+        // 底部空掉四成半。立绘宽度必须跟着卡片走。
+        val phone = skinChipWidthDp(392f)
+        val pad = skinChipWidthDp(984f)
+        assertTrue(skinChipArtWidthDp(pad) > skinChipArtWidthDp(phone) * 1.8f,
+            "iPad 的立绘应明显更宽：手机 ${skinChipArtWidthDp(phone)}dp vs iPad ${skinChipArtWidthDp(pad)}dp")
+        assertTrue(skinChipArtWidthDp(phone) > 0f && skinChipArtWidthDp(pad) > 0f)
+    }
+
+    @Test
+    fun `预览图在宽屏上放大_但不会把网格挤出首屏`() {
+        val phone = wardrobePreviewWidthDp(392f)
+        val pad = wardrobePreviewWidthDp(984f)
+        assertTrue(pad > phone, "iPad 预览应更大：$phone → $pad")
+
+        // 「选了当场看见」要求预览与网格同屏。按 iPad 13" 竖屏 1376pt 估算：
+        // 页头约 190 + 预览高 + 名字 40 + 小标题 50，之后至少还要放得下两行卡片。
+        val chip = skinChipWidthDp(984f)
+        val rowH = skinArtHeightFor(skinChipArtWidthDp(chip)) + 65f
+        val used = 190f + skinArtHeightFor(pad) + 40f + 50f + rowH * 2
+        assertTrue(used < 1376f, "首屏要放得下预览 + 两行卡片，实际需要 ${used}pt")
     }
 }

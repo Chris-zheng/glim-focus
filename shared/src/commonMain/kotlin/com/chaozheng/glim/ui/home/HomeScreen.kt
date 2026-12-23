@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -790,8 +791,20 @@ fun HomeScreen(
             // —— 底部文字：没有卡片，只有渐变纸 ——
             Column(
                 modifier = Modifier
-                    .readableWidth()
+                    // readableWidth() 只是 widthIn(max = 560.dp)，**它自己不居中** ——
+                    // 它的文档也写着「配合 Alignment.Center 或 horizontalAlignment 居中使用」。
+                    // 这块的父级是 `Column(Modifier.fillMaxSize())`，没有 horizontalAlignment，
+                    // 默认 Start，于是限宽后的整块被钉在左边。
+                    //
+                    // iPhone 上看不出来：屏宽约 440dp < 560dp，上限根本不生效，
+                    // 这块一直是满幅的。iPad 13" 上 560/1032 = 54%，猫名、日记句、
+                    // 开始专注按钮整体挤在左半边，右半边空着。
+                    //
+                    // 和 DiaryScreen 用同一套路：先铺满拿到父级宽度，再 wrapContentWidth
+                    // 把自己居中，最后限宽。
                     .fillMaxWidth()
+                    .wrapContentWidth(Alignment.CenterHorizontally)
+                    .readableWidth()
                     .padding(horizontal = GlimSpacing.gutter)
                     .padding(top = GlimSpacing.lg, bottom = GlimSpacing.xxl),
                 horizontalAlignment = Alignment.CenterHorizontally,

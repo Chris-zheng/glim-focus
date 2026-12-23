@@ -36,7 +36,7 @@ android {
         // code 9 已于 2026-11-11 之前被上传过（Play 报 "Version code 9 has already
         // been used"），故这一轮从 10 起 —— 那次上传发生在 §二 表的记录之外，
         // 正是"表与 Play 对不上"的范例。
-        versionCode = 12
+        versionCode = 13
         versionName = "1.1"
     }
     packaging {

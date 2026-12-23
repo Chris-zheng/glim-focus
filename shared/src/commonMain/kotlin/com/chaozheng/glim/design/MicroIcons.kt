@@ -80,10 +80,48 @@ fun DrawScope.drawPawPrint(
             // 每个垫各自成为一团柔光，看上去是一堆散圆点而不是一只爪子。
             // 相切既保住了整体轮廓，又不至于相交（相交处会叠成一道深色月牙）。
             // 趾垫彼此之间仍留空 —— 脚趾本来就该是分开的。
-            // 几何跨度 y ∈ [-0.370s, +0.48s]，重心偏下 0.055s，
+            //
+            // 几何跨度 y ∈ [-0.370s, +0.430s]，重心偏下 0.030s，
             // 这里先上移补偿，让调用方传入的 center 就是看上去的中心。
-            val cy = center.y - s * 0.055f
-            pad(s * 0.30f, Offset(cx, cy + s * 0.18f))
+            val cy = center.y - s * 0.030f
+
+            // 掌垫：**宽扁椭圆 + 下缘三瓣**，不是正圆。
+            //
+            // 原先这里是 `pad(s * 0.30f, …)` —— 一个半径 0.30s 的正圆。
+            // 真猫的掌垫横向明显更宽，下缘还有三个浅瓣；画成正圆，低透明度下
+            // 看过去就是一颗球，整只爪子因此像卡通贴纸而不是落在地上的脚印
+            // （2026-12-23 用户反馈「脚掌心太过于圆」）。
+            //
+            // 只改这条四趾分支。五趾那条是静态图标用的，分享卡与成就页都在用，
+            // 而且只有它会被传 strokeColor —— 椭圆与三瓣相交处会露出内部描边线。
+            val padCx = cx
+            val padCy = cy + s * 0.165f
+            val padRx = s * 0.345f
+            val padRy = s * 0.215f
+            val lobeR = s * 0.115f
+            val lobeY = padCy + s * 0.150f
+
+            // **一条路径，一次填充 —— 不是四个形状叠加。**
+            //
+            // 椭圆 + 三个瓣如果各画各的，半透明下重叠处 alpha 翻倍，
+            // 画出来是「一个椭圆 + 三个更深的圆」，比正圆还难看 ——
+            // 这正是上面那条「相交处会叠成一道深色月牙」说的事。
+            //
+            // 解法不需要布尔运算：四个椭圆加进**同一条** Path，按 NonZero 缠绕规则
+            // 一次填充，重叠区域的缠绕数仍 ≥ 1，填一遍就是并集，内部零接缝。
+            // 比 Path.op(Union) 省两个 Path 分配，也绕开了 Android 侧 op 可能失败
+            // 返回空路径（桌面上那只猫会只剩脚趾）的风险。
+            val metacarpal = Path().apply {
+                addOval(Rect(padCx - padRx, padCy - padRy, padCx + padRx, padCy + padRy))
+                for (dx in listOf(-s * 0.175f, 0f, s * 0.175f)) {
+                    addOval(Rect(padCx + dx - lobeR, lobeY - lobeR, padCx + dx + lobeR, lobeY + lobeR))
+                }
+            }
+            drawPath(metacarpal, color, blendMode = blendMode)
+            if (stroke != null) {
+                drawPath(metacarpal, strokeColor, style = stroke, blendMode = blendMode)
+            }
+
             val inner = s * 0.125f
             val outer = s * 0.105f
             pad(inner, Offset(cx - s * 0.172f, cy - s * 0.245f))

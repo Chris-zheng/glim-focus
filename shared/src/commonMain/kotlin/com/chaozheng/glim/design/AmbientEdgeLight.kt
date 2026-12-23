@@ -212,20 +212,48 @@ private fun DrawScope.drawEdgeBands(color: Color, alpha: Float) {
 // 但运动变成周期性的「动一下」—— 在余光里这比匀速滑行更不打扰，
 // 也更像个活物。转角还白捡一个好处：90° 转向发生在两步之间，看不见突变。
 private const val PAW_COUNT = 6          // 领头 1 枚 + 身后 5 枚渐隐旧印
-private const val PAW_SLOTS = 33         // 一圈的落脚点数；由「爪印不重叠」的几何上限决定
+internal const val PAW_SLOTS = 33         // 一圈的落脚点数；由「爪印不重叠」的几何上限决定
 private const val PAW_STEPS_PER_BURST = 3   // 一次踏步连迈几步
 private const val PAW_BURSTS_PER_LAP = PAW_SLOTS / PAW_STEPS_PER_BURST   // = 11
 private const val PAW_STEP_MS = 480L     // 迈一步的间隔，取真猫步频
 private const val PAW_SNAP_STEPS = 2 * PAW_STEPS_PER_BURST  // 落差超过这个就直接对齐
 private const val PAW_LANDING_MS = 260   // 新脚印渐入时长
 private const val PAW_LANDING_FROM = 0.35f  // 渐入起始不透明度比例
-private const val PAW_STRIDE = 1f / PAW_SLOTS   // 相邻爪印间距占周长比例
+internal const val PAW_STRIDE = 1f / PAW_SLOTS   // 相邻爪印间距占周长比例
 private const val PAW_SIZE = 0.130f      // 爪印外接尺寸占短边比例
 private const val PAW_SIDE = 0.020f      // 沿法线左右交替的偏移占短边比例 ——
                                          // 这一条才是「脚印」与「盖章」的区别，成本只有一个正负号
 private const val PAW_INSET = 0.095f     // 离屏幕边缘的最小距离（占短边比例）
 private const val TAIL_DECAY = 1.2f      // 拖尾衰减指数；比平方缓，否则第 5、6 枚直接消失
-private const val TANGENT_EPS = 0.010f   // 求行进角用的差分半径
+
+/**
+ * 爪印路径的圆角半径（占短边比例）。
+ *
+ * 直角矩形上，90° 转向只能发生在一个点上 —— 实测四个角里两个一步硬转 90°、
+ * 另两个夹一枚 51° 的歪脚印。圆角把转向摊到一段有长度的弧上。
+ *
+ * 0.17 是按「单步最大转角」挑的（内缩矩形 356×803、33 个落脚点）：
+ *
+ *   r/短边   弧长/步距   单步最大转角
+ *    0.00       —          90°（硬转）
+ *    0.08      0.81        72°
+ *    0.11      1.12        65°
+ *    0.14      1.44        58°
+ *    0.17      1.77        50°   ← 取这个
+ *    0.20      2.11        43°
+ *
+ * 再大就不像「贴着屏幕边走」了，弧会吃掉太多直边。
+ */
+internal const val PAW_CORNER = 0.17f
+
+/**
+ * 求行进角用的割线半宽，单位同 t（占周长比例）。
+ *
+ * 必须和步距同量级：原先写死 0.010，只有步距（1/33 ≈ 0.030）的 1/3，
+ * 于是 33 个落脚点里 31 个的割线整段落在同一条边上，角度仍是死的 0/90/180/270。
+ * 取半个步距，割线正好覆盖相邻两步之间，圆角段上才拿得到中间角。
+ */
+internal const val TANGENT_EPS = PAW_STRIDE / 2f
 
 /**
  * 连续进度 → 目标落脚点序号（0..[PAW_SLOTS]）。
@@ -274,6 +302,8 @@ private fun DrawScope.drawPawTrail(
     val rw = right - left
     val rh = bottom - top
     if (rw <= 0f || rh <= 0f) return
+    // 圆角半径按短边取，并夹到矩形自身能容纳的上限
+    val corner = (s * PAW_CORNER).coerceAtMost(minOf(rw, rh) / 2f)
 
     for (i in 0 until PAW_COUNT) {
         val step = headStep - i
@@ -287,12 +317,12 @@ private fun DrawScope.drawPawTrail(
         val a = alpha * fade.pow(TAIL_DECAY) * if (i == 0) headLanding else 1f
         if (a < 0.004f) continue
 
-        val deg = perimeterTangentDeg(rw, rh, t, TANGENT_EPS)
+        val deg = perimeterTangentDeg(rw, rh, t, TANGENT_EPS, corner)
         // 行进方向的法线（屏幕坐标 y 向下，顺时针转 90°）
         val theta = (deg - 90f) * DEG_TO_RAD
-        val side = if (i % 2 == 0) 1f else -1f
+        val side = pawSide(step)
         val off = s * PAW_SIDE * side
-        val anchor = perimeterPoint(rw, rh, t)
+        val anchor = perimeterPoint(rw, rh, t, corner)
         val center = Offset(
             left + anchor.x - sin(theta) * off,
             top + anchor.y + cos(theta) * off,
@@ -313,6 +343,27 @@ private const val DEG_TO_RAD = (PI / 180.0).toFloat()
 
 internal fun wrap01(t: Float): Float = t - floor(t)
 
+/**
+ * 第 [step] 枚脚印落在路径的哪一侧（+1 / −1）。
+ *
+ * **参数是绝对步数，不是拖尾序号** —— 这正是 2026-12-23 修掉的那个 bug。
+ * 原先写在绘制循环里：`val side = if (i % 2 == 0) 1f else -1f`，而 `i` 是
+ * 「它是倒数第几枚」。每迈一步所有脚印的 i 都 +1，于是**每一枚都镜像翻到
+ * 路径另一侧**：同一枚物理脚印在连续几帧里是 右→左→右→左…，横跳
+ * 2 × PAW_SIDE ≈ 17.6px。脚印不是留在地上，是在原地左右摆 ——
+ * 用户反馈「脚步变化不自然」，这一条比转角突变更要命。
+ *
+ * 抽成函数不只是为了可测：签名里写着 `step`，下一个人就很难再传成 `i`。
+ */
+internal fun pawSide(step: Int): Float = if (step % 2 == 0) 1f else -1f
+
+/**
+ * 生产配置下第 [step] 枚脚印的朝向（度）。测试用它锁住「单步转角」上限，
+ * 避免测试里复制一份随时会和实现漂移的魔法数字。
+ */
+internal fun pawHeadingDeg(rw: Float, rh: Float, step: Int, corner: Float): Float =
+    perimeterTangentDeg(rw, rh, step * PAW_STRIDE, TANGENT_EPS, corner)
+
 // TODO(起跑点): 起点定在顶边正中，与 FocusScreen 顶部居中的意图名/倒计时重叠 ——
 //  会话头 10 秒（UI 淡出前）第一枚爪印就压在文字后面，第一次踏步要到 1/11 圈才走开。
 //  倾向的修法：把起跑相位挪到顶边左端（本函数的分支起点 + 下方 half 的含义一并改），
@@ -320,35 +371,72 @@ internal fun wrap01(t: Float): Float = t - floor(t)
 //  暂缓原因：等 Android 端也确认观感后再动，避免两端来回改相位（2026-09-06 决定）。
 
 /**
- * t∈[0,1) → 矩形边框上的点。0 = 顶边中央，顺时针。
+ * t∈[0,1) → **圆角**矩形边框上的点。0 = 顶边中央，顺时针。
  * 纯函数（不依赖 DrawScope）以便直接单测 —— 这段几何一错，
  * 进度读数就整体偏移，而偏移在真机上很难一眼看出来。
+ *
+ * 为什么是圆角而不是直角（2026-12-23）：直角矩形的切向在四个角上是**突变**的。
+ * 原先指望割线跨过转角时给出中间角度，但按真机尺寸实测（内缩矩形 356×803、
+ * 33 个落脚点、步距 70px），割线半宽只有步距的 1/3 ——
+ * **33 个落脚点里 31 个是轴对齐的**，四个角里两个一步之内硬转 90°，
+ * 另两个夹着一枚 51° 的歪脚印，邻居却都是正南正北。两种毛病都读作「跳」。
+ *
+ * 圆角把 90° 的转向摊到一段有真实长度的弧上：r = 0.17 短边时弧长 ≈ 1.8 个步距，
+ * 单步最大转角降到 50°，拐弯才真的是「转」。
+ *
+ * @param r 圆角半径；传 0 退化为直角矩形（旧行为，仅供测试对照）
  */
-internal fun perimeterPoint(w: Float, h: Float, t: Float): Offset {
-    val half = w / 2f
-    val perim = 2 * (w + h)
-    val d = wrap01(t) * perim
+internal fun perimeterPoint(w: Float, h: Float, t: Float, r: Float = 0f): Offset {
+    val rr = r.coerceIn(0f, minOf(w, h) / 2f)
+    val sw = w - 2 * rr                       // 直边长度（横）
+    val sh = h - 2 * rr                       // 直边长度（纵）
+    val arc = (PI.toFloat() / 2f) * rr        // 一个圆角的弧长
+    val perim = 2 * (sw + sh) + 4 * arc
+    var d = wrap01(t) * perim
+    val half = sw / 2f
 
-    // 顶边右半 → 右边 → 底边 → 左边 → 顶边左半
-    return when {
-        d < half -> Offset(half + d, 0f)
-        d < half + h -> Offset(w, d - half)
-        d < half + h + w -> Offset(w - (d - half - h), h)
-        d < half + 2 * h + w -> Offset(0f, h - (d - half - h - w))
-        else -> Offset(d - (half + 2 * h + w), 0f)
-    }
+    // 顶边右半 → 右上角 → 右边 → 右下角 → 底边 → 左下角 → 左边 → 左上角 → 顶边左半
+    if (d < half) return Offset(w / 2f + d, 0f)
+    d -= half
+    if (d < arc) { val a = d / rr; return Offset(w - rr + rr * sin(a), rr - rr * cos(a)) }
+    d -= arc
+    if (d < sh) return Offset(w, rr + d)
+    d -= sh
+    if (d < arc) { val a = d / rr; return Offset(w - rr + rr * cos(a), h - rr + rr * sin(a)) }
+    d -= arc
+    if (d < sw) return Offset(w - rr - d, h)
+    d -= sw
+    if (d < arc) { val a = d / rr; return Offset(rr - rr * sin(a), h - rr + rr * cos(a)) }
+    d -= arc
+    if (d < sh) return Offset(0f, h - rr - d)
+    d -= sh
+    if (d < arc) { val a = d / rr; return Offset(rr - rr * cos(a), rr - rr * sin(a)) }
+    d -= arc
+    return Offset(rr + d, 0f)
 }
 
 /**
  * 爪印在 t 处应有的旋转角（度，顺时针，0 = 趾尖朝上）。
  *
- * 用前后取点的割线方向，而不是分四条边写死角度：矩形的切向在四个角上是
- * 突变的，写死就会「啪」地翻 90°；割线跨过转角时自然给出中间角度，
- * 于是拐弯是「转」而不是「跳」，四个角一个都不用特判。
+ * 用前后取点的割线方向，而不是分四条边写死角度 —— 写死就会「啪」地翻 90°，
+ * 而割线在圆角段上自然给出中间角度，四个角一个都不用特判。
+ *
+ * 真正让它生效的是两件事，缺一不可：
+ *  1. 路径本身得是圆角的（见 [perimeterPoint]）—— 直角矩形上割线也救不了，
+ *     因为转角是数学上的奇点，只有正好跨过它的那一枚才拿得到中间角度；
+ *  2. [eps] 得和步距同量级。原先写死 0.010，只有步距（1/33）的 1/3，
+ *     于是绝大多数落脚点的割线整段落在同一条边上，角度仍是死的 0/90/180/270。
+ *     现在调用方传 `PAW_STRIDE / 2`，割线正好覆盖相邻两步之间。
  */
-internal fun perimeterTangentDeg(w: Float, h: Float, t: Float, eps: Float): Float {
-    val a = perimeterPoint(w, h, t - eps)
-    val b = perimeterPoint(w, h, t + eps)
+internal fun perimeterTangentDeg(
+    w: Float,
+    h: Float,
+    t: Float,
+    eps: Float,
+    r: Float = 0f,
+): Float {
+    val a = perimeterPoint(w, h, t - eps, r)
+    val b = perimeterPoint(w, h, t + eps, r)
     val dx = b.x - a.x
     val dy = b.y - a.y
     if (dx * dx + dy * dy < 1e-6f) return 90f

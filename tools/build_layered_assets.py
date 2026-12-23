@@ -7,7 +7,7 @@
 `artwork/layered-poc/cat_stage_manifest.json`.
 
 Outputs:
-  1. 47 transparent PNG8 cat layers (`layer_*.png`) + optimized legacy JPGs for new forms/skins
+  1. 28 transparent PNG8 cat layers (`layer_*.png`) + optimized legacy JPGs for new forms/skins
   2. 10 modular room & intent trace props (`prop_*.png`)
   3. 2 anniversary bowties (`bowtie_100.png`, `bowtie_365.png`)
   4. 6 native-resolution (756x1344) true-color RGBA WebP room backdrops (`room_*.webp`)
@@ -194,64 +194,60 @@ def punch_courtyard_sky(src_path: Path, out_webp: Path) -> tuple[int, int, int]:
     return save_room_webp(rgba_im, out_webp)
 
 
-# Complete manifest of all 47 transparent cat layers (repo-local paths only)
+# Complete manifest of all 28 transparent cat layers (repo-local paths only)
 # Tuple: (layer_id, source_path, pose_family, safe_side, is_bed_mode, neck_occupied, width_override, export_jpg)
+# **专注态（`*_focus`）一张都不抠**（2026-12-23）。
+#
+# 专注页已退回 #115 之前的渲染：整幅不透明原画满屏，猫在自己的纸上呼吸，
+# 不画房间、不用透明分层图（见 FocusScreen 背景那段注释）。于是这 19 张
+# `layer_*_focus.png` 没有任何引用，已删（−2.42 MB）。
+#
+# 原因不是「抠坏了」，是**抠不出来**：
+#   六款成就皮肤   每张 45–56 块孤立碎屑，半透明边缘像素占 3.1–3.3%
+#   十张整版画     猫连同脚下的纸一起画死，根本没有轮廓可抠
+#                  （skin_morning_glory_focus 有 800 块碎屑，占 4.13% 不透明像素）
+#   form 1/2/4     18–21 块碎屑，0.6–1.4%
+# 首页因为底图不虚化、纸色与纸边同色，这些都看不见；专注页一虚化就全浮出来。
+#
+# **不要再把 `*_focus` 加回这张表** —— 加回来就是把那 19 张破边图又造一遍，
+# 而且没有任何代码会去读它们。
 CAT_MANIFEST = [
     # Default Maine Coon forms & poses
     ("cat_eyes_closed", ARTWORK / "01-baby-eyesclosed.jpg", "SELF_CONTAINED_BED", "NONE", True, True, 0.72, False),
     ("cat_form_1", ARTWORK / "02-baby-cat.jpg", "FLOOR_PLAYING", "LEFT", False, False, 0.49, False),
-    ("cat_form_1_focus", ARTWORK / "02-baby-cat-focus.jpg", "SELF_CONTAINED_BED", "NONE", True, True, 0.70, False),
     ("cat_form_2", ARTWORK / "03-teen-cat.jpg", "FLOOR_PLAYING", "LEFT", False, False, 0.56, False),
-    ("cat_form_2_focus", ARTWORK / "03-teen-cat-focus.jpg", "SELF_CONTAINED_BED", "NONE", True, True, 0.72, False),
     ("cat_form_3", ARTWORK / "04-grown-cat.jpg", "FLOOR_WALKING", "RIGHT", False, False, 0.62, False),
-    ("cat_form_3_focus", ARTWORK / "04-grown-cat-focus.jpg", "SELF_CONTAINED_BED", "NONE", True, True, 0.78, False),
     ("cat_form_4", ARTWORK / "05-celestial-cat.jpg", "MAJESTIC_SEATED", "BOTH", False, True, 0.54, True),
-    ("cat_form_4_focus", ARTWORK / "05-celestial-cat-focus.jpg", "SELF_CONTAINED_BED", "NONE", True, True, 0.76, True),
     ("pose_back", ARTWORK / "02-baby-cat-pose-back.jpg", "FLOOR_PLAYING", "LEFT", False, True, 0.49, False),
     ("pose_back_rear", ARTWORK / "02-baby-cat-pose-back-rear.jpg", "FLOOR_PLAYING", "LEFT", False, False, 0.49, False),
     ("pose_squint", ARTWORK / "02-baby-cat-pose_squint.jpg", "FLOOR_PLAYING", "LEFT", False, False, 0.49, False),
 
     # Common skins
     ("skin_orange", ARTWORK / "10-orange-cat.jpg", "FLOOR_WALKING", "RIGHT", False, False, 0.62, False),
-    ("skin_orange_focus", ARTWORK / "10-orange-cat-focus.jpg", "SELF_CONTAINED_BED", "NONE", True, True, 0.76, False),
     ("skin_orange_playing", ARTWORK / "10-orange-cat-playing.jpg", "FLOOR_PLAYING", "BOTH", False, False, 0.58, False),
     ("skin_american_shorthair", ARTWORK / "11-meiduan.jpg", "FLOOR_WALKING", "RIGHT", False, False, 0.62, False),
-    ("skin_american_shorthair_focus", ARTWORK / "11-meiduan-focus.jpg", "SELF_CONTAINED_BED", "NONE", True, True, 0.74, False),
     ("skin_chinchilla", ARTWORK / "12-jinjila.jpg", "FLOOR_WALKING", "RIGHT", False, False, 0.62, False),
-    ("skin_chinchilla_focus", ARTWORK / "12-jinjila-focus.jpg", "SELF_CONTAINED_BED", "NONE", True, True, 0.76, False),
 
     # Rare skins
     ("skin_coffee_master", ARTWORK / "20-rare-coffee-master.jpg", "FLOOR_WALKING", "RIGHT", False, True, 0.62, False),
-    ("skin_coffee_master_focus", ARTWORK / "20-rare-coffee-master-focus.jpg", "SELF_CONTAINED_BED", "NONE", True, True, 0.74, False),
     ("skin_focus_buddy", ARTWORK / "20-rare-focus-buddy.jpg", "FLOOR_WALKING", "RIGHT", False, True, 0.62, False),
-    ("skin_focus_buddy_focus", ARTWORK / "20-rare-focus-buddy-focus.jpg", "SELF_CONTAINED_BED", "NONE", True, True, 0.78, False),
     ("skin_misty_night", ARTWORK / "20-rare-misty-night.jpg", "FLOOR_WALKING", "RIGHT", False, True, 0.62, False),
-    ("skin_misty_night_focus", ARTWORK / "20-rare-misty-night-focus.jpg", "SELF_CONTAINED_BED", "NONE", True, True, 0.74, False),
     ("skin_morning_glory", ARTWORK / "20-rare-morning-glory.jpg", "FLOOR_WALKING", "RIGHT", False, True, 0.62, False),
-    ("skin_morning_glory_focus", ARTWORK / "20-rare-morning-glory-focus.jpg", "SELF_CONTAINED_BED", "NONE", True, True, 0.74, False),
     ("skin_rhythm", ARTWORK / "20-rare-rhythm.jpg", "FLOOR_WALKING", "RIGHT", False, True, 0.62, False),
-    ("skin_rhythm_focus", ARTWORK / "20-rare-rhythm-focus.jpg", "SELF_CONTAINED_BED", "NONE", True, True, 0.74, False),
 
     # 6 Intent Achievement skins (T12)
     ("skin_scholar", ARTWORK / "50-scholar.jpg", "MAJESTIC_SEATED", "BOTH", False, True, 0.50, True),
-    ("skin_scholar_focus", ARTWORK / "50-scholar-focus.jpg", "MAJESTIC_SEATED", "BOTH", False, True, 0.52, True),
     ("skin_master", ARTWORK / "50-master.jpg", "MAJESTIC_SEATED", "BOTH", False, True, 0.50, True),
-    ("skin_master_focus", ARTWORK / "50-master-focus.jpg", "MAJESTIC_SEATED", "BOTH", False, True, 0.52, True),
     ("skin_bookish", ARTWORK / "50-bookish.jpg", "MAJESTIC_SEATED", "BOTH", False, True, 0.50, True),
-    ("skin_bookish_focus", ARTWORK / "50-bookish-focus.jpg", "MAJESTIC_SEATED", "BOTH", False, True, 0.52, True),
     ("skin_geek", ARTWORK / "50-geek.jpg", "MAJESTIC_SEATED", "BOTH", False, True, 0.50, True),
-    ("skin_geek_focus", ARTWORK / "50-geek-focus.jpg", "MAJESTIC_SEATED", "BOTH", False, True, 0.52, True),
     ("skin_muse", ARTWORK / "50-muse.jpg", "MAJESTIC_SEATED", "BOTH", False, True, 0.50, True),
-    ("skin_muse_focus", ARTWORK / "50-muse-focus.jpg", "MAJESTIC_SEATED", "BOTH", False, True, 0.52, True),
     ("skin_zen", ARTWORK / "50-zen.jpg", "MAJESTIC_SEATED", "BOTH", False, True, 0.50, True),
-    ("skin_zen_focus", ARTWORK / "50-zen-focus.jpg", "MAJESTIC_SEATED", "BOTH", False, True, 0.52, True),
 
     # Legend & Ultra-Legend normal skins (their -focus variants except angel are full-bleed immersive)
     ("skin_deep_sea", ARTWORK / "30-legend-deep-sea.jpg", "MAJESTIC_SEATED", "NONE", False, True, 0.56, False),
     ("skin_lightning", ARTWORK / "30-legend-lighting.jpg", "MAJESTIC_SEATED", "NONE", False, True, 0.56, False),
     ("skin_time_keeper", ARTWORK / "30-legend-time.jpg", "MAJESTIC_SEATED", "NONE", False, True, 0.56, False),
     ("skin_angel", ARTWORK / "40-ulegend-angel.jpg", "MAJESTIC_SEATED", "NONE", False, True, 0.58, False),
-    ("skin_angel_focus", ARTWORK / "40-ulegend-angel-focus.jpg", "SELF_CONTAINED_BED", "NONE", True, True, 0.76, False),
     ("skin_phoenix", ARTWORK / "40-ulegend-phoenix.jpg", "MAJESTIC_SEATED", "NONE", False, True, 0.58, False),
 ]
 
@@ -333,7 +329,7 @@ def main() -> int:
     manifest_out = {}
     total_cat_bytes = 0
 
-    print("=== 1. Batch extracting 47 layered cat cutouts (PNG8) ===")
+    print("=== 1. Batch extracting 28 layered cat cutouts (PNG8) ===")
     for lid, src, family, safe_side, is_bed, neck_occ, width_frac, export_jpg in CAT_MANIFEST:
         if not src.exists():
             raise FileNotFoundError(f"Missing cat source master: {src}")

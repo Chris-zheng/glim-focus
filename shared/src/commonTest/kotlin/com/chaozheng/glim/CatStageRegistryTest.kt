@@ -22,14 +22,12 @@ import kotlin.test.assertTrue
 class CatStageRegistryTest {
 
     @Test
-    fun 每款皮肤的常态与专注态都在registry里() {
+    fun 每款皮肤的常态都在registry里() {
         val missing = mutableListOf<String>()
         for (skin in SkinCatalog.all) {
             if (skin.id == SkinIds.MAINE_COON) continue // 默认猫走成长形态，不走皮肤层
-            for (focus in listOf(false, true)) {
-                val key = skinLayerKey(skin.id, focus)
-                if (key !in registry) missing += key
-            }
+            val key = skinLayerKey(skin.id)
+            if (key !in registry) missing += key
         }
         assertTrue(
             missing.isEmpty(),
@@ -38,13 +36,24 @@ class CatStageRegistryTest {
     }
 
     @Test
+    fun registry里不该再有专注态条目() {
+        // 2026-12-23：专注页退回 #115 之前的渲染 —— 整幅不透明原画满屏，
+        // 不画房间、不用分层图。于是 registry 不再需要 *_focus，19 张
+        // layer_*_focus.png 也已删除（−2.25 MB）。
+        //
+        // 这条拦的是「哪天有人想让专注页再用回分层图」：那 19 张抠像没有一张干净
+        // （六款成就皮肤每张 45–56 块孤立碎屑、半透明边缘占 3%；十张整版画
+        // 根本没有可抠的轮廓），而首页看不出来、专注页一虚化就全浮出来。
+        // 真要走回去，先把母图重画成「主体完整、四周留白」，别直接加 key。
+        val focusKeys = registry.keys.filter { it.endsWith("_focus") }.sorted()
+        assertTrue(focusKeys.isEmpty(), "registry 里又出现了专注态条目：$focusKeys")
+    }
+
+    @Test
     fun 成长形态与姿态的key都在registry里() {
         val keys = listOf(
             "cat_eyes_closed",
-            "cat_form_1", "cat_form_1_focus",
-            "cat_form_2", "cat_form_2_focus",
-            "cat_form_3", "cat_form_3_focus",
-            "cat_form_4", "cat_form_4_focus",
+            "cat_form_1", "cat_form_2", "cat_form_3", "cat_form_4",
             "pose_back", "pose_back_rear", "pose_squint",
         )
         for (k in keys) assertTrue(k in registry, "registry 缺少 $k")

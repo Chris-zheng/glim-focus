@@ -93,7 +93,6 @@ import com.chaozheng.glim.domain.sound.SoundStore
 import com.chaozheng.glim.domain.sound.resolveBgmId
 import com.chaozheng.glim.domain.sound.resolveSoundscapeId
 import com.chaozheng.glim.ui.room.GlimRoomBackdrop
-import com.chaozheng.glim.ui.skins.layeredCatAssetForFocus
 import com.chaozheng.glim.ui.skins.layeredCatAssetForHome
 import com.chaozheng.glim.ui.sound.SoundAssets
 import com.chaozheng.glim.ui.sound.SyncDualTrackSoundscape
@@ -1121,8 +1120,9 @@ private fun ActiveContent(
     ) {
         val isLandscape = maxWidth > maxHeight
 
+        // 房间本身不再画进专注页（见下方背景那段），但它仍决定两件事：
+        // 窗外天气落什么粒子，以及默认声景挑哪一条。所以 activeRoom 留着，decor 不需要了。
         val activeRoom = remember { RoomStore.activeRoom() }
-        val roomDecor = remember { RoomStore.decorConfig() }
         val activeAmbience = remember { AmbienceStore.activePack() }
         val effectiveWeather = resolveEffectiveWeather(activeRoom, activeAmbience)
         val soundPrefs = remember { SoundStore.load() }
@@ -1147,57 +1147,53 @@ private fun ActiveContent(
             bgmId = effectiveBgmId,
             bgmVolume = soundPrefs.bgmVolume,
         )
-        val focusBreathScene = when {
-            intentId == "meditation" -> BreathScene.FOCUS_MEDITATION
-            firstRun -> BreathScene.FOCUS_FIRST
-            else -> BreathScene.FOCUS_REST
-        }
-
-        if (!activeRoom.isPurePaper) {
-            // 6 层水彩房间专注态：D 族自带卧具自动开启 12dp 景深虚化，E 族传说皮肤全画幅沉浸；
-            // 专注期间关闭拖动视差（parallaxEnabled = false），确保单击/双击/5秒长按手势零冲突且省电。
-            GlimRoomBackdrop(
-                roomSpec = activeRoom,
-                decor = roomDecor,
-                catAsset = layeredCatAssetForFocus(form, awakened, skinId),
-                night = darkTheme,
-                weather = effectiveWeather,
-                showTraceProp = false,
-                weatherIntensity = if (uiVisible) 1f else 0.5f,
-                breathScene = focusBreathScene,
-                parallaxEnabled = false,
-                modifier = Modifier.fillMaxSize(),
-            )
-        } else {
-            // 极简纯纸模式：沿用原版专注页渲染
-            Image(
-                painter = painterResource(catDisplayFocusImageRes(form, awakened, skinId)),
-                contentDescription = null,
+        // 专注页**不画房间、不用抠像**：整幅不透明原画满屏，猫在自己的纸上呼吸。
+        //
+        // 这是 #115 之前的渲染方式，2026-12-23 退回来的。#115 让专注页改走 6 层房间舞台，
+        // 猫以透明分层图的形式贴在虚化房间上 —— 而那 19 张分层图是批量抠出来的，
+        // 没有一张真正干净：
+        //
+        //   六款成就皮肤   每张 45–56 块孤立碎屑，半透明边缘像素占 3.1–3.3%
+        //   十张整版画     猫连同脚下的纸一起画死，根本没有可抠的轮廓
+        //                  （skin_morning_glory_focus 有 800 块碎屑，占 4.13%）
+        //   form 1/2/4     18–21 块碎屑，0.6–1.4%
+        //
+        // 在首页这些都看不见（底图不虚化、纸色与纸边同色）；专注页把房间虚化 12dp
+        // 又盖一层米纸 veil，底一平，毛边和碎末就全浮出来。用户的原话是
+        // 「很多皮肤能看到非常明显的抠图背景和碎末」。
+        //
+        // 与其一张张去修抠像，不如不抠：原画本来就是画在纸上的，整幅铺满既没有边界
+        // 可露，猫也比贴在房间里时大得多。房间仍然活在首页、结算页与房间装扮页。
+        Image(
+            painter = painterResource(catDisplayFocusImageRes(form, awakened, skinId)),
+            contentDescription = null,
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    scaleX = breathScaleX
+                    scaleY = breathScaleY
+                },
+            contentScale = ContentScale.Crop,
+        )
+        // 夜间：白底水彩整幅压暗成夜窗，猫仍在，只是被月光罩住
+        if (darkTheme) {
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .graphicsLayer {
-                        scaleX = breathScaleX
-                        scaleY = breathScaleY
-                    },
-                contentScale = ContentScale.Crop,
-            )
-            if (darkTheme) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(Color(0x7010141C), Color(0xA80B0E15)),
-                            )
-                        ),
-                )
-            }
-            AmbiencePackLayer(
-                pack = activeAmbience,
-                modifier = Modifier.fillMaxSize(),
-                intensity = if (uiVisible) 1f else 0.5f,
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color(0x7010141C), Color(0xA80B0E15)),
+                        )
+                    ),
             )
         }
+        // 天气粒子留着：房间不画了，但雨雪萤火仍按用户选的氛围落在纸上 ——
+        // 这是 Glim+ 在专注页唯一还看得见的地方。
+        AmbiencePackLayer(
+            pack = activeAmbience,
+            modifier = Modifier.fillMaxSize(),
+            intensity = if (uiVisible) 1f else 0.5f,
+        )
 
         // 氛围呼吸光晕（随昼夜，微弱常驻——猫在呼吸）
         BreathingGlow(

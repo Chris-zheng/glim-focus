@@ -143,6 +143,7 @@ fun AccountScreen(
     var showAmbience by remember { mutableStateOf(false) }
     var showCardStyle by remember { mutableStateOf(false) }
     var showPaywall by remember { mutableStateOf(false) }
+    var showUnlockPreview by remember { mutableStateOf<String?>(null) }
     var showDesignSpike by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -463,6 +464,16 @@ fun AccountScreen(
                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
                     )
                 }
+                TextButton(onClick = {
+                    // 挑一款造型最鲜明的，方便一眼看出耳朵有没有被削
+                    showUnlockPreview = com.chaozheng.glim.model.SkinIds.PHOENIX
+                }) {
+                    Text(
+                        text = "皮肤解锁揭晓（调动效用）",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f),
+                    )
+                }
                 TextButton(onClick = { showCardStyle = true }) {
                     Text(
                         text = "日记卡版式（Glim+ 内容）",
@@ -510,6 +521,13 @@ fun AccountScreen(
                 skinId = cat?.currentSkinId ?: com.chaozheng.glim.model.SkinIds.MAINE_COON,
                 surface = "settings",
                 onClose = { showPaywall = false },
+            )
+        }
+
+        showUnlockPreview?.let { previewSkin ->
+            com.chaozheng.glim.ui.skins.SkinUnlockDialog(
+                skinId = previewSkin,
+                onDismiss = { showUnlockPreview = null },
             )
         }
 

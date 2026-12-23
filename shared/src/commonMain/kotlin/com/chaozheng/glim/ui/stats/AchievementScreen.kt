@@ -119,6 +119,7 @@ import com.chaozheng.glim.shared.generated.resources.week_card_active_days
 import com.chaozheng.glim.shared.generated.resources.week_card_title
 import com.chaozheng.glim.ui.focus.intentNameRes
 import com.chaozheng.glim.ui.skins.skinImageRes
+import com.chaozheng.glim.ui.skins.skinArtHeightFor
 import com.chaozheng.glim.ui.skins.skinNameRes
 import com.chaozheng.glim.util.shareImage
 import com.chaozheng.glim.util.shareLogged
@@ -609,8 +610,11 @@ private fun SkinChip(
                     painter = painterResource(art),
                     contentDescription = stringResource(skinNameRes(spec.id)),
                     modifier = Modifier
-                        .width(64.dp)
-                        .height(88.dp)
+                        // 高度由立绘比例推出，不写死。原先是 64×88dp（比 0.727），
+                        // 配 Crop 会把顶部 13dp 吃掉 —— 卡高的 15%，正好是耳朵。
+                        // 详见 com.chaozheng.glim.ui.skins.SKIN_ART_ASPECT 上的说明。
+                        .width(SKIN_CHIP_ART_WIDTH_DP.dp)
+                        .height(skinArtHeightFor(SKIN_CHIP_ART_WIDTH_DP).dp)
                         .clip(RoundedCornerShape(10.dp)),
                     contentScale = ContentScale.Crop,
                 )
@@ -728,3 +732,5 @@ private fun StatCard(
     }
 }
 
+/** 图鉴卡里立绘的宽度；高度由 [skinArtHeightFor] 推出 */
+private const val SKIN_CHIP_ART_WIDTH_DP = 64f

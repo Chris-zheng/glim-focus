@@ -155,6 +155,26 @@ fun catDisplayImageRes(form: Int, awakened: Boolean, skinId: String = SkinIds.MA
 fun catDisplayImagePath(form: Int, awakened: Boolean, skinId: String = SkinIds.MAINE_COON): String =
     "drawable/" + catDisplayImageName(form, awakened, skinId) + ".jpg"
 
+/**
+ * 桌面小组件用的猫图：**同一只猫，但裁到主体、底透明**。
+ *
+ * 为什么不直接用 [catDisplayImagePath] 的整版 JPG：那是一张 9:16 的水彩画，
+ * 猫只占中间一条，四周是纸（`cat_form_3` 整图 1143×2048，主体只有 696×880）。
+ * 小组件卡片近乎正方，整版图填进去必须裁掉大半 —— 裁掉的不只是纸，
+ * 尾巴尖和前爪也一起没了，两端都是这个毛病（iOS `scaledToFill`、
+ * Android `centerCrop`）。
+ *
+ * 分层图恰好就是「猫的包围盒」（`tools/build_layered_assets.py` 按 alpha 裁的），
+ * 所以改读它 + 两端改成等比**装下**，猫就完整了，而且比原先还大一点。
+ * 透明底落在卡片纸色上（iOS `Paper.bg` / Android `widget_background`，同为 #FAFAFA），
+ * 与整版图的纸是同一个值，看不出接缝。
+ *
+ * 名字沿用 [catDisplayImageName]，所以它和应用内那只猫**不可能漂移** ——
+ * `tools/check_skin_art.py` 守的就是那张名字表，并会逐条确认 `layer_*.png` 真的在。
+ */
+fun catWidgetImagePath(form: Int, awakened: Boolean, skinId: String = SkinIds.MAINE_COON): String =
+    "drawable/layer_" + catDisplayImageName(form, awakened, skinId) + ".png"
+
 private fun catDisplayImageName(form: Int, awakened: Boolean, skinId: String): String =
     skinImageName(skinId) ?: when {
         form == 1 && !awakened -> "cat_eyes_closed"

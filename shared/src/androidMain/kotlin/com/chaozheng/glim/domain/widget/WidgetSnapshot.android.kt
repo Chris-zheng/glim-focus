@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.Intent
 import com.chaozheng.glim.data.appContext
 import com.chaozheng.glim.shared.generated.resources.Res
-import com.chaozheng.glim.ui.skins.catDisplayImagePath
+import com.chaozheng.glim.ui.skins.catWidgetImagePath
 import java.io.File
 
 actual fun syncWidgetSnapshot(snapshot: WidgetSnapshot) {
@@ -42,7 +42,7 @@ actual suspend fun syncWidgetCatArt(snapshot: WidgetSnapshot) {
             return
         }
 
-        val path = catDisplayImagePath(snapshot.formLevel, snapshot.awakened, snapshot.skinId)
+        val path = catWidgetImagePath(snapshot.formLevel, snapshot.awakened, snapshot.skinId)
         if (prefs.getString(KEY_WIDGET_CAT_ART, null) == path && file.exists()) return
 
         val bytes = Res.readBytes(path)

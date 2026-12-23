@@ -269,7 +269,7 @@ struct SmallWidgetView: View {
         Color.clear
             // Color.clear 定住可用区域，猫在 overlay 里铺满再裁 ——
             // 直接把 scaledToFill 的图放进 ZStack 会让容器被撑成图的尺寸。
-            .overlay { WidgetCat.image(maxPixel: 480).resizable().scaledToFill() }
+            .overlay { WidgetCat.image(maxPixel: 480).resizable().scaledToFit() }
             .clipped()
             .overlay { Paper.fade(from: .top, to: .bottom, clearAt: 0.42, solidAt: 0.74) }
             .overlay(alignment: .bottomLeading) {
@@ -305,7 +305,7 @@ struct MediumWidgetView: View {
         HStack(spacing: 0) {
             Color.clear
                 .frame(width: 112)
-                .overlay { WidgetCat.image(maxPixel: 420).resizable().scaledToFill() }
+                .overlay { WidgetCat.image(maxPixel: 420).resizable().scaledToFit() }
                 .clipped()
                 // 右缘淡出，把猫交给文字那一侧，不留一条硬边
                 .overlay { Paper.fade(from: .leading, to: .trailing, clearAt: 0.72, solidAt: 1.0) }
@@ -347,7 +347,10 @@ struct MediumWidgetView: View {
                     .font(.system(size: 11.5, design: .serif))
                     .foregroundColor(Paper.inkSoft)
                     .lineSpacing(3)
-                    .lineLimit(2)
+                    // 3 行，不是 2 行。同一句话英文比中文长约六成：中文两行塞得下，
+                    // 英文就被截成「…The light drift…」。而这张卡的日记上方本来就空着
+                    // 一块（Spacer 把它全吃了），够放第三行，不必动任何尺寸。
+                    .lineLimit(3)
                     // 不加这句的话，上面的 Spacer 会把高度全抢走，两行的句子被压成
                     // 一行加省略号 —— 日记只剩半句，而那半句正是这张卡的内容。
                     .fixedSize(horizontal: false, vertical: true)

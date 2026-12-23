@@ -50,6 +50,10 @@ import com.chaozheng.glim.shared.generated.resources.paywall_benefit_ambience
 import com.chaozheng.glim.shared.generated.resources.paywall_benefit_ambience_sub
 import com.chaozheng.glim.shared.generated.resources.paywall_benefit_card
 import com.chaozheng.glim.shared.generated.resources.paywall_benefit_card_sub
+import com.chaozheng.glim.shared.generated.resources.paywall_benefit_room
+import com.chaozheng.glim.shared.generated.resources.paywall_benefit_room_sub
+import com.chaozheng.glim.shared.generated.resources.paywall_benefit_sound
+import com.chaozheng.glim.shared.generated.resources.paywall_benefit_sound_sub
 import com.chaozheng.glim.shared.generated.resources.paywall_benefit_stamp
 import com.chaozheng.glim.shared.generated.resources.paywall_benefit_stamp_sub
 import com.chaozheng.glim.shared.generated.resources.paywall_benefit_widget
@@ -161,13 +165,25 @@ fun PaywallScreen(
                 )
 
                 Spacer(Modifier.height(24.dp))
-                // 四条权益收进一张纸卡（D4）：此前是四组浮在底色上的文字，
-                // 看不出它们属于同一件商品
+                // 权益收进一张纸卡（D4）：此前是几组浮在底色上的文字，
+                // 看不出它们属于同一件商品。
+                // 六条与商店描述「我们不做的事」第一条列的是同一批东西（《v1.1 提交素材包》§2 / §3）；
+                // 这里按「环境（氛围·房间·声景）→ 日记卡（版式·落款）→ 桌面」分组排
                 CozyCard(modifier = Modifier.fillMaxWidth().paperDrop(0), cornerRadius = 20.dp) {
                 Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                 BenefitRow(
                     title = stringResource(Res.string.paywall_benefit_ambience),
                     sub = stringResource(Res.string.paywall_benefit_ambience_sub),
+                )
+                // 房间与声景是 #115（Phase 2A/2B）加的，门禁在 RoomCatalog / SoundCatalog 里，
+                // 但付费墙文案当时没跟上 —— 买家看不到这两样，而房间是 v1.1 最直观的卖点
+                BenefitRow(
+                    title = stringResource(Res.string.paywall_benefit_room),
+                    sub = stringResource(Res.string.paywall_benefit_room_sub),
+                )
+                BenefitRow(
+                    title = stringResource(Res.string.paywall_benefit_sound),
+                    sub = stringResource(Res.string.paywall_benefit_sound_sub),
                 )
                 BenefitRow(
                     title = stringResource(Res.string.paywall_benefit_card),

@@ -426,8 +426,12 @@
     <string name="paywall_title">它一直都在，只是现在，你能随时看见它。</string>
     <string name="paywall_benefit_ambience">四套氛围</string>
     <string name="paywall_benefit_ambience_sub">雨、雪、萤火、壁炉 —— 同一只猫，不同的世界</string>
+    <string name="paywall_benefit_room">四套房间</string>
+    <string name="paywall_benefit_room_sub">雨天窗台、雪夜阁楼、夏夜萤火庭院、壁炉暖冬木屋 —— 装扮页可先免费试看</string>
     <string name="paywall_benefit_card">三种日记卡版式</string>
     <string name="paywall_benefit_card_sub">夜灯、牛皮纸、胶片</string>
+    <string name="paywall_benefit_sound">三款声景与一首钢琴</string>
+    <string name="paywall_benefit_sound_sub">雪夜微风、夏夜庭院、壁炉柴火，加一首舒缓毛毡钢琴</string>
     <string name="paywall_benefit_stamp">去掉落款</string>
     <string name="paywall_benefit_stamp_sub">日记卡上不再有「Glim」印章</string>
     <string name="paywall_promise">买一次，以后新增的 Glim+ 内容都包含，不再收费。</string>

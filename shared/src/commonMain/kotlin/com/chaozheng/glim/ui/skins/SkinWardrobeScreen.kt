@@ -8,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
@@ -65,6 +66,7 @@ import androidx.compose.ui.draw.clip
 import com.chaozheng.glim.domain.widget.refreshWidgetFromRepositories
 import com.chaozheng.glim.util.DAY_MS
 import com.chaozheng.glim.util.startOfTodayMillis
+import kotlin.math.floor
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.painterResource
@@ -161,14 +163,21 @@ fun SkinWardrobeScreen(
         )
 
         // —— 常驻预览：点下面任何一款，这里当场就变 ——
+        // 整块套 BoxWithConstraints：卡片宽度与预览尺寸都要按**内容宽度**算，
+        // 而内容宽度是父级 padding 之后才知道的。
         Spacer(Modifier.height(GlimSpacing.lg))
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val contentW = maxWidth.value
+        val previewW = wardrobePreviewWidthDp(contentW)
+        val chipW = skinChipWidthDp(contentW)
+        Column(modifier = Modifier.fillMaxWidth()) {
         Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Image(
                 painter = painterResource(catDisplayImageRes(formLevel, awakened, currentSkinId)),
                 contentDescription = stringResource(skinNameRes(currentSkinId)),
                 modifier = Modifier
-                    .width(WARDROBE_PREVIEW_WIDTH_DP.dp)
-                    .height(skinArtHeightFor(WARDROBE_PREVIEW_WIDTH_DP).dp)
+                    .width(previewW.dp)
+                    .height(skinArtHeightFor(previewW).dp)
                     .clip(RoundedCornerShape(18.dp)),
                 contentScale = ContentScale.Fit,
             )
@@ -222,8 +231,8 @@ fun SkinWardrobeScreen(
         Spacer(Modifier.height(12.dp))
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(SKIN_CHIP_GAP_DP.dp),
+            verticalArrangement = Arrangement.spacedBy(SKIN_CHIP_GAP_DP.dp),
         ) {
             visibleSkins.forEach { spec ->
                 SkinChip(
@@ -236,6 +245,7 @@ fun SkinWardrobeScreen(
                     progress = skinProgress(spec, progressData),
                     formLevel = formLevel,
                     awakened = awakened,
+                    widthDp = chipW,
                     onClick = {
                         scope.launch {
                             val c = catRepository.getOrCreate()
@@ -249,11 +259,55 @@ fun SkinWardrobeScreen(
             }
         }
         Spacer(Modifier.height(GlimSpacing.xxl))
+        }
+        }
     }
 }
 
-/** 顶部预览图宽度；高度由 [skinArtHeightFor] 推出 */
-private const val WARDROBE_PREVIEW_WIDTH_DP = 150f
+/**
+ * 宽屏阈值（内容宽度，dp）。超过它就换成宽屏排布。
+ *
+ * 取 600：最宽的 iPhone 内容宽约 392dp，最小的 iPad（mini 竖屏）约 696dp ——
+ * 阈值落在这条沟里，所有手机走手机排布、所有 iPad 走宽屏排布，不会有边界设备摇摆。
+ */
+internal const val WARDROBE_WIDE_MIN_DP = 600f
+
+/** 宽屏下的列数。6 列在 iPad 13" 上得到约 157dp 的卡片，与手机 96dp 的疏密感接近 */
+internal const val WARDROBE_WIDE_COLUMNS = 6
+
+/** 卡片间距，与 FlowRow 的 spacedBy 一致 */
+internal const val SKIN_CHIP_GAP_DP = 8f
+
+/**
+ * 卡片宽度：手机维持 96dp 原样，宽屏按列数铺满。
+ *
+ * 手机上**刻意不改**。96dp 配 FlowRow 自动换行，在 iPhone SE 到 Pro Max 之间
+ * 都已验证过；改成按宽度计算会让 Pro Max 的卡从 96 涨到 125，
+ * 那是另一件事，不该混在「修宽屏」里做。
+ */
+internal fun skinChipWidthDp(contentWidthDp: Float): Float =
+    if (contentWidthDp < WARDROBE_WIDE_MIN_DP) {
+        SKIN_CHIP_ART_WIDTH_DP + 32f  // 64 + 左右各 8dp 内边距 + 余量 = 96
+    } else {
+        val n = WARDROBE_WIDE_COLUMNS
+        // **向下取整**。除出来的 157.33dp 在渲染时每张卡各自进位到 158，
+        // 六张就多出 4dp，FlowRow 放不下第六张、挤成五列 ——
+        // 实测 iPad 13" 第一版就是这样，算得出六列却只排了五列。
+        floor((contentWidthDp - SKIN_CHIP_GAP_DP * (n - 1)) / n)
+    }
+
+/** 卡片里立绘的宽度：卡宽减去左右内边距 */
+internal fun skinChipArtWidthDp(chipWidthDp: Float): Float = chipWidthDp - 32f
+
+/**
+ * 顶部预览图宽度；高度由 [skinArtHeightFor] 推出。
+ *
+ * 宽屏上放大到 220dp（iPad 13" 上约占内容宽的 22%）。
+ * 不按比例无限放大：预览再大就把网格挤出首屏，而「选了当场看见」这件事
+ * 需要预览和网格**同屏**才成立。
+ */
+internal fun wardrobePreviewWidthDp(contentWidthDp: Float): Float =
+    if (contentWidthDp < WARDROBE_WIDE_MIN_DP) 150f else 220f
 
 /** 皮肤解锁进度输入（与 FocusSessionManager.unlockRareAndLegend 共用同一批统计） */
 internal data class SkinProgressData(
@@ -323,13 +377,17 @@ internal fun SkinChip(
     /** 本体卡片按当前形态取图，故需要形态信息 */
     formLevel: Int,
     awakened: Boolean,
+    /** 卡片宽度，由 [skinChipWidthDp] 按内容宽度算出 */
+    widthDp: Float = SKIN_CHIP_ART_WIDTH_DP + 32f,
     onClick: () -> Unit,
 ) {
+    val artW = skinChipArtWidthDp(widthDp)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            // 定宽：保证与相邻 chip 对齐，且任何语言的标签都不会被压到换行
-            .width(96.dp)
+            // 定宽：保证与相邻 chip 对齐，且任何语言的标签都不会被压到换行。
+            // 宽屏下这个宽度由列数反推，手机上恒为 96dp。
+            .width(widthDp.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(
                 if (owned) {
@@ -365,8 +423,8 @@ internal fun SkinChip(
                         // 高度由立绘比例推出，不写死。原先是 64×88dp（比 0.727），
                         // 配 Crop 会把顶部 13dp 吃掉 —— 卡高的 15%，正好是耳朵。
                         // 详见 [SKIN_ART_ASPECT] 上的说明。
-                        .width(SKIN_CHIP_ART_WIDTH_DP.dp)
-                        .height(skinArtHeightFor(SKIN_CHIP_ART_WIDTH_DP).dp)
+                        .width(artW.dp)
+                        .height(skinArtHeightFor(artW).dp)
                         .clip(RoundedCornerShape(10.dp)),
                     contentScale = ContentScale.Crop,
                 )

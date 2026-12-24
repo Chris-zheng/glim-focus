@@ -23,7 +23,9 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         // versionCode：每次上传必须递增（Play 拒绝复用已用过的 code）。
-        // versionName：与 iOS 的 MARKETING_VERSION 统一为 "1.1"，用 code 区分 build。
+        // versionName：与 iOS 的 MARKETING_VERSION 统一为 "1.2"，用 code 区分 build。
+        // 1.1 → 1.2（2026-12-24）：App Store 的 1.1 train 已关闭（1.1 已过审），
+        // 再传 1.1 的包会被 ASC 以 "Invalid Pre-Release Train" 退回。
         //             两位而不是三位是有意的：首发之前没发过补丁，1.0.0 的第三位
         //             只是个恒为 0 的占位，还得在两端各维护一次。
         //             真发补丁时直接升成 1.0.1，商店和用户都认这个写法。
@@ -37,7 +39,7 @@ android {
         // been used"），故这一轮从 10 起 —— 那次上传发生在 §二 表的记录之外，
         // 正是"表与 Play 对不上"的范例。
         versionCode = 13
-        versionName = "1.1"
+        versionName = "1.2"
     }
     packaging {
         resources {

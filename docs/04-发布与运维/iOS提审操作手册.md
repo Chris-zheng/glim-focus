@@ -96,7 +96,12 @@ Xcode → 目标设备选 "Any iOS Device (arm64)" → Product → Archive
 
 **构建号规则**：`CFBundleVersion` 每次上传必须比上一次大。
 被拒后重传也算一次 —— 改 `iosApp/iosApp.xcodeproj/project.pbxproj` 里的
-`CURRENT_PROJECT_VERSION`（**Debug 与 Release 两处一起改**），`MARKETING_VERSION` 保持 `1.0` 不动。
+`CURRENT_PROJECT_VERSION`（**Debug 与 Release 两处一起改**）。
+
+**版本号（`MARKETING_VERSION`）规则**：一个版本号就是一条「预发布线」（pre-release train）。
+**该版本一旦过审，这条线就关闭** —— 再传同号的包，无论是提审包还是 TestFlight 内测包，
+ASC 都会以 `Invalid Pre-Release Train. The train version 'x.y' is closed for new build submissions`
+退回（2026-12-24 在 1.1 上实际撞到）。那时必须升版本号，而不是只升 build 号。
 
 > `Info.plist` 已改为引用 `$(CURRENT_PROJECT_VERSION)` / `$(MARKETING_VERSION)`（见《上架前最终审查》§六-3），
 > **不要再直接改 `Info.plist`** —— 那样会重新写死，pbxproj 里的改动又变成无效。
@@ -120,7 +125,8 @@ Xcode → 目标设备选 "Any iOS Device (arm64)" → Product → Archive
 | **10** | 1.1 | 2026-11-11 | **未归档，号已作废** | ⚠️ **补登（2026-12-21）**：这一行此前**根本没写进表**，而 `project.yml` 与 pbxproj 早在 11-11 就改成了 10 —— 正是本表开头那条「改构建号的唯一依据是这张表，改之前先占号」被跳过的一次。内容本应是：#103–#107 新图标 / 桌面名按语言分 / 时长档位 + `CFBundleLocalizations`。**从未归档**，#115 之后内容也已作废，直接跳到 11 |
 | **11** | 1.1 | 2026-12-21 | **占号，待归档** | **内测与沙盒验收真正要用的包**：build 10 的全部 ＋ **#115 Phase 2A/2B**（6 层水彩房间引擎 + 6 套房间（4 套 Glim+）+ 皮肤 14→20 + 形态 4 + 纪念日领结 + 前台声景）。⚠️ 声景是本版第一次引入音频：iOS 侧只用 `AVAudioSessionCategoryAmbient`、**没有也不要加 `UIBackgroundModes: audio`**（加了就要向审核解释后台音频用途）。`project.yml` / entitlements / 签名设置本轮一行未动，归档风险与 build 8 那次一致。仍不是提审包，`STORE_DIAGNOSIS_ROW` 还是 true |
 | **12** | 1.1 | 2026-12-22 | **号已作废** | **build 11 作废，改用这一号。** 11 虽已在 2026-12-21 归档导出签名 IPA（63,275,583 字节），但**从未上传**，而其后合入了四个用户能直接看见的修复：**#121** 付费墙漏列房间与声景、**#123** 专注页十款整版画带白点毛边（`SELF_CONTAINED_PLATE`，顺带删掉 10 张抠坏的 PNG，−1.22 MB）、**#124** 结算页画成闭眼小猫（外观三值改由 `FocusResult` 带出）、**#125** 小组件猫被卡边切掉 + 英文日记截半句（改读 `layer_*.png` + 等比装下）。`project.yml` / entitlements / 签名设置本轮仍一行未动（只改了两处 `CURRENT_PROJECT_VERSION`），归档风险与 build 8 那次一致。仍不是提审包，`STORE_DIAGNOSIS_ROW` 还是 true | ⛔ **2026-12-23 作废**：12 这一号**从未归档上传**，期间 main 又合入七个 PR，按本表纪律递进到 13。（12 曾在 12-23 本地归档并导出过 App Store IPA 做「能否上传」的验证，产物已删，未上传。）
-| **13** | 1.1 | 2026-12-23 | **占号，待归档** | **内测与沙盒验收真正要用的包。** build 12 的全部，外加：猫耳朵不再被裁（#130）、解锁揭晓分七拍、皮肤独立成换装页且入口不新增控件（#132）、五款意图皮肤补进度条（#133）、iPad 首页底部居中（#134）、换装页宽屏六列（#135）、ASC 内购审核截图重拍（#129）。商店截图已按此构建重拍：首页与换装页各 4 张，连同既有 7 屏共 56 张成品。 |
+| **13** | ~~1.1~~ | 2026-12-23 | ⛔ **上传被退回（train 关闭）** —— 改用 1.2 (13) 重传，内容同下 | **内测与沙盒验收真正要用的包。** build 12 的全部，外加：猫耳朵不再被裁（#130）、解锁揭晓分七拍、皮肤独立成换装页且入口不新增控件（#132）、五款意图皮肤补进度条（#133）、iPad 首页底部居中（#134）、换装页宽屏六列（#135）、ASC 内购审核截图重拍（#129）。商店截图已按此构建重拍：首页与换装页各 4 张，连同既有 7 屏共 56 张成品。 |
+| **13**（1.2） | **1.2** | 2026-12-24 | **待归档上传** | **与上一行同一份代码**，只把 `MARKETING_VERSION` 由 `1.1` 升到 `1.2`（`project.yml` 两个 target 各一处，`xcodegen generate` 重新生成），外加 `STORE_DIAGNOSIS_ROW` 置回 `false`（#137）。**build 号不重置**：`CFBundleVersion` 只在同一 train 内要求唯一，而 1.1 (13) 那个包被 ASC 在校验阶段就退了、从未被受理。⚠️ 上传前要先在 App Store Connect 建好 **1.2** 这个版本记录，否则 TestFlight 里看不到这个 train。 |
 
 > **build 5 的最终状态请按实际补登**（上表仍记为「待归档上传」，而实际提交审核的是 build 6）。
 >

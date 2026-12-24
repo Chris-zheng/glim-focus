@@ -1,5 +1,20 @@
 # Glim Focus · Changelog
 
+## 未发布 · build 13（2026-12-24）
+
+- build 11 的包没上传；12-22 之后 main 又合入 15 个 PR（#121–#137），构建号 11→12→13（12 从未出包）。
+  用户可见：付费墙补上房间与声景两条权益（#121）、结算页画哪只猫改由 `FocusResult` 说了算（#124）、
+  小组件猫被卡边 / 英文日记截断（#125）、专注页退回整幅原画——不再抠像、不画房间（#127）、
+  解锁弹窗裁掉耳朵（#130）、皮肤独立成换装页（#132）、五款意图皮肤进度条（#133）、
+  iPad 首页居中（#134）、换装页宽屏排布（#135）、`STORE_DIAGNOSIS_ROW` 置回 **false**（#137）。
+- 单测 **361** 例全绿（48 个 suite），main CI `e639097` 四 job 全绿。
+- 出包（Windows，2026-12-24 11:17，日志 `.tools/aab-build-v11-build13.log`）：**`38,545,243` 字节 / 304 项**、
+  `versionCode 13` / `versionName 1.1`、`jar verified.`，签名证书仍是上传密钥。
+- ⚠️ 只 `:androidApp:clean` **不够**：旧副本在 `shared/build/generated/assets/`，`:androidApp:clean` 不碰它 ——
+  第一次出包 40,913,079 字节 / 323 项，#127 已删的 19 张 `layer_*_focus.png`（原始 2,361,847 字节）还在包里。
+  补 `:shared:clean` 重出才对，包内 drawable 101 个与源码 101 个一一对应。两份发布文档已改命令。
+- **待上传 Play Internal testing**；iOS build 13 尚未归档（12-21 的 build 11 IPA 一并作废），需在 Mac 重出。
+
 ## 未发布 · build 11 的 Android 包出好了（2026-12-22）
 
 - Windows clean 构建（`:androidApp:clean :androidApp:bundleRelease`，日志 `.tools/aab-build-v11-build11.log`）：

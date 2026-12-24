@@ -48,7 +48,7 @@ object FeatureFlags {
      * 为 false 时仍会在**商店真的没就绪**时显示（那时它是在解释价格为什么是空的），
      * 以及调试包里始终显示。
      */
-    const val STORE_DIAGNOSIS_ROW = true
+    const val STORE_DIAGNOSIS_ROW = false
 
     /**
      * 账号与跨端同步。false 时：不展示登录入口与同步状态，设置页其余功能不受影响。

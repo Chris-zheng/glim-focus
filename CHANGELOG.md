@@ -8,8 +8,11 @@
   解锁弹窗裁掉耳朵（#130）、皮肤独立成换装页（#132）、五款意图皮肤进度条（#133）、
   iPad 首页居中（#134）、换装页宽屏排布（#135）、`STORE_DIAGNOSIS_ROW` 置回 **false**（#137）。
 - 单测 **361** 例全绿（48 个 suite），main CI `e639097` 四 job 全绿。
-- 出包（Windows，2026-12-24 11:17，日志 `.tools/aab-build-v11-build13.log`）：**`38,545,243` 字节 / 304 项**、
-  `versionCode 13` / `versionName 1.1`、`jar verified.`，签名证书仍是上传密钥。
+- 出包（Windows，2026-12-24 11:38，日志 `.tools/aab-build-v12-build13.log`）：**`38,545,243` 字节 / 304 项**、
+  `versionCode 13` / `versionName 1.2`、`jar verified.`，签名证书仍是上传密钥。
+- 11:17 出的那份 `versionName` 是 1.1 —— App Store 的 1.1 预发布线已随 1.1 过审关闭
+  （ASC 退包 `Invalid Pre-Release Train`），#139 把两端市场版本号升到 **1.2**（build 号不重置，仍 13）。
+  旧 AAB 已删，按 1.2 的 main 重新 clean 出包。
 - ⚠️ 只 `:androidApp:clean` **不够**：旧副本在 `shared/build/generated/assets/`，`:androidApp:clean` 不碰它 ——
   第一次出包 40,913,079 字节 / 323 项，#127 已删的 19 张 `layer_*_focus.png`（原始 2,361,847 字节）还在包里。
   补 `:shared:clean` 重出才对，包内 drawable 101 个与源码 101 个一一对应。两份发布文档已改命令。

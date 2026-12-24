@@ -52,6 +52,45 @@ python3 compose_play_images.py <裸截图目录> <输出目录>
 宣纸底 + 暖金标题 + 圆角设备卡片 + 投影。标题用 app 同款霞鹜文楷，
 保证商店页和 app 内是同一副嗓子。文案表在脚本里的 `CAPTIONS`。
 
+## 3. App Store creative assets（header / 搜索结果 / Universal）
+
+```bash
+python3 compose_promo_art.py [输出目录]            # 默认 ./promo
+python3 compose_promo_art.py [输出目录] --guides   # 另出一套画着安全区的校对图
+```
+
+iOS 27 起 ASC 收的一组素材，投在三个位置。规格与**精确到像素的艺术安全区**抄自
+[Apple 的规格页](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/)：
+
+| 投放位 | 比例 | 画布 | 艺术安全区 | 格式 |
+| :--- | :--- | :--- | :--- | :--- |
+| 产品页 header | 21:9 | 3840×1646 | 1646×661 @ (1097, 493) | `.png` |
+| 搜索结果 | 3:2 | 1920×1280 ~ 3840×2560 | 2168×1030 @ (836, 765) | `.png` `.jpg` |
+| Universal（一张顶两个位） | 16:9 | 5244×2950 | 1402×962 @ (1921, 660) | `.png` |
+
+**安全区比直觉小得多。** Universal 那张只有画布的 27% 宽 × 33% 高，而且**偏上**
+（上留 660、下留 1328）。Apple 把画面分成两层：
+
+- **Art Safe Area** —— 关键角色整个落在里面，小屏与横竖屏切换都不会被裁
+- **Auxiliary Art Area** —— 氛围与背景铺满整张画布
+
+所以构图是「一只猫占三分之一画高，背后是一间虚焦的房」，不是「三只猫顶满画面」。
+脚本里有 `assert`：主体一旦越界就不出图。`--guides` 出的校对图把红框画出来，**别上传**。
+
+其它硬约束：不能带 alpha；header 与 Universal 只收 PNG；不放价格、折扣、网址、
+版权符号、别家平台 logo、Apple 的奖项标识；要满足 4+ 分级。Apple 允许放一句短文案
+（须本地化到所有支持语言），这里没放。
+
+和商店截图是两种东西，别套用上面的脚本：截图是设备框 + 真实界面、自己排标题；
+creative assets 不放设备框、不放 UI、一个字都不放 —— app 名与图标由 Apple 叠上去。
+
+背景那间房取自 `artwork/rooms/room_sunlit_day.jpg`（756×1344）。它被**故意**虚焦：
+拉到 5244 宽必糊，糊透之后只剩色块与明暗，放大带来的软反而成了景深。
+房间的地平线会对齐到安全区下沿 —— 不对齐的话猫就浮在半空（`ROOM_HORIZON`）。
+
+主体抠图按**空间尺度**分离，不按深浅：宣纸纸纹的「墨量」95% 分位有 20、最大到 107，
+和浅色猫毛完全重叠，按阈值切会在背景里切出一地雪花。细节见 `subject()` 的注释。
+
 ## 尺寸槽位
 
 ```bash

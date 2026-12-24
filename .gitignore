@@ -37,6 +37,7 @@ keystore.properties
 # 用 artwork/store/ 下的两个脚本可随时重新生成。
 artwork/store/raw/
 artwork/store/composed/
+artwork/store/promo/
 
 # Play ?????(??,???)
 *Testers*Email*List*.csv
